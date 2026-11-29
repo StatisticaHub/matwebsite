@@ -533,3 +533,143 @@
   font-size: var(--mat-font-compact);
   opacity: 0.7;
 }
+
+
+/* ============================================================
+   MAT ACADEMIC KNOWLEDGE RESPONSIVE V4
+   ============================================================ */
+
+.blockBody {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.blockBody :global(.katex-display) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blockBody pre,
+.blockBody table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.domainHead > *,
+.topicHead > *,
+.blockHead > * {
+  min-width: 0;
+}
+
+
+@media (max-width: 1180px) {
+
+  .filters {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+  .detailGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .domainHead,
+  .topicHead,
+  .blockHead {
+    flex-wrap: wrap;
+  }
+
+  .domainHead > span,
+  .topicHead > span {
+    white-space: normal;
+  }
+
+  .concept {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .conceptMain,
+  .conceptMeta {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .conceptMeta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+}
+
+
+@media (max-width: 720px) {
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .filterActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filterActions > * {
+    flex:
+      1 1
+      140px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .domainCard,
+  .block {
+    padding: 14px;
+  }
+
+  .domainHead,
+  .topicHead,
+  .blockHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .objective,
+  .relation,
+  .sourceNote,
+  .reviewNote {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .breadcrumbs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .breadcrumbs > * {
+    flex: 0 0 auto;
+  }
+
+  .conceptMeta {
+    gap: 6px;
+  }
+
+  .blockBody {
+    font-size: 0.96rem;
+  }
+}

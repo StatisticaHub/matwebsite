@@ -748,3 +748,135 @@
     flex-direction: column-reverse;
   }
 }
+
+
+/* ============================================================
+   MAT QUESTION BANK RESPONSIVE V4
+   ============================================================ */
+
+.questionPrompt {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 10px;
+  overflow: hidden;
+  line-height: 1.6;
+}
+
+.questionPrompt p:first-child {
+  margin-top: 0;
+}
+
+.questionPrompt p:last-child {
+  margin-bottom: 0;
+}
+
+.questionPrompt :global(.katex-display) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.questionPrompt pre,
+.questionPrompt table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.questionMain {
+  min-width: 0;
+}
+
+.questionTop,
+.questionMeta,
+.concepts {
+  min-width: 0;
+}
+
+
+@media (max-width: 1100px) {
+
+  .filters {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+  .questionCard {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .questionMeta {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .questionTop,
+  .concepts {
+    flex-wrap: wrap;
+  }
+}
+
+
+@media (max-width: 700px) {
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .filterActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filterActions > * {
+    flex:
+      1 1
+      140px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .questionCard {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .questionTop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .questionMain h3 {
+    line-height: 1.35;
+  }
+
+  .questionPrompt {
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  .questionMeta {
+    gap: 6px;
+  }
+
+  .questionMeta > span {
+    white-space: normal;
+  }
+
+  .concepts {
+    gap: 6px;
+  }
+}

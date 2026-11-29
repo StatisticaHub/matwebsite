@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AcademicMarkdown from "@/components/AcademicMarkdown";
 import {
   questionQualityLabel,
   questionQualityState,
@@ -677,9 +678,17 @@ export default async function QuestionBankPage({
                           question.slug}
                       </h3>
 
-                      <p>
-                        {question.prompt}
-                      </p>
+                      <div
+                        className={
+                          styles.questionPrompt
+                        }
+                      >
+                        <AcademicMarkdown
+                          content={
+                            question.prompt
+                          }
+                        />
+                      </div>
 
                       <div
                         className={
