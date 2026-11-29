@@ -27,6 +27,33 @@ export type QuestionQualityChecks = {
   final_answer_present?: boolean;
   marking_guidance_present?: boolean;
   common_errors_present?: boolean;
+
+  multipart_v4?: boolean;
+
+  part_count?: number;
+
+  part_hint_count?: number;
+  parts_with_hints?: number;
+  blank_part_hint_count?: number;
+
+  solution_step_count?: number;
+  parts_with_solution_steps?: number;
+  blank_solution_step_count?: number;
+
+  rubric_criteria_count?: number;
+  parts_with_rubrics?: number;
+  blank_rubric_count?: number;
+  rubric_marks_total?: number;
+
+  part_objective_count?: number;
+  parts_with_objectives?: number;
+  invalid_part_objective_count?: number;
+
+  part_marks_total?: number;
+  part_marks_match?: boolean;
+  rubric_marks_match?: boolean;
+
+  invalid_part_option_count?: number;
 };
 
 export type QuestionQualityReport = {
@@ -157,6 +184,52 @@ export function buildQuestionQualityChecklist(
   const solutionCount =
     numberValue(checks.solution_count);
 
+  const multipartV4 =
+    checks.multipart_v4 === true;
+
+  const partCount =
+    numberValue(checks.part_count);
+
+  const partsWithHints =
+    numberValue(
+      checks.parts_with_hints,
+    );
+
+  const partsWithSolutions =
+    numberValue(
+      checks.parts_with_solution_steps,
+    );
+
+  const partsWithRubrics =
+    numberValue(
+      checks.parts_with_rubrics,
+    );
+
+  const partsWithObjectives =
+    numberValue(
+      checks.parts_with_objectives,
+    );
+
+  const invalidPartObjectives =
+    numberValue(
+      checks.invalid_part_objective_count,
+    );
+
+  const invalidPartOptions =
+    numberValue(
+      checks.invalid_part_option_count,
+    );
+
+  const partMarksTotal =
+    numberValue(
+      checks.part_marks_total,
+    );
+
+  const rubricMarksTotal =
+    numberValue(
+      checks.rubric_marks_total,
+    );
+
   const finalAnswerRequired = [
     "multiple_choice",
     "true_false",
@@ -254,7 +327,9 @@ export function buildQuestionQualityChecklist(
     },
     {
       key: "hints",
-      label: "Progressive hints",
+      label: multipartV4
+        ? "Part-level progressive hints"
+        : "Progressive hints",
       required: true,
       passed:
         hintCount >= 1 &&
@@ -262,41 +337,85 @@ export function buildQuestionQualityChecklist(
         numberValue(
           checks.blank_hint_count,
         ) === 0,
-      detail:
-        `${hintCount} hint${
-          hintCount === 1 ? "" : "s"
-        } with contiguous progression from level 1.`,
+      detail: multipartV4
+        ? `${partsWithHints}/${partCount} parts have complete progressive hint coverage; ${hintCount} hints total.`
+        : `${hintCount} hint${
+            hintCount === 1 ? "" : "s"
+          } with contiguous progression from level 1.`,
     },
     {
       key: "solution",
-      label: "Canonical worked solution",
+      label: multipartV4
+        ? "Part-level worked solutions"
+        : "Canonical worked solution",
       required: true,
       passed:
         solutionCount === 1 &&
         checks.solution_text_present ===
           true,
-      detail:
-        "Exactly one complete canonical reasoning / worked-solution record is required.",
+      detail: multipartV4
+        ? `${partsWithSolutions}/${partCount} parts have worked solution steps.`
+        : "Exactly one complete canonical reasoning / worked-solution record is required.",
     },
     {
       key: "marking_guidance",
-      label: "Marking guidance",
+      label: multipartV4
+        ? "Part-level analytic rubric"
+        : "Marking guidance",
       required: true,
       passed:
         checks.marking_guidance_present ===
         true,
-      detail:
-        "The question includes canonical guidance for evaluating a learner response.",
+      detail: multipartV4
+        ? `${partsWithRubrics}/${partCount} parts have explicit analytic rubric criteria.`
+        : "The question includes canonical guidance for evaluating a learner response.",
     },
     {
       key: "common_errors",
       label: "Common-error guidance",
-      required: true,
+      required: !multipartV4,
       passed:
+        multipartV4 ||
         checks.common_errors_present ===
-        true,
-      detail:
-        "Likely learner misconceptions or common mistakes are documented.",
+          true,
+      detail: multipartV4
+        ? "Multipart v4 uses part-level hints, worked solutions and analytic rubrics; explicit common-error annotation remains a review warning rather than a blocking parent requirement."
+        : "Likely learner misconceptions or common mistakes are documented.",
+    },
+
+    {
+      key: "multipart_structure",
+      label: "Multipart evidence structure",
+      required: multipartV4,
+      passed:
+        !multipartV4 ||
+        (
+          partCount > 0 &&
+          partsWithHints === partCount &&
+          partsWithSolutions === partCount &&
+          partsWithRubrics === partCount &&
+          partsWithObjectives === partCount &&
+          invalidPartObjectives === 0 &&
+          invalidPartOptions === 0
+        ),
+      detail: multipartV4
+        ? `${partCount} parts · ${partsWithObjectives} with objectives · ${partsWithSolutions} with solutions · ${partsWithRubrics} with rubrics.`
+        : "Not a multipart v4 question.",
+    },
+
+    {
+      key: "multipart_marks",
+      label: "Multipart mark coherence",
+      required: multipartV4,
+      passed:
+        !multipartV4 ||
+        (
+          checks.part_marks_match === true &&
+          checks.rubric_marks_match === true
+        ),
+      detail: multipartV4
+        ? `Part marks total ${partMarksTotal}; rubric marks total ${rubricMarksTotal}; both must equal the parent question mark total.`
+        : "Not a multipart v4 question.",
     },
     {
       key: "final_answer",
