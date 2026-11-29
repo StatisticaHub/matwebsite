@@ -262,6 +262,10 @@
     grid-template-columns: 1fr;
   }
 
+  .scholarlyGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .concept {
     flex-direction: column;
   }
@@ -284,9 +288,14 @@
   .objective,
   .relation,
   .sourceNote,
-  .reviewNote {
+  .reviewNote,
+  .scholarlyNote {
     grid-template-columns: 1fr;
     gap: 5px;
+  }
+
+  .scholarlyGrid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -318,8 +327,48 @@
 }
 
 .reviewForm input,
-.reviewForm textarea {
+.reviewForm textarea,
+.reviewForm select {
   width: 100%;
+}
+
+.scholarlyGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scholarlyMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.scholarlyMeta > span {
+  border: 1px solid var(--admin-border, #e5e7eb);
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: var(--mat-font-compact);
+}
+
+.scholarlyNote {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--admin-border, #e5e7eb);
+  font-size: var(--mat-font-compact);
+  line-height: 1.5;
+}
+
+.editorWarning {
+  padding: 12px 14px;
+  border: 1px dashed var(--admin-border, #e5e7eb);
+  border-radius: 10px;
+  line-height: 1.5;
+  font-size: var(--mat-font-compact);
 }
 
 .lifecycleActions {

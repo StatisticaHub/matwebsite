@@ -10,6 +10,51 @@ import styles from "../academic-knowledge.module.css";
 export const metadata = { title: "Academic Concept" };
 export const dynamic = "force-dynamic";
 
+const contentBlockTypes = [
+  "explanation",
+  "intuition",
+  "derivation",
+  "worked_example",
+  "misconception",
+  "teaching_strategy",
+  "summary",
+  "note",
+  "definition",
+  "notation",
+  "assumption",
+  "theorem",
+  "lemma",
+  "proposition",
+  "proof",
+  "counterexample",
+  "edge_case",
+  "application",
+  "interpretation",
+  "common_error",
+  "computational_example",
+  "r_lab",
+  "python_lab",
+  "code_lab",
+  "exam_strategy",
+  "research_connection",
+  "historical_note",
+  "further_reading",
+  "reference",
+];
+
+const academicLevels = [
+  "general",
+  "foundation",
+  "secondary",
+  "introductory_undergraduate",
+  "intermediate_undergraduate",
+  "advanced_undergraduate",
+  "masters",
+  "advanced_masters",
+  "doctoral",
+  "research",
+];
+
 type Params = Promise<{ conceptId: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -31,9 +76,20 @@ type ContentBlock = {
   block_type: string;
   title: string | null;
   body: string;
+
+  academic_level: string;
+  rigor_level: number | null;
+  estimated_reading_minutes: number | null;
+
+  learning_purpose: string | null;
+  audience_note: string | null;
+  prerequisites_note: string | null;
+
   lifecycle_status: string;
   sort_order: number;
+
   source_note: string | null;
+
   reviewed_at: string | null;
   review_notes: string | null;
 };
@@ -140,7 +196,7 @@ export default async function AcademicConceptPage({
       supabase
         .from("academic_content_blocks")
         .select(
-          "id,block_type,title,body,lifecycle_status,sort_order,source_note,reviewed_at,review_notes",
+          "id,block_type,title,body,academic_level,rigor_level,estimated_reading_minutes,learning_purpose,audience_note,prerequisites_note,lifecycle_status,sort_order,source_note,reviewed_at,review_notes",
         )
         .eq("concept_id", concept.id)
         .order("sort_order"),
@@ -405,7 +461,52 @@ export default async function AcademicConceptPage({
                   </span>
                 </div>
 
+                <div className={styles.scholarlyMeta}>
+                  <span>
+                    Level: <strong>{label(block.academic_level)}</strong>
+                  </span>
+
+                  <span>
+                    Rigor:{" "}
+                    <strong>
+                      {block.rigor_level
+                        ? `${block.rigor_level}/5`
+                        : "Not classified"}
+                    </strong>
+                  </span>
+
+                  <span>
+                    Reading:{" "}
+                    <strong>
+                      {block.estimated_reading_minutes
+                        ? `${block.estimated_reading_minutes} min`
+                        : "Not estimated"}
+                    </strong>
+                  </span>
+                </div>
+
                 <div className={styles.blockBody}>{block.body}</div>
+
+                {block.learning_purpose ? (
+                  <div className={styles.scholarlyNote}>
+                    <strong>Learning purpose</strong>
+                    <span>{block.learning_purpose}</span>
+                  </div>
+                ) : null}
+
+                {block.audience_note ? (
+                  <div className={styles.scholarlyNote}>
+                    <strong>Audience</strong>
+                    <span>{block.audience_note}</span>
+                  </div>
+                ) : null}
+
+                {block.prerequisites_note ? (
+                  <div className={styles.scholarlyNote}>
+                    <strong>Prerequisites</strong>
+                    <span>{block.prerequisites_note}</span>
+                  </div>
+                ) : null}
 
                 {block.source_note ? (
                   <div className={styles.sourceNote}>
@@ -440,6 +541,69 @@ export default async function AcademicConceptPage({
                       value={concept.id}
                     />
 
+                    <div className={styles.scholarlyGrid}>
+                      <label>
+                        <span>Content type</span>
+                        <select
+                          name="blockType"
+                          defaultValue={block.block_type}
+                          required
+                        >
+                          {contentBlockTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {label(type)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label>
+                        <span>Academic level</span>
+                        <select
+                          name="academicLevel"
+                          defaultValue={block.academic_level}
+                          required
+                        >
+                          {academicLevels.map((level) => (
+                            <option key={level} value={level}>
+                              {label(level)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label>
+                        <span>Rigor level</span>
+                        <select
+                          name="rigorLevel"
+                          defaultValue={
+                            block.rigor_level?.toString() || ""
+                          }
+                        >
+                          <option value="">Not classified</option>
+                          <option value="1">1 — introductory</option>
+                          <option value="2">2 — developing</option>
+                          <option value="3">3 — rigorous</option>
+                          <option value="4">4 — advanced</option>
+                          <option value="5">5 — research depth</option>
+                        </select>
+                      </label>
+
+                      <label>
+                        <span>Reading time</span>
+                        <input
+                          name="estimatedReadingMinutes"
+                          type="number"
+                          min="1"
+                          step="1"
+                          defaultValue={
+                            block.estimated_reading_minutes || ""
+                          }
+                          placeholder="Minutes"
+                        />
+                      </label>
+                    </div>
+
                     <label>
                       <span>Title</span>
                       <input
@@ -449,12 +613,54 @@ export default async function AcademicConceptPage({
                     </label>
 
                     <label>
+                      <span>Learning purpose</span>
+                      <textarea
+                        name="learningPurpose"
+                        rows={3}
+                        defaultValue={block.learning_purpose || ""}
+                        placeholder="What should this block help the learner understand, derive, practise or connect?"
+                      />
+                    </label>
+
+                    <label>
+                      <span>Intended audience</span>
+                      <textarea
+                        name="audienceNote"
+                        rows={3}
+                        defaultValue={block.audience_note || ""}
+                        placeholder="Expected learner background, maturity or course level."
+                      />
+                    </label>
+
+                    <label>
+                      <span>Prerequisite guidance</span>
+                      <textarea
+                        name="prerequisitesNote"
+                        rows={3}
+                        defaultValue={
+                          block.prerequisites_note || ""
+                        }
+                        placeholder="Knowledge learners should already have before studying this treatment."
+                      />
+                    </label>
+
+                    <label>
                       <span>Academic content</span>
                       <textarea
                         name="body"
-                        rows={10}
+                        rows={18}
                         defaultValue={block.body}
                         required
+                      />
+                    </label>
+
+                    <label>
+                      <span>Provenance / source note</span>
+                      <textarea
+                        name="sourceNote"
+                        rows={3}
+                        defaultValue={block.source_note || ""}
+                        placeholder="Source context, verification notes, derivation provenance or authorship notes."
                       />
                     </label>
 
@@ -468,11 +674,24 @@ export default async function AcademicConceptPage({
                       />
                     </label>
 
+                    {block.lifecycle_status === "published" ||
+                    block.lifecycle_status === "archived" ? (
+                      <div className={styles.editorWarning}>
+                        This block is {block.lifecycle_status}. Return it
+                        to an editable lifecycle state before changing
+                        scholarly content.
+                      </div>
+                    ) : null}
+
                     <button
                       type="submit"
                       className="admin-primary-button"
+                      disabled={
+                        block.lifecycle_status === "published" ||
+                        block.lifecycle_status === "archived"
+                      }
                     >
-                      Save content
+                      Save scholarly content
                     </button>
                   </form>
 
