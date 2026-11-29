@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AcademicMarkdown from "@/components/AcademicMarkdown";
 import AcademicQuestionPreview from "@/components/AcademicQuestionPreview";
 import AcademicQuestionV4Structure from "@/components/AcademicQuestionV4Structure";
 import {
@@ -642,7 +643,9 @@ export default async function QuestionDetailPage({
         </div>
 
         <div className={styles.prompt}>
-          {question.prompt}
+          <AcademicMarkdown
+            content={question.prompt}
+          />
         </div>
 
         <details
@@ -1134,9 +1137,9 @@ export default async function QuestionDetailPage({
                 </div>
 
                 <div>
-                  <strong>
-                    {option.option_text}
-                  </strong>
+                  <AcademicMarkdown
+                    content={option.option_text}
+                  />
 
                   <span
                     className={
@@ -1149,11 +1152,9 @@ export default async function QuestionDetailPage({
                   </span>
 
                   {option.explanation ? (
-                    <p>
-                      {
-                        option.explanation
-                      }
-                    </p>
+                    <AcademicMarkdown
+                      content={option.explanation}
+                    />
                   ) : null}
                 </div>
               </article>
@@ -1185,7 +1186,9 @@ export default async function QuestionDetailPage({
                   <span>
                     Hint {hint.hint_level}
                   </span>
-                  <p>{hint.hint_text}</p>
+                  <AcademicMarkdown
+                    content={hint.hint_text}
+                  />
                 </div>
               ))}
             </div>
@@ -1258,9 +1261,9 @@ export default async function QuestionDetailPage({
             {solution.final_answer ? (
               <section>
                 <span>Final answer</span>
-                <p>
-                  {solution.final_answer}
-                </p>
+                <AcademicMarkdown
+                  content={solution.final_answer}
+                />
               </section>
             ) : null}
 
@@ -1268,9 +1271,9 @@ export default async function QuestionDetailPage({
               <span>
                 Reasoning / working
               </span>
-              <p>
-                {solution.solution_text}
-              </p>
+              <AcademicMarkdown
+                content={solution.solution_text}
+              />
             </section>
 
             {solution.marking_guidance ? (
@@ -1278,22 +1281,18 @@ export default async function QuestionDetailPage({
                 <span>
                   Marking guidance
                 </span>
-                <p>
-                  {
-                    solution.marking_guidance
-                  }
-                </p>
+                <AcademicMarkdown
+                  content={solution.marking_guidance}
+                />
               </section>
             ) : null}
 
             {solution.common_errors ? (
               <section>
                 <span>Common errors</span>
-                <p>
-                  {
-                    solution.common_errors
-                  }
-                </p>
+                <AcademicMarkdown
+                  content={solution.common_errors}
+                />
               </section>
             ) : null}
           </div>

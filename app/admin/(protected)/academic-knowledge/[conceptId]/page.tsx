@@ -302,7 +302,11 @@ export default async function AcademicConceptPage({
           <span className="admin-eyebrow">Canonical concept</span>
           <h1>{concept.name}</h1>
 
-          {concept.summary ? <p>{concept.summary}</p> : null}
+          {concept.summary ? (
+            <AcademicMarkdown
+              content={concept.summary}
+            />
+          ) : null}
         </div>
 
         <Link
@@ -380,7 +384,9 @@ export default async function AcademicConceptPage({
               {objectives.map((objective) => (
                 <div key={objective.id} className={styles.objective}>
                   <span>{label(objective.objective_type)}</span>
-                  <p>{objective.objective}</p>
+                  <AcademicMarkdown
+                    content={objective.objective}
+                  />
                 </div>
               ))}
             </div>
@@ -424,7 +430,9 @@ export default async function AcademicConceptPage({
                       <p>{related?.name || "Related concept"}</p>
 
                       {relation.note ? (
-                        <small>{relation.note}</small>
+                        <AcademicMarkdown
+                            content={relation.note}
+                          />
                       ) : null}
                     </div>
                   </div>
@@ -507,35 +515,45 @@ export default async function AcademicConceptPage({
                 {block.learning_purpose ? (
                   <div className={styles.scholarlyNote}>
                     <strong>Learning purpose</strong>
-                    <span>{block.learning_purpose}</span>
+                    <AcademicMarkdown
+                      content={block.learning_purpose}
+                    />
                   </div>
                 ) : null}
 
                 {block.audience_note ? (
                   <div className={styles.scholarlyNote}>
                     <strong>Audience</strong>
-                    <span>{block.audience_note}</span>
+                    <AcademicMarkdown
+                      content={block.audience_note}
+                    />
                   </div>
                 ) : null}
 
                 {block.prerequisites_note ? (
                   <div className={styles.scholarlyNote}>
                     <strong>Prerequisites</strong>
-                    <span>{block.prerequisites_note}</span>
+                    <AcademicMarkdown
+                      content={block.prerequisites_note}
+                    />
                   </div>
                 ) : null}
 
                 {block.source_note ? (
                   <div className={styles.sourceNote}>
                     <strong>Provenance</strong>
-                    <span>{block.source_note}</span>
+                    <AcademicMarkdown
+                      content={block.source_note}
+                    />
                   </div>
                 ) : null}
 
                 {block.review_notes ? (
                   <div className={styles.reviewNote}>
                     <strong>Review notes</strong>
-                    <span>{block.review_notes}</span>
+                    <AcademicMarkdown
+                      content={block.review_notes}
+                    />
                   </div>
                 ) : null}
 
