@@ -132,8 +132,8 @@
 .root :global(.katex-display) {
   width: 100%;
   max-width: 100%;
-  margin: 1.2rem 0;
-  padding: 0.6rem 0.25rem;
+  margin: 0.85rem 0;
+  padding: 0.2rem 0.25rem;
   overflow-x: auto;
   overflow-y: hidden;
   text-align: center;
@@ -167,4 +167,18 @@
   .root pre {
     padding: 12px;
   }
+}
+
+
+/* Ensure KaTeX boxed results render as complete mathematical boxes. */
+.root :global(.katex .fbox),
+.root :global(.katex .fcolorbox) {
+  box-sizing: border-box;
+  border: 1px solid currentColor !important;
+  border-radius: 3px;
+}
+
+/* Keep boxed results comfortably separated from the border. */
+.root :global(.katex .fbox) {
+  padding: 0.18em 0.32em !important;
 }
