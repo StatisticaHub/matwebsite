@@ -158,3 +158,22 @@
     padding: 12px;
   }
 }
+
+/* ============================================================
+   MAT ACADEMIC FIGURES
+   ============================================================ */
+
+.root img {
+  display: block;
+  width: min(100%, 760px);
+  height: auto;
+  margin: 1.35rem auto;
+  border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+  .root img {
+    width: 100%;
+    margin: 1rem auto;
+  }
+}
