@@ -140,16 +140,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.root :global(.katex-display > .katex) {
-  display: inline-block;
-  min-width: max-content;
-  text-align: initial;
-}
-
-.root :global(.katex-display .base) {
-  line-height: 1.35;
-}
-
 @media (max-width: 640px) {
   .root {
     line-height: 1.66;
