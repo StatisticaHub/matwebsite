@@ -343,12 +343,15 @@ export default async function AcademicCoursePage({
                     <ol className={styles.lessonList}>
                       {moduleLessons.map((lesson) => (
                         <li key={lesson.id}>
-                          <span>
+                          <Link
+                            href={`/admin/academic-courses/${course.id}/lessons/${lesson.id}`}
+                            className={styles.lessonLink}
+                          >
                             {lesson.lesson_number
                               ? `${lesson.lesson_number}. `
                               : ""}
                             {lesson.title}
-                          </span>
+                          </Link>
                           <small>
                             {label(lesson.lesson_role)} ·{" "}
                             {lesson.lifecycle_status}
