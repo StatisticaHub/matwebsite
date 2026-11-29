@@ -1241,7 +1241,7 @@ where b.concept_id = c.id
 -- VALIDATION
 -- ============================================================
 
-do $$
+do $validation$
 declare
   v_latex_blocks integer;
   v_aligned_blocks integer;
@@ -1276,4 +1276,4 @@ begin
   end if;
 
 end
-$$;
+$validation$;
