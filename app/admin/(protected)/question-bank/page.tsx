@@ -127,21 +127,28 @@ export default async function QuestionBankPage({
       ]),
     );
 
-  const questionIds = questions.map(
-    (question) => question.id,
-  );
-
+  /*
+   * Load concept mappings directly.
+   *
+   * Do not pass every question UUID through a single PostgREST
+   * `.in("question_id", questionIds)` filter. Once the Question Bank
+   * contains hundreds of questions that creates an unnecessarily
+   * large request URL and can fail at runtime even though the SQL
+   * itself is valid.
+   *
+   * This admin-only server query is small enough to load the mapping
+   * table directly and avoids request-size limits entirely.
+   */
   let mappings: QuestionConcept[] = [];
 
-  if (questionIds.length) {
+  if (questions.length) {
     const result = await supabase
       .from(
         "academic_question_concepts",
       )
       .select(
         "question_id,concept_id,is_primary",
-      )
-      .in("question_id", questionIds);
+      );
 
     if (result.error) {
       throw new Error(
