@@ -164,6 +164,167 @@ export async function updateAcademicQuestion(formData: FormData) {
   redirect(`${questionUrl(questionId)}?saved=1`);
 }
 
+
+export async function createAcademicQuestion(
+  formData: FormData,
+) {
+  const session = await requireAdmin();
+
+  const slug = clean(formData.get("slug")).toLowerCase();
+  const title = clean(formData.get("title"));
+  const prompt = clean(formData.get("prompt"));
+  const questionType = clean(
+    formData.get("questionType"),
+  );
+  const difficulty = Number(
+    clean(formData.get("difficulty")),
+  );
+  const cognitiveLevel = clean(
+    formData.get("cognitiveLevel"),
+  );
+  const estimatedMinutes = optionalNumber(
+    formData.get("estimatedMinutes"),
+  );
+  const marks = optionalNumber(
+    formData.get("marks"),
+  );
+  const conceptId = clean(
+    formData.get("conceptId"),
+  );
+  const objectiveId = clean(
+    formData.get("objectiveId"),
+  );
+  const sourceNote = clean(
+    formData.get("sourceNote"),
+  );
+
+  const reviewerEmail =
+    session.user.email?.trim() || "";
+
+  const newQuestionUrl =
+    "/admin/question-bank/new";
+
+  if (
+    !slug ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+    !prompt ||
+    !conceptId ||
+    !questionTypes.includes(
+      questionType as (typeof questionTypes)[number],
+    ) ||
+    !Number.isInteger(difficulty) ||
+    difficulty < 1 ||
+    difficulty > 5 ||
+    !cognitiveLevels.includes(
+      cognitiveLevel as (typeof cognitiveLevels)[number],
+    ) ||
+    Number.isNaN(estimatedMinutes) ||
+    Number.isNaN(marks)
+  ) {
+    redirect(
+      `${newQuestionUrl}?error=${encodeURIComponent(
+        "Please complete all required question fields with valid values.",
+      )}`,
+    );
+  }
+
+  if (
+    estimatedMinutes !== null &&
+    (!Number.isInteger(estimatedMinutes) ||
+      estimatedMinutes <= 0)
+  ) {
+    redirect(
+      `${newQuestionUrl}?error=${encodeURIComponent(
+        "Estimated minutes must be a positive whole number.",
+      )}`,
+    );
+  }
+
+  if (marks !== null && marks < 0) {
+    redirect(
+      `${newQuestionUrl}?error=${encodeURIComponent(
+        "Marks cannot be negative.",
+      )}`,
+    );
+  }
+
+  if (!reviewerEmail) {
+    redirect(
+      `${newQuestionUrl}?error=${encodeURIComponent(
+        "Admin author identity is unavailable.",
+      )}`,
+    );
+  }
+
+  const bundle = {
+    slug,
+    title,
+    prompt,
+    question_type: questionType,
+    difficulty,
+    cognitive_level: cognitiveLevel,
+    estimated_minutes: estimatedMinutes,
+    marks,
+    source_note: sourceNote,
+    review_notes: "",
+    concepts: [
+      {
+        concept_id: conceptId,
+        is_primary: true,
+      },
+    ],
+    objectives: objectiveId
+      ? [
+          {
+            learning_objective_id: objectiveId,
+          },
+        ]
+      : [],
+    options: [],
+    hints: [],
+    solution: null,
+  };
+
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase.rpc(
+    "mat_save_academic_question_bundle",
+    {
+      p_question_id: null,
+      p_bundle: bundle,
+      p_reviewer_user_id:
+        session.user.id || null,
+      p_reviewer_email: reviewerEmail,
+    },
+  );
+
+  if (error) {
+    redirect(
+      `${newQuestionUrl}?error=${encodeURIComponent(
+        error.message,
+      )}`,
+    );
+  }
+
+  const questionId =
+    typeof data === "string" ? data : "";
+
+  if (!questionId) {
+    redirect(
+      `${newQuestionUrl}?error=${encodeURIComponent(
+        "Question was created but its identifier was not returned.",
+      )}`,
+    );
+  }
+
+  revalidatePath("/admin/question-bank");
+
+  redirect(
+    `${questionUrl(questionId)}?saved=1`,
+  );
+}
+
+
 export async function transitionAcademicQuestion(
   formData: FormData,
 ) {

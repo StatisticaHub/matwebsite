@@ -640,3 +640,111 @@
 .qualityFootnote {
   opacity: 1;
 }
+
+/* ==========================================================
+   QUESTION AUTHORING v0.2
+   ========================================================== */
+
+.authoringIntro {
+  max-width: 760px;
+  margin: 8px 0 0;
+  color: var(--mat-text-subtle);
+  line-height: var(--mat-line-body);
+}
+
+.draftBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #244c93;
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+}
+
+.authoringForm {
+  margin-top: 20px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.field > span {
+  color: var(--admin-text);
+  font-size: var(--mat-font-compact);
+  font-weight: 800;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-border, #dce2ea);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--admin-text);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: var(--mat-font-base);
+  line-height: 1.45;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 3px solid rgba(36, 88, 207, 0.14);
+  border-color: var(--admin-accent, #2458cf);
+}
+
+.field small {
+  color: var(--mat-text-subtle);
+  font-size: var(--mat-font-small);
+  line-height: 1.5;
+}
+
+.authoringActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--admin-border, #e5e7eb);
+}
+
+@media (max-width: 760px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fieldWide {
+    grid-column: auto;
+  }
+
+  .authoringActions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+}

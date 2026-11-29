@@ -339,7 +339,14 @@ export default async function QuestionBankPage({
         >
           Academic knowledge
         </Link>
-      </header>
+      
+        <Link
+          href="/admin/question-bank/new"
+          className="admin-primary-button"
+        >
+          Create question
+        </Link>
+</header>
 
       <section className="admin-metrics admin-metrics-4">
         <div>
