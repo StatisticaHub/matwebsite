@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
+import AcademicMarkdown from "@/components/AcademicMarkdown";
 import {
   transitionAcademicContentBlock,
   updateAcademicContentBlock,
@@ -485,7 +486,10 @@ export default async function AcademicConceptPage({
                   </span>
                 </div>
 
-                <div className={styles.blockBody}>{block.body}</div>
+                <AcademicMarkdown
+                  content={block.body}
+                  className={styles.blockBody}
+                />
 
                 {block.learning_purpose ? (
                   <div className={styles.scholarlyNote}>
@@ -652,6 +656,16 @@ export default async function AcademicConceptPage({
                         defaultValue={block.body}
                         required
                       />
+
+                      <small className={styles.mathAuthoringHint}>
+                        Supports Markdown and LaTeX mathematics.
+                        Use $...$ for inline mathematics and
+                        $$...$$ for centred display equations.
+                        Multi-line derivations can use
+                        \\begin{"{"}aligned{"}"} ...
+                        \\end{"{"}aligned{"}"} inside a
+                        display-math block.
+                      </small>
                     </label>
 
                     <label>
