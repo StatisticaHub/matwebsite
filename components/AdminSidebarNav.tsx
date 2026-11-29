@@ -64,12 +64,36 @@ export default function AdminSidebarNav({
       label: "Academic",
       items: [
         {
+          href: "/admin/academic",
+          label: "Overview",
+        },
+        {
           href: "/admin/academic-knowledge",
-          label: "Academic knowledge",
+          label: "Knowledge engine",
+        },
+        {
+          href: "/admin/academic-courses",
+          label: "Courses",
+        },
+        {
+          href: "/admin/teaching-intelligence",
+          label: "Teaching intelligence",
         },
         {
           href: "/admin/question-bank",
-          label: "Question bank",
+          label: "Assessments",
+        },
+        {
+          href: "/admin/tutor-academy",
+          label: "Tutor academy",
+        },
+        {
+          href: "/admin/ai-tutor",
+          label: "AI tutor",
+        },
+        {
+          href: "/admin/academic-publishing",
+          label: "Publishing",
         },
       ],
     },
