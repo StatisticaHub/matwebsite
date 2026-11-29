@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AcademicQuestionPreview from "@/components/AcademicQuestionPreview";
+import AcademicQuestionV4Structure from "@/components/AcademicQuestionV4Structure";
 import {
   transitionAcademicQuestion,
   updateAcademicQuestion,
@@ -22,6 +24,7 @@ type Question = {
   question_type: string;
   difficulty: number;
   cognitive_level: string;
+  academic_level: string;
   estimated_minutes: number | null;
   marks: number | null;
   lifecycle_status: string;
@@ -180,7 +183,7 @@ export default async function QuestionDetailPage({
   } = await supabase
     .from("academic_questions")
     .select(
-      "id,slug,title,prompt,question_type,difficulty,cognitive_level,estimated_minutes,marks,lifecycle_status,source_note,reviewed_at,review_notes",
+      "id,slug,title,prompt,question_type,difficulty,cognitive_level,academic_level,estimated_minutes,marks,lifecycle_status,source_note,reviewed_at,review_notes",
     )
     .eq("id", questionId)
     .maybeSingle();
@@ -467,6 +470,14 @@ export default async function QuestionDetailPage({
           </small>
         </div>
       </section>
+
+      <AcademicQuestionPreview
+        prompt={question.prompt}
+        academicLevel={question.academic_level}
+        options={options}
+        hints={hints}
+        solution={solution}
+      />\n\n      <AcademicQuestionV4Structure questionId={question.id} />
 
       <section className="admin-panel admin-detail-card">
         <div className="admin-card-head">
