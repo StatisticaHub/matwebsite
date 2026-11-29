@@ -168,17 +168,3 @@
     padding: 12px;
   }
 }
-
-
-/* Ensure KaTeX boxed results render as complete mathematical boxes. */
-.root :global(.katex .fbox),
-.root :global(.katex .fcolorbox) {
-  box-sizing: border-box;
-  border: 1px solid currentColor !important;
-  border-radius: 3px;
-}
-
-/* Keep boxed results comfortably separated from the border. */
-.root :global(.katex .fbox) {
-  padding: 0.18em 0.32em !important;
-}
