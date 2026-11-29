@@ -225,6 +225,97 @@ $$
 +
 2\operatorname{Cov}(X,Y).
 $$
+
+Similarly,
+
+$$
+\operatorname{Var}(X-Y)
+=
+\operatorname{Var}(X)
++
+\operatorname{Var}(Y)
+-
+2\operatorname{Cov}(X,Y).
+$$
+
+If $X$ and $Y$ are independent, then
+
+$$
+\operatorname{Cov}(X,Y)=0,
+$$
+
+and therefore
+
+$$
+\operatorname{Var}(X+Y)
+=
+\operatorname{Var}(X)
++
+\operatorname{Var}(Y).
+$$
+
+Independence is sufficient for zero covariance, but zero covariance does not in general imply independence.
+
+## General linear combination
+
+Let
+
+$$
+Y
+=
+\sum_{j=1}^{p}a_jX_j.
+$$
+
+Then
+
+$$
+\operatorname{Var}(Y)
+=
+\sum_{j=1}^{p}
+\sum_{k=1}^{p}
+a_ja_k
+\operatorname{Cov}(X_j,X_k).
+$$
+
+Using vector notation,
+
+$$
+Y
+=
+\mathbf{a}^{\mathsf T}\mathbf{X},
+$$
+
+where $\boldsymbol{\Sigma}$ is the covariance matrix of $\mathbf{X}$.
+
+Then
+
+$$
+\operatorname{Var}(Y)
+=
+\mathbf{a}^{\mathsf T}
+\boldsymbol{\Sigma}
+\mathbf{a}.
+$$
+
+This quadratic-form representation is fundamental in regression, multivariate statistics, portfolio theory, meta-analysis, mixed models, measurement-error models and Gaussian processes.
+
+The elementary idea of variance therefore becomes the foundation for modelling dependence and uncertainty in high-dimensional statistical systems.
+$body180$,
+  180, 'draft', 'masters', 5, 14,
+  'Connect scalar variance to covariance, linear combinations and covariance-matrix quadratic forms used in advanced statistical modelling.',
+  'Masters students and advanced undergraduate learners progressing toward multivariate and regression methods.',
+  'Variance, covariance, random variables and introductory linear algebra.',
+  'MAT Scholarly Academic Standard v0.1. Canonical synthesis prepared for human academic review before approval or publication.'
+from public.academic_concepts c
+where c.slug = 'variance'
+  and not exists (
+    select 1
+    from public.academic_content_blocks existing
+    where existing.concept_id = c.id
+      and existing.title =
+        'Variance of linear combinations and covariance structure'
+  );
+
 -- ------------------------------------------------------------
 -- 190 · Common errors and mastery checks
 -- ------------------------------------------------------------
