@@ -238,6 +238,19 @@ export default async function AcademicConceptPage({
 
   const objectives = (objectiveResult.data || []) as Objective[];
   const blocks = (contentResult.data || []) as ContentBlock[];
+
+  const scholarlyBlocks = blocks.filter(
+    (block) => block.academic_level !== "general",
+  );
+
+  const legacyBlocks = blocks.filter(
+    (block) => block.academic_level === "general",
+  );
+
+  const primaryBlocks =
+    scholarlyBlocks.length > 0
+      ? scholarlyBlocks
+      : legacyBlocks;
   const relations = (relationResult.data || []) as Relation[];
   const reviewEvents =
     (reviewHistoryResult.data || []) as ReviewEvent[];
@@ -440,7 +453,7 @@ export default async function AcademicConceptPage({
 
         {blocks.length ? (
           <div className={styles.blockList}>
-            {blocks.map((block) => (
+            {primaryBlocks.map((block) => (
               <article key={block.id} className={styles.block}>
                 <div className={styles.blockHead}>
                   <div>
@@ -902,7 +915,48 @@ export default async function AcademicConceptPage({
         <div className="admin-card-head">
           <div>
             <span className="admin-eyebrow">Audit trail</span>
-            <h2>Review history</h2>
+            {scholarlyBlocks.length > 0 && legacyBlocks.length > 0 ? (
+        <section className={styles.legacySection}>
+          <details>
+            <summary>
+              Legacy general material ({legacyBlocks.length})
+            </summary>
+
+            <p className={styles.legacyIntro}>
+              Earlier general-purpose blocks are preserved for
+              provenance and editorial reference. The scholarly
+              level-specific treatments above are the primary
+              academic lesson.
+            </p>
+
+            <div className={styles.legacyList}>
+              {legacyBlocks.map((block) => (
+                <article
+                  key={block.id}
+                  className={styles.legacyBlock}
+                >
+                  <div className={styles.legacyHeader}>
+                    <strong>
+                      {block.title || label(block.block_type)}
+                    </strong>
+
+                    <span>
+                      {label(block.block_type)}
+                    </span>
+                  </div>
+
+                  <AcademicMarkdown
+                    content={block.body}
+                    className={styles.blockBody}
+                  />
+                </article>
+              ))}
+            </div>
+          </details>
+        </section>
+      ) : null}
+
+      <h2>Review history</h2>
           </div>
 
           <span>

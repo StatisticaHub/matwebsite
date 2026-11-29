@@ -491,3 +491,45 @@
 .historyHead time {
   opacity: 1;
 }
+
+
+.legacySection {
+  margin-top: 24px;
+  border: 1px solid var(--admin-border, #e5e7eb);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.legacySection summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.legacyIntro {
+  margin: 12px 0 14px;
+  line-height: 1.6;
+}
+
+.legacyList {
+  display: grid;
+  gap: 12px;
+}
+
+.legacyBlock {
+  padding: 14px;
+  border: 1px solid var(--admin-border, #e5e7eb);
+  border-radius: 10px;
+}
+
+.legacyHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.legacyHeader span {
+  font-size: var(--mat-font-compact);
+  opacity: 0.7;
+}
