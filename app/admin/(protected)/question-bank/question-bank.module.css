@@ -236,8 +236,8 @@
   border-top: 0;
 }
 
-.hint span,
-.provenance span,
+.hint > span,
+.provenance > div > span,
 .solution section > span {
   display: block;
   margin-bottom: 5px;
