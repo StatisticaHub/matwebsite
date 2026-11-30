@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1200 700"
+  role="img"
+  aria-labelledby="title desc"
+  preserveAspectRatio="xMidYMid meet">
+  <title id="title">Prokaryotic and eukaryotic cell organisation</title>
+  <desc id="desc">Side-by-side conceptual comparison of major cellular organisation.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .panel { fill: #f7f8fa; stroke: #222; stroke-width: 2; }
+    .accent { fill: #e8eef7; stroke: #222; stroke-width: 2; }
+    .soft { fill: #eef6ec; stroke: #222; stroke-width: 2; }
+    .warm { fill: #faf0e6; stroke: #222; stroke-width: 2; }
+    .line { stroke: #222; stroke-width: 3; fill: none; }
+    .dash { stroke: #555; stroke-width: 2; stroke-dasharray: 8 8; fill: none; }
+    .title { font: 700 30px system-ui, sans-serif; fill: #111; }
+    .label { font: 600 22px system-ui, sans-serif; fill: #111; }
+    .text { font: 18px system-ui, sans-serif; fill: #222; }
+    .small { font: 16px system-ui, sans-serif; fill: #333; }
+  </style>
+  <rect class="bg" width="1200" height="700"/>
+  <text class="title" x="60" y="55">Prokaryotic and eukaryotic cell organisation</text>
+
+        <text class="label" x="300" y="115" text-anchor="middle">Prokaryotic cell</text>
+        <ellipse class="soft" cx="300" cy="360" rx="220" ry="170"/>
+        <ellipse class="accent" cx="300" cy="350" rx="90" ry="55"/>
+        <text class="small" x="300" y="355" text-anchor="middle">nucleoid</text>
+        <circle class="panel" cx="190" cy="300" r="13"/>
+        <circle class="panel" cx="390" cy="420" r="13"/>
+        <circle class="panel" cx="250" cy="440" r="13"/>
+        <text class="small" x="300" y="560" text-anchor="middle">
+          no membrane-bound nucleus
+        </text>
+
+        <text class="label" x="900" y="115" text-anchor="middle">Eukaryotic cell</text>
+        <ellipse class="warm" cx="900" cy="360" rx="230" ry="180"/>
+        <circle class="accent" cx="900" cy="330" r="90"/>
+        <text class="small" x="900" y="335" text-anchor="middle">nucleus</text>
+
+        <ellipse class="soft" cx="760" cy="430" rx="55" ry="28"/>
+        <ellipse class="soft" cx="1030" cy="430" rx="55" ry="28"/>
+        <text class="small" x="900" y="570" text-anchor="middle">
+          membrane-bound compartments
+        </text>
+
+        <path class="dash" d="M600 130 V590"/>
+
+</svg>

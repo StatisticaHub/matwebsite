@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1200 700"
+  role="img"
+  aria-labelledby="title desc"
+  preserveAspectRatio="xMidYMid meet">
+  <title id="title">DNA, RNA and protein information flow</title>
+  <desc id="desc">Core relationships between replication, transcription and translation.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .panel { fill: #f7f8fa; stroke: #222; stroke-width: 2; }
+    .accent { fill: #e8eef7; stroke: #222; stroke-width: 2; }
+    .soft { fill: #eef6ec; stroke: #222; stroke-width: 2; }
+    .warm { fill: #faf0e6; stroke: #222; stroke-width: 2; }
+    .line { stroke: #222; stroke-width: 3; fill: none; }
+    .dash { stroke: #555; stroke-width: 2; stroke-dasharray: 8 8; fill: none; }
+    .title { font: 700 30px system-ui, sans-serif; fill: #111; }
+    .label { font: 600 22px system-ui, sans-serif; fill: #111; }
+    .text { font: 18px system-ui, sans-serif; fill: #222; }
+    .small { font: 16px system-ui, sans-serif; fill: #333; }
+  </style>
+  <rect class="bg" width="1200" height="700"/>
+  <text class="title" x="60" y="55">DNA, RNA and protein information flow</text>
+
+        <rect class="accent" x="100" y="260" width="230" height="120" rx="24"/>
+        <text class="label" x="215" y="330" text-anchor="middle">DNA</text>
+
+        <rect class="soft" x="485" y="260" width="230" height="120" rx="24"/>
+        <text class="label" x="600" y="330" text-anchor="middle">RNA</text>
+
+        <rect class="warm" x="870" y="260" width="230" height="120" rx="24"/>
+        <text class="label" x="985" y="330" text-anchor="middle">Protein</text>
+
+        <path class="line" d="M330 320 H485"/>
+        <text class="small" x="407" y="295" text-anchor="middle">transcription</text>
+
+        <path class="line" d="M715 320 H870"/>
+        <text class="small" x="792" y="295" text-anchor="middle">translation</text>
+
+        <path class="line" d="M130 245 C100 125 330 125 300 245"/>
+        <text class="small" x="215" y="130" text-anchor="middle">replication</text>
+
+        <text class="text" x="600" y="510" text-anchor="middle">
+          Information flow is regulated; not every DNA region becomes a protein.
+        </text>
+
+</svg>

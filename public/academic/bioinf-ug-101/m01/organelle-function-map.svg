@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1200 700"
+  role="img"
+  aria-labelledby="title desc"
+  preserveAspectRatio="xMidYMid meet">
+  <title id="title">Organelle and molecular-function map</title>
+  <desc id="desc">Conceptual map linking cellular compartments to major molecular processes.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .panel { fill: #f7f8fa; stroke: #222; stroke-width: 2; }
+    .accent { fill: #e8eef7; stroke: #222; stroke-width: 2; }
+    .soft { fill: #eef6ec; stroke: #222; stroke-width: 2; }
+    .warm { fill: #faf0e6; stroke: #222; stroke-width: 2; }
+    .line { stroke: #222; stroke-width: 3; fill: none; }
+    .dash { stroke: #555; stroke-width: 2; stroke-dasharray: 8 8; fill: none; }
+    .title { font: 700 30px system-ui, sans-serif; fill: #111; }
+    .label { font: 600 22px system-ui, sans-serif; fill: #111; }
+    .text { font: 18px system-ui, sans-serif; fill: #222; }
+    .small { font: 16px system-ui, sans-serif; fill: #333; }
+  </style>
+  <rect class="bg" width="1200" height="700"/>
+  <text class="title" x="60" y="55">Organelle and molecular-function map</text>
+
+        <circle class="accent" cx="600" cy="330" r="110"/>
+        <text class="label" x="600" y="320" text-anchor="middle">Cell</text>
+        <text class="small" x="600" y="350" text-anchor="middle">integrated system</text>
+
+        <rect class="panel" x="90" y="125" width="250" height="100" rx="18"/>
+        <text class="label" x="215" y="165" text-anchor="middle">Nucleus</text>
+        <text class="small" x="215" y="195" text-anchor="middle">DNA · transcription</text>
+
+        <rect class="soft" x="860" y="125" width="250" height="100" rx="18"/>
+        <text class="label" x="985" y="165" text-anchor="middle">Ribosome</text>
+        <text class="small" x="985" y="195" text-anchor="middle">translation</text>
+
+        <rect class="warm" x="90" y="500" width="250" height="100" rx="18"/>
+        <text class="label" x="215" y="540" text-anchor="middle">Mitochondrion</text>
+        <text class="small" x="215" y="570" text-anchor="middle">energy · mtDNA</text>
+
+        <rect class="panel" x="860" y="500" width="250" height="100" rx="18"/>
+        <text class="label" x="985" y="540" text-anchor="middle">Membranes</text>
+        <text class="small" x="985" y="570" text-anchor="middle">transport · signalling</text>
+
+        <path class="line" d="M340 195 L500 285"/>
+        <path class="line" d="M860 195 L700 285"/>
+        <path class="line" d="M340 525 L505 390"/>
+        <path class="line" d="M860 525 L695 390"/>
+
+</svg>
