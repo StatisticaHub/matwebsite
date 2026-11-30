@@ -200,7 +200,14 @@ export default async function AcademicCoursePage({
         >
           ← All courses
         </Link>
-      </header>
+      
+        <Link
+          href={`/admin/academic-courses/${courseId}/review`}
+          className="admin-primary-button"
+        >
+          Review cockpit →
+        </Link>
+</header>
 
       <section className="admin-metrics admin-metrics-4">
         <div>
