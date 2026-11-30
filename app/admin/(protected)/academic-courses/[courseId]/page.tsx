@@ -434,6 +434,13 @@ export default async function AcademicCoursePage({
                 key={assessment.id}
               >
                 <h3>{assessment.title}</h3>
+
+                    <Link
+                      href={`/admin/academic-courses/${courseId}/assessments/${assessment.id}`}
+                      className="admin-link-button"
+                    >
+                      Open assessment →
+                    </Link>
                 <p>
                   {label(assessment.assessment_type)}
                   {assessment.marks != null
