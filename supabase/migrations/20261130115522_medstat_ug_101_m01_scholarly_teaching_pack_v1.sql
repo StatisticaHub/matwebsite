@@ -2291,6 +2291,44 @@ where ti.lesson_id = l.id
   and l.lesson_number between 1 and 5
   and btrim(ti.title) like 'M01 · L0%';
 
+
+-- MEDSTAT M01 WHITESPACE NORMALIZATION V2
+-- Generated dollar-quoted titles contain surrounding line breaks.
+-- PostgreSQL btrim(text) removes spaces only, so explicitly trim
+-- spaces, LF, CR and TAB before release verification.
+
+update public.academic_lesson_sections s
+set
+  title = btrim(s.title, E' \n\r\t'),
+  body = btrim(s.body, E' \n\r\t'),
+  updated_at = now()
+from public.academic_lessons l
+join public.academic_course_modules m
+  on m.id = l.module_id
+join public.academic_courses c
+  on c.id = m.course_id
+where s.lesson_id = l.id
+  and c.code = 'MEDSTAT-UG-101'
+  and m.module_key = 'M01'
+  and l.lesson_number between 1 and 5;
+
+
+update public.academic_teaching_intelligence ti
+set
+  title = btrim(ti.title, E' \n\r\t'),
+  body = btrim(ti.body, E' \n\r\t'),
+  updated_at = now()
+from public.academic_lessons l
+join public.academic_course_modules m
+  on m.id = l.module_id
+join public.academic_courses c
+  on c.id = m.course_id
+where ti.lesson_id = l.id
+  and c.code = 'MEDSTAT-UG-101'
+  and m.module_key = 'M01'
+  and l.lesson_number between 1 and 5
+  and btrim(ti.title, E' \n\r\t') like 'M01 · L0%';
+
 do $verify$
 declare
   v_lessons integer; v_sections integer; v_ti integer;
