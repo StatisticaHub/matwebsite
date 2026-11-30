@@ -430,7 +430,7 @@ export default async function CourseReviewPage({
     );
 
   return (
-    <div className="admin-page">
+    <div className="admin-page academic-course-mobile">
 
       <div
         className={

@@ -126,7 +126,7 @@ export default async function AcademicLessonPage({
       : null;
 
   return (
-    <div className="admin-page">
+    <div className="admin-page academic-course-mobile">
       <div className={styles.breadcrumbs}>
         <Link href="/admin/academic-courses">
           Academic courses

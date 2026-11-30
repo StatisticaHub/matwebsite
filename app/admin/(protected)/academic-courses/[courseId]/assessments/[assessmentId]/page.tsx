@@ -187,7 +187,7 @@ export default async function AssessmentReviewPage({
       );
 
   return (
-    <div className="admin-page">
+    <div className="admin-page academic-course-mobile">
 
       <div
         className={

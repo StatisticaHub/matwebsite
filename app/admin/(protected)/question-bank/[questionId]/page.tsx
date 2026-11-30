@@ -371,7 +371,7 @@ export default async function QuestionDetailPage({
   );
 
   return (
-    <div className="admin-page">
+    <div className="admin-page academic-course-question-mobile">
       <div className={styles.breadcrumbs}>
         <Link href="/admin/question-bank">
           Question bank

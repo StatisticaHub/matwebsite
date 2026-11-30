@@ -880,3 +880,47 @@
     gap: 6px;
   }
 }
+
+
+/* MAT QUESTION DETAIL MOBILE V2 */
+
+@media (max-width: 720px) {
+  .breadcrumbs {
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+
+  .prompt,
+  .reviewEditor,
+  .reviewForm,
+  .hintList,
+  .hint,
+  .solution {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .reviewForm {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .reviewEditor {
+    padding: 12px;
+  }
+
+  .reviewEditor > summary {
+    min-height: 44px;
+  }
+
+  .historyHead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .historyHead time {
+    white-space: normal;
+  }
+}
+
+/* END MAT QUESTION DETAIL MOBILE V2 */

@@ -93,3 +93,65 @@
     justify-content: center;
   }
 }
+
+
+/* MAT COURSE ASSESSMENT MOBILE V2 */
+
+@media (max-width: 720px) {
+  .breadcrumbs {
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+
+  .questionList {
+    gap: 12px;
+  }
+
+  .questionCard {
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .questionHead {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .questionHead > div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .questionHead a {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .metadata {
+    gap: 5px;
+  }
+
+  .metadata span {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .prompt {
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 430px) {
+  .questionCard {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .metadata span {
+    font-size: 0.7rem;
+  }
+}
+
+/* END MAT COURSE ASSESSMENT MOBILE V2 */

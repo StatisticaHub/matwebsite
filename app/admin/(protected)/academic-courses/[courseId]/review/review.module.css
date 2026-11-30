@@ -423,3 +423,82 @@
     min-height: 44px;
   }
 }
+
+
+/* MAT COURSE REVIEW MOBILE V2 */
+
+@media (max-width: 720px) {
+  .hero {
+    gap: 14px;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metrics > div {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .metrics span {
+    overflow-wrap: anywhere;
+  }
+
+  .gates,
+  .moduleGrid,
+  .manualGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gate,
+  .moduleCard,
+  .manualCard {
+    min-width: 0;
+  }
+
+  .assessment {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .assessmentMeta {
+    justify-content: flex-start;
+  }
+
+  .manualHead {
+    flex-direction: column;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .actions button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .approval {
+    flex-direction: column;
+  }
+
+  .approvalAction,
+  .approvalAction form {
+    width: 100%;
+  }
+
+  .approvalAction button {
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 390px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* END MAT COURSE REVIEW MOBILE V2 */

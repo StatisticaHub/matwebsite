@@ -364,3 +364,165 @@
 }
 
 /* MAT MOBILE SCHOLARLY CONTENT v1 END */
+
+
+/* MAT SCHOLARLY MOBILE V2 */
+
+.root {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.root p,
+.root li,
+.root h1,
+.root h2,
+.root h3,
+.root h4,
+.root h5,
+.root h6,
+.root a {
+  overflow-wrap: anywhere;
+}
+
+.root img,
+.root svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.root figure {
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.root table {
+  max-width: 100%;
+}
+
+.root pre {
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .root {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.98rem;
+    line-height: 1.68;
+  }
+
+  .root h1 {
+    font-size: 1.4rem;
+  }
+
+  .root h2 {
+    font-size: 1.22rem;
+  }
+
+  .root h3 {
+    font-size: 1.08rem;
+  }
+
+  .root p,
+  .root li {
+    line-height: 1.68;
+  }
+
+  .root ul,
+  .root ol {
+    padding-left: 1.2rem;
+  }
+
+  .root table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    font-size: 0.86rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+
+  .root th,
+  .root td {
+    min-width: 105px;
+    white-space: nowrap;
+  }
+
+  .root pre {
+    padding: 12px;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+
+  .root pre code {
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .root blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .root :global(.katex) {
+    max-width: 100%;
+    font-size: 0.96em;
+  }
+
+  .root :global(.katex-display) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0.8rem 0;
+    padding: 0.35rem 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-align: left;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+
+  .root :global(.katex-display > .katex) {
+    display: inline-block;
+    min-width: max-content;
+    max-width: none;
+    font-size: 0.94em;
+  }
+}
+
+@media (max-width: 430px) {
+  .root {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .root h1 {
+    font-size: 1.32rem;
+  }
+
+  .root h2 {
+    font-size: 1.16rem;
+  }
+
+  .root h3 {
+    font-size: 1.03rem;
+  }
+
+  .root pre {
+    font-size: 0.78rem;
+  }
+
+  .root :global(.katex-display > .katex) {
+    font-size: 0.9em;
+  }
+}
+
+/* END MAT SCHOLARLY MOBILE V2 */

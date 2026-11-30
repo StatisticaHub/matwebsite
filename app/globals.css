@@ -16929,3 +16929,240 @@ html {
 .portal-recordings-file small {
   opacity: 1;
 }
+
+
+/* ===== MAT ACADEMIC COURSE MOBILE SYSTEM V2 ===== */
+
+.academic-course-mobile,
+.academic-course-question-mobile {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.academic-course-mobile *,
+.academic-course-mobile *::before,
+.academic-course-mobile *::after,
+.academic-course-question-mobile *,
+.academic-course-question-mobile *::before,
+.academic-course-question-mobile *::after {
+  box-sizing: border-box;
+}
+
+.academic-course-mobile img,
+.academic-course-mobile svg,
+.academic-course-question-mobile img,
+.academic-course-question-mobile svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .academic-course-mobile .admin-page-head,
+  .academic-course-question-mobile .admin-page-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .academic-course-mobile .admin-page-head > div,
+  .academic-course-question-mobile .admin-page-head > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .academic-course-mobile .admin-card-head,
+  .academic-course-question-mobile .admin-card-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .academic-course-mobile,
+  .academic-course-question-mobile {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .academic-course-mobile h1,
+  .academic-course-question-mobile h1 {
+    margin-top: 4px;
+    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+  }
+
+  .academic-course-mobile h2,
+  .academic-course-question-mobile h2 {
+    font-size: clamp(1.18rem, 5.6vw, 1.45rem);
+    line-height: 1.22;
+    overflow-wrap: anywhere;
+  }
+
+  .academic-course-mobile h3,
+  .academic-course-question-mobile h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .academic-course-mobile p,
+  .academic-course-mobile li,
+  .academic-course-mobile a,
+  .academic-course-mobile small,
+  .academic-course-question-mobile p,
+  .academic-course-question-mobile li,
+  .academic-course-question-mobile a,
+  .academic-course-question-mobile small {
+    overflow-wrap: anywhere;
+  }
+
+  .academic-course-mobile .admin-panel,
+  .academic-course-mobile .admin-detail-card,
+  .academic-course-question-mobile .admin-panel,
+  .academic-course-question-mobile .admin-detail-card {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .academic-course-mobile .admin-page-head > a,
+  .academic-course-mobile .admin-page-head > button,
+  .academic-course-question-mobile .admin-page-head > a,
+  .academic-course-question-mobile .admin-page-head > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .academic-course-mobile .admin-primary-button,
+  .academic-course-mobile .admin-secondary-button,
+  .academic-course-mobile .admin-link-button,
+  .academic-course-question-mobile .admin-primary-button,
+  .academic-course-question-mobile .admin-secondary-button,
+  .academic-course-question-mobile .admin-link-button {
+    min-height: 44px;
+    padding: 10px 14px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .academic-course-mobile .admin-form-grid,
+  .academic-course-mobile .admin-form-grid-2,
+  .academic-course-mobile .admin-form-grid-3,
+  .academic-course-question-mobile .admin-form-grid,
+  .academic-course-question-mobile .admin-form-grid-2,
+  .academic-course-question-mobile .admin-form-grid-3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .academic-course-mobile input,
+  .academic-course-mobile select,
+  .academic-course-mobile textarea,
+  .academic-course-question-mobile input,
+  .academic-course-question-mobile select,
+  .academic-course-question-mobile textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .academic-course-mobile input,
+  .academic-course-mobile select,
+  .academic-course-question-mobile input,
+  .academic-course-question-mobile select {
+    min-height: 44px;
+  }
+
+  .academic-course-mobile textarea,
+  .academic-course-question-mobile textarea {
+    line-height: 1.5;
+  }
+
+  .academic-course-mobile details > summary,
+  .academic-course-question-mobile details > summary {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+
+  .academic-course-mobile table,
+  .academic-course-question-mobile table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .academic-course-mobile th,
+  .academic-course-mobile td,
+  .academic-course-question-mobile th,
+  .academic-course-question-mobile td {
+    min-width: 110px;
+    white-space: nowrap;
+  }
+
+  .academic-course-mobile pre,
+  .academic-course-question-mobile pre {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .academic-course-mobile pre code,
+  .academic-course-question-mobile pre code {
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .academic-course-mobile blockquote,
+  .academic-course-question-mobile blockquote {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .academic-course-mobile ul,
+  .academic-course-mobile ol,
+  .academic-course-question-mobile ul,
+  .academic-course-question-mobile ol {
+    padding-left: 1.25rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .academic-course-mobile .admin-panel,
+  .academic-course-mobile .admin-detail-card,
+  .academic-course-question-mobile .admin-panel,
+  .academic-course-question-mobile .admin-detail-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .academic-course-mobile .admin-eyebrow,
+  .academic-course-question-mobile .admin-eyebrow {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .academic-course-mobile .admin-primary-button,
+  .academic-course-mobile .admin-secondary-button,
+  .academic-course-mobile .admin-link-button,
+  .academic-course-question-mobile .admin-primary-button,
+  .academic-course-question-mobile .admin-secondary-button,
+  .academic-course-question-mobile .admin-link-button {
+    width: 100%;
+  }
+}
+
+/* ===== END MAT ACADEMIC COURSE MOBILE SYSTEM V2 ===== */
