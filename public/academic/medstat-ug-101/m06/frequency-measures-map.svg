@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+<rect width="1200" height="700" fill="white"/>
+<text x="60" y="60" font-family="Arial" font-size="32" font-weight="700" fill="#111827">Frequency measures & denominators</text>
+<text x="60" y="105" font-family="Arial" font-size="20" fill="#374151">The denominator determines the epidemiological meaning.</text>
+<rect x="120" y="180" width="960" height="70" rx="12" fill="#f3f4f6" stroke="#111827" stroke-width="2"/><text x="155" y="224" font-family="Arial" font-size="22" fill="#111827">Prevalence = existing cases / population</text><rect x="120" y="270" width="960" height="70" rx="12" fill="#f3f4f6" stroke="#111827" stroke-width="2"/><text x="155" y="314" font-family="Arial" font-size="22" fill="#111827">Risk = new events / baseline population at risk</text><rect x="120" y="360" width="960" height="70" rx="12" fill="#f3f4f6" stroke="#111827" stroke-width="2"/><text x="155" y="404" font-family="Arial" font-size="22" fill="#111827">Rate = events / person-time</text><rect x="120" y="450" width="960" height="70" rx="12" fill="#f3f4f6" stroke="#111827" stroke-width="2"/><text x="155" y="494" font-family="Arial" font-size="22" fill="#111827">Odds = p / (1 − p)</text>
+</svg>
