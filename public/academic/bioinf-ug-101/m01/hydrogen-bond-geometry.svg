@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+<title id="title">Hydrogen-bond geometry</title>
+<desc id="desc">Directional donor-hydrogen-acceptor interaction</desc>
+<rect width="1200" height="700" rx="28" fill="white"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#333"/></marker></defs>
+<rect x="60.0" y="240" width="345.3333333333333" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="232.66666666666666" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">Donor</text>
+<text x="78.0" y="312" font-family="Arial,sans-serif" font-size="18">electronegative atom</text>
+<line x1="405.3333333333333" y1="335.0" x2="421.3333333333333" y2="335.0" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="427.3333333333333" y="240" width="345.3333333333333" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="600.0" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">H</text>
+<text x="445.3333333333333" y="312" font-family="Arial,sans-serif" font-size="18">partial positive</text>
+<line x1="772.6666666666666" y1="335.0" x2="788.6666666666666" y2="335.0" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="794.6666666666666" y="240" width="345.3333333333333" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="967.3333333333333" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">Acceptor</text>
+<text x="812.6666666666666" y="312" font-family="Arial,sans-serif" font-size="18">electron-rich atom</text>
+</svg>

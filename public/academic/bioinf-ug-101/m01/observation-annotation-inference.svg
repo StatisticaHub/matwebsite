@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+<title id="title">Observation to conclusion</title>
+<desc id="desc">Evidence categories</desc>
+<rect width="1200" height="700" rx="28" fill="white"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#333"/></marker></defs>
+<rect x="60.0" y="240" width="198.4" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="159.2" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">Observation</text>
+<text x="78.0" y="312" font-family="Arial,sans-serif" font-size="18">direct measurement</text>
+<line x1="258.4" y1="335.0" x2="274.4" y2="335.0" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="280.4" y="240" width="198.4" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="379.59999999999997" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">Metadata</text>
+<text x="298.4" y="312" font-family="Arial,sans-serif" font-size="18">context</text>
+<line x1="478.79999999999995" y1="335.0" x2="494.79999999999995" y2="335.0" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="500.8" y="240" width="198.4" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="600.0" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">Annotation</text>
+<text x="518.8" y="312" font-family="Arial,sans-serif" font-size="18">prior knowledge</text>
+<line x1="699.2" y1="335.0" x2="715.2" y2="335.0" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="721.2" y="240" width="198.4" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="820.4000000000001" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">Inference</text>
+<text x="739.2" y="312" font-family="Arial,sans-serif" font-size="18">reasoned prediction</text>
+<line x1="919.6" y1="335.0" x2="935.6" y2="335.0" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="941.6" y="240" width="198.4" height="190" rx="20" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<text x="1040.8" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700">Conclusion</text>
+<text x="959.6" y="312" font-family="Arial,sans-serif" font-size="18">biological claim</text>
+</svg>
