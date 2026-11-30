@@ -177,3 +177,20 @@
     margin: 1rem auto;
   }
 }
+
+/* ============================================================
+   MAT ACADEMIC MARKDOWN VISUALS
+   ============================================================ */
+.root img {
+  display:block;
+  width:min(100%,1000px);
+  height:auto;
+  margin:1.35rem auto;
+  border:1px solid #dbe5ef;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 10px 28px rgba(15,42,67,.07);
+}
+@media (max-width:640px) {
+  .root img { margin:1rem auto; border-radius:13px; }
+}
