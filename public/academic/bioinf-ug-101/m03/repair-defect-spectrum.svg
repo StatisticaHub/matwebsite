@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+<title id="title">Repair defect to mutation spectrum</title>
+<desc id="desc">Loss of a repair function can reshape the distribution of sequence outcomes</desc>
+<style>
+text { font-family: Arial, Helvetica, sans-serif; fill: #17202a; }
+.h { font-size: 30px; font-weight: 700; }
+.s { font-size: 18px; }
+.line { stroke: #566573; stroke-width: 4; fill: none; }
+.a { fill: #eaf2f8; stroke: #2e86c1; stroke-width: 2; }
+.b { fill: #e8f8f5; stroke: #148f77; stroke-width: 2; }
+.c { fill: #fef9e7; stroke: #b7950b; stroke-width: 2; }
+.d { fill: #fbeee6; stroke: #ca6f1e; stroke-width: 2; }
+</style>
+<text x="480" y="52" text-anchor="middle" class="h">Repair defect to mutation spectrum</text>
+<rect x="50.0" y="205" width="201.5" height="125" rx="16" class="a"/>
+<text x="150.8" y="250" text-anchor="middle" class="s">repair defect</text>
+<path d="M 254.5 267 L 261.5 267" class="line"/>
+<path d="M 251.5 257 L 261.5 267 L 251.5 277" class="line"/>
+<rect x="269.5" y="205" width="201.5" height="125" rx="16" class="b"/>
+<text x="370.2" y="240" text-anchor="middle" class="s">persistent</text>
+<text x="370.2" y="266" text-anchor="middle" class="s">lesions/errors</text>
+<path d="M 474.0 267 L 481.0 267" class="line"/>
+<path d="M 471.0 257 L 481.0 267 L 471.0 277" class="line"/>
+<rect x="489.0" y="205" width="201.5" height="125" rx="16" class="c"/>
+<text x="589.8" y="250" text-anchor="middle" class="s">mutations</text>
+<path d="M 693.5 267 L 700.5 267" class="line"/>
+<path d="M 690.5 257 L 700.5 267 L 690.5 277" class="line"/>
+<rect x="708.5" y="205" width="201.5" height="125" rx="16" class="d"/>
+<text x="809.2" y="250" text-anchor="middle" class="s">spectrum</text>
+</svg>
