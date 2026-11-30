@@ -1,0 +1,425 @@
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 18px;
+  font-size: 0.86rem;
+}
+
+.breadcrumbs a {
+  color: inherit;
+}
+
+.hero,
+.panel,
+.approval {
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.hero {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 18px;
+}
+
+.heroLabel {
+  display: block;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hero strong {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(
+    2.5rem,
+    7vw,
+    4.5rem
+  );
+  line-height: 1;
+}
+
+.hero p {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.progressTrack {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.progressBar {
+  height: 100%;
+  border-radius: inherit;
+  background: #0f766e;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns:
+    repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.metrics > div {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.metrics span {
+  display: block;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.metrics strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.35rem;
+}
+
+.panel {
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.panelHead,
+.manualHead,
+.moduleTop,
+.approval {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.panelHead {
+  margin-bottom: 18px;
+}
+
+.panelHead h2,
+.approval h2 {
+  margin: 4px 0 0;
+}
+
+.panelHead p,
+.approval p {
+  margin: 7px 0 0;
+  color: #64748b;
+  line-height: 1.55;
+}
+
+.gates {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gate {
+  display: grid;
+  grid-template-columns:
+    34px minmax(0, 1fr);
+  gap: 11px;
+  align-items: start;
+  padding: 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+}
+
+.passIcon,
+.pendingIcon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 900;
+}
+
+.passIcon {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pendingIcon {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.gate strong {
+  display: block;
+}
+
+.gate p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.readyBadge,
+.reviewBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.77rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.readyBadge {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.reviewBadge {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.moduleGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.moduleCard {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.moduleTop span {
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.moduleTop strong {
+  color: #166534;
+}
+
+.moduleCard h3 {
+  margin: 8px 0 13px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.moduleStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.moduleStats span,
+.assessmentMeta span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.assessments {
+  display: grid;
+  gap: 10px;
+}
+
+.assessment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+}
+
+.assessment h3 {
+  margin: 5px 0 0;
+  font-size: 0.98rem;
+}
+
+.type {
+  color: #64748b;
+  font-size: 0.73rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.assessmentMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.manualGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.manualCard {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.manualHead h3 {
+  margin: 0;
+}
+
+.manualHead p {
+  margin: 7px 0 0;
+  color: #64748b;
+  line-height: 1.5;
+  font-size: 0.87rem;
+}
+
+.manualCard small {
+  display: block;
+  margin-top: 9px;
+  color: #64748b;
+}
+
+.manualForm {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.manualForm textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.approval {
+  padding: 22px;
+  margin-bottom: 24px;
+}
+
+.approvalAction {
+  display: grid;
+  gap: 7px;
+  justify-items: end;
+  flex: 0 0 auto;
+}
+
+.approvalAction button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.approvalAction small {
+  color: #64748b;
+  text-align: right;
+}
+
+.error,
+.success {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.error {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.success {
+  color: #166534;
+  background: #dcfce7;
+}
+
+@media (max-width: 1000px) {
+  .metrics {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .moduleGrid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .hero,
+  .panel,
+  .approval {
+    padding: 16px;
+    border-radius: 15px;
+  }
+
+  .metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .gates,
+  .moduleGrid,
+  .manualGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .panelHead,
+  .manualHead,
+  .assessment,
+  .approval {
+    flex-direction: column;
+  }
+
+  .assessmentMeta {
+    justify-content: flex-start;
+  }
+
+  .approvalAction {
+    width: 100%;
+    justify-items: stretch;
+  }
+
+  .approvalAction button {
+    min-height: 46px;
+    width: 100%;
+  }
+
+  .approvalAction small {
+    text-align: left;
+  }
+
+  .actions button {
+    min-height: 44px;
+  }
+}

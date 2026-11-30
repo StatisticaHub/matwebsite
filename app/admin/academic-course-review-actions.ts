@@ -1,0 +1,147 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { getAdminSession } from "@/lib/admin-auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+const checkKeys = [
+  "academic_qa",
+  "mobile_rendering",
+] as const;
+
+type CheckKey = (typeof checkKeys)[number];
+
+function clean(
+  formData: FormData,
+  key: string,
+  max = 5000,
+) {
+  return String(formData.get(key) || "")
+    .trim()
+    .slice(0, max);
+}
+
+async function requireAdmin() {
+  const session = await getAdminSession();
+
+  if (!session) {
+    redirect("/admin/login");
+  }
+
+  return session;
+}
+
+function reviewUrl(courseId: string) {
+  return `/admin/academic-courses/${courseId}/review`;
+}
+
+export async function updateAcademicCourseReleaseCheck(
+  formData: FormData,
+) {
+  const session = await requireAdmin();
+
+  const courseId = clean(
+    formData,
+    "courseId",
+    100,
+  );
+
+  const checkKey = clean(
+    formData,
+    "checkKey",
+    100,
+  ) as CheckKey;
+
+  const status = clean(
+    formData,
+    "status",
+    30,
+  );
+
+  const note = clean(
+    formData,
+    "note",
+    5000,
+  );
+
+  if (
+    !courseId ||
+    !checkKeys.includes(checkKey) ||
+    !["pending", "passed", "failed"].includes(status)
+  ) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        "Invalid course release check.",
+      )}`,
+    );
+  }
+
+  const reviewerEmail =
+    session.user.email?.trim() || "";
+
+  if (!reviewerEmail) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        "Admin reviewer identity is unavailable.",
+      )}`,
+    );
+  }
+
+  const labels: Record<CheckKey, string> = {
+    academic_qa: "Academic QA",
+    mobile_rendering: "Mobile rendering",
+  };
+
+  const passed = status === "passed";
+
+  const supabase = createAdminClient();
+
+  const { error } = await supabase
+    .from("academic_course_release_checks")
+    .upsert(
+      {
+        course_id: courseId,
+        check_key: checkKey,
+        check_label: labels[checkKey],
+        status,
+        note: note || null,
+
+        reviewed_by_user_id:
+          passed
+            ? session.user.id || null
+            : null,
+
+        reviewed_by_email:
+          passed
+            ? reviewerEmail
+            : null,
+
+        reviewed_at:
+          passed
+            ? new Date().toISOString()
+            : null,
+
+        updated_at:
+          new Date().toISOString(),
+      },
+      {
+        onConflict: "course_id,check_key",
+      },
+    );
+
+  if (error) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        error.message,
+      )}`,
+    );
+  }
+
+  revalidatePath(reviewUrl(courseId));
+
+  redirect(
+    `${reviewUrl(courseId)}?saved=1`,
+  );
+}
