@@ -47,7 +47,13 @@ type LessonRow = {
 };
 
 function label(value: string) {
-  return value.replaceAll("_", " ");
+  const normalized =
+    value.replaceAll("_", " ");
+
+  return normalized
+    ? normalized.charAt(0).toUpperCase() +
+        normalized.slice(1)
+    : normalized;
 }
 
 export default async function AcademicCoursePage({
@@ -142,7 +148,7 @@ export default async function AcademicCoursePage({
   const modules = (moduleResult.data || []) as ModuleRow[];
   const outcomes = outcomeResult.data || [];
   const assessments = assessmentResult.data || [];
-  const teachingItems = teachingResult.data || [];
+  let teachingItems = teachingResult.data || [];
   const targets = targetResult.data || [];
   const bindings = bindingResult.data || [];
 
@@ -164,6 +170,29 @@ export default async function AcademicCoursePage({
     }
 
     lessons = (lessonResult.data || []) as LessonRow[];
+  }
+
+  const lessonIds = lessons.map(
+    (lesson) => lesson.id,
+  );
+
+  if (lessonIds.length) {
+    const teachingIntelligenceResult =
+      await supabase
+        .from("academic_teaching_intelligence")
+        .select(
+          "id,intelligence_type,lifecycle_status",
+        )
+        .in("lesson_id", lessonIds);
+
+    if (teachingIntelligenceResult.error) {
+      throw new Error(
+        teachingIntelligenceResult.error.message,
+      );
+    }
+
+    teachingItems =
+      teachingIntelligenceResult.data || [];
   }
 
   const targetState = new Map(
@@ -213,7 +242,7 @@ export default async function AcademicCoursePage({
         <div>
           <span>Lifecycle</span>
           <strong>{course.lifecycle_status}</strong>
-          <small>version {course.version_number}</small>
+          <small>Course version {course.version_number}</small>
         </div>
 
         <div>
@@ -226,8 +255,7 @@ export default async function AcademicCoursePage({
           <span>Lessons</span>
           <strong>{lessons.length}</strong>
           <small>
-            minimum {course.minimum_lessons} · target{" "}
-            {course.target_min_lessons}–{course.target_max_lessons}
+            Complete course sequence
           </small>
         </div>
 
@@ -235,7 +263,7 @@ export default async function AcademicCoursePage({
           <span>Assessments</span>
           <strong>{assessments.length}</strong>
           <small>
-            {teachingItems.length} teaching-intelligence items
+            {teachingItems.length} lesson-level teaching-intelligence items
           </small>
         </div>
       </section>
