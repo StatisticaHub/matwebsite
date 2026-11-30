@@ -4414,7 +4414,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'brief',
-  'case_study',
+  'application',
   'Read the clinical brief',
   $med_m09_l48_s2$
 ### Core principle
@@ -4454,7 +4454,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'estimand',
-  'case_study',
+  'application',
   'Define the primary estimand',
   $med_m09_l48_s3$
 ### Core principle
@@ -4503,7 +4503,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'roles',
-  'case_study',
+  'application',
   'Map variable roles',
   $med_m09_l48_s4$
 ### Core principle
@@ -4543,7 +4543,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'flow',
-  'case_study',
+  'application',
   'Reconstruct participant flow',
   $med_m09_l48_s5$
 ### Core principle
@@ -4583,7 +4583,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'audit',
-  'case_study',
+  'application',
   'Audit IDs, units and ranges',
   $med_m09_l48_s6$
 ### Core principle
@@ -4623,7 +4623,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'missing',
-  'case_study',
+  'application',
   'Map missingness',
   $med_m09_l48_s7$
 ### Core principle
@@ -4663,7 +4663,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'descriptive',
-  'case_study',
+  'application',
   'Descriptive analysis',
   $med_m09_l48_s8$
 ### Core principle
@@ -4703,7 +4703,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'continuous',
-  'case_study',
+  'application',
   'Continuous-outcome analysis',
   $med_m09_l48_s9$
 ### Core principle
@@ -4752,7 +4752,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'binary',
-  'case_study',
+  'application',
   'Binary-outcome analysis',
   $med_m09_l48_s10$
 ### Core principle
@@ -4792,7 +4792,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'standardise',
-  'case_study',
+  'application',
   'Standardised risks and differences',
   $med_m09_l48_s11$
 ### Core principle
@@ -4832,7 +4832,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'interaction',
-  'case_study',
+  'application',
   'Effect modification',
   $med_m09_l48_s12$
 ### Core principle
@@ -4872,7 +4872,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'nonlinearity',
-  'case_study',
+  'application',
   'Nonlinear predictors',
   $med_m09_l48_s13$
 ### Core principle
@@ -4912,7 +4912,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'diagnostics',
-  'case_study',
+  'application',
   'Regression diagnostics',
   $med_m09_l48_s14$
 ### Core principle
@@ -4952,7 +4952,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'km',
-  'case_study',
+  'application',
   'Kaplan–Meier analysis',
   $med_m09_l48_s15$
 ### Core principle
@@ -4992,7 +4992,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'cox',
-  'case_study',
+  'application',
   'Cox regression',
   $med_m09_l48_s16$
 ### Core principle
@@ -5041,7 +5041,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'ph',
-  'case_study',
+  'application',
   'Assess proportional hazards',
   $med_m09_l48_s17$
 ### Core principle
@@ -5081,7 +5081,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'rmst',
-  'case_study',
+  'application',
   'Restricted mean survival time',
   $med_m09_l48_s18$
 ### Core principle
@@ -5121,7 +5121,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'competing',
-  'case_study',
+  'application',
   'Competing risks',
   $med_m09_l48_s19$
 ### Core principle
@@ -5161,7 +5161,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'mi',
-  'case_study',
+  'application',
   'Multiple-imputation analysis',
   $med_m09_l48_s20$
 ### Core principle
@@ -5201,7 +5201,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'mnar',
-  'case_study',
+  'application',
   'MNAR sensitivity',
   $med_m09_l48_s21$
 ### Core principle
@@ -5241,7 +5241,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'triangulate',
-  'case_study',
+  'application',
   'Triangulate results',
   $med_m09_l48_s22$
 ### Core principle
@@ -5281,7 +5281,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'crit-design',
-  'critical_appraisal',
+  'application',
   'Critical appraisal of design',
   $med_m09_l48_s23$
 ### Core principle
@@ -5321,7 +5321,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'crit-analysis',
-  'critical_appraisal',
+  'application',
   'Critical appraisal of analysis',
   $med_m09_l48_s24$
 ### Core principle
@@ -5361,7 +5361,7 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'crit-report',
-  'critical_appraisal',
+  'application',
   'Recognise spin and overclaiming',
   $med_m09_l48_s25$
 ### Core principle
