@@ -16078,7 +16078,7 @@ declare
   v_solutions integer;
   v_steps integer;
   v_rubrics integer;
-  r record;
+  v_assessment record;
 begin
   select count(*) into v_questions
   from public.academic_questions
@@ -16415,7 +16415,7 @@ begin
     raise exception 'Expected 228 MEDSTAT rubric criteria, found %.',v_rubrics;
   end if;
 
-  for r in
+  for v_assessment in
     with expected(slug,expected_n,expected_marks) as (
       values
       ('medical-statistics-foundations-diagnostic',12,12),
@@ -16442,13 +16442,13 @@ begin
     from expected e
     join actual a using(slug)
   loop
-    if r.n <> r.expected_n then
+    if v_assessment.n <> v_assessment.expected_n then
       raise exception 'Assessment % expected % questions, found %.',
-        r.slug,r.expected_n,r.n;
+        v_assessment.slug,v_assessment.expected_n,v_assessment.n;
     end if;
-    if r.marks <> r.expected_marks then
+    if v_assessment.marks <> v_assessment.expected_marks then
       raise exception 'Assessment % expected % linked marks, found %.',
-        r.slug,r.expected_marks,r.marks;
+        v_assessment.slug,v_assessment.expected_marks,v_assessment.marks;
     end if;
   end loop;
 
