@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
+  approveAcademicCourse,
   updateAcademicCourseReleaseCheck,
 } from "@/app/admin/academic-course-review-actions";
 
@@ -117,6 +118,7 @@ export default async function CourseReviewPage({
   searchParams: Promise<{
     error?: string;
     saved?: string;
+    approved?: string;
   }>;
 }) {
   const { courseId } = await params;
@@ -325,49 +327,49 @@ export default async function CourseReviewPage({
   const gates = [
     {
       title: "Course lifecycle",
-      detail: "Course is in review",
+      detail: "Course is release-ready",
       passed:
         report.gates.course_review,
     },
     {
       title: "Modules",
       detail:
-        `${report.counts.modules_review}/${report.counts.modules} in review`,
+        `${report.counts.modules_review}/${report.counts.modules} release-ready`,
       passed:
         report.gates.modules_review,
     },
     {
       title: "Lessons",
       detail:
-        `${report.counts.lessons_review}/${report.counts.lessons} in review`,
+        `${report.counts.lessons_review}/${report.counts.lessons} release-ready`,
       passed:
         report.gates.lessons_review,
     },
     {
       title: "Scholarly sections",
       detail:
-        `${report.counts.sections_review}/${report.counts.sections} in review`,
+        `${report.counts.sections_review}/${report.counts.sections} release-ready`,
       passed:
         report.gates.sections_complete,
     },
     {
       title: "Teaching intelligence",
       detail:
-        `${report.counts.teaching_intelligence_review}/${report.counts.teaching_intelligence} in review`,
+        `${report.counts.teaching_intelligence_review}/${report.counts.teaching_intelligence} release-ready`,
       passed:
         report.gates.teaching_intelligence_complete,
     },
     {
       title: "Assessments",
       detail:
-        `${report.counts.assessments_review}/${report.counts.assessments} in review`,
+        `${report.counts.assessments_review}/${report.counts.assessments} release-ready`,
       passed:
         report.gates.assessments_review,
     },
     {
       title: "Questions",
       detail:
-        `${report.counts.questions_review}/${report.counts.questions} in review`,
+        `${report.counts.questions_review}/${report.counts.questions} release-ready`,
       passed:
         report.gates.questions_review,
     },
@@ -406,13 +408,19 @@ export default async function CourseReviewPage({
       (gate) => gate.passed,
     ).length;
 
+  const approved =
+    report.lifecycle_status ===
+    "approved";
+
   const readiness =
-    Math.round(
-      (
-        passedCount /
-        gates.length
-      ) * 100,
-    );
+    approved
+      ? 100
+      : Math.round(
+          (
+            passedCount /
+            gates.length
+          ) * 100,
+        );
 
   const courseTitle =
     String(
@@ -481,6 +489,12 @@ export default async function CourseReviewPage({
       {query.saved ? (
         <div className={styles.success}>
           Release check updated.
+        </div>
+      ) : null}
+
+      {query.approved ? (
+        <div className={styles.success}>
+          Course approved successfully. Publishing remains a separate lifecycle step.
         </div>
       ) : null}
 
@@ -600,9 +614,11 @@ export default async function CourseReviewPage({
                 : styles.reviewBadge
             }
           >
-            {report.ready_to_approve
-              ? "Ready to approve"
-              : "Review required"}
+            {approved
+              ? "Approved"
+              : report.ready_to_approve
+                ? "Ready to approve"
+                : "Review required"}
           </span>
         </div>
 
@@ -974,6 +990,13 @@ export default async function CourseReviewPage({
                     </small>
                   ) : null}
 
+                  {approved ? (
+                    <div className={styles.manualForm}>
+                      <small>
+                        Locked after course approval.
+                      </small>
+                    </div>
+                  ) : (
                   <form
                     action={
                       updateAcademicCourseReleaseCheck
@@ -1032,6 +1055,7 @@ export default async function CourseReviewPage({
                       ) : null}
                     </div>
                   </form>
+                  )}
                 </article>
               );
             },
@@ -1066,20 +1090,49 @@ export default async function CourseReviewPage({
             styles.approvalAction
           }
         >
-          <button
-            type="button"
-            className="admin-primary-button"
-            disabled
-          >
-            {report.ready_to_approve
-              ? "Approval action not installed yet"
-              : "Approval locked"}
-          </button>
+          {approved ? (
+            <>
+              <span
+                className={
+                  styles.readyBadge
+                }
+              >
+                ✓ Course approved
+              </span>
 
-          <small>
-            No approval action is
-            enabled in this UI version.
-          </small>
+              <small>
+                Publishing remains a separate lifecycle step.
+              </small>
+            </>
+          ) : (
+            <form
+              action={
+                approveAcademicCourse
+              }
+            >
+              <input
+                type="hidden"
+                name="courseId"
+                value={courseId}
+              />
+
+              <button
+                type="submit"
+                className="admin-primary-button"
+                disabled={
+                  !report.ready_to_approve
+                }
+              >
+                {report.ready_to_approve
+                  ? "Approve course"
+                  : "Approval locked"}
+              </button>
+
+              <small>
+                The server re-checks every release gate before approval.
+              </small>
+            </form>
+          )}
         </div>
       </section>
 

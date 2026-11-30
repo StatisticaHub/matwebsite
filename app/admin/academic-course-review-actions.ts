@@ -98,6 +98,31 @@ export async function updateAcademicCourseReleaseCheck(
 
   const supabase = createAdminClient();
 
+  const {
+    data: course,
+    error: courseError,
+  } = await supabase
+    .from("academic_courses")
+    .select("lifecycle_status")
+    .eq("id", courseId)
+    .maybeSingle();
+
+  if (courseError || !course) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        courseError?.message || "Academic course not found.",
+      )}`,
+    );
+  }
+
+  if (course.lifecycle_status !== "review") {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        "Release checks can only be changed while the course is in review.",
+      )}`,
+    );
+  }
+
   const { error } = await supabase
     .from("academic_course_release_checks")
     .upsert(
@@ -143,5 +168,74 @@ export async function updateAcademicCourseReleaseCheck(
 
   redirect(
     `${reviewUrl(courseId)}?saved=1`,
+  );
+}
+
+
+export async function approveAcademicCourse(
+  formData: FormData,
+) {
+  const session = await requireAdmin();
+
+  const courseId = clean(
+    formData,
+    "courseId",
+    100,
+  );
+
+  if (!courseId) {
+    redirect("/admin/academic-courses");
+  }
+
+  const reviewerEmail =
+    session.user.email?.trim() || "";
+
+  if (!reviewerEmail) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        "Admin reviewer identity is unavailable.",
+      )}`,
+    );
+  }
+
+  const supabase = createAdminClient();
+
+  const { error } = await supabase.rpc(
+    "mat_approve_academic_course",
+    {
+      p_course_id: courseId,
+      p_reviewer_user_id:
+        session.user.id || null,
+      p_reviewer_email:
+        reviewerEmail,
+    },
+  );
+
+  if (error) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        error.message,
+      )}`,
+    );
+  }
+
+  revalidatePath(
+    reviewUrl(courseId),
+  );
+
+  revalidatePath(
+    `/admin/academic-courses/${courseId}`,
+  );
+
+  revalidatePath(
+    "/admin/academic-courses",
+  );
+
+  revalidatePath(
+    "/admin/question-bank",
+  );
+
+  redirect(
+    `${reviewUrl(courseId)}?approved=1`,
   );
 }
