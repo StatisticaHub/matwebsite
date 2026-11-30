@@ -323,6 +323,14 @@
   gap: 8px;
 }
 
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+
 .approval {
   padding: 22px;
   margin-bottom: 24px;
@@ -419,7 +427,9 @@
     text-align: left;
   }
 
-  .actions button {
+  .actions button,
+  .actions a {
+    width: 100%;
     min-height: 44px;
   }
 }
@@ -475,7 +485,8 @@
     grid-template-columns: 1fr;
   }
 
-  .actions button {
+  .actions button,
+  .actions a {
     width: 100%;
     min-height: 44px;
   }

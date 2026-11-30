@@ -883,6 +883,56 @@ export default async function CourseReviewPage({
 
 
       <section className={styles.panel}>
+        <div className={styles.panelHead}>
+          <div>
+            <span className="admin-eyebrow">
+              Question review queue
+            </span>
+
+            <h2>
+              Review assessment questions
+            </h2>
+
+            <p>
+              Open only questions linked to this course.
+              The existing Question Bank remains the canonical
+              reviewer: quality readiness, lifecycle actions,
+              solutions, rubrics and audit history stay in one place.
+            </p>
+          </div>
+
+          <div className={styles.actions}>
+            <Link
+              href={`/admin/question-bank?courseId=${encodeURIComponent(
+                courseId,
+              )}&lifecycle=review`}
+              className="admin-primary-button"
+            >
+              Open question review queue
+            </Link>
+
+            <Link
+              href={`/admin/question-bank?courseId=${encodeURIComponent(
+                courseId,
+              )}&lifecycle=review&quality=ready`}
+              className="admin-secondary-button"
+            >
+              Quality ready
+            </Link>
+
+            <Link
+              href={`/admin/question-bank?courseId=${encodeURIComponent(
+                courseId,
+              )}&lifecycle=review&quality=blocked`}
+              className="admin-secondary-button"
+            >
+              Blocked questions
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.panel}>
         <div
           className={
             styles.panelHead

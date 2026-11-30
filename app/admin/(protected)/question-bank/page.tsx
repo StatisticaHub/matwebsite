@@ -81,7 +81,72 @@ export default async function QuestionBankPage({
   const quality =
     firstParam(query.quality);
 
+  const courseId =
+    firstParam(query.courseId);
+
+  const assessmentId =
+    firstParam(query.assessmentId);
+
   const supabase = createAdminClient();
+
+  let scopedQuestionIds:
+    Set<string> | null = null;
+
+  if (courseId || assessmentId) {
+    const assessmentScopeResult =
+      assessmentId
+        ? await supabase
+            .from(
+              "academic_course_assessments",
+            )
+            .select("id")
+            .eq("id", assessmentId)
+        : await supabase
+            .from(
+              "academic_course_assessments",
+            )
+            .select("id")
+            .eq("course_id", courseId);
+
+    if (assessmentScopeResult.error) {
+      throw new Error(
+        assessmentScopeResult.error.message,
+      );
+    }
+
+    const assessmentIds =
+      (assessmentScopeResult.data || []).map(
+        (row) => row.id,
+      );
+
+    scopedQuestionIds =
+      new Set<string>();
+
+    if (assessmentIds.length) {
+      const linkResult = await supabase
+        .from(
+          "academic_course_assessment_questions",
+        )
+        .select("question_id")
+        .in(
+          "assessment_id",
+          assessmentIds,
+        );
+
+      if (linkResult.error) {
+        throw new Error(
+          linkResult.error.message,
+        );
+      }
+
+      scopedQuestionIds =
+        new Set(
+          (linkResult.data || []).map(
+            (row) => row.question_id,
+          ),
+        );
+    }
+  }
 
   const [
     questionResult,
@@ -246,6 +311,13 @@ export default async function QuestionBankPage({
 
   const filtered =
     questions.filter((question) => {
+      if (
+        scopedQuestionIds &&
+        !scopedQuestionIds.has(question.id)
+      ) {
+        return false;
+      }
+
       const questionConcepts =
         conceptsByQuestion.get(
           question.id,
@@ -403,6 +475,21 @@ export default async function QuestionBankPage({
           method="get"
           className={styles.filters}
         >
+          {courseId ? (
+            <input
+              type="hidden"
+              name="courseId"
+              value={courseId}
+            />
+          ) : null}
+
+          {assessmentId ? (
+            <input
+              type="hidden"
+              name="assessmentId"
+              value={assessmentId}
+            />
+          ) : null}
           <label
             className={styles.search}
           >
