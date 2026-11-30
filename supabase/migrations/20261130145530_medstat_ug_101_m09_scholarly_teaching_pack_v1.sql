@@ -1,5 +1,6 @@
--- MAT MEDSTAT-UG-101 M09 · Applied Medical Statistics & Reproducible Interpretation
--- 130 scholarly sections · 100 teaching-intelligence records · 14 custom visuals
+-- MAT MEDSTAT-UG-101 M09 · corrected production-aligned scholarly pack
+-- Production lesson titles verified before first production deployment
+-- 130 scholarly sections · 100 teaching-intelligence records · 14 visuals
 begin;
 
 
@@ -15,19 +16,19 @@ begin
     and l.lesson_number between 44 and 48;
 
   if v_count <> 5 then
-    raise exception 'MEDSTAT M09 identity gate failed: expected lessons 44-48, found %.', v_count;
+    raise exception 'MEDSTAT M09 identity gate failed: expected lessons 44-48, found %.',v_count;
   end if;
 end;
 $identity$;
 
 
-with lesson_updates(lesson_number,estimated_minutes,rigor_level,tutor_focus,student_focus) as (
+with u(lesson_number,estimated_minutes,rigor_level,tutor_focus,student_focus) as (
   values
-  (44,330,5,'Teach complete analysis planning from clinical question and estimand through variable roles, method selection, assumptions, missingness, multiplicity and prespecified sensitivity analyses.','Translate a clinical question into a target estimand, data structure, primary analysis, diagnostics and sensitivity analyses before touching software.'),
-  (45,340,5,'Teach reproducibility as statistical quality assurance: immutable raw data, dictionaries, scripted transformations, tests, environments, version control and executable reporting.','Build a reproducible R/Python project from raw data to final report with traceable transformations, automated checks and portable outputs.'),
-  (46,365,5,'Run an end-to-end synthetic cohort analysis integrating data audit, continuous/binary/survival outcomes, diagnostics, missingness, sensitivity analyses and clinical interpretation.','Carry a realistic medical dataset from raw structure through multiple models to an evidence-calibrated conclusion.'),
-  (47,355,5,'Teach effect-size-first reporting, uncertainty, critical appraisal, multiplicity, missingness transparency, robustness assessment and recognition of statistical spin.','Report analyses transparently, critique published claims and design sensitivity analyses that challenge rather than decorate conclusions.'),
-  (48,420,5,'Run a full capstone requiring independent planning, reproducible coding, multiple model families, diagnostics, sensitivity analyses, reporting and oral defence.','Complete an end-to-end synthetic medical-statistics project and defend every major analytical decision from first principles.')
+  (44,350,5,'Teach missingness as a data-generating process: quantify patterns, distinguish MCAR/MAR/MNAR, understand complete-case assumptions, construct multiple-imputation workflows, diagnose imputation quality and run principled sensitivity analyses.','Diagnose missing-data structure, justify a primary strategy, implement or critique complete-case and multiple-imputation analyses, and assess robustness to MNAR departures.'),
+  (45,360,5,'Teach sample-size planning from estimand and clinically meaningful effect through variability, event rates, alpha, power, precision, attrition, cluster design effects and simulation.','Calculate and critique sample-size, power and precision requirements for means, proportions, clustered and survival studies and understand sensitivity to planning assumptions.'),
+  (46,360,5,'Teach prespecified statistical analysis planning, primary and secondary estimands, subgroup interactions, multiplicity control, protocol deviations and transparent reporting.','Write and critique a statistical analysis plan, distinguish confirmatory from exploratory analyses, handle subgroup claims and multiplicity, and document deviations transparently.'),
+  (47,360,5,'Teach reproducible medical statistics from immutable raw data through scripted cleaning, validation, modelling, programmatic outputs, software environments, version control and effect-size-first reporting.','Build a reproducible R/Python workflow and communicate results with traceable code, correct effect scales, uncertainty, diagnostics and limitations.'),
+  (48,420,5,'Run a complete synthetic medical-statistics case study from data audit and estimand through descriptive analysis, regression, diagnostics, missing data, survival analysis, sensitivity analyses, reproducibility and critical appraisal.','Integrate the full course into one defensible analysis and critique the validity, robustness and reporting of medical-statistical evidence.')
 )
 update public.academic_lessons l
 set estimated_minutes=u.estimated_minutes,
@@ -36,7 +37,7 @@ set estimated_minutes=u.estimated_minutes,
     student_focus=u.student_focus,
     ai_teaching_note='Draft MAT medical-statistics teaching material. Use for AI teaching only after academic review and explicit AI Tutor delivery approval.',
     updated_at=now()
-from lesson_updates u
+from u
 join public.academic_course_modules m on m.module_key='M09'
 join public.academic_courses c on c.id=m.course_id and c.code='MEDSTAT-UG-101'
 where l.module_id=m.id
@@ -49,23 +50,23 @@ select
   l.id,
   'orientation',
   'orientation',
-  'Analysis begins with the research question',
-  $med_m09_l44_s1_body$
+  'Why missing data are a statistical problem',
+  $med_m09_l44_s1$
 ### Core principle
-Start from the scientific target, not from a menu of tests. The same dataset can support descriptive, predictive, associative and causal questions that require different estimands.
+Missing values alter both information and the population represented by the analysis. The central question is why values are missing and whether the missingness process is related to observed or unobserved data.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **analysis begins with the research question** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s1_body$,
+Explain **why missing data are a statistical problem** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s1$,
   10,
   'draft'
 from public.academic_lessons l
@@ -87,25 +88,36 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'goal',
+  'notation',
   'theory',
-  'Classify the inferential goal',
-  $med_m09_l44_s2_body$
+  'Missingness indicators',
+  $med_m09_l44_s2$
 ### Core principle
-Distinguish description, prediction, association and causation because each goal changes what model performance, adjustment and interpretation mean.
+Introduce an indicator R for whether a value is observed. Missing-data mechanisms are statements about how the distribution of R depends on observed and unobserved variables.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Mathematical anchor
+Let
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+R_i=
+\begin{cases}
+1,&\text{value observed}\\
+0,&\text{value missing}.
+\end{cases}
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **classify the inferential goal** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s2_body$,
+Explain **missingness indicators** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s2$,
   20,
   'draft'
 from public.academic_lessons l
@@ -127,25 +139,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'clinical-question',
+  'patterns',
   'application',
-  'Structure the clinical question',
-  $med_m09_l44_s3_body$
+  'Describe missingness patterns',
+  $med_m09_l44_s3$
 ### Core principle
-Specify population, intervention or exposure, comparator, outcome and time horizon so that vague objectives become analysable questions.
+Tabulate missing counts and percentages by variable, treatment, site, outcome status and follow-up time. Joint missingness patterns can reveal structure that a single percentage hides.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **structure the clinical question** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s3_body$,
+Explain **describe missingness patterns** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s3$,
   30,
   'draft'
 from public.academic_lessons l
@@ -167,35 +179,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'estimand',
-  'theory',
-  'Write the estimand explicitly',
-  $med_m09_l44_s4_body$
+  'visualise',
+  'application',
+  'Visualise missingness',
+  $med_m09_l44_s4$
 ### Core principle
-Define the exact population-level quantity to be estimated, including outcome scale, contrast and follow-up horizon.
+Use missingness matrices, pattern plots and observed-covariate comparisons to reveal where missingness concentrates.
 
-### Mathematical / statistical anchor
-For an average treatment effect,
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-ATE=E[Y^1-Y^0].
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-For a binary outcome at time $t$,
-
-$$
-RD(t)=P(Y_t^1=1)-P(Y_t^0=1).
-$$
-
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **write the estimand explicitly** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s4_body$,
+Explain **visualise missingness** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s4$,
   40,
   'draft'
 from public.academic_lessons l
@@ -217,25 +219,32 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'target-pop',
+  'mcar',
   'theory',
-  'Define the target population',
-  $med_m09_l44_s5_body$
+  'Missing completely at random',
+  $med_m09_l44_s5$
 ### Core principle
-Separate the population of scientific interest from the sampling frame and analysed sample; this is central to external validity.
+MCAR means missingness does not depend on observed or unobserved analysis values. It is strong and should be justified from the data-collection process.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Mathematical anchor
+Conceptually,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+P(R\mid Y_{\mathrm{obs}},Y_{\mathrm{mis}},X)=P(R).
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **define the target population** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s5_body$,
+Explain **missing completely at random** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s5$,
   50,
   'draft'
 from public.academic_lessons l
@@ -257,25 +266,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'variable-roles',
-  'application',
-  'Map every variable to a role',
-  $med_m09_l44_s6_body$
+  'mar',
+  'theory',
+  'Missing at random',
+  $med_m09_l44_s6$
 ### Core principle
-Label outcomes, exposures, treatments, confounders, mediators, colliders, effect modifiers, predictors, identifiers and stratification variables before modelling.
+MAR permits missingness to depend on observed variables but not on the missing value after conditioning on observed information.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Mathematical anchor
+Under MAR,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+P(R\mid Y_{\mathrm{obs}},Y_{\mathrm{mis}},X)
+=
+P(R\mid Y_{\mathrm{obs}},X).
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **map every variable to a role** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s6_body$,
+Explain **missing at random** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s6$,
   60,
   'draft'
 from public.academic_lessons l
@@ -297,37 +315,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'outcome-structure',
+  'mnar',
   'theory',
-  'Match the outcome structure to a model family',
-  $med_m09_l44_s7_body$
+  'Missing not at random',
+  $med_m09_l44_s7$
 ### Core principle
-Continuous, binary, count/rate and censored time-to-event outcomes imply different likelihoods, links and interpretations.
+MNAR permits missingness to depend on the unobserved value itself even after conditioning on observed information.
 
-### Mathematical / statistical anchor
-Typical mappings include
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-\text{continuous}\rightarrow E[Y\mid X],
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-$$
-\text{binary}\rightarrow \operatorname{logit}\{P(Y=1\mid X)\},
-$$
-
-$$
-\text{survival}\rightarrow h(t\mid X).
-$$
-
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **match the outcome structure to a model family** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s7_body$,
+Explain **missing not at random** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s7$,
   70,
   'draft'
 from public.academic_lessons l
@@ -349,29 +355,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'dependence',
+  'mechanism-method',
   'theory',
-  'Recognise paired, repeated and clustered data',
-  $med_m09_l44_s8_body$
+  'Mechanism is not method',
+  $med_m09_l44_s8$
 ### Core principle
-Dependence arises when measurements share a person, household, organ, site or cluster; uncertainty must reflect that structure.
+MCAR, MAR and MNAR describe assumptions about missingness; complete-case analysis, likelihood methods, imputation and weighting are analysis strategies.
 
-### Mathematical / statistical anchor
-Within-cluster dependence implies, in general,
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-\operatorname{Cov}(Y_{ij},Y_{ik})\neq0.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **recognise paired, repeated and clustered data** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s8_body$,
+Explain **mechanism is not method** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s8$,
   80,
   'draft'
 from public.academic_lessons l
@@ -393,25 +395,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'continuous-summary',
+  'complete-case',
   'application',
-  'Plan continuous-variable summaries',
-  $med_m09_l44_s9_body$
+  'Complete-case analysis',
+  $med_m09_l44_s9$
 ### Core principle
-Use descriptive summaries and plots to reveal centre, spread, skew, multimodality, impossible values and clinically important tails.
+Complete-case analysis restricts to records with all required variables. It can lose precision and change the analysed population.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **plan continuous-variable summaries** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s9_body$,
+Explain **complete-case analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s9$,
   90,
   'draft'
 from public.academic_lessons l
@@ -433,25 +435,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'categorical-summary',
-  'application',
-  'Plan categorical-variable summaries',
-  $med_m09_l44_s10_body$
+  'cc-validity',
+  'theory',
+  'When complete-case analysis can be valid',
+  $med_m09_l44_s10$
 ### Core principle
-Report counts with denominators, explicit missingness and clinically meaningful categories rather than percentages detached from their risk sets.
+Validity of complete-case analysis depends on the estimand, model and relation between inclusion, outcome and covariates; it is not governed by one universal slogan.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **plan categorical-variable summaries** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s10_body$,
+Explain **when complete-case analysis can be valid** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s10$,
   100,
   'draft'
 from public.academic_lessons l
@@ -473,25 +475,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'visual-plan',
+  'available-case',
   'application',
-  'Plan visualisations before models',
-  $med_m09_l44_s11_body$
+  'Available-case descriptive summaries',
+  $med_m09_l44_s11$
 ### Core principle
-Choose plots that reveal distribution, association, interaction, nonlinearity, censoring or calibration relevant to the planned analysis.
+Different summaries may legitimately use different denominators, but those denominators must be visible.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **plan visualisations before models** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s11_body$,
+Explain **available-case descriptive summaries** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s11$,
   110,
   'draft'
 from public.academic_lessons l
@@ -513,25 +515,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'primary-secondary',
+  'single-imputation',
   'theory',
-  'Separate primary and secondary analyses',
-  $med_m09_l44_s12_body$
+  'Why single mean imputation fails',
+  $med_m09_l44_s12$
 ### Core principle
-Prespecify the primary estimand and model; label supporting, exploratory and sensitivity analyses so evidential weight is clear.
+Single deterministic imputation suppresses missing-data uncertainty and can distort variance, covariance and regression relationships.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **separate primary and secondary analyses** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s12_body$,
+Explain **why single mean imputation fails** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s12$,
   120,
   'draft'
 from public.academic_lessons l
@@ -553,35 +555,32 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'hypotheses',
+  'mi-core',
   'theory',
-  'Align hypotheses with effect scales',
-  $med_m09_l44_s13_body$
+  'Multiple imputation concept',
+  $med_m09_l44_s13$
 ### Core principle
-A null value is 0 for differences and 1 for ratios; hypothesis statements should follow the estimand rather than generic significance testing.
+Multiple imputation generates several plausible completed datasets, analyses each one and combines results to propagate uncertainty due to missing values.
 
-### Mathematical / statistical anchor
-Difference-scale null:
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-H_0:\theta=0.
-$$
-
-Ratio-scale null:
+### Mathematical anchor
+For $m$ imputations,
 
 $$
-H_0:\theta=1.
+\bar Q=\frac{1}{m}\sum_{k=1}^{m}Q_k.
 $$
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **align hypotheses with effect scales** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s13_body$,
+Explain **multiple imputation concept** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s13$,
   130,
   'draft'
 from public.academic_lessons l
@@ -603,25 +602,32 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'effect-size',
-  'application',
-  'Use effect-size-first reporting',
-  $med_m09_l44_s14_body$
+  'rubin',
+  'theory',
+  'Pooling multiple-imputation estimates',
+  $med_m09_l44_s14$
 ### Core principle
-Plan to report effect magnitude, confidence interval and clinical interpretation before p-values or significance labels.
+Rubin-style pooling combines average within-imputation variance with between-imputation variability.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Mathematical anchor
+With within-imputation variance $\bar U$ and between-imputation variance $B$,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+T=\bar U+\left(1+\frac{1}{m}\right)B.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use effect-size-first reporting** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s14_body$,
+Explain **pooling multiple-imputation estimates** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s14$,
   140,
   'draft'
 from public.academic_lessons l
@@ -643,25 +649,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'confounder-plan',
+  'imputation-model',
   'application',
-  'Prespecify confounder adjustment',
-  $med_m09_l44_s15_body$
+  'Build an imputation model',
+  $med_m09_l44_s15$
 ### Core principle
-Choose adjustment variables using design and causal reasoning, not automated univariable significance screening.
+Include analysis variables, predictors of missingness, predictors of missing values and useful auxiliary variables.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **prespecify confounder adjustment** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s15_body$,
+Explain **build an imputation model** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s15$,
   150,
   'draft'
 from public.academic_lessons l
@@ -683,25 +689,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'interaction-plan',
+  'outcome-in-imputation',
   'application',
-  'Prespecify effect-modification analyses',
-  $med_m09_l44_s16_body$
+  'Include outcomes when imputing covariates',
+  $med_m09_l44_s16$
 ### Core principle
-Define scientifically plausible interactions, scales and subgroup contrasts before inspecting subgroup results.
+The outcome often contains information about missing covariates and generally belongs in the imputation model when appropriate.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **prespecify effect-modification analyses** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s16_body$,
+Explain **include outcomes when imputing covariates** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s16$,
   160,
   'draft'
 from public.academic_lessons l
@@ -723,25 +729,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'missing-plan',
+  'types',
   'application',
-  'Prespecify a missing-data strategy',
-  $med_m09_l44_s17_body$
+  'Respect variable types',
+  $med_m09_l44_s17$
 ### Core principle
-Describe missingness, define the primary missing-data assumption and identify sensitivity analyses for departures from it.
+Binary, ordinal, nominal and continuous variables need compatible imputation models and clinically plausible support.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **prespecify a missing-data strategy** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s17_body$,
+Explain **respect variable types** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s17$,
   170,
   'draft'
 from public.academic_lessons l
@@ -763,31 +769,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'multiplicity',
-  'theory',
-  'Plan for multiplicity',
-  $med_m09_l44_s18_body$
+  'interactions',
+  'application',
+  'Preserve nonlinearities and interactions',
+  $med_m09_l44_s18$
 ### Core principle
-Multiple outcomes, biomarkers, subgroups and interim looks inflate false-positive opportunities; distinguish confirmatory from exploratory inference.
+The imputation strategy should be compatible with important nonlinear or interaction structure in the analysis model.
 
-### Mathematical / statistical anchor
-For $m$ independent tests at level $\alpha$,
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-P(\text{at least one false rejection})
-=
-1-(1-\alpha)^m.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **plan for multiplicity** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s18_body$,
+Explain **preserve nonlinearities and interactions** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s18$,
   180,
   'draft'
 from public.academic_lessons l
@@ -809,66 +809,26 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'sample-size',
+  'number-imputations',
   'application',
-  'Align sample size with the primary estimand',
-  $med_m09_l44_s19_body$
+  'Choose number of imputations',
+  $med_m09_l44_s19$
 ### Core principle
-Base information requirements on the clinically relevant effect, variability/event rate, precision or power and the actual analysis model.
+Use enough imputations that Monte Carlo error from the imputation procedure is negligible relative to inferential uncertainty.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **align sample size with the primary estimand** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s19_body$,
+Explain **choose number of imputations** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s19$,
   190,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=44
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'assumptions',
-  'theory',
-  'Write an assumptions checklist',
-  $med_m09_l44_s20_body$
-### Core principle
-List design, measurement, model, missingness and causal-identification assumptions explicitly rather than hiding them behind software defaults.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **write an assumptions checklist** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s20_body$,
-  200,
   'draft'
 from public.academic_lessons l
 join public.academic_course_modules m on m.id=l.module_id
@@ -891,23 +851,70 @@ select
   l.id,
   'diagnostics',
   'application',
-  'Prespecify diagnostic checks',
-  $med_m09_l44_s21_body$
+  'Diagnose imputation quality',
+  $med_m09_l44_s20$
 ### Core principle
-State which plots or residual diagnostics will assess functional form, variance, influence, proportional hazards, calibration or other model features.
+Compare observed and imputed distributions, inspect convergence or trace behaviour where relevant, and check clinical plausibility.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **prespecify diagnostic checks** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s21_body$,
+Explain **diagnose imputation quality** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s20$,
+  200,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=44
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'weighting',
+  'application',
+  'Inverse-probability weighting for missingness',
+  $med_m09_l44_s21$
+### Core principle
+Weight observed cases by the inverse estimated probability of being observed to represent the target population under model assumptions.
+
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Mathematical anchor
+If $\pi_i=P(R_i=1\mid X_i)$,
+
+$$
+w_i=\frac{1}{\pi_i}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **inverse-probability weighting for missingness** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s21$,
   210,
   'draft'
 from public.academic_lessons l
@@ -929,25 +936,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'sensitivity',
-  'application',
-  'Prespecify sensitivity analyses',
-  $med_m09_l44_s22_body$
+  'likelihood',
+  'theory',
+  'Likelihood-based incomplete-data analysis',
+  $med_m09_l44_s22$
 ### Core principle
-Challenge fragile assumptions using alternative functional forms, missingness scenarios, covariate sets, time horizons or robust uncertainty estimators.
+Some longitudinal and likelihood-based models can use partially observed records directly under explicit model and MAR-type assumptions.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **prespecify sensitivity analyses** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s22_body$,
+Explain **likelihood-based incomplete-data analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s22$,
   220,
   'draft'
 from public.academic_lessons l
@@ -969,25 +976,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'decision-tree',
+  'mnar-sensitivity',
   'application',
-  'Build a method-selection decision tree',
-  $med_m09_l44_s23_body$
+  'MNAR sensitivity analysis',
+  $med_m09_l44_s23$
 ### Core principle
-Use outcome scale, dependence, follow-up, estimand and assumptions to narrow candidate methods without reducing statistics to a lookup table.
+Because MNAR assumptions are not identified from observed data alone, vary plausible departure parameters and examine tipping points.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build a method-selection decision tree** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s23_body$,
+Explain **mnar sensitivity analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s23$,
   230,
   'draft'
 from public.academic_lessons l
@@ -1009,25 +1016,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'sap',
-  'application',
-  'Structure the Statistical Analysis Plan',
-  $med_m09_l44_s24_body$
+  'pattern-mixture',
+  'theory',
+  'Pattern-mixture sensitivity models',
+  $med_m09_l44_s24$
 ### Core principle
-Create a compact SAP covering objectives, estimands, populations, derived variables, descriptive analyses, models, missingness, multiplicity, diagnostics and sensitivity analyses.
+Pattern-mixture approaches model outcomes by missingness pattern and impose interpretable assumptions linking observed and unobserved components.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **structure the statistical analysis plan** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s24_body$,
+Explain **pattern-mixture sensitivity models** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s24$,
   240,
   'draft'
 from public.academic_lessons l
@@ -1049,25 +1056,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'worked-plan',
-  'worked_example',
-  'Worked planning example',
-  $med_m09_l44_s25_body$
+  'reporting',
+  'application',
+  'Report missing data transparently',
+  $med_m09_l44_s25$
 ### Core principle
-Translate one observational maternal-exposure question into exposure coding, outcome definition, confounder set, adjusted effect measure, missing-data method and sensitivity analysis.
+Report amount, pattern, assumed mechanism, primary method, model variables, diagnostics and sensitivity analyses.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **worked planning example** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s25_body$,
+Explain **report missing data transparently** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s25$,
   250,
   'draft'
 from public.academic_lessons l
@@ -1092,22 +1099,22 @@ select
   'mastery',
   'mastery_check',
   'Lesson 44 mastery',
-  $med_m09_l44_s26_body$
+  $med_m09_l44_s26$
 ### Core principle
-Defend every major analytical choice by tracing it back to the research question, estimand and data-generating process.
+Move from missingness description to mechanism, primary method, diagnostics and an explicit MNAR sensitivity analysis.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Missing Data Mechanisms & Practical Strategies, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A medical-statistics analysis plan should make the clinical question, target population, estimand, variable roles, primary model, missing-data strategy and interpretation scale explicit before outcome-driven decisions are possible.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **lesson 44 mastery** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l44_s26_body$,
+Explain **lesson 44 mastery** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l44_s26$,
   260,
   'draft'
 from public.academic_lessons l
@@ -1131,23 +1138,23 @@ select
   l.id,
   'orientation',
   'orientation',
-  'Reproducibility is part of statistical validity',
-  $med_m09_l45_s1_body$
+  'Sample size is an information problem',
+  $med_m09_l45_s1$
 ### Core principle
-A result that cannot be regenerated is difficult to audit, debug or trust; reproducibility protects the statistical argument itself.
+Sample-size planning begins with the primary estimand, clinically meaningful effect or precision target, and the design that will generate information.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **reproducibility is part of statistical validity** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s1_body$,
+Explain **sample size is an information problem** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s1$,
   10,
   'draft'
 from public.academic_lessons l
@@ -1169,25 +1176,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'raw-data',
-  'application',
-  'Preserve immutable raw data',
-  $med_m09_l45_s2_body$
+  'ingredients',
+  'theory',
+  'Ingredients of a sample-size calculation',
+  $med_m09_l45_s2$
 ### Core principle
-Treat source extracts as read-only and create derived datasets exclusively through scripted transformations.
+Identify target effect or precision, variance or event-rate assumptions, significance level, desired power, allocation and analysis structure.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **preserve immutable raw data** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s2_body$,
+Explain **ingredients of a sample-size calculation** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s2$,
   20,
   'draft'
 from public.academic_lessons l
@@ -1209,25 +1216,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'dictionary',
-  'application',
-  'Create a data dictionary',
-  $med_m09_l45_s3_body$
+  'alpha',
+  'theory',
+  'Type I error in planning',
+  $med_m09_l45_s3$
 ### Core principle
-Document names, meanings, units, coding, allowable ranges, missing-value conventions and derivation rules.
+The significance level controls the long-run false-rejection probability under the null and affects the critical value used in planning.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **create a data dictionary** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s3_body$,
+Explain **type i error in planning** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s3$,
   30,
   'draft'
 from public.academic_lessons l
@@ -1249,25 +1256,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'project-structure',
-  'application',
-  'Use a predictable project structure',
-  $med_m09_l45_s4_body$
+  'power',
+  'theory',
+  'Type II error and power',
+  $med_m09_l45_s4$
 ### Core principle
-Separate raw data, derived data, code, analyses, tables, figures and documentation so dependencies are explicit.
+Power is the probability that the planned procedure rejects the null at a specified alternative effect.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use a predictable project structure** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s4_body$,
+Explain **type ii error and power** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s4$,
   40,
   'draft'
 from public.academic_lessons l
@@ -1289,25 +1296,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'paths',
-  'application',
-  'Use portable paths',
-  $med_m09_l45_s5_body$
+  'clinical-effect',
+  'theory',
+  'Clinically meaningful effect',
+  $med_m09_l45_s5$
 ### Core principle
-Avoid analyst-specific absolute paths; analysis should run from the project root on another machine.
+The target effect should be scientifically meaningful rather than selected because it produces a convenient sample size.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use portable paths** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s5_body$,
+Explain **clinically meaningful effect** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s5$,
   50,
   'draft'
 from public.academic_lessons l
@@ -1329,25 +1336,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'script-cleaning',
-  'application',
-  'Script every cleaning decision',
-  $med_m09_l45_s6_body$
+  'mean-precision',
+  'derivation',
+  'Precision planning for one mean',
+  $med_m09_l45_s6$
 ### Core principle
-Recoding, exclusions, unit conversion, date derivation and impossible-value handling should all be reproducible code.
+For a mean, desired confidence-interval half-width links standard deviation, critical value and sample size.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+For approximate 95% precision,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+E=z_{0.975}\frac{\sigma}{\sqrt n},
+\qquad
+n\approx\left(\frac{z_{0.975}\sigma}{E}\right)^2.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **script every cleaning decision** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s6_body$,
+Explain **precision planning for one mean** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s6$,
   60,
   'draft'
 from public.academic_lessons l
@@ -1369,25 +1385,33 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'validation',
-  'application',
-  'Validate data before analysis',
-  $med_m09_l45_s7_body$
+  'two-means',
+  'derivation',
+  'Two independent means',
+  $med_m09_l45_s7$
 ### Core principle
-Automate checks for row counts, unique identifiers, ranges, categories, missingness and impossible combinations.
+For equal-sized groups, required sample size increases with variance and decreases approximately with the square of the target mean difference.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+For equal group sizes,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+n\approx
+\frac{2\sigma^2(z_{1-\alpha/2}+z_{1-\beta})^2}{\Delta^2}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **validate data before analysis** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s7_body$,
+Explain **two independent means** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s7$,
   70,
   'draft'
 from public.academic_lessons l
@@ -1409,25 +1433,32 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'assertions',
-  'application',
-  'Use assertions and tests',
-  $med_m09_l45_s8_body$
+  'paired',
+  'theory',
+  'Paired designs and within-person correlation',
+  $med_m09_l45_s8$
 ### Core principle
-Make the pipeline fail loudly when required assumptions about IDs, ranges, dimensions or derived variables are violated.
+Paired designs use the variability of within-person differences and can be more efficient when repeated measurements are strongly correlated.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+For paired differences $D$,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+SE(\bar D)=\frac{s_D}{\sqrt n}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use assertions and tests** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s8_body$,
+Explain **paired designs and within-person correlation** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s8$,
   80,
   'draft'
 from public.academic_lessons l
@@ -1449,25 +1480,33 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'types',
-  'application',
-  'Control data types explicitly',
-  $med_m09_l45_s9_body$
+  'one-proportion',
+  'derivation',
+  'Precision for one proportion',
+  $med_m09_l45_s9$
 ### Core principle
-Identifiers, categorical variables, dates, logical flags and measurements should have deliberate types rather than accidental parser defaults.
+Planning precision for a proportion depends on p(1-p) and is most variable near p=0.5.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+Approximate precision planning uses
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+n\approx
+\frac{z_{0.975}^2p(1-p)}{E^2}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **control data types explicitly** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s9_body$,
+Explain **precision for one proportion** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s9$,
   90,
   'draft'
 from public.academic_lessons l
@@ -1489,32 +1528,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'dates',
-  'application',
-  'Handle dates and time zones carefully',
-  $med_m09_l45_s10_body$
+  'two-proportions',
+  'derivation',
+  'Comparing two proportions',
+  $med_m09_l45_s10$
 ### Core principle
-Clinical follow-up, censoring and exposure timing depend on correct date parsing, ordering and time-zone conventions.
+Power depends on baseline risk and the effect scale; the same absolute difference can imply different relative effects.
 
-### Mathematical / statistical anchor
-Follow-up time is often derived as
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-T=
-\text{event/censor date}
--
-\text{baseline date}.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **handle dates and time zones carefully** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s10_body$,
+Explain **comparing two proportions** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s10$,
   100,
   'draft'
 from public.academic_lessons l
@@ -1536,34 +1568,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'randomness',
-  'application',
-  'Control stochastic procedures',
-  $med_m09_l45_s11_body$
+  'noninferiority',
+  'theory',
+  'Non-inferiority planning',
+  $med_m09_l45_s11$
 ### Core principle
-Set random seeds for bootstrap, simulation, imputation or resampling while also recording software versions.
+A non-inferiority margin must represent the largest clinically acceptable loss and should be justified before outcome data are inspected.
 
-### Mathematical / statistical anchor
-Example controls:
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-```r
-set.seed(2026)
-```
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-```python
-import numpy as np
-np.random.seed(2026)
-```
-
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **control stochastic procedures** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s11_body$,
+Explain **non-inferiority planning** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s11$,
   110,
   'draft'
 from public.academic_lessons l
@@ -1585,25 +1608,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'environment',
-  'application',
-  'Record the software environment',
-  $med_m09_l45_s12_body$
+  'equivalence',
+  'theory',
+  'Equivalence planning',
+  $med_m09_l45_s12$
 ### Core principle
-Lock package versions or provide environment files so changes in dependencies do not silently change results.
+Equivalence requires evidence that the effect lies within both sides of a prespecified clinically acceptable interval.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **record the software environment** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s12_body$,
+Explain **equivalence planning** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s12$,
   120,
   'draft'
 from public.academic_lessons l
@@ -1625,25 +1648,32 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'functions',
+  'attrition',
   'application',
-  'Use reusable functions where they improve reliability',
-  $med_m09_l45_s13_body$
+  'Inflate for attrition',
+  $med_m09_l45_s13$
 ### Core principle
-Encapsulate repeated transformations, summaries or effect calculations to reduce copy-paste inconsistencies.
+Recruitment targets should account for expected loss of analysable information while recognising that inflation does not remove attrition bias.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+If required analysable size is $n_a$ and retention is $r$,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+n_{\mathrm{recruit}}\approx\frac{n_a}{r}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use reusable functions where they improve reliability** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s13_body$,
+Explain **inflate for attrition** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s13$,
   130,
   'draft'
 from public.academic_lessons l
@@ -1665,25 +1695,32 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'data-shape',
-  'application',
-  'Use deliberate data shapes',
-  $med_m09_l45_s14_body$
+  'cluster',
+  'derivation',
+  'Cluster-randomised design effect',
+  $med_m09_l45_s14$
 ### Core principle
-Choose long or wide structure according to repeated measures, modelling and reporting needs, and script every reshape.
+Intracluster correlation reduces effective information because participants within the same cluster are correlated.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+For equal cluster size $m$ and ICC $\rho$,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+DE=1+(m-1)\rho.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use deliberate data shapes** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s14_body$,
+Explain **cluster-randomised design effect** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s14$,
   140,
   'draft'
 from public.academic_lessons l
@@ -1705,25 +1742,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'pipeline-stages',
-  'application',
-  'Separate pipeline stages',
-  $med_m09_l45_s15_body$
+  'unequal-clusters',
+  'theory',
+  'Unequal cluster sizes',
+  $med_m09_l45_s15$
 ### Core principle
-Import, cleaning, derivation, descriptive analysis, modelling and reporting should be separate but connected reproducibly.
+Variation in cluster size can further reduce efficiency and may require specialised planning beyond a simple design-effect formula.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **separate pipeline stages** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s15_body$,
+Explain **unequal cluster sizes** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s15$,
   150,
   'draft'
 from public.academic_lessons l
@@ -1745,25 +1782,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'version-control',
-  'application',
-  'Use version control',
-  $med_m09_l45_s16_body$
+  'crossover',
+  'theory',
+  'Crossover and repeated-measures designs',
+  $med_m09_l45_s16$
 ### Core principle
-Track analytical changes with Git-style commits so model changes, exclusions and sensitivity analyses can be audited.
+Within-person designs can improve efficiency but require plausible assumptions about carryover, period effects and measurement stability.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use version control** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s16_body$,
+Explain **crossover and repeated-measures designs** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s16$,
   160,
   'draft'
 from public.academic_lessons l
@@ -1785,25 +1822,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'code-review',
-  'application',
-  'Review analytical code',
-  $med_m09_l45_s17_body$
+  'survival-events',
+  'theory',
+  'Survival power is event driven',
+  $med_m09_l45_s17$
 ### Core principle
-Peer review should inspect statistical formulas, filtering, event coding, denominators and model assumptions as well as syntax.
+For many proportional-hazards comparisons, the number of observed events drives power more directly than total recruitment.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+Under a proportional-hazards approximation,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+D\propto
+\frac{(z_{1-\alpha/2}+z_{1-\beta})^2}
+{(\log HR)^2}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **review analytical code** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s17_body$,
+Explain **survival power is event driven** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s17$,
   170,
   'draft'
 from public.academic_lessons l
@@ -1825,25 +1871,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'literate',
+  'followup',
   'application',
-  'Use executable statistical reports',
-  $med_m09_l45_s18_body$
+  'Follow-up duration and event yield',
+  $med_m09_l45_s18$
 ### Core principle
-Quarto, R Markdown or controlled notebooks can connect code, results and narrative so reported values come from analysis objects.
+Longer follow-up may generate more events but can also increase attrition and change the scientific horizon of the estimand.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use executable statistical reports** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s18_body$,
+Explain **follow-up duration and event yield** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s18$,
   180,
   'draft'
 from public.academic_lessons l
@@ -1865,37 +1911,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'r-workflow',
+  'multiple-outcomes',
   'application',
-  'Build an R workflow',
-  $med_m09_l45_s19_body$
+  'Multiplicity and sample size',
+  $med_m09_l45_s19$
 ### Core principle
-Use scripted import, transformation, model fitting and programmatic reporting in an R project.
+Error-control strategies for co-primary or multiple primary hypotheses can increase the required sample size.
 
-### Mathematical / statistical anchor
-```r
-dat <- readr::read_csv("data/raw/cohort.csv")
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-clean <- dat |>
-  dplyr::mutate(
-    bmi = weight_kg / height_m^2
-  )
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-fit <- lm(
-  sbp ~ age + bmi + treatment,
-  data = clean
-)
-```
-
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build an r workflow** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s19_body$,
+Explain **multiplicity and sample size** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s19$,
   190,
   'draft'
 from public.academic_lessons l
@@ -1917,36 +1951,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'python-workflow',
+  'subgroups',
   'application',
-  'Build a Python workflow',
-  $med_m09_l45_s20_body$
+  'Power for interactions',
+  $med_m09_l45_s20$
 ### Core principle
-Use pandas/statsmodels/scipy or equivalent tools in a structured Python project with explicit environment control.
+Interaction and subgroup-effect tests generally require considerably more information than an overall main-effect test.
 
-### Mathematical / statistical anchor
-```python
-import pandas as pd
-import statsmodels.formula.api as smf
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-dat = pd.read_csv("data/raw/cohort.csv")
-dat["bmi"] = dat["weight_kg"] / dat["height_m"]**2
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-fit = smf.ols(
-    "sbp ~ age + bmi + treatment",
-    data=dat
-).fit()
-```
-
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build a python workflow** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s20_body$,
+Explain **power for interactions** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s20$,
   200,
   'draft'
 from public.academic_lessons l
@@ -1968,25 +1991,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'qa',
-  'application',
-  'Run quality-assurance checks',
-  $med_m09_l45_s21_body$
+  'precision-v-power',
+  'theory',
+  'Precision versus power planning',
+  $med_m09_l45_s21$
 ### Core principle
-Reconcile model sample sizes, event counts, exclusions, denominators and table totals before final reporting.
+Estimation-focused studies may plan directly for confidence-interval width rather than probability of rejecting a null.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **run quality-assurance checks** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s21_body$,
+Explain **precision versus power planning** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s21$,
   210,
   'draft'
 from public.academic_lessons l
@@ -2008,25 +2031,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'tables',
+  'uncertain-inputs',
   'application',
-  'Generate tables programmatically',
-  $med_m09_l45_s22_body$
+  'Sensitivity to planning assumptions',
+  $med_m09_l45_s22$
 ### Core principle
-Create descriptive and regression tables directly from validated datasets and fitted model objects.
+Repeat calculations across plausible standard deviations, event rates, effect sizes and attrition scenarios rather than trusting one point assumption.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **generate tables programmatically** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s22_body$,
+Explain **sensitivity to planning assumptions** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s22$,
   220,
   'draft'
 from public.academic_lessons l
@@ -2048,25 +2071,35 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'figures',
+  'simulation',
   'application',
-  'Generate figures programmatically',
-  $med_m09_l45_s23_body$
+  'Simulation-based power',
+  $med_m09_l45_s23$
 ### Core principle
-Export analytical figures with scripted labels, units, risk tables, scales and dimensions.
+When analytic formulas are inadequate, simulate data under the intended design and analysis and estimate the proportion of successful studies.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Mathematical anchor
+With $B$ simulated studies,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+\widehat{\mathrm{Power}}
+=
+\frac{1}{B}\sum_{b=1}^{B}
+I(\text{success in study }b).
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **generate figures programmatically** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s23_body$,
+Explain **simulation-based power** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s23$,
   230,
   'draft'
 from public.academic_lessons l
@@ -2088,25 +2121,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'privacy',
+  'pilot',
   'application',
-  'Protect confidential health data',
-  $med_m09_l45_s24_body$
+  'Use pilot studies carefully',
+  $med_m09_l45_s24$
 ### Core principle
-Reproducibility does not mean public release of identifiable patient data; governance, de-identification and access control remain mandatory.
+Pilot studies are often more reliable for feasibility and rough variability than for precise estimation of the eventual treatment effect.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **protect confidential health data** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s24_body$,
+Explain **use pilot studies carefully** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s24$,
   240,
   'draft'
 from public.academic_lessons l
@@ -2128,25 +2161,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'clean-room',
-  'application',
-  'Perform a clean-room rerun',
-  $med_m09_l45_s25_body$
+  'posthoc',
+  'theory',
+  'Why observed post-hoc power is weak evidence',
+  $med_m09_l45_s25$
 ### Core principle
-Rebuild the project from documented inputs in a clean environment and confirm the final report regenerates without hidden files or manual steps.
+After the study, the estimate and confidence interval directly describe magnitude and precision; observed power adds little independent information.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **perform a clean-room rerun** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s25_body$,
+Explain **why observed post-hoc power is weak evidence** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s25$,
   250,
   'draft'
 from public.academic_lessons l
@@ -2171,22 +2204,22 @@ select
   'mastery',
   'mastery_check',
   'Lesson 45 mastery',
-  $med_m09_l45_s26_body$
+  $med_m09_l45_s26$
 ### Core principle
-Produce an analysis project in which every important result is traceable from raw input to code, model object and report.
+Derive or critique a sample-size plan, identify its sensitive assumptions, and distinguish statistical power, precision and clinical importance.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Sample Size, Power & Precision Planning, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-A reproducible health-data workflow should allow a second analyst to regenerate every table, figure and estimate from documented inputs using versioned code and an explicit software environment.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **lesson 45 mastery** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l45_s26_body$,
+Explain **lesson 45 mastery** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l45_s26$,
   260,
   'draft'
 from public.academic_lessons l
@@ -2210,23 +2243,23 @@ select
   l.id,
   'orientation',
   'orientation',
-  'Case study: from dataset to defensible evidence',
-  $med_m09_l46_s1_body$
+  'Why prespecification matters',
+  $med_m09_l46_s1$
 ### Core principle
-Integrate design, data management, modelling, diagnostics, missingness and reporting rather than treating each method as an isolated exercise.
+Prespecification reduces outcome-driven analytic flexibility by defining important choices before primary results are known.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **case study: from dataset to defensible evidence** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s1_body$,
+Explain **why prespecification matters** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s1$,
   10,
   'draft'
 from public.academic_lessons l
@@ -2248,25 +2281,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'dictionary',
-  'application',
-  'Read the data dictionary before analysing',
-  $med_m09_l46_s2_body$
+  'sap',
+  'theory',
+  'Purpose of a Statistical Analysis Plan',
+  $med_m09_l46_s2$
 ### Core principle
-Confirm variable meaning, units, coding, timing, outcome definitions and missing-value conventions.
+A SAP operationalises objectives, estimands, analysis populations, derived variables, models, missing-data methods, multiplicity and sensitivity analyses.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **read the data dictionary before analysing** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s2_body$,
+Explain **purpose of a statistical analysis plan** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s2$,
   20,
   'draft'
 from public.academic_lessons l
@@ -2288,25 +2321,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'eligibility',
+  'estimand',
   'application',
-  'Reconstruct the analysis population',
-  $med_m09_l46_s3_body$
+  'From question to estimand',
+  $med_m09_l46_s3$
 ### Core principle
-Apply eligibility criteria transparently and document every exclusion from source data to analysed sample.
+State the target population, outcome, contrast, time horizon and effect scale before selecting the estimator.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Mathematical anchor
+For a binary outcome,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+RD=P(Y^1=1)-P(Y^0=1),
+\qquad
+RR=\frac{P(Y^1=1)}{P(Y^0=1)}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **reconstruct the analysis population** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s3_body$,
+Explain **from question to estimand** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s3$,
   30,
   'draft'
 from public.academic_lessons l
@@ -2328,25 +2370,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'ids',
+  'populations',
   'application',
-  'Audit identifiers and duplicates',
-  $med_m09_l46_s4_body$
+  'Define analysis populations',
+  $med_m09_l46_s4$
 ### Core principle
-Determine whether repeated IDs represent valid longitudinal records, clusters or accidental duplication.
+Specify intention-to-treat, per-protocol, safety or other populations and how deviations affect inclusion.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **audit identifiers and duplicates** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s4_body$,
+Explain **define analysis populations** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s4$,
   40,
   'draft'
 from public.academic_lessons l
@@ -2368,25 +2410,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'ranges',
+  'derived',
   'application',
-  'Check clinical ranges and plausibility',
-  $med_m09_l46_s5_body$
+  'Define derived variables',
+  $med_m09_l46_s5$
 ### Core principle
-Investigate impossible or extreme measurements before deciding whether they are errors, true extremes or unit problems.
+Prespecify endpoint algorithms, changes from baseline, date windows and composite-event definitions.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **check clinical ranges and plausibility** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s5_body$,
+Explain **define derived variables** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s5$,
   50,
   'draft'
 from public.academic_lessons l
@@ -2408,25 +2450,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'missing-map',
-  'application',
-  'Map missingness',
-  $med_m09_l46_s6_body$
+  'primary-secondary',
+  'theory',
+  'Primary, secondary and exploratory analyses',
+  $med_m09_l46_s6$
 ### Core principle
-Describe missing values by variable, group, outcome, site and follow-up time to inform plausible mechanisms.
+Separate confirmatory primary analyses from prespecified secondary and explicitly exploratory work.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **map missingness** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s6_body$,
+Explain **primary, secondary and exploratory analyses** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s6$,
   60,
   'draft'
 from public.academic_lessons l
@@ -2448,25 +2490,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'baseline',
+  'model',
   'application',
-  'Create the baseline descriptive table',
-  $med_m09_l46_s7_body$
+  'Prespecify the primary model',
+  $med_m09_l46_s7$
 ### Core principle
-Summarise clinically important covariates by group with explicit denominators and missingness.
+State model family, link, coding, reference categories, covariates, functional forms and interaction terms.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **create the baseline descriptive table** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s7_body$,
+Explain **prespecify the primary model** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s7$,
   70,
   'draft'
 from public.academic_lessons l
@@ -2488,31 +2530,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'continuous',
+  'covariates',
   'application',
-  'Analyse the continuous endpoint',
-  $med_m09_l46_s8_body$
+  'Covariate-adjustment strategy',
+  $med_m09_l46_s8$
 ### Core principle
-Fit a prespecified adjusted linear or related model and report a clinically interpretable mean difference with uncertainty.
+Choose adjustment variables from design, prognostic value and causal reasoning rather than automated p-value screening.
 
-### Mathematical / statistical anchor
-A typical adjusted model is
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-E[Y\mid A,L]
-=
-\beta_0+\beta_AA+\beta_L^\top L.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **analyse the continuous endpoint** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s8_body$,
+Explain **covariate-adjustment strategy** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s8$,
   80,
   'draft'
 from public.academic_lessons l
@@ -2534,31 +2570,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'binary',
+  'nonlinearity',
   'application',
-  'Analyse the binary endpoint',
-  $med_m09_l46_s9_body$
+  'Prespecify functional forms',
+  $med_m09_l46_s9$
 ### Core principle
-Fit an appropriate binary-outcome model and report both model-scale and clinically interpretable absolute summaries.
+Avoid arbitrary categorisation of continuous predictors; define transformations or spline strategies where scientifically plausible.
 
-### Mathematical / statistical anchor
-For a binary complication,
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-\operatorname{logit}(p)
-=
-\beta_0+\beta_AA+\beta_L^\top L.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **analyse the binary endpoint** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s9_body$,
+Explain **prespecify functional forms** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s9$,
   90,
   'draft'
 from public.academic_lessons l
@@ -2580,31 +2610,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'absolute',
-  'application',
-  'Recover adjusted absolute effects',
-  $med_m09_l46_s10_body$
+  'subgroup',
+  'theory',
+  'What subgroup analysis asks',
+  $med_m09_l46_s10$
 ### Core principle
-Translate adjusted model predictions into risk differences or standardised risks when appropriate.
+Subgroup analysis asks whether an effect differs across levels of another variable, not merely whether one subgroup is significant.
 
-### Mathematical / statistical anchor
-If adjusted standardised risks are $\hat p_1$ and $\hat p_0$,
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-\widehat{RD}
-=
-\hat p_1-\hat p_0.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **recover adjusted absolute effects** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s10_body$,
+Explain **what subgroup analysis asks** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s10$,
   100,
   'draft'
 from public.academic_lessons l
@@ -2626,32 +2650,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'survival',
-  'application',
-  'Analyse censored mortality follow-up',
-  $med_m09_l46_s11_body$
+  'interaction',
+  'theory',
+  'Test interaction directly',
+  $med_m09_l46_s11$
 ### Core principle
-Use KM curves, numbers at risk and an appropriate survival model rather than collapsing follow-up into event/no-event.
+Assess heterogeneity through an interaction term on a declared effect scale.
 
-### Mathematical / statistical anchor
-A Cox model may be
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Mathematical anchor
+A model-scale interaction may be written
 
 $$
-h(t\mid A,L)
+g(E[Y])
 =
-h_0(t)
-\exp(\beta_AA+\beta_L^\top L).
+\beta_0+\beta_AA+\beta_ZZ+\beta_{AZ}AZ.
 $$
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **analyse censored mortality follow-up** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s11_body$,
+Explain **test interaction directly** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s11$,
   110,
   'draft'
 from public.academic_lessons l
@@ -2673,25 +2699,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'ph',
+  'prespecified-subgroups',
   'application',
-  'Check proportional hazards',
-  $med_m09_l46_s12_body$
+  'Prespecify subgroup variables',
+  $med_m09_l46_s12$
 ### Core principle
-Assess whether a single Cox HR adequately summarises the treatment effect over time.
+Limit confirmatory subgroup analyses to clinically motivated modifiers selected before outcome inspection.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **check proportional hazards** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s12_body$,
+Explain **prespecify subgroup variables** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s12$,
   120,
   'draft'
 from public.academic_lessons l
@@ -2713,25 +2739,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'nonlinear',
+  'continuous-modifier',
   'application',
-  'Check nonlinear continuous effects',
-  $med_m09_l46_s13_body$
+  'Keep continuous modifiers continuous',
+  $med_m09_l46_s13$
 ### Core principle
-Use plots or spline models for age, BMI or biomarker effects when straight-line assumptions are doubtful.
+Model age, baseline risk and similar modifiers continuously or flexibly rather than creating arbitrary cut points.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **check nonlinear continuous effects** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s13_body$,
+Explain **keep continuous modifiers continuous** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s13$,
   130,
   'draft'
 from public.academic_lessons l
@@ -2753,25 +2779,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'interaction',
-  'application',
-  'Evaluate a prespecified interaction',
-  $med_m09_l46_s14_body$
+  'scale',
+  'theory',
+  'Interaction depends on effect scale',
+  $med_m09_l46_s14$
 ### Core principle
-Test effect modification directly and present conditional treatment effects rather than comparing subgroup significance.
+Effect modification can differ between additive and multiplicative scales, so the analysis must state the scale of interaction.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **evaluate a prespecified interaction** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s14_body$,
+Explain **interaction depends on effect scale** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s14$,
   140,
   'draft'
 from public.academic_lessons l
@@ -2793,25 +2819,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'confounding',
-  'application',
-  'Compare crude and adjusted effects',
-  $med_m09_l46_s15_body$
+  'multiplicity',
+  'theory',
+  'Why multiplicity matters',
+  $med_m09_l46_s15$
 ### Core principle
-Use the change in estimates to understand adjustment while remembering non-collapsibility and residual confounding.
+Testing many hypotheses increases opportunities for false positive findings.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Mathematical anchor
+For $m$ independent tests,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+P(\text{at least one false rejection})
+=
+1-(1-\alpha)^m.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **compare crude and adjusted effects** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s15_body$,
+Explain **why multiplicity matters** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s15$,
   150,
   'draft'
 from public.academic_lessons l
@@ -2833,25 +2868,32 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'complete-case',
-  'application',
-  'Run a complete-case reference analysis',
-  $med_m09_l46_s16_body$
+  'bonferroni',
+  'theory',
+  'Bonferroni control',
+  $med_m09_l46_s16$
 ### Core principle
-Record the reduced sample size and compare included versus excluded participants.
+Bonferroni tests each member of a family at alpha divided by the number of hypotheses.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Mathematical anchor
+Bonferroni uses
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+\alpha^\ast=\frac{\alpha}{m}.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **run a complete-case reference analysis** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s16_body$,
+Explain **bonferroni control** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s16$,
   160,
   'draft'
 from public.academic_lessons l
@@ -2873,25 +2915,36 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'imputation',
-  'application',
-  'Run the primary multiple-imputation analysis',
-  $med_m09_l46_s17_body$
+  'holm',
+  'theory',
+  'Holm step-down control',
+  $med_m09_l46_s17$
 ### Core principle
-Build an imputation model compatible with the analysis and include predictors of missingness and missing values.
+Holm orders p-values and applies sequential familywise-error thresholds, usually with more power than simple Bonferroni.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Mathematical anchor
+For ordered p-values,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+p_{(i)}
+\le
+\frac{\alpha}{m-i+1}
+$$
+
+is checked sequentially.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **run the primary multiple-imputation analysis** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s17_body$,
+Explain **holm step-down control** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s17$,
   170,
   'draft'
 from public.academic_lessons l
@@ -2913,25 +2966,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'mnar',
-  'application',
-  'Challenge MAR with an MNAR sensitivity',
-  $med_m09_l46_s18_body$
+  'fdr',
+  'theory',
+  'False discovery rate',
+  $med_m09_l46_s18$
 ### Core principle
-Vary unobserved values or sensitivity parameters and identify how strong departures must be to change the conclusion.
+FDR methods control a different error criterion from familywise error and are often suited to large exploratory families.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **challenge mar with an mnar sensitivity** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s18_body$,
+Explain **false discovery rate** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s18$,
   180,
   'draft'
 from public.academic_lessons l
@@ -2953,25 +3006,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'robust-se',
+  'co-primary',
   'application',
-  'Compare robust and classical uncertainty',
-  $med_m09_l46_s19_body$
+  'Co-primary endpoints',
+  $med_m09_l46_s19$
 ### Core principle
-Use heteroscedasticity-robust SEs when variance structure is doubtful and explain what they do and do not fix.
+Specify whether all, any or a hierarchy of primary endpoints must meet success criteria.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **compare robust and classical uncertainty** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s19_body$,
+Explain **co-primary endpoints** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s19$,
   190,
   'draft'
 from public.academic_lessons l
@@ -2993,25 +3046,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'influence',
+  'hierarchy',
   'application',
-  'Investigate influential observations',
-  $med_m09_l46_s20_body$
+  'Hierarchical testing',
+  $med_m09_l46_s20$
 ### Core principle
-Use leverage, residuals and influence diagnostics; correct genuine data errors and label exclusion analyses as sensitivity checks.
+A prespecified hierarchy can protect alpha by testing later hypotheses only after earlier criteria are satisfied.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **investigate influential observations** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s20_body$,
+Explain **hierarchical testing** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s20$,
   200,
   'draft'
 from public.academic_lessons l
@@ -3033,25 +3086,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'model-table',
+  'interim',
   'application',
-  'Build a coherent model-results table',
-  $med_m09_l46_s21_body$
+  'Interim analyses',
+  $med_m09_l46_s21$
 ### Core principle
-Show effect scale, estimate, CI, units, model sample size and adjustment set in one reproducible table.
+Repeated looks at accumulating data require group-sequential or alpha-spending approaches if confirmatory Type I error is to be preserved.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build a coherent model-results table** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s21_body$,
+Explain **interim analyses** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s21$,
   210,
   'draft'
 from public.academic_lessons l
@@ -3073,25 +3126,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'figures',
+  'deviations',
   'application',
-  'Build an integrated figure panel',
-  $med_m09_l46_s22_body$
+  'Document analysis deviations',
+  $med_m09_l46_s22$
 ### Core principle
-Use a small set of figures that reveal distribution, adjusted effects, interaction or survival structure.
+Record what changed from the SAP, why it changed, when the decision occurred and whether results were already known.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build an integrated figure panel** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s22_body$,
+Explain **document analysis deviations** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s22$,
   220,
   'draft'
 from public.academic_lessons l
@@ -3113,25 +3166,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'triangulation',
+  'sensitivity',
   'application',
-  'Triangulate across reasonable analyses',
-  $med_m09_l46_s23_body$
+  'Prespecified sensitivity analyses',
+  $med_m09_l46_s23$
 ### Core principle
-Compare primary and alternative analyses to understand why conclusions agree or differ without cherry-picking.
+Challenge important assumptions such as missingness, outcome definition, functional form or proportional hazards.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **triangulate across reasonable analyses** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s23_body$,
+Explain **prespecified sensitivity analyses** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s23$,
   230,
   'draft'
 from public.academic_lessons l
@@ -3153,25 +3206,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'clinical',
+  'transparency',
   'application',
-  'Separate clinical and statistical importance',
-  $med_m09_l46_s24_body$
+  'Research transparency and audit trail',
+  $med_m09_l46_s24$
 ### Core principle
-Evaluate effect magnitude against clinically meaningful thresholds, baseline risk, harms and uncertainty.
+Connect protocol, SAP, code, data dictionary and report so decisions are reconstructable.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **separate clinical and statistical importance** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s24_body$,
+Explain **research transparency and audit trail** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s24$,
   240,
   'draft'
 from public.academic_lessons l
@@ -3193,25 +3246,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'conclusion',
+  'reporting',
   'application',
-  'Write an evidence-calibrated conclusion',
-  $med_m09_l46_s25_body$
+  'Report exploratory analyses honestly',
+  $med_m09_l46_s25$
 ### Core principle
-State what was estimated, in whom, with what uncertainty and under which major assumptions.
+Label post-hoc work clearly and avoid selectively elevating favourable secondary or subgroup findings.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **write an evidence-calibrated conclusion** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s25_body$,
+Explain **report exploratory analyses honestly** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s25$,
   250,
   'draft'
 from public.academic_lessons l
@@ -3236,22 +3289,22 @@ select
   'mastery',
   'mastery_check',
   'Lesson 46 mastery',
-  $med_m09_l46_s26_body$
+  $med_m09_l46_s26$
 ### Core principle
-Defend a complete integrated analysis in which descriptive results, models, diagnostics, missingness and sensitivity analyses tell a coherent story.
+Write a concise SAP and critically evaluate subgroup, multiplicity and transparency claims without relying on significance labels.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Analysis Plans, Subgroups, Multiplicity & Research Transparency, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The case study uses a synthetic clinical cohort with treatment/exposure variables, baseline risk factors, a continuous endpoint, a binary complication, censoring and intentionally imperfect data quality.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **lesson 46 mastery** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l46_s26_body$,
+Explain **lesson 46 mastery** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l46_s26$,
   260,
   'draft'
 from public.academic_lessons l
@@ -3275,23 +3328,23 @@ select
   l.id,
   'orientation',
   'orientation',
-  'Reporting is part of the statistical method',
-  $med_m09_l47_s1_body$
+  'Reproducibility is statistical quality assurance',
+  $med_m09_l47_s1$
 ### Core principle
-A correct analysis can still mislead if effect scales, denominators, uncertainty or assumptions are hidden or oversimplified.
+Every important estimate should be traceable from source data through code, model object and final report.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **reporting is part of the statistical method** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s1_body$,
+Explain **reproducibility is statistical quality assurance** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s1$,
   10,
   'draft'
 from public.academic_lessons l
@@ -3313,31 +3366,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'estimate-ci',
-  'theory',
-  'Lead with estimates and confidence intervals',
-  $med_m09_l47_s2_body$
+  'raw',
+  'application',
+  'Preserve immutable raw data',
+  $med_m09_l47_s2$
 ### Core principle
-Report effect magnitude with uncertainty before significance labels.
+Treat source extracts as read-only and create derived analysis datasets exclusively through scripted transformations.
 
-### Mathematical / statistical anchor
-Report
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-\hat\theta
-\quad
-(95\%\ CI:L,U).
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **lead with estimates and confidence intervals** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s2_body$,
+Explain **preserve immutable raw data** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s2$,
   20,
   'draft'
 from public.academic_lessons l
@@ -3359,29 +3406,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'pvalue',
-  'theory',
-  'Interpret p-values narrowly',
-  $med_m09_l47_s3_body$
+  'dictionary',
+  'application',
+  'Data dictionaries and metadata',
+  $med_m09_l47_s3$
 ### Core principle
-A p-value measures compatibility with a null model under assumptions, not the probability that the null hypothesis is true.
+Document variable meanings, units, coding, time points, missing-value conventions and derivations.
 
-### Mathematical / statistical anchor
-A p-value is not
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-P(H_0\mid\text{data}).
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **interpret p-values narrowly** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s3_body$,
+Explain **data dictionaries and metadata** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s3$,
   30,
   'draft'
 from public.academic_lessons l
@@ -3403,25 +3446,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'nonsig',
+  'structure',
   'application',
-  'Non-significant is not the same as no effect',
-  $med_m09_l47_s4_body$
+  'Project structure',
+  $med_m09_l47_s4$
 ### Core principle
-A wide interval crossing the null can remain compatible with clinically important benefit or harm.
+Separate raw data, derived data, code, analyses, tables, figures and documentation.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **non-significant is not the same as no effect** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s4_body$,
+Explain **project structure** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s4$,
   40,
   'draft'
 from public.academic_lessons l
@@ -3443,25 +3486,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'clinical-significance',
+  'paths',
   'application',
-  'Distinguish clinical from statistical significance',
-  $med_m09_l47_s5_body$
+  'Portable file paths',
+  $med_m09_l47_s5$
 ### Core principle
-Clinical importance depends on magnitude, uncertainty, outcome severity, baseline risk, harms, costs and patient preferences.
+Use project-relative paths instead of analyst-specific absolute directories.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **distinguish clinical from statistical significance** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s5_body$,
+Explain **portable file paths** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s5$,
   50,
   'draft'
 from public.academic_lessons l
@@ -3483,31 +3526,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'absolute-relative',
+  'validation',
   'application',
-  'Report absolute and relative effects together',
-  $med_m09_l47_s6_body$
+  'Automated data validation',
+  $med_m09_l47_s6$
 ### Core principle
-Relative measures describe proportional change; absolute measures communicate impact at the observed baseline risk.
+Check identifiers, duplicates, ranges, impossible combinations, types and expected dimensions before modelling.
 
-### Mathematical / statistical anchor
-For binary outcomes,
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-RD=p_1-p_0,
-\qquad
-RR=\frac{p_1}{p_0}.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **report absolute and relative effects together** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s6_body$,
+Explain **automated data validation** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s6$,
   60,
   'draft'
 from public.academic_lessons l
@@ -3529,25 +3566,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'denominators',
+  'assertions',
   'application',
-  'Make denominators visible',
-  $med_m09_l47_s7_body$
+  'Assertions and tests',
+  $med_m09_l47_s7$
 ### Core principle
-Counts, percentages and model sample sizes should reveal exactly which participants contribute to each result.
+Encode critical data expectations as tests so failures are visible rather than silently propagated.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **make denominators visible** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s7_body$,
+Explain **assertions and tests** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s7$,
   70,
   'draft'
 from public.academic_lessons l
@@ -3569,25 +3606,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'table1',
+  'dates',
   'application',
-  'Build transparent descriptive tables',
-  $med_m09_l47_s8_body$
+  'Dates and follow-up',
+  $med_m09_l47_s8$
 ### Core principle
-Show clinically meaningful summaries and missingness without using baseline p-values as confounder-selection rules.
+Parse dates explicitly and verify temporal ordering before deriving follow-up or censoring times.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build transparent descriptive tables** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s8_body$,
+Explain **dates and follow-up** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s8$,
   80,
   'draft'
 from public.academic_lessons l
@@ -3609,26 +3646,346 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'regression-table',
+  'randomness',
   'application',
-  'Build interpretable regression tables',
-  $med_m09_l47_s9_body$
+  'Control stochastic procedures',
+  $med_m09_l47_s9$
 ### Core principle
-Label effect scale, units, reference categories, CI and adjustment set explicitly.
+Set and document random seeds for bootstrap, simulation and imputation while also recording software versions.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build interpretable regression tables** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s9_body$,
+Explain **control stochastic procedures** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s9$,
   90,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'environment',
+  'application',
+  'Capture software environments',
+  $med_m09_l47_s10$
+### Core principle
+Use lockfiles or environment specifications so dependency changes do not silently alter results.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **capture software environments** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s10$,
+  100,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'version-control',
+  'application',
+  'Version control',
+  $med_m09_l47_s11$
+### Core principle
+Use version control to document analytical changes and support review, collaboration and rollback.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **version control** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s11$,
+  110,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'review',
+  'application',
+  'Statistical code review',
+  $med_m09_l47_s12$
+### Core principle
+Review filtering, denominators, outcome/event coding, model formulas and derivations rather than only coding style.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **statistical code review** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s12$,
+  120,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'functions',
+  'application',
+  'Reusable functions',
+  $med_m09_l47_s13$
+### Core principle
+Encapsulate repeated transformations or summaries when this improves consistency and testability.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **reusable functions** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s13$,
+  130,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'pipeline',
+  'application',
+  'Separate pipeline stages',
+  $med_m09_l47_s14$
+### Core principle
+Keep import, cleaning, derivation, descriptive analysis, modelling and reporting distinct but connected.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **separate pipeline stages** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s14$,
+  140,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'r',
+  'application',
+  'Reproducible R workflow',
+  $med_m09_l47_s15$
+### Core principle
+Use scripted import, transformation, model fitting and Quarto or R Markdown reporting in one controlled project.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **reproducible r workflow** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s15$,
+  150,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'python',
+  'application',
+  'Reproducible Python workflow',
+  $med_m09_l47_s16$
+### Core principle
+Use pandas, statistical libraries and environment files in an equivalent staged Python workflow.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **reproducible python workflow** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s16$,
+  160,
+  'draft'
+from public.academic_lessons l
+join public.academic_course_modules m on m.id=l.module_id
+join public.academic_courses c on c.id=m.course_id
+where c.code='MEDSTAT-UG-101'
+  and m.module_key='M09'
+  and l.lesson_number=47
+on conflict(lesson_id,section_key) do update
+set section_type=excluded.section_type,
+    title=excluded.title,
+    body=excluded.body,
+    sort_order=excluded.sort_order,
+    lifecycle_status='draft',
+    updated_at=now();
+
+
+insert into public.academic_lesson_sections
+(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
+select
+  l.id,
+  'tables',
+  'application',
+  'Programmatic tables',
+  $med_m09_l47_s17$
+### Core principle
+Generate descriptive and model tables directly from validated datasets and fitted model objects.
+
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
+
+### Mastery prompt
+Explain **programmatic tables** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s17$,
+  170,
   'draft'
 from public.academic_lessons l
 join public.academic_course_modules m on m.id=l.module_id
@@ -3651,24 +4008,24 @@ select
   l.id,
   'figures',
   'application',
-  'Use figures that answer analytical questions',
-  $med_m09_l47_s10_body$
+  'Programmatic figures',
+  $med_m09_l47_s18$
 ### Core principle
-Plot uncertainty, sample support and clinically relevant scales rather than producing decorative graphics.
+Create analytical figures from code with clinically meaningful units, uncertainty and sample support.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use figures that answer analytical questions** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s10_body$,
-  100,
+Explain **programmatic figures** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s18$,
+  180,
   'draft'
 from public.academic_lessons l
 join public.academic_course_modules m on m.id=l.module_id
@@ -3689,26 +4046,33 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'forest',
+  'effect-first',
   'application',
-  'Use forest plots correctly',
-  $med_m09_l47_s11_body$
+  'Effect-size-first reporting',
+  $med_m09_l47_s19$
 ### Core principle
-Display estimates and CIs on appropriate axes and avoid inferring interaction from whether separate subgroup CIs cross the null.
+Lead with effect magnitude, confidence interval, units and clinical interpretation rather than significance labels.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Mathematical anchor
+A complete result is reported as
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+\hat\theta\;(95\%\ CI:L,U).
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **use forest plots correctly** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s11_body$,
-  110,
+Explain **effect-size-first reporting** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s19$,
+  190,
   'draft'
 from public.academic_lessons l
 join public.academic_course_modules m on m.id=l.module_id
@@ -3729,66 +4093,26 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'multiplicity',
+  'denominators',
   'application',
-  'Report multiplicity transparently',
-  $med_m09_l47_s12_body$
+  'Expose denominators',
+  $med_m09_l47_s20$
 ### Core principle
-State how many outcomes, subgroups, biomarkers and models were examined and which analyses were confirmatory.
+Every percentage, table and model should make clear which participants contributed.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **report multiplicity transparently** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s12_body$,
-  120,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'missing',
-  'application',
-  'Report missing-data methods',
-  $med_m09_l47_s13_body$
-### Core principle
-Describe amount/pattern of missingness, imputation model, number of imputations, assumptions and sensitivity analyses.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **report missing-data methods** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s13_body$,
-  130,
+Explain **expose denominators** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s20$,
+  200,
   'draft'
 from public.academic_lessons l
 join public.academic_course_modules m on m.id=l.module_id
@@ -3812,302 +4136,22 @@ select
   'diagnostics',
   'application',
   'Report consequential diagnostics',
-  $med_m09_l47_s14_body$
+  $med_m09_l47_s21$
 ### Core principle
-Communicate model failures or non-PH, poor calibration, influential observations and resulting model revisions.
+Document diagnostics that materially affect interpretation or model specification.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **report consequential diagnostics** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s14_body$,
-  140,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'sensitivity',
-  'application',
-  'Report sensitivity analyses as robustness evidence',
-  $med_m09_l47_s15_body$
-### Core principle
-Show how effect magnitude and uncertainty change under plausible alternative assumptions.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **report sensitivity analyses as robustness evidence** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s15_body$,
-  150,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'negative-control',
-  'application',
-  'Use negative controls thoughtfully',
-  $med_m09_l47_s16_body$
-### Core principle
-A negative-control exposure or outcome can reveal residual bias when no causal effect is expected.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **use negative controls thoughtfully** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s16_body$,
-  160,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'unmeasured-confounding',
-  'application',
-  'Quantify unmeasured-confounding robustness',
-  $med_m09_l47_s17_body$
-### Core principle
-Use structured sensitivity analyses to ask how strong unmeasured confounding would need to be to explain an association.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **quantify unmeasured-confounding robustness** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s17_body$,
-  170,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'alternatives',
-  'application',
-  'Compare reasonable alternative specifications',
-  $med_m09_l47_s18_body$
-### Core principle
-Assess whether conclusions depend on functional form, variance estimator, adjustment set or time horizon.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **compare reasonable alternative specifications** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s18_body$,
-  180,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'appraise-question',
-  'application',
-  'Critically appraise the question and estimand',
-  $med_m09_l47_s19_body$
-### Core principle
-Check whether the stated objective matches the population, effect measure and reported model.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **critically appraise the question and estimand** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s19_body$,
-  190,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'appraise-design',
-  'application',
-  'Critically appraise the design',
-  $med_m09_l47_s20_body$
-### Core principle
-Evaluate eligibility, comparator, exposure assignment, time zero, follow-up and outcome measurement before statistical sophistication.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **critically appraise the design** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s20_body$,
-  200,
-  'draft'
-from public.academic_lessons l
-join public.academic_course_modules m on m.id=l.module_id
-join public.academic_courses c on c.id=m.course_id
-where c.code='MEDSTAT-UG-101'
-  and m.module_key='M09'
-  and l.lesson_number=47
-on conflict(lesson_id,section_key) do update
-set section_type=excluded.section_type,
-    title=excluded.title,
-    body=excluded.body,
-    sort_order=excluded.sort_order,
-    lifecycle_status='draft',
-    updated_at=now();
-
-
-insert into public.academic_lesson_sections
-(lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
-select
-  l.id,
-  'appraise-model',
-  'application',
-  'Critically appraise the model',
-  $med_m09_l47_s21_body$
-### Core principle
-Assess model family, functional form, covariate roles, interactions, dependence and diagnostics.
-
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
-
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
-
-### Mastery prompt
-Explain **critically appraise the model** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s21_body$,
+Explain **report consequential diagnostics** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s21$,
   210,
   'draft'
 from public.academic_lessons l
@@ -4129,25 +4173,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'appraise-inference',
+  'missing',
   'application',
-  'Critically appraise inference',
-  $med_m09_l47_s22_body$
+  'Report missing-data methods',
+  $med_m09_l47_s22$
 ### Core principle
-Assess effect magnitude, CI width, multiplicity, missingness and whether conclusions match uncertainty.
+Describe missingness, assumptions, imputation or weighting models and sensitivity analyses.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **critically appraise inference** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s22_body$,
+Explain **report missing-data methods** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s22$,
   220,
   'draft'
 from public.academic_lessons l
@@ -4169,25 +4213,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'spin',
+  'clinical',
   'application',
-  'Recognise statistical spin',
-  $med_m09_l47_s23_body$
+  'Clinical versus statistical importance',
+  $med_m09_l47_s23$
 ### Core principle
-Identify selective subgroup emphasis, within-group significance, 'trend' language and other reporting strategies that overstate evidence.
+Interpret estimates relative to meaningful thresholds, baseline risk, harms and patient consequences.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **recognise statistical spin** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s23_body$,
+Explain **clinical versus statistical importance** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s23$,
   230,
   'draft'
 from public.academic_lessons l
@@ -4209,25 +4253,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'reproducibility',
+  'clean-room',
   'application',
-  'Appraise reproducibility',
-  $med_m09_l47_s24_body$
+  'Clean-room rerun',
+  $med_m09_l47_s24$
 ### Core principle
-Look for sufficient detail, code, variable definitions, model formulas and data-processing information to recreate the analysis.
+Rebuild the analysis from documented inputs in a clean environment and verify all outputs regenerate.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **appraise reproducibility** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s24_body$,
+Explain **clean-room rerun** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s24$,
   240,
   'draft'
 from public.academic_lessons l
@@ -4249,25 +4293,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'balanced-summary',
+  'privacy',
   'application',
-  'Write a balanced evidence summary',
-  $med_m09_l47_s25_body$
+  'Reproducibility with confidential data',
+  $med_m09_l47_s25$
 ### Core principle
-Combine effect magnitude, uncertainty, design validity, robustness and clinical context in calibrated language.
+Maintain governance and privacy while using de-identified or synthetic examples for public reproducibility.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **write a balanced evidence summary** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s25_body$,
+Explain **reproducibility with confidential data** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s25$,
   250,
   'draft'
 from public.academic_lessons l
@@ -4292,22 +4336,22 @@ select
   'mastery',
   'mastery_check',
   'Lesson 47 mastery',
-  $med_m09_l47_s26_body$
+  $med_m09_l47_s26$
 ### Core principle
-Critique a paper or report from research question through design, analysis, robustness and conclusion without being distracted by significance labels.
+Hand the project to another analyst who can regenerate every important result without undocumented intervention.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Reproducible Medical Statistical Analysis & Reporting, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-Medical-statistical reporting should allow readers to reconstruct the population, denominator, estimand, effect scale, uncertainty, assumptions and robustness of the claimed result.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **lesson 47 mastery** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l47_s26_body$,
+Explain **lesson 47 mastery** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l47_s26$,
   260,
   'draft'
 from public.academic_lessons l
@@ -4331,23 +4375,23 @@ select
   l.id,
   'orientation',
   'orientation',
-  'Capstone purpose',
-  $med_m09_l48_s1_body$
+  'Integrated case-study purpose',
+  $med_m09_l48_s1$
 ### Core principle
-Integrate statistical reasoning, mathematical understanding, software, reproducibility and scientific communication into one coherent medical-statistics analysis.
+Synthesize the course around a realistic synthetic cohort with continuous, binary and time-to-event outcomes, confounding, missingness and censoring.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **capstone purpose** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s1_body$,
+Explain **integrated case-study purpose** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s1$,
   10,
   'draft'
 from public.academic_lessons l
@@ -4370,24 +4414,24 @@ insert into public.academic_lesson_sections
 select
   l.id,
   'brief',
-  'project',
-  'Read the research brief',
-  $med_m09_l48_s2_body$
+  'case_study',
+  'Read the clinical brief',
+  $med_m09_l48_s2$
 ### Core principle
-Identify primary and secondary clinical questions before examining analytical results.
+Identify the primary question, target population, exposure or treatment, comparator, outcome, time horizon and effect scale.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **read the research brief** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s2_body$,
+Explain **read the clinical brief** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s2$,
   20,
   'draft'
 from public.academic_lessons l
@@ -4409,25 +4453,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'deliverables',
-  'project',
-  'Define the deliverables',
-  $med_m09_l48_s3_body$
+  'estimand',
+  'case_study',
+  'Define the primary estimand',
+  $med_m09_l48_s3$
 ### Core principle
-Produce a data dictionary, SAP, code repository, derived dataset, tables, figures, report and oral defence.
+Write the target population quantity explicitly before choosing a statistical model.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Mathematical anchor
+For example,
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+RD_{30}
+=
+P(Y_{30}^{1}=1)-P(Y_{30}^{0}=1).
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **define the deliverables** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s3_body$,
+Explain **define the primary estimand** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s3$,
   30,
   'draft'
 from public.academic_lessons l
@@ -4449,31 +4502,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'primary-question',
-  'project',
-  'Define the primary estimand',
-  $med_m09_l48_s4_body$
+  'roles',
+  'case_study',
+  'Map variable roles',
+  $med_m09_l48_s4$
 ### Core principle
-Rewrite the research brief into one precise population-level estimand with outcome, contrast, time horizon and effect scale.
+Identify outcomes, treatments, confounders, mediators, colliders, effect modifiers, predictors and identifiers.
 
-### Mathematical / statistical anchor
-The primary target should be written as
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-\theta
-=
-\text{population contrast on a prespecified outcome/time scale}.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **define the primary estimand** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s4_body$,
+Explain **map variable roles** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s4$,
   40,
   'draft'
 from public.academic_lessons l
@@ -4495,25 +4542,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'causal-map',
-  'project',
-  'Draw the causal and variable-role map',
-  $med_m09_l48_s5_body$
+  'flow',
+  'case_study',
+  'Reconstruct participant flow',
+  $med_m09_l48_s5$
 ### Core principle
-Identify confounders, mediators, colliders, predictors, effect modifiers and post-baseline variables before adjustment decisions.
+Document source population, eligibility, exclusions, missing outcomes and analysis-specific sample sizes.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **draw the causal and variable-role map** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s5_body$,
+Explain **reconstruct participant flow** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s5$,
   50,
   'draft'
 from public.academic_lessons l
@@ -4535,25 +4582,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'sap',
-  'project',
-  'Write and freeze the SAP',
-  $med_m09_l48_s6_body$
+  'audit',
+  'case_study',
+  'Audit IDs, units and ranges',
+  $med_m09_l48_s6$
 ### Core principle
-Prespecify eligibility, analyses, missingness, multiplicity, diagnostics and sensitivity analyses before primary outcome modelling.
+Check duplicates, impossible values, coding, units and temporal order before analysis.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **write and freeze the sap** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s6_body$,
+Explain **audit ids, units and ranges** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s6$,
   60,
   'draft'
 from public.academic_lessons l
@@ -4575,25 +4622,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'import',
-  'project',
-  'Import and verify source data',
-  $med_m09_l48_s7_body$
+  'missing',
+  'case_study',
+  'Map missingness',
+  $med_m09_l48_s7$
 ### Core principle
-Write reproducible import code and validate identifiers, variable presence, types and row counts.
+Describe missingness by variable, treatment, outcome, site and follow-up and state plausible mechanisms.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **import and verify source data** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s7_body$,
+Explain **map missingness** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s7$,
   70,
   'draft'
 from public.academic_lessons l
@@ -4615,25 +4662,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'clean',
-  'project',
-  'Clean with traceable rules',
-  $med_m09_l48_s8_body$
+  'descriptive',
+  'case_study',
+  'Descriptive analysis',
+  $med_m09_l48_s8$
 ### Core principle
-Script exclusions, recoding, unit conversion and impossible-value handling while preserving the raw source.
+Create baseline summaries, outcome distributions and visualisations with explicit denominators and clinically meaningful units.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **clean with traceable rules** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s8_body$,
+Explain **descriptive analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s8$,
   80,
   'draft'
 from public.academic_lessons l
@@ -4655,25 +4702,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'derived',
-  'project',
-  'Create derived variables',
-  $med_m09_l48_s9_body$
+  'continuous',
+  'case_study',
+  'Continuous-outcome analysis',
+  $med_m09_l48_s9$
 ### Core principle
-Derive BMI, follow-up, event indicators or other variables with documented formulas and correct temporal ordering.
+Fit and interpret an adjusted continuous-outcome model on the original clinical scale.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Mathematical anchor
+An adjusted continuous model can be written
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+E[Y\mid A,L]
+=
+\beta_0+\beta_AA+\beta_L^\top L.
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **create derived variables** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s9_body$,
+Explain **continuous-outcome analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s9$,
   90,
   'draft'
 from public.academic_lessons l
@@ -4695,25 +4751,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'flow',
-  'project',
-  'Build the participant-flow diagram',
-  $med_m09_l48_s10_body$
+  'binary',
+  'case_study',
+  'Binary-outcome analysis',
+  $med_m09_l48_s10$
 ### Core principle
-Reconcile source, eligible and analysis populations and explain all exclusions.
+Fit an appropriate binary model and report clinically interpretable absolute as well as relative summaries where feasible.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **build the participant-flow diagram** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s10_body$,
+Explain **binary-outcome analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s10$,
   100,
   'draft'
 from public.academic_lessons l
@@ -4735,25 +4791,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'descriptive',
-  'project',
-  'Produce descriptive analyses',
-  $med_m09_l48_s11_body$
+  'standardise',
+  'case_study',
+  'Standardised risks and differences',
+  $med_m09_l48_s11$
 ### Core principle
-Create baseline summaries, missingness tables and exploratory plots in clinically meaningful units.
+Translate adjusted model predictions into marginal risks or risk differences when appropriate.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **produce descriptive analyses** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s11_body$,
+Explain **standardised risks and differences** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s11$,
   110,
   'draft'
 from public.academic_lessons l
@@ -4775,31 +4831,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'continuous',
-  'project',
-  'Fit the continuous-outcome model',
-  $med_m09_l48_s12_body$
+  'interaction',
+  'case_study',
+  'Effect modification',
+  $med_m09_l48_s12$
 ### Core principle
-Estimate the prespecified adjusted continuous effect with diagnostics and confidence interval.
+Evaluate one prespecified interaction and report conditional effects across clinically relevant values.
 
-### Mathematical / statistical anchor
-Example:
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-E[Y\mid A,L]
-=
-\beta_0+\beta_AA+\beta_L^\top L.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **fit the continuous-outcome model** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s12_body$,
+Explain **effect modification** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s12$,
   120,
   'draft'
 from public.academic_lessons l
@@ -4821,31 +4871,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'binary',
-  'project',
-  'Fit the binary-outcome model',
-  $med_m09_l48_s13_body$
+  'nonlinearity',
+  'case_study',
+  'Nonlinear predictors',
+  $med_m09_l48_s13$
 ### Core principle
-Estimate a binary-outcome effect and translate it into clinically interpretable absolute predictions where appropriate.
+Assess whether continuous predictors require flexible functional forms rather than arbitrary categorisation.
 
-### Mathematical / statistical anchor
-Example:
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-\operatorname{logit}(p)
-=
-\beta_0+\beta_AA+\beta_L^\top L.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **fit the binary-outcome model** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s13_body$,
+Explain **nonlinear predictors** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s13$,
   130,
   'draft'
 from public.academic_lessons l
@@ -4867,31 +4911,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'survival',
-  'project',
-  'Fit the time-to-event model',
-  $med_m09_l48_s14_body$
+  'diagnostics',
+  'case_study',
+  'Regression diagnostics',
+  $med_m09_l48_s14$
 ### Core principle
-Use KM and Cox or alternative survival summaries, assess PH and report absolute survival information.
+Inspect residual structure, influence and model fit and document any justified revision.
 
-### Mathematical / statistical anchor
-Example:
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-$$
-h(t\mid A,L)
-=
-h_0(t)e^{\beta_AA+\beta_L^\top L}.
-$$
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
-
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **fit the time-to-event model** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s14_body$,
+Explain **regression diagnostics** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s14$,
   140,
   'draft'
 from public.academic_lessons l
@@ -4913,25 +4951,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'interaction',
-  'project',
-  'Evaluate one prespecified interaction',
-  $med_m09_l48_s15_body$
+  'km',
+  'case_study',
+  'Kaplan–Meier analysis',
+  $med_m09_l48_s15$
 ### Core principle
-Test and visualise effect modification on the declared model scale.
+Plot survival curves with confidence intervals and numbers at risk before adjusted survival modelling.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **evaluate one prespecified interaction** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s15_body$,
+Explain **kaplan–meier analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s15$,
   150,
   'draft'
 from public.academic_lessons l
@@ -4953,25 +4991,34 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'missing-primary',
-  'project',
-  'Implement the primary missing-data analysis',
-  $med_m09_l48_s16_body$
+  'cox',
+  'case_study',
+  'Cox regression',
+  $med_m09_l48_s16$
 ### Core principle
-Run the prespecified complete-case, likelihood or multiple-imputation strategy and document assumptions.
+Fit an adjusted Cox model when proportional hazards is a scientifically useful approximation.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Mathematical anchor
+A Cox model has
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+$$
+h(t\mid A,L)
+=
+h_0(t)\exp(\beta_AA+\beta_L^\top L).
+$$
+
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
+
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **implement the primary missing-data analysis** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s16_body$,
+Explain **cox regression** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s16$,
   160,
   'draft'
 from public.academic_lessons l
@@ -4993,25 +5040,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'sens-missing',
-  'project',
-  'Run a missingness sensitivity analysis',
-  $med_m09_l48_s17_body$
+  'ph',
+  'case_study',
+  'Assess proportional hazards',
+  $med_m09_l48_s17$
 ### Core principle
-Challenge the primary missingness assumption using a plausible alternative scenario.
+Use residuals, time interactions and curve shape to assess whether one hazard ratio is adequate.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **run a missingness sensitivity analysis** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s17_body$,
+Explain **assess proportional hazards** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s17$,
   170,
   'draft'
 from public.academic_lessons l
@@ -5033,25 +5080,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'sens-model',
-  'project',
-  'Run a model-specification sensitivity analysis',
-  $med_m09_l48_s18_body$
+  'rmst',
+  'case_study',
+  'Restricted mean survival time',
+  $med_m09_l48_s18$
 ### Core principle
-Challenge functional form, uncertainty estimator, adjustment set or time horizon.
+Use RMST as an interpretable alternative or complement when proportional hazards is doubtful.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **run a model-specification sensitivity analysis** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s18_body$,
+Explain **restricted mean survival time** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s18$,
   180,
   'draft'
 from public.academic_lessons l
@@ -5073,25 +5120,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'diagnostics',
-  'project',
-  'Interpret model diagnostics',
-  $med_m09_l48_s19_body$
+  'competing',
+  'case_study',
+  'Competing risks',
+  $med_m09_l48_s19$
 ### Core principle
-Use model-appropriate residual, influence, calibration or PH diagnostics and document any justified revision.
+Distinguish cause-specific hazards from cumulative incidence when another event precludes the event of interest.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **interpret model diagnostics** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s19_body$,
+Explain **competing risks** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s19$,
   190,
   'draft'
 from public.academic_lessons l
@@ -5113,25 +5160,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'validation',
-  'project',
-  'Validate prediction components',
-  $med_m09_l48_s20_body$
+  'mi',
+  'case_study',
+  'Multiple-imputation analysis',
+  $med_m09_l48_s20$
 ### Core principle
-If prediction is part of the project, use resampling to assess discrimination and calibration rather than training-set performance.
+Implement the prespecified MAR strategy and compare observed and imputed distributions.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **validate prediction components** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s20_body$,
+Explain **multiple-imputation analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s20$,
   200,
   'draft'
 from public.academic_lessons l
@@ -5153,25 +5200,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'tables',
-  'project',
-  'Generate final tables',
-  $med_m09_l48_s21_body$
+  'mnar',
+  'case_study',
+  'MNAR sensitivity',
+  $med_m09_l48_s21$
 ### Core principle
-Create reproducible descriptive and model tables directly from analysis objects.
+Vary plausible missing-not-at-random departures and identify whether the scientific conclusion changes.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **generate final tables** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s21_body$,
+Explain **mnar sensitivity** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s21$,
   210,
   'draft'
 from public.academic_lessons l
@@ -5193,25 +5240,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'figures',
-  'project',
-  'Generate final figures',
-  $med_m09_l48_s22_body$
+  'triangulate',
+  'case_study',
+  'Triangulate results',
+  $med_m09_l48_s22$
 ### Core principle
-Create a focused set of analytical figures with uncertainty, denominators and clinically meaningful scales.
+Compare primary and reasonable sensitivity analyses without selecting only the most favourable result.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **generate final figures** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s22_body$,
+Explain **triangulate results** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s22$,
   220,
   'draft'
 from public.academic_lessons l
@@ -5233,25 +5280,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'results',
-  'project',
-  'Write the Results section',
-  $med_m09_l48_s23_body$
+  'crit-design',
+  'critical_appraisal',
+  'Critical appraisal of design',
+  $med_m09_l48_s23$
 ### Core principle
-Report estimates and uncertainty in prespecified order with denominators and analysis sample sizes.
+Assess eligibility, exposure assignment, time zero, comparator, outcome measurement and follow-up before interpreting model output.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **write the results section** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s23_body$,
+Explain **critical appraisal of design** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s23$,
   230,
   'draft'
 from public.academic_lessons l
@@ -5273,25 +5320,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'discussion',
-  'project',
-  'Write the Discussion section',
-  $med_m09_l48_s24_body$
+  'crit-analysis',
+  'critical_appraisal',
+  'Critical appraisal of analysis',
+  $med_m09_l48_s24$
 ### Core principle
-Interpret effect magnitude, uncertainty, assumptions, limitations, robustness and clinical implications.
+Check effect scale, model family, adjustment, missingness, multiplicity, diagnostics and sensitivity analysis.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **write the discussion section** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s24_body$,
+Explain **critical appraisal of analysis** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s24$,
   240,
   'draft'
 from public.academic_lessons l
@@ -5313,25 +5360,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'clean-rerun',
-  'project',
-  'Perform the clean-room rerun',
-  $med_m09_l48_s25_body$
+  'crit-report',
+  'critical_appraisal',
+  'Recognise spin and overclaiming',
+  $med_m09_l48_s25$
 ### Core principle
-Rebuild every output from raw synthetic data in a fresh environment without manual intervention.
+Identify selective subgroup emphasis, unsupported causal language, trend language and claims stronger than the uncertainty allows.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **perform the clean-room rerun** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s25_body$,
+Explain **recognise spin and overclaiming** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s25$,
   250,
   'draft'
 from public.academic_lessons l
@@ -5353,25 +5400,25 @@ insert into public.academic_lesson_sections
 (lesson_id,section_key,section_type,title,body,sort_order,lifecycle_status)
 select
   l.id,
-  'viva',
+  'mastery',
   'mastery_check',
-  'Defend the analysis orally',
-  $med_m09_l48_s26_body$
+  'Lesson 48 mastery',
+  $med_m09_l48_s26$
 ### Core principle
-Explain why each primary method was chosen, what assumptions matter most, and which sensitivity result most challenges the conclusion.
+Defend an end-to-end analysis and critically appraise medical evidence using design validity, effect size, uncertainty, assumptions, robustness and reproducibility.
 
-### Mathematical / statistical anchor
-State the target quantity, denominator, conditioning set and uncertainty before choosing a computational procedure. The method is only meaningful relative to the estimand and data-generating process.
+### Medical-statistics context
+In Integrated Medical Statistics Case Study & Critical Appraisal, this idea should be connected to a realistic clinical or epidemiological question before software is used.
 
-### Applied medical-statistics context
-The capstone integrates the entire MEDSTAT-UG-101 course using synthetic longitudinal clinical data with continuous, binary and censored outcomes, confounding, missingness and reproducibility requirements.
+### Applied reasoning
+State the target quantity or decision explicitly, identify the information contributed by each observation, and explain how the method's assumptions affect interpretation.
 
-### Analysis discipline
-Document the decision, state the assumption it relies on, and avoid changing the method merely because a different analysis gives a more favourable p-value.
+### Interpretation safeguard
+Do not reduce the result to a significance label. Report the relevant effect, uncertainty, assumptions and clinical consequences.
 
 ### Mastery prompt
-Explain **defend the analysis orally** in your own words, identify one assumption that could fail, and describe how you would detect or stress-test that failure in a real health-data analysis.
-$med_m09_l48_s26_body$,
+Explain **lesson 48 mastery** to another analyst, identify one way it could fail in practice, and describe one diagnostic or sensitivity analysis that would reveal the problem.
+$med_m09_l48_s26$,
   260,
   'draft'
 from public.academic_lessons l
@@ -5407,9 +5454,9 @@ select
   l.id,
   'teaching_strategy',
   'M09 · L44 · Teaching progression',
-  $med_m09_l44_ti1_body$
-Teach From Clinical Question to Statistical Analysis Plan as an end-to-end applied workflow. Start from the scientific question and require justification before software.
-$med_m09_l44_ti1_body$,
+  $med_m09_l44_ti1$
+Teach Missing Data Mechanisms & Practical Strategies as a coherent workflow anchored in a realistic medical problem before notation or software.
+$med_m09_l44_ti1$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5429,9 +5476,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L44 · Intuitive explanation',
-  $med_m09_l44_ti2_body$
-Begin with a realistic medical scenario and require plain-language explanation before notation or code.
-$med_m09_l44_ti2_body$,
+  $med_m09_l44_ti2$
+Give an intuitive explanation of Missing Data Mechanisms & Practical Strategies using a small synthetic patient example and plain-language consequences.
+$med_m09_l44_ti2$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5451,9 +5498,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L44 · Formal mathematical explanation',
-  $med_m09_l44_ti3_body$
-Require a formal mathematical explanation central to From Clinical Question to Statistical Analysis Plan, linking estimator/model to the estimand.
-$med_m09_l44_ti3_body$,
+  $med_m09_l44_ti3$
+Require at least one formal statistical or mathematical statement central to Missing Data Mechanisms & Practical Strategies; software output must be justified from first principles.
+$med_m09_l44_ti3$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5473,9 +5520,9 @@ select
   l.id,
   'misconception',
   'M09 · L44 · Misconception diagnostic',
-  $med_m09_l44_ti4_body$
-Diagnose confusion among statistical significance, clinical importance, prediction, association, causation and reproducibility.
-$med_m09_l44_ti4_body$,
+  $med_m09_l44_ti4$
+Diagnose a common misconception in Missing Data Mechanisms & Practical Strategies and require the learner to correct both the reasoning and the interpretation.
+$med_m09_l44_ti4$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5494,10 +5541,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L44 · Research-question diagnostic',
-  $med_m09_l44_ti5_body$
-Give a research objective and require classification as descriptive, predictive, associative or causal.
-$med_m09_l44_ti5_body$,
+  'M09 · L44 · Concept diagnostic',
+  $med_m09_l44_ti5$
+Ask the learner to define the central concept of Missing Data Mechanisms & Practical Strategies without jargon and provide one correct clinical example.
+$med_m09_l44_ti5$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5516,10 +5563,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L44 · Estimand diagnostic',
-  $med_m09_l44_ti6_body$
-Require explicit population, exposure/intervention, comparator, outcome, time horizon and effect scale.
-$med_m09_l44_ti6_body$,
+  'M09 · L44 · Assumption diagnostic',
+  $med_m09_l44_ti6$
+Ask which assumptions in Missing Data Mechanisms & Practical Strategies are empirically checkable and which require scientific judgement or sensitivity analysis.
+$med_m09_l44_ti6$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5538,10 +5585,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L44 · Method-selection diagnostic',
-  $med_m09_l44_ti7_body$
-Present several candidate methods and require rejection of inappropriate choices using data structure, estimand and assumptions.
-$med_m09_l44_ti7_body$,
+  'M09 · L44 · Calculation diagnostic',
+  $med_m09_l44_ti7$
+Give a short numerical problem from Missing Data Mechanisms & Practical Strategies and require the expected sign and rough magnitude before calculation.
+$med_m09_l44_ti7$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5560,10 +5607,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L44 · Derivation diagnostic',
-  $med_m09_l44_ti8_body$
-Require reconstruction or derivation of one central calculation rather than accepting software output as authority.
-$med_m09_l44_ti8_body$,
+  'M09 · L44 · Interpretation diagnostic',
+  $med_m09_l44_ti8$
+Provide a result from Missing Data Mechanisms & Practical Strategies and require interpretation with units, population, effect scale and uncertainty.
+$med_m09_l44_ti8$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5582,10 +5629,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L44 · Interpretation diagnostic',
-  $med_m09_l44_ti9_body$
-Give a result and require a complete clinical interpretation with units, reference group, uncertainty and conditioning variables.
-$med_m09_l44_ti9_body$,
+  'M09 · L44 · Design diagnostic',
+  $med_m09_l44_ti9$
+Present a flawed design relevant to Missing Data Mechanisms & Practical Strategies and ask how design choices threaten validity before modelling begins.
+$med_m09_l44_ti9$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5604,10 +5651,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L44 · Assumption diagnostic',
-  $med_m09_l44_ti10_body$
-Ask which assumptions are checked by diagnostics and which remain fundamentally untestable.
-$med_m09_l44_ti10_body$,
+  'M09 · L44 · Software-output diagnostic',
+  $med_m09_l44_ti10$
+Show realistic R or Python output for Missing Data Mechanisms & Practical Strategies and ask which quantities answer the estimand and which are diagnostics.
+$med_m09_l44_ti10$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5625,11 +5672,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L44 · Reproducibility diagnostic',
-  $med_m09_l44_ti11_body$
-Ask the learner to identify undocumented manual steps that would prevent reproducibility.
-$med_m09_l44_ti11_body$,
+  'intervention_strategy',
+  'M09 · L44 · Intervention strategy',
+  $med_m09_l44_ti11$
+If the learner is stuck, reduce Missing Data Mechanisms & Practical Strategies to a small toy dataset, solve it by hand, then rebuild the full medical example.
+$med_m09_l44_ti11$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5647,11 +5694,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'intervention_strategy',
-  'M09 · L44 · Intervention strategy',
-  $med_m09_l44_ti12_body$
-If stuck, reduce to a small synthetic dataset, hand-calculate the key quantity, then reconnect it to code.
-$med_m09_l44_ti12_body$,
+  'socratic_sequence',
+  'M09 · L44 · Socratic sequence',
+  $med_m09_l44_ti12$
+Use Socratic prompts for Missing Data Mechanisms & Practical Strategies: What is the estimand? What information is missing? Which assumption matters most? What alternative explanation remains?
+$med_m09_l44_ti12$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5669,11 +5716,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'socratic_sequence',
-  'M09 · L44 · Socratic sequence',
-  $med_m09_l44_ti13_body$
-Use Socratic prompts: What is the estimand? What is conditioned on? Which decision would change the clinical conclusion? What remains uncertain?
-$med_m09_l44_ti13_body$,
+  'teaching_strategy',
+  'M09 · L44 · Worked-example protocol',
+  $med_m09_l44_ti13$
+Worked-example protocol for Missing Data Mechanisms & Practical Strategies: define target, write formula/model, calculate, check assumptions, and interpret clinically.
+$med_m09_l44_ti13$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5691,11 +5738,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L44 · Computation diagnostic',
-  $med_m09_l44_ti14_body$
-Require R/Python verification only after the expected sign, denominator or approximate magnitude has been predicted.
-$med_m09_l44_ti14_body$,
+  'teaching_strategy',
+  'M09 · L44 · Clinical-case protocol',
+  $med_m09_l44_ti14$
+Clinical-case protocol for Missing Data Mechanisms & Practical Strategies: require the learner to choose and defend the method before seeing a p-value.
+$med_m09_l44_ti14$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5715,9 +5762,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L44 · Visual teaching protocol',
-  $med_m09_l44_ti15_body$
-Use the linked M09 visual to map the workflow, then hide it and require reconstruction from memory.
-$med_m09_l44_ti15_body$,
+  $med_m09_l44_ti15$
+Use the linked M09 visual for Missing Data Mechanisms & Practical Strategies, then hide it and require the learner to reconstruct the logic from memory.
+$med_m09_l44_ti15$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5735,11 +5782,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'teaching_strategy',
-  'M09 · L44 · Workshop protocol',
-  $med_m09_l44_ti16_body$
-Workshop protocol: question → estimand → data audit → descriptive analysis → model → diagnostics → missingness → sensitivity → reporting → reproducibility.
-$med_m09_l44_ti16_body$,
+  'explanation_variant',
+  'M09 · L44 · R/Python verification protocol',
+  $med_m09_l44_ti16$
+R/Python protocol for Missing Data Mechanisms & Practical Strategies: predict the expected result first, run the code second, and reconcile discrepancies explicitly.
+$med_m09_l44_ti16$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5758,10 +5805,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L44 · Research-paper critique protocol',
-  $med_m09_l44_ti17_body$
-Research-paper critique: inspect design, effect measure, model, missingness, multiplicity, diagnostics and whether conclusions exceed evidence.
-$med_m09_l44_ti17_body$,
+  'M09 · L44 · Critical-appraisal protocol',
+  $med_m09_l44_ti17$
+Critical-appraisal protocol for Missing Data Mechanisms & Practical Strategies: inspect whether question, design, method, uncertainty and conclusion align.
+$med_m09_l44_ti17$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5780,10 +5827,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L44 · Code-review protocol',
-  $med_m09_l44_ti18_body$
-Code-review protocol: verify provenance, filters, coding, model formulas, event coding, seeds, environment and programmatic reporting.
-$med_m09_l44_ti18_body$,
+  'M09 · L44 · Sensitivity-analysis protocol',
+  $med_m09_l44_ti18$
+Sensitivity protocol for Missing Data Mechanisms & Practical Strategies: identify the most fragile assumption, vary it deliberately, and report whether the substantive conclusion changes.
+$med_m09_l44_ti18$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5801,11 +5848,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'explanation_variant',
-  'M09 · L44 · Sensitivity-analysis protocol',
-  $med_m09_l44_ti19_body$
-Sensitivity protocol: identify the most fragile assumption, alter it deliberately and explain whether the scientific conclusion survives.
-$med_m09_l44_ti19_body$,
+  'teaching_strategy',
+  'M09 · L44 · Tutor mastery protocol',
+  $med_m09_l44_ti19$
+Tutor mastery for Missing Data Mechanisms & Practical Strategies: teach one advanced point accurately to a novice while preserving the distinction between statistical and clinical interpretation.
+$med_m09_l44_ti19$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5825,9 +5872,9 @@ select
   l.id,
   'mastery_criterion',
   'M09 · L44 · Mastery criterion',
-  $med_m09_l44_ti20_body$
-Mastery requires independent planning, reproducible coding, mathematical justification, diagnostics, robustness analysis and calibrated clinical interpretation.
-$med_m09_l44_ti20_body$,
+  $med_m09_l44_ti20$
+Mastery of Missing Data Mechanisms & Practical Strategies requires independent method selection, correct statistical formulation, software verification, assumption checking and calibrated interpretation.
+$med_m09_l44_ti20$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5847,9 +5894,9 @@ select
   l.id,
   'teaching_strategy',
   'M09 · L45 · Teaching progression',
-  $med_m09_l45_ti1_body$
-Teach Reproducible Medical Statistics in R & Python as an end-to-end applied workflow. Start from the scientific question and require justification before software.
-$med_m09_l45_ti1_body$,
+  $med_m09_l45_ti1$
+Teach Sample Size, Power & Precision Planning as a coherent workflow anchored in a realistic medical problem before notation or software.
+$med_m09_l45_ti1$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5869,9 +5916,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L45 · Intuitive explanation',
-  $med_m09_l45_ti2_body$
-Begin with a realistic medical scenario and require plain-language explanation before notation or code.
-$med_m09_l45_ti2_body$,
+  $med_m09_l45_ti2$
+Give an intuitive explanation of Sample Size, Power & Precision Planning using a small synthetic patient example and plain-language consequences.
+$med_m09_l45_ti2$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5891,9 +5938,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L45 · Formal mathematical explanation',
-  $med_m09_l45_ti3_body$
-Require a formal mathematical explanation central to Reproducible Medical Statistics in R & Python, linking estimator/model to the estimand.
-$med_m09_l45_ti3_body$,
+  $med_m09_l45_ti3$
+Require at least one formal statistical or mathematical statement central to Sample Size, Power & Precision Planning; software output must be justified from first principles.
+$med_m09_l45_ti3$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5913,9 +5960,9 @@ select
   l.id,
   'misconception',
   'M09 · L45 · Misconception diagnostic',
-  $med_m09_l45_ti4_body$
-Diagnose confusion among statistical significance, clinical importance, prediction, association, causation and reproducibility.
-$med_m09_l45_ti4_body$,
+  $med_m09_l45_ti4$
+Diagnose a common misconception in Sample Size, Power & Precision Planning and require the learner to correct both the reasoning and the interpretation.
+$med_m09_l45_ti4$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5934,10 +5981,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L45 · Research-question diagnostic',
-  $med_m09_l45_ti5_body$
-Give a research objective and require classification as descriptive, predictive, associative or causal.
-$med_m09_l45_ti5_body$,
+  'M09 · L45 · Concept diagnostic',
+  $med_m09_l45_ti5$
+Ask the learner to define the central concept of Sample Size, Power & Precision Planning without jargon and provide one correct clinical example.
+$med_m09_l45_ti5$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5956,10 +6003,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L45 · Estimand diagnostic',
-  $med_m09_l45_ti6_body$
-Require explicit population, exposure/intervention, comparator, outcome, time horizon and effect scale.
-$med_m09_l45_ti6_body$,
+  'M09 · L45 · Assumption diagnostic',
+  $med_m09_l45_ti6$
+Ask which assumptions in Sample Size, Power & Precision Planning are empirically checkable and which require scientific judgement or sensitivity analysis.
+$med_m09_l45_ti6$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -5978,10 +6025,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L45 · Method-selection diagnostic',
-  $med_m09_l45_ti7_body$
-Present several candidate methods and require rejection of inappropriate choices using data structure, estimand and assumptions.
-$med_m09_l45_ti7_body$,
+  'M09 · L45 · Calculation diagnostic',
+  $med_m09_l45_ti7$
+Give a short numerical problem from Sample Size, Power & Precision Planning and require the expected sign and rough magnitude before calculation.
+$med_m09_l45_ti7$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6000,10 +6047,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L45 · Derivation diagnostic',
-  $med_m09_l45_ti8_body$
-Require reconstruction or derivation of one central calculation rather than accepting software output as authority.
-$med_m09_l45_ti8_body$,
+  'M09 · L45 · Interpretation diagnostic',
+  $med_m09_l45_ti8$
+Provide a result from Sample Size, Power & Precision Planning and require interpretation with units, population, effect scale and uncertainty.
+$med_m09_l45_ti8$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6022,10 +6069,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L45 · Interpretation diagnostic',
-  $med_m09_l45_ti9_body$
-Give a result and require a complete clinical interpretation with units, reference group, uncertainty and conditioning variables.
-$med_m09_l45_ti9_body$,
+  'M09 · L45 · Design diagnostic',
+  $med_m09_l45_ti9$
+Present a flawed design relevant to Sample Size, Power & Precision Planning and ask how design choices threaten validity before modelling begins.
+$med_m09_l45_ti9$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6044,10 +6091,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L45 · Assumption diagnostic',
-  $med_m09_l45_ti10_body$
-Ask which assumptions are checked by diagnostics and which remain fundamentally untestable.
-$med_m09_l45_ti10_body$,
+  'M09 · L45 · Software-output diagnostic',
+  $med_m09_l45_ti10$
+Show realistic R or Python output for Sample Size, Power & Precision Planning and ask which quantities answer the estimand and which are diagnostics.
+$med_m09_l45_ti10$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6065,11 +6112,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L45 · Reproducibility diagnostic',
-  $med_m09_l45_ti11_body$
-Ask the learner to identify undocumented manual steps that would prevent reproducibility.
-$med_m09_l45_ti11_body$,
+  'intervention_strategy',
+  'M09 · L45 · Intervention strategy',
+  $med_m09_l45_ti11$
+If the learner is stuck, reduce Sample Size, Power & Precision Planning to a small toy dataset, solve it by hand, then rebuild the full medical example.
+$med_m09_l45_ti11$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6087,11 +6134,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'intervention_strategy',
-  'M09 · L45 · Intervention strategy',
-  $med_m09_l45_ti12_body$
-If stuck, reduce to a small synthetic dataset, hand-calculate the key quantity, then reconnect it to code.
-$med_m09_l45_ti12_body$,
+  'socratic_sequence',
+  'M09 · L45 · Socratic sequence',
+  $med_m09_l45_ti12$
+Use Socratic prompts for Sample Size, Power & Precision Planning: What is the estimand? What information is missing? Which assumption matters most? What alternative explanation remains?
+$med_m09_l45_ti12$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6109,11 +6156,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'socratic_sequence',
-  'M09 · L45 · Socratic sequence',
-  $med_m09_l45_ti13_body$
-Use Socratic prompts: What is the estimand? What is conditioned on? Which decision would change the clinical conclusion? What remains uncertain?
-$med_m09_l45_ti13_body$,
+  'teaching_strategy',
+  'M09 · L45 · Worked-example protocol',
+  $med_m09_l45_ti13$
+Worked-example protocol for Sample Size, Power & Precision Planning: define target, write formula/model, calculate, check assumptions, and interpret clinically.
+$med_m09_l45_ti13$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6131,11 +6178,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L45 · Computation diagnostic',
-  $med_m09_l45_ti14_body$
-Require R/Python verification only after the expected sign, denominator or approximate magnitude has been predicted.
-$med_m09_l45_ti14_body$,
+  'teaching_strategy',
+  'M09 · L45 · Clinical-case protocol',
+  $med_m09_l45_ti14$
+Clinical-case protocol for Sample Size, Power & Precision Planning: require the learner to choose and defend the method before seeing a p-value.
+$med_m09_l45_ti14$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6155,9 +6202,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L45 · Visual teaching protocol',
-  $med_m09_l45_ti15_body$
-Use the linked M09 visual to map the workflow, then hide it and require reconstruction from memory.
-$med_m09_l45_ti15_body$,
+  $med_m09_l45_ti15$
+Use the linked M09 visual for Sample Size, Power & Precision Planning, then hide it and require the learner to reconstruct the logic from memory.
+$med_m09_l45_ti15$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6175,11 +6222,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'teaching_strategy',
-  'M09 · L45 · Workshop protocol',
-  $med_m09_l45_ti16_body$
-Workshop protocol: question → estimand → data audit → descriptive analysis → model → diagnostics → missingness → sensitivity → reporting → reproducibility.
-$med_m09_l45_ti16_body$,
+  'explanation_variant',
+  'M09 · L45 · R/Python verification protocol',
+  $med_m09_l45_ti16$
+R/Python protocol for Sample Size, Power & Precision Planning: predict the expected result first, run the code second, and reconcile discrepancies explicitly.
+$med_m09_l45_ti16$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6198,10 +6245,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L45 · Research-paper critique protocol',
-  $med_m09_l45_ti17_body$
-Research-paper critique: inspect design, effect measure, model, missingness, multiplicity, diagnostics and whether conclusions exceed evidence.
-$med_m09_l45_ti17_body$,
+  'M09 · L45 · Critical-appraisal protocol',
+  $med_m09_l45_ti17$
+Critical-appraisal protocol for Sample Size, Power & Precision Planning: inspect whether question, design, method, uncertainty and conclusion align.
+$med_m09_l45_ti17$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6220,10 +6267,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L45 · Code-review protocol',
-  $med_m09_l45_ti18_body$
-Code-review protocol: verify provenance, filters, coding, model formulas, event coding, seeds, environment and programmatic reporting.
-$med_m09_l45_ti18_body$,
+  'M09 · L45 · Sensitivity-analysis protocol',
+  $med_m09_l45_ti18$
+Sensitivity protocol for Sample Size, Power & Precision Planning: identify the most fragile assumption, vary it deliberately, and report whether the substantive conclusion changes.
+$med_m09_l45_ti18$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6241,11 +6288,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'explanation_variant',
-  'M09 · L45 · Sensitivity-analysis protocol',
-  $med_m09_l45_ti19_body$
-Sensitivity protocol: identify the most fragile assumption, alter it deliberately and explain whether the scientific conclusion survives.
-$med_m09_l45_ti19_body$,
+  'teaching_strategy',
+  'M09 · L45 · Tutor mastery protocol',
+  $med_m09_l45_ti19$
+Tutor mastery for Sample Size, Power & Precision Planning: teach one advanced point accurately to a novice while preserving the distinction between statistical and clinical interpretation.
+$med_m09_l45_ti19$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6265,9 +6312,9 @@ select
   l.id,
   'mastery_criterion',
   'M09 · L45 · Mastery criterion',
-  $med_m09_l45_ti20_body$
-Mastery requires independent planning, reproducible coding, mathematical justification, diagnostics, robustness analysis and calibrated clinical interpretation.
-$med_m09_l45_ti20_body$,
+  $med_m09_l45_ti20$
+Mastery of Sample Size, Power & Precision Planning requires independent method selection, correct statistical formulation, software verification, assumption checking and calibrated interpretation.
+$med_m09_l45_ti20$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6287,9 +6334,9 @@ select
   l.id,
   'teaching_strategy',
   'M09 · L46 · Teaching progression',
-  $med_m09_l46_ti1_body$
-Teach Integrated Clinical Data Analysis Case Study as an end-to-end applied workflow. Start from the scientific question and require justification before software.
-$med_m09_l46_ti1_body$,
+  $med_m09_l46_ti1$
+Teach Analysis Plans, Subgroups, Multiplicity & Research Transparency as a coherent workflow anchored in a realistic medical problem before notation or software.
+$med_m09_l46_ti1$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6309,9 +6356,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L46 · Intuitive explanation',
-  $med_m09_l46_ti2_body$
-Begin with a realistic medical scenario and require plain-language explanation before notation or code.
-$med_m09_l46_ti2_body$,
+  $med_m09_l46_ti2$
+Give an intuitive explanation of Analysis Plans, Subgroups, Multiplicity & Research Transparency using a small synthetic patient example and plain-language consequences.
+$med_m09_l46_ti2$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6331,9 +6378,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L46 · Formal mathematical explanation',
-  $med_m09_l46_ti3_body$
-Require a formal mathematical explanation central to Integrated Clinical Data Analysis Case Study, linking estimator/model to the estimand.
-$med_m09_l46_ti3_body$,
+  $med_m09_l46_ti3$
+Require at least one formal statistical or mathematical statement central to Analysis Plans, Subgroups, Multiplicity & Research Transparency; software output must be justified from first principles.
+$med_m09_l46_ti3$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6353,9 +6400,9 @@ select
   l.id,
   'misconception',
   'M09 · L46 · Misconception diagnostic',
-  $med_m09_l46_ti4_body$
-Diagnose confusion among statistical significance, clinical importance, prediction, association, causation and reproducibility.
-$med_m09_l46_ti4_body$,
+  $med_m09_l46_ti4$
+Diagnose a common misconception in Analysis Plans, Subgroups, Multiplicity & Research Transparency and require the learner to correct both the reasoning and the interpretation.
+$med_m09_l46_ti4$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6374,10 +6421,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L46 · Research-question diagnostic',
-  $med_m09_l46_ti5_body$
-Give a research objective and require classification as descriptive, predictive, associative or causal.
-$med_m09_l46_ti5_body$,
+  'M09 · L46 · Concept diagnostic',
+  $med_m09_l46_ti5$
+Ask the learner to define the central concept of Analysis Plans, Subgroups, Multiplicity & Research Transparency without jargon and provide one correct clinical example.
+$med_m09_l46_ti5$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6396,10 +6443,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L46 · Estimand diagnostic',
-  $med_m09_l46_ti6_body$
-Require explicit population, exposure/intervention, comparator, outcome, time horizon and effect scale.
-$med_m09_l46_ti6_body$,
+  'M09 · L46 · Assumption diagnostic',
+  $med_m09_l46_ti6$
+Ask which assumptions in Analysis Plans, Subgroups, Multiplicity & Research Transparency are empirically checkable and which require scientific judgement or sensitivity analysis.
+$med_m09_l46_ti6$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6418,10 +6465,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L46 · Method-selection diagnostic',
-  $med_m09_l46_ti7_body$
-Present several candidate methods and require rejection of inappropriate choices using data structure, estimand and assumptions.
-$med_m09_l46_ti7_body$,
+  'M09 · L46 · Calculation diagnostic',
+  $med_m09_l46_ti7$
+Give a short numerical problem from Analysis Plans, Subgroups, Multiplicity & Research Transparency and require the expected sign and rough magnitude before calculation.
+$med_m09_l46_ti7$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6440,10 +6487,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L46 · Derivation diagnostic',
-  $med_m09_l46_ti8_body$
-Require reconstruction or derivation of one central calculation rather than accepting software output as authority.
-$med_m09_l46_ti8_body$,
+  'M09 · L46 · Interpretation diagnostic',
+  $med_m09_l46_ti8$
+Provide a result from Analysis Plans, Subgroups, Multiplicity & Research Transparency and require interpretation with units, population, effect scale and uncertainty.
+$med_m09_l46_ti8$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6462,10 +6509,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L46 · Interpretation diagnostic',
-  $med_m09_l46_ti9_body$
-Give a result and require a complete clinical interpretation with units, reference group, uncertainty and conditioning variables.
-$med_m09_l46_ti9_body$,
+  'M09 · L46 · Design diagnostic',
+  $med_m09_l46_ti9$
+Present a flawed design relevant to Analysis Plans, Subgroups, Multiplicity & Research Transparency and ask how design choices threaten validity before modelling begins.
+$med_m09_l46_ti9$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6484,10 +6531,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L46 · Assumption diagnostic',
-  $med_m09_l46_ti10_body$
-Ask which assumptions are checked by diagnostics and which remain fundamentally untestable.
-$med_m09_l46_ti10_body$,
+  'M09 · L46 · Software-output diagnostic',
+  $med_m09_l46_ti10$
+Show realistic R or Python output for Analysis Plans, Subgroups, Multiplicity & Research Transparency and ask which quantities answer the estimand and which are diagnostics.
+$med_m09_l46_ti10$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6505,11 +6552,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L46 · Reproducibility diagnostic',
-  $med_m09_l46_ti11_body$
-Ask the learner to identify undocumented manual steps that would prevent reproducibility.
-$med_m09_l46_ti11_body$,
+  'intervention_strategy',
+  'M09 · L46 · Intervention strategy',
+  $med_m09_l46_ti11$
+If the learner is stuck, reduce Analysis Plans, Subgroups, Multiplicity & Research Transparency to a small toy dataset, solve it by hand, then rebuild the full medical example.
+$med_m09_l46_ti11$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6527,11 +6574,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'intervention_strategy',
-  'M09 · L46 · Intervention strategy',
-  $med_m09_l46_ti12_body$
-If stuck, reduce to a small synthetic dataset, hand-calculate the key quantity, then reconnect it to code.
-$med_m09_l46_ti12_body$,
+  'socratic_sequence',
+  'M09 · L46 · Socratic sequence',
+  $med_m09_l46_ti12$
+Use Socratic prompts for Analysis Plans, Subgroups, Multiplicity & Research Transparency: What is the estimand? What information is missing? Which assumption matters most? What alternative explanation remains?
+$med_m09_l46_ti12$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6549,11 +6596,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'socratic_sequence',
-  'M09 · L46 · Socratic sequence',
-  $med_m09_l46_ti13_body$
-Use Socratic prompts: What is the estimand? What is conditioned on? Which decision would change the clinical conclusion? What remains uncertain?
-$med_m09_l46_ti13_body$,
+  'teaching_strategy',
+  'M09 · L46 · Worked-example protocol',
+  $med_m09_l46_ti13$
+Worked-example protocol for Analysis Plans, Subgroups, Multiplicity & Research Transparency: define target, write formula/model, calculate, check assumptions, and interpret clinically.
+$med_m09_l46_ti13$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6571,11 +6618,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L46 · Computation diagnostic',
-  $med_m09_l46_ti14_body$
-Require R/Python verification only after the expected sign, denominator or approximate magnitude has been predicted.
-$med_m09_l46_ti14_body$,
+  'teaching_strategy',
+  'M09 · L46 · Clinical-case protocol',
+  $med_m09_l46_ti14$
+Clinical-case protocol for Analysis Plans, Subgroups, Multiplicity & Research Transparency: require the learner to choose and defend the method before seeing a p-value.
+$med_m09_l46_ti14$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6595,9 +6642,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L46 · Visual teaching protocol',
-  $med_m09_l46_ti15_body$
-Use the linked M09 visual to map the workflow, then hide it and require reconstruction from memory.
-$med_m09_l46_ti15_body$,
+  $med_m09_l46_ti15$
+Use the linked M09 visual for Analysis Plans, Subgroups, Multiplicity & Research Transparency, then hide it and require the learner to reconstruct the logic from memory.
+$med_m09_l46_ti15$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6615,11 +6662,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'teaching_strategy',
-  'M09 · L46 · Workshop protocol',
-  $med_m09_l46_ti16_body$
-Workshop protocol: question → estimand → data audit → descriptive analysis → model → diagnostics → missingness → sensitivity → reporting → reproducibility.
-$med_m09_l46_ti16_body$,
+  'explanation_variant',
+  'M09 · L46 · R/Python verification protocol',
+  $med_m09_l46_ti16$
+R/Python protocol for Analysis Plans, Subgroups, Multiplicity & Research Transparency: predict the expected result first, run the code second, and reconcile discrepancies explicitly.
+$med_m09_l46_ti16$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6638,10 +6685,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L46 · Research-paper critique protocol',
-  $med_m09_l46_ti17_body$
-Research-paper critique: inspect design, effect measure, model, missingness, multiplicity, diagnostics and whether conclusions exceed evidence.
-$med_m09_l46_ti17_body$,
+  'M09 · L46 · Critical-appraisal protocol',
+  $med_m09_l46_ti17$
+Critical-appraisal protocol for Analysis Plans, Subgroups, Multiplicity & Research Transparency: inspect whether question, design, method, uncertainty and conclusion align.
+$med_m09_l46_ti17$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6660,10 +6707,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L46 · Code-review protocol',
-  $med_m09_l46_ti18_body$
-Code-review protocol: verify provenance, filters, coding, model formulas, event coding, seeds, environment and programmatic reporting.
-$med_m09_l46_ti18_body$,
+  'M09 · L46 · Sensitivity-analysis protocol',
+  $med_m09_l46_ti18$
+Sensitivity protocol for Analysis Plans, Subgroups, Multiplicity & Research Transparency: identify the most fragile assumption, vary it deliberately, and report whether the substantive conclusion changes.
+$med_m09_l46_ti18$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6681,11 +6728,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'explanation_variant',
-  'M09 · L46 · Sensitivity-analysis protocol',
-  $med_m09_l46_ti19_body$
-Sensitivity protocol: identify the most fragile assumption, alter it deliberately and explain whether the scientific conclusion survives.
-$med_m09_l46_ti19_body$,
+  'teaching_strategy',
+  'M09 · L46 · Tutor mastery protocol',
+  $med_m09_l46_ti19$
+Tutor mastery for Analysis Plans, Subgroups, Multiplicity & Research Transparency: teach one advanced point accurately to a novice while preserving the distinction between statistical and clinical interpretation.
+$med_m09_l46_ti19$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6705,9 +6752,9 @@ select
   l.id,
   'mastery_criterion',
   'M09 · L46 · Mastery criterion',
-  $med_m09_l46_ti20_body$
-Mastery requires independent planning, reproducible coding, mathematical justification, diagnostics, robustness analysis and calibrated clinical interpretation.
-$med_m09_l46_ti20_body$,
+  $med_m09_l46_ti20$
+Mastery of Analysis Plans, Subgroups, Multiplicity & Research Transparency requires independent method selection, correct statistical formulation, software verification, assumption checking and calibrated interpretation.
+$med_m09_l46_ti20$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6727,9 +6774,9 @@ select
   l.id,
   'teaching_strategy',
   'M09 · L47 · Teaching progression',
-  $med_m09_l47_ti1_body$
-Teach Reporting, Critical Appraisal & Sensitivity Analysis as an end-to-end applied workflow. Start from the scientific question and require justification before software.
-$med_m09_l47_ti1_body$,
+  $med_m09_l47_ti1$
+Teach Reproducible Medical Statistical Analysis & Reporting as a coherent workflow anchored in a realistic medical problem before notation or software.
+$med_m09_l47_ti1$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6749,9 +6796,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L47 · Intuitive explanation',
-  $med_m09_l47_ti2_body$
-Begin with a realistic medical scenario and require plain-language explanation before notation or code.
-$med_m09_l47_ti2_body$,
+  $med_m09_l47_ti2$
+Give an intuitive explanation of Reproducible Medical Statistical Analysis & Reporting using a small synthetic patient example and plain-language consequences.
+$med_m09_l47_ti2$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6771,9 +6818,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L47 · Formal mathematical explanation',
-  $med_m09_l47_ti3_body$
-Require a formal mathematical explanation central to Reporting, Critical Appraisal & Sensitivity Analysis, linking estimator/model to the estimand.
-$med_m09_l47_ti3_body$,
+  $med_m09_l47_ti3$
+Require at least one formal statistical or mathematical statement central to Reproducible Medical Statistical Analysis & Reporting; software output must be justified from first principles.
+$med_m09_l47_ti3$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6793,9 +6840,9 @@ select
   l.id,
   'misconception',
   'M09 · L47 · Misconception diagnostic',
-  $med_m09_l47_ti4_body$
-Diagnose confusion among statistical significance, clinical importance, prediction, association, causation and reproducibility.
-$med_m09_l47_ti4_body$,
+  $med_m09_l47_ti4$
+Diagnose a common misconception in Reproducible Medical Statistical Analysis & Reporting and require the learner to correct both the reasoning and the interpretation.
+$med_m09_l47_ti4$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6814,10 +6861,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L47 · Research-question diagnostic',
-  $med_m09_l47_ti5_body$
-Give a research objective and require classification as descriptive, predictive, associative or causal.
-$med_m09_l47_ti5_body$,
+  'M09 · L47 · Concept diagnostic',
+  $med_m09_l47_ti5$
+Ask the learner to define the central concept of Reproducible Medical Statistical Analysis & Reporting without jargon and provide one correct clinical example.
+$med_m09_l47_ti5$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6836,10 +6883,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L47 · Estimand diagnostic',
-  $med_m09_l47_ti6_body$
-Require explicit population, exposure/intervention, comparator, outcome, time horizon and effect scale.
-$med_m09_l47_ti6_body$,
+  'M09 · L47 · Assumption diagnostic',
+  $med_m09_l47_ti6$
+Ask which assumptions in Reproducible Medical Statistical Analysis & Reporting are empirically checkable and which require scientific judgement or sensitivity analysis.
+$med_m09_l47_ti6$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6858,10 +6905,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L47 · Method-selection diagnostic',
-  $med_m09_l47_ti7_body$
-Present several candidate methods and require rejection of inappropriate choices using data structure, estimand and assumptions.
-$med_m09_l47_ti7_body$,
+  'M09 · L47 · Calculation diagnostic',
+  $med_m09_l47_ti7$
+Give a short numerical problem from Reproducible Medical Statistical Analysis & Reporting and require the expected sign and rough magnitude before calculation.
+$med_m09_l47_ti7$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6880,10 +6927,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L47 · Derivation diagnostic',
-  $med_m09_l47_ti8_body$
-Require reconstruction or derivation of one central calculation rather than accepting software output as authority.
-$med_m09_l47_ti8_body$,
+  'M09 · L47 · Interpretation diagnostic',
+  $med_m09_l47_ti8$
+Provide a result from Reproducible Medical Statistical Analysis & Reporting and require interpretation with units, population, effect scale and uncertainty.
+$med_m09_l47_ti8$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6902,10 +6949,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L47 · Interpretation diagnostic',
-  $med_m09_l47_ti9_body$
-Give a result and require a complete clinical interpretation with units, reference group, uncertainty and conditioning variables.
-$med_m09_l47_ti9_body$,
+  'M09 · L47 · Design diagnostic',
+  $med_m09_l47_ti9$
+Present a flawed design relevant to Reproducible Medical Statistical Analysis & Reporting and ask how design choices threaten validity before modelling begins.
+$med_m09_l47_ti9$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6924,10 +6971,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L47 · Assumption diagnostic',
-  $med_m09_l47_ti10_body$
-Ask which assumptions are checked by diagnostics and which remain fundamentally untestable.
-$med_m09_l47_ti10_body$,
+  'M09 · L47 · Software-output diagnostic',
+  $med_m09_l47_ti10$
+Show realistic R or Python output for Reproducible Medical Statistical Analysis & Reporting and ask which quantities answer the estimand and which are diagnostics.
+$med_m09_l47_ti10$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6945,11 +6992,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L47 · Reproducibility diagnostic',
-  $med_m09_l47_ti11_body$
-Ask the learner to identify undocumented manual steps that would prevent reproducibility.
-$med_m09_l47_ti11_body$,
+  'intervention_strategy',
+  'M09 · L47 · Intervention strategy',
+  $med_m09_l47_ti11$
+If the learner is stuck, reduce Reproducible Medical Statistical Analysis & Reporting to a small toy dataset, solve it by hand, then rebuild the full medical example.
+$med_m09_l47_ti11$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6967,11 +7014,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'intervention_strategy',
-  'M09 · L47 · Intervention strategy',
-  $med_m09_l47_ti12_body$
-If stuck, reduce to a small synthetic dataset, hand-calculate the key quantity, then reconnect it to code.
-$med_m09_l47_ti12_body$,
+  'socratic_sequence',
+  'M09 · L47 · Socratic sequence',
+  $med_m09_l47_ti12$
+Use Socratic prompts for Reproducible Medical Statistical Analysis & Reporting: What is the estimand? What information is missing? Which assumption matters most? What alternative explanation remains?
+$med_m09_l47_ti12$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -6989,11 +7036,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'socratic_sequence',
-  'M09 · L47 · Socratic sequence',
-  $med_m09_l47_ti13_body$
-Use Socratic prompts: What is the estimand? What is conditioned on? Which decision would change the clinical conclusion? What remains uncertain?
-$med_m09_l47_ti13_body$,
+  'teaching_strategy',
+  'M09 · L47 · Worked-example protocol',
+  $med_m09_l47_ti13$
+Worked-example protocol for Reproducible Medical Statistical Analysis & Reporting: define target, write formula/model, calculate, check assumptions, and interpret clinically.
+$med_m09_l47_ti13$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7011,11 +7058,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L47 · Computation diagnostic',
-  $med_m09_l47_ti14_body$
-Require R/Python verification only after the expected sign, denominator or approximate magnitude has been predicted.
-$med_m09_l47_ti14_body$,
+  'teaching_strategy',
+  'M09 · L47 · Clinical-case protocol',
+  $med_m09_l47_ti14$
+Clinical-case protocol for Reproducible Medical Statistical Analysis & Reporting: require the learner to choose and defend the method before seeing a p-value.
+$med_m09_l47_ti14$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7035,9 +7082,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L47 · Visual teaching protocol',
-  $med_m09_l47_ti15_body$
-Use the linked M09 visual to map the workflow, then hide it and require reconstruction from memory.
-$med_m09_l47_ti15_body$,
+  $med_m09_l47_ti15$
+Use the linked M09 visual for Reproducible Medical Statistical Analysis & Reporting, then hide it and require the learner to reconstruct the logic from memory.
+$med_m09_l47_ti15$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7055,11 +7102,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'teaching_strategy',
-  'M09 · L47 · Workshop protocol',
-  $med_m09_l47_ti16_body$
-Workshop protocol: question → estimand → data audit → descriptive analysis → model → diagnostics → missingness → sensitivity → reporting → reproducibility.
-$med_m09_l47_ti16_body$,
+  'explanation_variant',
+  'M09 · L47 · R/Python verification protocol',
+  $med_m09_l47_ti16$
+R/Python protocol for Reproducible Medical Statistical Analysis & Reporting: predict the expected result first, run the code second, and reconcile discrepancies explicitly.
+$med_m09_l47_ti16$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7078,10 +7125,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L47 · Research-paper critique protocol',
-  $med_m09_l47_ti17_body$
-Research-paper critique: inspect design, effect measure, model, missingness, multiplicity, diagnostics and whether conclusions exceed evidence.
-$med_m09_l47_ti17_body$,
+  'M09 · L47 · Critical-appraisal protocol',
+  $med_m09_l47_ti17$
+Critical-appraisal protocol for Reproducible Medical Statistical Analysis & Reporting: inspect whether question, design, method, uncertainty and conclusion align.
+$med_m09_l47_ti17$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7100,10 +7147,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L47 · Code-review protocol',
-  $med_m09_l47_ti18_body$
-Code-review protocol: verify provenance, filters, coding, model formulas, event coding, seeds, environment and programmatic reporting.
-$med_m09_l47_ti18_body$,
+  'M09 · L47 · Sensitivity-analysis protocol',
+  $med_m09_l47_ti18$
+Sensitivity protocol for Reproducible Medical Statistical Analysis & Reporting: identify the most fragile assumption, vary it deliberately, and report whether the substantive conclusion changes.
+$med_m09_l47_ti18$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7121,11 +7168,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'explanation_variant',
-  'M09 · L47 · Sensitivity-analysis protocol',
-  $med_m09_l47_ti19_body$
-Sensitivity protocol: identify the most fragile assumption, alter it deliberately and explain whether the scientific conclusion survives.
-$med_m09_l47_ti19_body$,
+  'teaching_strategy',
+  'M09 · L47 · Tutor mastery protocol',
+  $med_m09_l47_ti19$
+Tutor mastery for Reproducible Medical Statistical Analysis & Reporting: teach one advanced point accurately to a novice while preserving the distinction between statistical and clinical interpretation.
+$med_m09_l47_ti19$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7145,9 +7192,9 @@ select
   l.id,
   'mastery_criterion',
   'M09 · L47 · Mastery criterion',
-  $med_m09_l47_ti20_body$
-Mastery requires independent planning, reproducible coding, mathematical justification, diagnostics, robustness analysis and calibrated clinical interpretation.
-$med_m09_l47_ti20_body$,
+  $med_m09_l47_ti20$
+Mastery of Reproducible Medical Statistical Analysis & Reporting requires independent method selection, correct statistical formulation, software verification, assumption checking and calibrated interpretation.
+$med_m09_l47_ti20$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7167,9 +7214,9 @@ select
   l.id,
   'teaching_strategy',
   'M09 · L48 · Teaching progression',
-  $med_m09_l48_ti1_body$
-Teach Integrated Capstone: Raw Data to Reproducible Medical-Statistics Report as an end-to-end applied workflow. Start from the scientific question and require justification before software.
-$med_m09_l48_ti1_body$,
+  $med_m09_l48_ti1$
+Teach Integrated Medical Statistics Case Study & Critical Appraisal as a coherent workflow anchored in a realistic medical problem before notation or software.
+$med_m09_l48_ti1$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7189,9 +7236,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L48 · Intuitive explanation',
-  $med_m09_l48_ti2_body$
-Begin with a realistic medical scenario and require plain-language explanation before notation or code.
-$med_m09_l48_ti2_body$,
+  $med_m09_l48_ti2$
+Give an intuitive explanation of Integrated Medical Statistics Case Study & Critical Appraisal using a small synthetic patient example and plain-language consequences.
+$med_m09_l48_ti2$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7211,9 +7258,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L48 · Formal mathematical explanation',
-  $med_m09_l48_ti3_body$
-Require a formal mathematical explanation central to Integrated Capstone: Raw Data to Reproducible Medical-Statistics Report, linking estimator/model to the estimand.
-$med_m09_l48_ti3_body$,
+  $med_m09_l48_ti3$
+Require at least one formal statistical or mathematical statement central to Integrated Medical Statistics Case Study & Critical Appraisal; software output must be justified from first principles.
+$med_m09_l48_ti3$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7233,9 +7280,9 @@ select
   l.id,
   'misconception',
   'M09 · L48 · Misconception diagnostic',
-  $med_m09_l48_ti4_body$
-Diagnose confusion among statistical significance, clinical importance, prediction, association, causation and reproducibility.
-$med_m09_l48_ti4_body$,
+  $med_m09_l48_ti4$
+Diagnose a common misconception in Integrated Medical Statistics Case Study & Critical Appraisal and require the learner to correct both the reasoning and the interpretation.
+$med_m09_l48_ti4$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7254,10 +7301,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L48 · Research-question diagnostic',
-  $med_m09_l48_ti5_body$
-Give a research objective and require classification as descriptive, predictive, associative or causal.
-$med_m09_l48_ti5_body$,
+  'M09 · L48 · Concept diagnostic',
+  $med_m09_l48_ti5$
+Ask the learner to define the central concept of Integrated Medical Statistics Case Study & Critical Appraisal without jargon and provide one correct clinical example.
+$med_m09_l48_ti5$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7276,10 +7323,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L48 · Estimand diagnostic',
-  $med_m09_l48_ti6_body$
-Require explicit population, exposure/intervention, comparator, outcome, time horizon and effect scale.
-$med_m09_l48_ti6_body$,
+  'M09 · L48 · Assumption diagnostic',
+  $med_m09_l48_ti6$
+Ask which assumptions in Integrated Medical Statistics Case Study & Critical Appraisal are empirically checkable and which require scientific judgement or sensitivity analysis.
+$med_m09_l48_ti6$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7298,10 +7345,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L48 · Method-selection diagnostic',
-  $med_m09_l48_ti7_body$
-Present several candidate methods and require rejection of inappropriate choices using data structure, estimand and assumptions.
-$med_m09_l48_ti7_body$,
+  'M09 · L48 · Calculation diagnostic',
+  $med_m09_l48_ti7$
+Give a short numerical problem from Integrated Medical Statistics Case Study & Critical Appraisal and require the expected sign and rough magnitude before calculation.
+$med_m09_l48_ti7$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7320,10 +7367,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L48 · Derivation diagnostic',
-  $med_m09_l48_ti8_body$
-Require reconstruction or derivation of one central calculation rather than accepting software output as authority.
-$med_m09_l48_ti8_body$,
+  'M09 · L48 · Interpretation diagnostic',
+  $med_m09_l48_ti8$
+Provide a result from Integrated Medical Statistics Case Study & Critical Appraisal and require interpretation with units, population, effect scale and uncertainty.
+$med_m09_l48_ti8$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7342,10 +7389,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L48 · Interpretation diagnostic',
-  $med_m09_l48_ti9_body$
-Give a result and require a complete clinical interpretation with units, reference group, uncertainty and conditioning variables.
-$med_m09_l48_ti9_body$,
+  'M09 · L48 · Design diagnostic',
+  $med_m09_l48_ti9$
+Present a flawed design relevant to Integrated Medical Statistics Case Study & Critical Appraisal and ask how design choices threaten validity before modelling begins.
+$med_m09_l48_ti9$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7364,10 +7411,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'diagnostic_question',
-  'M09 · L48 · Assumption diagnostic',
-  $med_m09_l48_ti10_body$
-Ask which assumptions are checked by diagnostics and which remain fundamentally untestable.
-$med_m09_l48_ti10_body$,
+  'M09 · L48 · Software-output diagnostic',
+  $med_m09_l48_ti10$
+Show realistic R or Python output for Integrated Medical Statistics Case Study & Critical Appraisal and ask which quantities answer the estimand and which are diagnostics.
+$med_m09_l48_ti10$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7385,11 +7432,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L48 · Reproducibility diagnostic',
-  $med_m09_l48_ti11_body$
-Ask the learner to identify undocumented manual steps that would prevent reproducibility.
-$med_m09_l48_ti11_body$,
+  'intervention_strategy',
+  'M09 · L48 · Intervention strategy',
+  $med_m09_l48_ti11$
+If the learner is stuck, reduce Integrated Medical Statistics Case Study & Critical Appraisal to a small toy dataset, solve it by hand, then rebuild the full medical example.
+$med_m09_l48_ti11$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7407,11 +7454,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'intervention_strategy',
-  'M09 · L48 · Intervention strategy',
-  $med_m09_l48_ti12_body$
-If stuck, reduce to a small synthetic dataset, hand-calculate the key quantity, then reconnect it to code.
-$med_m09_l48_ti12_body$,
+  'socratic_sequence',
+  'M09 · L48 · Socratic sequence',
+  $med_m09_l48_ti12$
+Use Socratic prompts for Integrated Medical Statistics Case Study & Critical Appraisal: What is the estimand? What information is missing? Which assumption matters most? What alternative explanation remains?
+$med_m09_l48_ti12$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7429,11 +7476,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'socratic_sequence',
-  'M09 · L48 · Socratic sequence',
-  $med_m09_l48_ti13_body$
-Use Socratic prompts: What is the estimand? What is conditioned on? Which decision would change the clinical conclusion? What remains uncertain?
-$med_m09_l48_ti13_body$,
+  'teaching_strategy',
+  'M09 · L48 · Worked-example protocol',
+  $med_m09_l48_ti13$
+Worked-example protocol for Integrated Medical Statistics Case Study & Critical Appraisal: define target, write formula/model, calculate, check assumptions, and interpret clinically.
+$med_m09_l48_ti13$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7451,11 +7498,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'diagnostic_question',
-  'M09 · L48 · Computation diagnostic',
-  $med_m09_l48_ti14_body$
-Require R/Python verification only after the expected sign, denominator or approximate magnitude has been predicted.
-$med_m09_l48_ti14_body$,
+  'teaching_strategy',
+  'M09 · L48 · Clinical-case protocol',
+  $med_m09_l48_ti14$
+Clinical-case protocol for Integrated Medical Statistics Case Study & Critical Appraisal: require the learner to choose and defend the method before seeing a p-value.
+$med_m09_l48_ti14$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7475,9 +7522,9 @@ select
   l.id,
   'explanation_variant',
   'M09 · L48 · Visual teaching protocol',
-  $med_m09_l48_ti15_body$
-Use the linked M09 visual to map the workflow, then hide it and require reconstruction from memory.
-$med_m09_l48_ti15_body$,
+  $med_m09_l48_ti15$
+Use the linked M09 visual for Integrated Medical Statistics Case Study & Critical Appraisal, then hide it and require the learner to reconstruct the logic from memory.
+$med_m09_l48_ti15$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7495,11 +7542,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'teaching_strategy',
-  'M09 · L48 · Workshop protocol',
-  $med_m09_l48_ti16_body$
-Workshop protocol: question → estimand → data audit → descriptive analysis → model → diagnostics → missingness → sensitivity → reporting → reproducibility.
-$med_m09_l48_ti16_body$,
+  'explanation_variant',
+  'M09 · L48 · R/Python verification protocol',
+  $med_m09_l48_ti16$
+R/Python protocol for Integrated Medical Statistics Case Study & Critical Appraisal: predict the expected result first, run the code second, and reconcile discrepancies explicitly.
+$med_m09_l48_ti16$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7518,10 +7565,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L48 · Research-paper critique protocol',
-  $med_m09_l48_ti17_body$
-Research-paper critique: inspect design, effect measure, model, missingness, multiplicity, diagnostics and whether conclusions exceed evidence.
-$med_m09_l48_ti17_body$,
+  'M09 · L48 · Critical-appraisal protocol',
+  $med_m09_l48_ti17$
+Critical-appraisal protocol for Integrated Medical Statistics Case Study & Critical Appraisal: inspect whether question, design, method, uncertainty and conclusion align.
+$med_m09_l48_ti17$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7540,10 +7587,10 @@ insert into public.academic_teaching_intelligence
 select
   l.id,
   'explanation_variant',
-  'M09 · L48 · Code-review protocol',
-  $med_m09_l48_ti18_body$
-Code-review protocol: verify provenance, filters, coding, model formulas, event coding, seeds, environment and programmatic reporting.
-$med_m09_l48_ti18_body$,
+  'M09 · L48 · Sensitivity-analysis protocol',
+  $med_m09_l48_ti18$
+Sensitivity protocol for Integrated Medical Statistics Case Study & Critical Appraisal: identify the most fragile assumption, vary it deliberately, and report whether the substantive conclusion changes.
+$med_m09_l48_ti18$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7561,11 +7608,11 @@ insert into public.academic_teaching_intelligence
 (lesson_id,intelligence_type,title,body,intended_for,learner_level,rigor_level,lifecycle_status,sort_order)
 select
   l.id,
-  'explanation_variant',
-  'M09 · L48 · Sensitivity-analysis protocol',
-  $med_m09_l48_ti19_body$
-Sensitivity protocol: identify the most fragile assumption, alter it deliberately and explain whether the scientific conclusion survives.
-$med_m09_l48_ti19_body$,
+  'teaching_strategy',
+  'M09 · L48 · Tutor mastery protocol',
+  $med_m09_l48_ti19$
+Tutor mastery for Integrated Medical Statistics Case Study & Critical Appraisal: teach one advanced point accurately to a novice while preserving the distinction between statistical and clinical interpretation.
+$med_m09_l48_ti19$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7585,9 +7632,9 @@ select
   l.id,
   'mastery_criterion',
   'M09 · L48 · Mastery criterion',
-  $med_m09_l48_ti20_body$
-Mastery requires independent planning, reproducible coding, mathematical justification, diagnostics, robustness analysis and calibrated clinical interpretation.
-$med_m09_l48_ti20_body$,
+  $med_m09_l48_ti20$
+Mastery of Integrated Medical Statistics Case Study & Critical Appraisal requires independent method selection, correct statistical formulation, software verification, assumption checking and calibrated interpretation.
+$med_m09_l48_ti20$,
   'tutor_and_ai',
   'undergraduate',
   5,
@@ -7603,43 +7650,26 @@ where c.code='MEDSTAT-UG-101'
 
 do $verify$
 declare
-  v_lessons integer;
   v_sections integer;
   v_ti integer;
   v_min_sections integer;
   v_max_sections integer;
   v_min_ti integer;
   v_max_ti integer;
-  v_bad_sections integer;
-  v_bad_ti integer;
 begin
-  select count(*) into v_lessons
-  from public.academic_lessons l
-  join public.academic_course_modules m on m.id=l.module_id
-  join public.academic_courses c on c.id=m.course_id
-  where c.code='MEDSTAT-UG-101'
-    and m.module_key='M09'
-    and l.lesson_number between 44 and 48;
-
-  if v_lessons <> 5 then
-    raise exception 'MEDSTAT M09 expected 5 lessons, found %.',v_lessons;
-  end if;
-
   select count(*) into v_sections
   from public.academic_lesson_sections s
   join public.academic_lessons l on l.id=s.lesson_id
   join public.academic_course_modules m on m.id=l.module_id
   join public.academic_courses c on c.id=m.course_id
   where c.code='MEDSTAT-UG-101'
-    and m.module_key='M09'
-    and l.lesson_number between 44 and 48;
+    and m.module_key='M09';
 
-  if v_sections <> 130 then
-    raise exception 'MEDSTAT M09 expected 130 sections, found %.',v_sections;
+  if v_sections<>130 then
+    raise exception 'Expected 130 M09 sections, found %.',v_sections;
   end if;
 
-  select min(n),max(n)
-  into v_min_sections,v_max_sections
+  select min(n),max(n) into v_min_sections,v_max_sections
   from (
     select l.id,count(s.id) n
     from public.academic_lessons l
@@ -7648,12 +7678,11 @@ begin
     left join public.academic_lesson_sections s on s.lesson_id=l.id
     where c.code='MEDSTAT-UG-101'
       and m.module_key='M09'
-      and l.lesson_number between 44 and 48
     group by l.id
-  ) q;
+  ) x;
 
-  if v_min_sections <> 26 or v_max_sections <> 26 then
-    raise exception 'MEDSTAT M09 expected exactly 26 sections per lesson, found range %-%',
+  if v_min_sections<>26 or v_max_sections<>26 then
+    raise exception 'Expected exactly 26 M09 sections per lesson, found %-%.',
       v_min_sections,v_max_sections;
   end if;
 
@@ -7663,15 +7692,13 @@ begin
   join public.academic_course_modules m on m.id=l.module_id
   join public.academic_courses c on c.id=m.course_id
   where c.code='MEDSTAT-UG-101'
-    and m.module_key='M09'
-    and l.lesson_number between 44 and 48;
+    and m.module_key='M09';
 
-  if v_ti <> 100 then
-    raise exception 'MEDSTAT M09 expected 100 TI records, found %.',v_ti;
+  if v_ti<>100 then
+    raise exception 'Expected 100 M09 TI records, found %.',v_ti;
   end if;
 
-  select min(n),max(n)
-  into v_min_ti,v_max_ti
+  select min(n),max(n) into v_min_ti,v_max_ti
   from (
     select l.id,count(ti.id) n
     from public.academic_lessons l
@@ -7680,38 +7707,38 @@ begin
     left join public.academic_teaching_intelligence ti on ti.lesson_id=l.id
     where c.code='MEDSTAT-UG-101'
       and m.module_key='M09'
-      and l.lesson_number between 44 and 48
     group by l.id
-  ) q;
+  ) x;
 
-  if v_min_ti <> 20 or v_max_ti <> 20 then
-    raise exception 'MEDSTAT M09 expected exactly 20 TI per lesson, found range %-%',
+  if v_min_ti<>20 or v_max_ti<>20 then
+    raise exception 'Expected exactly 20 M09 TI records per lesson, found %-%.',
       v_min_ti,v_max_ti;
   end if;
 
-  select count(*) into v_bad_sections
-  from public.academic_lesson_sections s
-  join public.academic_lessons l on l.id=s.lesson_id
-  join public.academic_course_modules m on m.id=l.module_id
-  join public.academic_courses c on c.id=m.course_id
-  where c.code='MEDSTAT-UG-101'
-    and m.module_key='M09'
-    and l.lesson_number between 44 and 48
-    and s.lifecycle_status<>'draft';
+  if exists (
+    select 1
+    from public.academic_lesson_sections s
+    join public.academic_lessons l on l.id=s.lesson_id
+    join public.academic_course_modules m on m.id=l.module_id
+    join public.academic_courses c on c.id=m.course_id
+    where c.code='MEDSTAT-UG-101'
+      and m.module_key='M09'
+      and s.lifecycle_status<>'draft'
+  ) then
+    raise exception 'M09 section lifecycle gate failed.';
+  end if;
 
-  select count(*) into v_bad_ti
-  from public.academic_teaching_intelligence ti
-  join public.academic_lessons l on l.id=ti.lesson_id
-  join public.academic_course_modules m on m.id=l.module_id
-  join public.academic_courses c on c.id=m.course_id
-  where c.code='MEDSTAT-UG-101'
-    and m.module_key='M09'
-    and l.lesson_number between 44 and 48
-    and ti.lifecycle_status<>'draft';
-
-  if v_bad_sections<>0 or v_bad_ti<>0 then
-    raise exception 'MEDSTAT M09 lifecycle gate failed: sections %, TI % outside draft.',
-      v_bad_sections,v_bad_ti;
+  if exists (
+    select 1
+    from public.academic_teaching_intelligence ti
+    join public.academic_lessons l on l.id=ti.lesson_id
+    join public.academic_course_modules m on m.id=l.module_id
+    join public.academic_courses c on c.id=m.course_id
+    where c.code='MEDSTAT-UG-101'
+      and m.module_key='M09'
+      and ti.lifecycle_status<>'draft'
+  ) then
+    raise exception 'M09 teaching-intelligence lifecycle gate failed.';
   end if;
 end;
 $verify$;
