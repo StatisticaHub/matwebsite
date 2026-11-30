@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+<title id="title">Major DNA helical forms</title>
+<desc id="desc">Conceptual comparison of A-DNA, B-DNA and Z-DNA</desc>
+<style>
+text { font-family: Arial, Helvetica, sans-serif; fill: #17202a; }
+.h { font-size: 30px; font-weight: 700; }
+.m { font-size: 22px; font-weight: 600; }
+.s { font-size: 18px; }
+.line { stroke: #566573; stroke-width: 4; fill: none; }
+.a { fill: #eaf2f8; stroke: #2e86c1; stroke-width: 2; }
+.b { fill: #e8f8f5; stroke: #148f77; stroke-width: 2; }
+.c { fill: #fef9e7; stroke: #b7950b; stroke-width: 2; }
+.d { fill: #fbeee6; stroke: #ca6f1e; stroke-width: 2; }
+</style>
+<text x="480" y="52" text-anchor="middle" class="h">Major DNA helical forms</text>
+<rect x="50.0" y="205" width="274.7" height="125" rx="16" class="a"/>
+<text x="187.3" y="250" text-anchor="middle" class="s">A-DNA</text>
+<path d="M 327.7 267 L 334.7 267" class="line"/>
+<path d="M 324.7 257 L 334.7 267 L 324.7 277" class="line"/>
+<rect x="342.7" y="205" width="274.7" height="125" rx="16" class="b"/>
+<text x="480.0" y="250" text-anchor="middle" class="s">B-DNA</text>
+<path d="M 620.3 267 L 627.3 267" class="line"/>
+<path d="M 617.3 257 L 627.3 267 L 617.3 277" class="line"/>
+<rect x="635.3" y="205" width="274.7" height="125" rx="16" class="c"/>
+<text x="772.7" y="250" text-anchor="middle" class="s">Z-DNA</text>
+</svg>
