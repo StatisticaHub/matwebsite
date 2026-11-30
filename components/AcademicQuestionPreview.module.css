@@ -21,3 +21,70 @@
 .shell :global(.katex-display){max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.25rem 0;-webkit-overflow-scrolling:touch}
 .shell :global(pre),.shell :global(table){max-width:100%;overflow-x:auto}
 @media(max-width:720px){.head,.solutionHead{display:grid}.level{width:fit-content;white-space:normal}.option{grid-template-columns:1fr}}
+
+/* MAT MOBILE ASSESSMENT PREVIEW v1 START */
+
+@media (max-width: 720px) {
+  .shell {
+    min-width: 0;
+    max-width: 100%;
+    padding: 1rem;
+    border-radius: 14px;
+  }
+
+  .head,
+  .solutionHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .head > *,
+  .solutionHead > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .level {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .prompt,
+  .block,
+  .solution,
+  .subBlock {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .option {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .optionBody {
+    min-width: 0;
+  }
+
+  .optionKey {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .explanation,
+  .hint {
+    max-width: 100%;
+  }
+
+  .explanation summary,
+  .hint summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* MAT MOBILE ASSESSMENT PREVIEW v1 END */

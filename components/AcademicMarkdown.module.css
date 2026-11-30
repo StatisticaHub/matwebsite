@@ -194,3 +194,173 @@
 @media (max-width:640px) {
   .root img { margin:1rem auto; border-radius:13px; }
 }
+
+/* MAT MOBILE SCHOLARLY CONTENT v1 START */
+
+@media (max-width: 720px) {
+  .root {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.98rem;
+    line-height: 1.68;
+  }
+
+  .root h1,
+  .root h2,
+  .root h3,
+  .root h4,
+  .root h5,
+  .root h6,
+  .root p,
+  .root li,
+  .root a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .root h1 {
+    font-size: 1.5rem;
+    line-height: 1.22;
+  }
+
+  .root h2 {
+    font-size: 1.28rem;
+    line-height: 1.28;
+    margin-top: 1.55rem;
+  }
+
+  .root h3 {
+    font-size: 1.12rem;
+    line-height: 1.32;
+    margin-top: 1.35rem;
+  }
+
+  .root h4 {
+    font-size: 1.02rem;
+  }
+
+  .root ul,
+  .root ol {
+    padding-left: 1.25rem;
+  }
+
+  .root li + li {
+    margin-top: 0.32rem;
+  }
+
+  .root img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    margin: 1rem auto;
+  }
+
+  .root figure {
+    width: 100%;
+    max-width: 100%;
+    margin: 1rem 0;
+    overflow: hidden;
+  }
+
+  .root pre {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0.9rem 0;
+    padding: 0.8rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .root pre code {
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .root :not(pre) > code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .root table {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 0.86rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .root th,
+  .root td {
+    min-width: max-content;
+    padding: 0.55rem 0.65rem;
+    white-space: nowrap;
+  }
+
+  .root blockquote {
+    margin: 1rem 0;
+    padding: 0.15rem 0 0.15rem 0.85rem;
+  }
+
+  .root :global(.katex) {
+    font-size: 0.96em;
+  }
+
+  .root :global(.katex-display) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0.85rem 0;
+    padding: 0.4rem 0.15rem 0.55rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-align: left;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .root :global(.katex-display > .katex) {
+    display: inline-block;
+    min-width: max-content;
+    font-size: 0.94em;
+    text-align: initial;
+  }
+}
+
+@media (max-width: 390px) {
+  .root {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .root h1 {
+    font-size: 1.38rem;
+  }
+
+  .root h2 {
+    font-size: 1.2rem;
+  }
+
+  .root h3 {
+    font-size: 1.08rem;
+  }
+
+  .root :global(.katex-display > .katex) {
+    font-size: 0.9em;
+  }
+
+  .root pre {
+    font-size: 0.78rem;
+  }
+}
+
+/* MAT MOBILE SCHOLARLY CONTENT v1 END */
