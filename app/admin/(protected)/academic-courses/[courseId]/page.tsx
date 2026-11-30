@@ -254,14 +254,14 @@ export default async function AcademicCoursePage({
           <article className={styles.stackCard}>
             <h3>{course.authoring_standard}</h3>
             <p>
-              This MAT course is independently authored. External university
-              courses are used as breadth, depth and sequencing benchmarks only.
+              This MAT course is independently authored and designed to meet a
+              rigorous university-level standard in probability and statistics.
             </p>
           </article>
 
           {course.benchmark_note ? (
             <article className={styles.stackCard}>
-              <h3>Benchmark references</h3>
+              <h3>Benchmark approach</h3>
               <p>{course.benchmark_note}</p>
             </article>
           ) : null}
