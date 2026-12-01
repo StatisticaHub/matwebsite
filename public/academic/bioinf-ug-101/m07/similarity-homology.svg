@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img"><title>Similarity is measured; homology is inferred</title><desc>Homology is shared ancestry and is not expressed as a percentage.</desc>
+<rect width="1200" height="620" fill="#FFFFFF"/><rect x="28" y="28" width="1144" height="564" rx="28" fill="#F7F9FC" stroke="#9AA6B2" stroke-width="2"/>
+<text x="68" y="88" font-family="Arial" font-size="32" font-weight="700" fill="#172033">Similarity is measured; homology is inferred</text>
+<text x="68" y="125" font-family="Arial" font-size="18" fill="#56657A">Homology is shared ancestry and is not expressed as a percentage.</text>
+<rect x="70" y="185" width="485" height="310" rx="20" fill="#FFFFFF" stroke="#9AA6B2" stroke-width="2"/>
+<rect x="645" y="185" width="485" height="310" rx="20" fill="#FFFFFF" stroke="#9AA6B2" stroke-width="2"/>
+<text x="312" y="235" text-anchor="middle" font-family="Arial" font-size="23" font-weight="700" fill="#2F6BFF">Similarity</text>
+<text x="887" y="235" text-anchor="middle" font-family="Arial" font-size="23" font-weight="700" fill="#138A72">Homology</text>
+<text x="105" y="290" font-family="Arial" font-size="18" fill="#172033">• identity percentage</text>
+<text x="105" y="332" font-family="Arial" font-size="18" fill="#172033">• alignment score</text>
+<text x="105" y="374" font-family="Arial" font-size="18" fill="#172033">• observable measure</text>
+<text x="680" y="290" font-family="Arial" font-size="18" fill="#172033">• common ancestry</text>
+<text x="680" y="332" font-family="Arial" font-size="18" fill="#172033">• evolutionary inference</text>
+<text x="680" y="374" font-family="Arial" font-size="18" fill="#172033">• relationship</text>
+</svg>

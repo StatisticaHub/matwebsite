@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img"><title>Selection and relative fitness</title><desc>Selection changes expected reproductive contribution, not guaranteed outcome in each generation.</desc>
+<rect width="1200" height="620" fill="#FFFFFF"/><rect x="28" y="28" width="1144" height="564" rx="28" fill="#F7F9FC" stroke="#9AA6B2" stroke-width="2"/>
+<text x="68" y="88" font-family="Arial" font-size="32" font-weight="700" fill="#172033">Selection and relative fitness</text>
+<text x="68" y="125" font-family="Arial" font-size="18" fill="#56657A">Selection changes expected reproductive contribution, not guaranteed outcome in each generation.</text>
+<rect x="70" y="185" width="485" height="310" rx="20" fill="#FFFFFF" stroke="#9AA6B2" stroke-width="2"/>
+<rect x="645" y="185" width="485" height="310" rx="20" fill="#FFFFFF" stroke="#9AA6B2" stroke-width="2"/>
+<text x="312" y="235" text-anchor="middle" font-family="Arial" font-size="23" font-weight="700" fill="#2F6BFF">Higher relative fitness</text>
+<text x="887" y="235" text-anchor="middle" font-family="Arial" font-size="23" font-weight="700" fill="#138A72">Lower relative fitness</text>
+<text x="105" y="290" font-family="Arial" font-size="18" fill="#172033">• frequency tends to rise</text>
+<text x="105" y="332" font-family="Arial" font-size="18" fill="#172033">• environment dependent</text>
+<text x="680" y="290" font-family="Arial" font-size="18" fill="#172033">• frequency tends to fall</text>
+<text x="680" y="332" font-family="Arial" font-size="18" fill="#172033">• drift still operates</text>
+</svg>

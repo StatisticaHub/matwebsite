@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img">
+<title>Gene trees and species histories</title><desc>Duplication and loss can make a gene tree differ from a species tree.</desc>
+<rect width="1200" height="620" fill="#FFFFFF"/><rect x="28" y="28" width="1144" height="564" rx="28" fill="#F7F9FC" stroke="#9AA6B2" stroke-width="2"/>
+<text x="68" y="88" font-family="Arial" font-size="32" font-weight="700" fill="#172033">Gene trees and species histories</text>
+<text x="68" y="125" font-family="Arial" font-size="18" fill="#56657A">Duplication and loss can make a gene tree differ from a species tree.</text>
+<line x1="180" y1="330" x2="430" y2="330" stroke="#172033" stroke-width="4"/><line x1="430" y1="330" x2="650" y2="230" stroke="#172033" stroke-width="4"/><line x1="430" y1="330" x2="650" y2="420" stroke="#172033" stroke-width="4"/>
+<line x1="650" y1="230" x2="930" y2="190" stroke="#172033" stroke-width="4"/><line x1="650" y1="230" x2="930" y2="275" stroke="#172033" stroke-width="4"/><line x1="650" y1="420" x2="930" y2="420" stroke="#172033" stroke-width="4"/><circle cx="650" cy="230" r="11" fill="#C2415D"/><text x="670" y="220" font-family="Arial" font-size="18" fill="#C2415D">duplication</text>
+<text x="950" y="198" font-family="Arial" font-size="21" fill="#172033">Gene A</text><text x="950" y="283" font-family="Arial" font-size="21" fill="#172033">Gene B</text><text x="950" y="428" font-family="Arial" font-size="21" fill="#172033">Gene C</text>
+<text x="180" y="525" font-family="Arial" font-size="18" fill="#56657A">Duplication and loss can make a gene tree differ from a species tree.</text>
+</svg>

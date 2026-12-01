@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img">
+<title>Single-nucleotide substitution</title><desc>A substitution changes one base relative to a chosen reference.</desc>
+<rect width="1200" height="620" fill="#FFFFFF"/><rect x="28" y="28" width="1144" height="564" rx="28" fill="#F7F9FC" stroke="#9AA6B2" stroke-width="2"/>
+<text x="68" y="88" font-family="Arial" font-size="32" font-weight="700" fill="#172033">Single-nucleotide substitution</text>
+<text x="68" y="125" font-family="Arial" font-size="18" fill="#56657A">A substitution changes one base relative to a chosen reference.</text>
+<text x="95" y="255" font-family="monospace" font-size="36" fill="#172033">REF  ACG TTA GCA</text>
+<text x="95" y="335" font-family="monospace" font-size="36" fill="#C2415D">ALT  ACG CTA GCA</text>
+<line x1="95" y1="380" x2="1100" y2="380" stroke="#9AA6B2" stroke-width="2"/>
+<text x="95" y="445" font-family="Arial" font-size="22" font-weight="700" fill="#172033">Example: T→C substitution</text>
+<text x="95" y="490" font-family="Arial" font-size="18" fill="#56657A">Classify the sequence change before inferring functional or phenotypic consequence.</text>
+</svg>
