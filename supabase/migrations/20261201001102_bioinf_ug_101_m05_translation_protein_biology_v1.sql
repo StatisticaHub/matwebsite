@@ -1,0 +1,7 @@
+-- BIOINF-UG-101 M05 placeholder migration.
+--
+-- This migration was applied to production before the M05 content SQL
+-- had been copied into it, so it intentionally contains no database changes.
+--
+-- The actual M05 scholarly and teaching content is installed by the
+-- subsequent bioinf_ug_101_m05_translation_protein_biology_content_v1 migration.
