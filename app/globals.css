@@ -17563,3 +17563,249 @@ html {
     padding-left:0;
   }
 }
+
+
+/* ============================================================
+   MAT PORTAL · COURSE LIBRARY EXPERIENCE
+   ============================================================ */
+
+.portal-simple-section-link {
+  color:#245bb9;
+  font-size:13px;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.portal-home-course-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.portal-home-course-card {
+  display:block;
+  padding:26px;
+  background:#fff;
+  border:1px solid var(--portal-border,#dde5ee);
+  border-radius:18px;
+  text-decoration:none;
+  transition:
+    transform .16s ease,
+    border-color .16s ease,
+    box-shadow .16s ease;
+}
+
+.portal-home-course-card:hover {
+  transform:translateY(-2px);
+  border-color:#bfd1ea;
+  box-shadow:0 12px 28px rgba(20,46,78,.07);
+}
+
+.portal-home-course-card h3 {
+  margin:5px 0 8px;
+  font-family:var(--font-serif);
+  font-size:24px;
+  line-height:1.2;
+  font-weight:600;
+  color:var(--portal-navy,#0b2039);
+}
+
+.portal-home-course-card p {
+  margin:0 0 20px;
+  color:#748195;
+  font-size:13px;
+}
+
+.portal-home-course-card > strong {
+  color:#245bb9;
+  font-size:12px;
+}
+
+
+.portal-courses-view {
+  padding:24px 0 64px;
+}
+
+.portal-courses-hero {
+  max-width:720px;
+  padding:20px 0 34px;
+}
+
+.portal-courses-hero h1 {
+  margin:7px 0 10px;
+  font-family:var(--font-serif);
+  font-size:clamp(38px,5vw,58px);
+  line-height:1.04;
+  letter-spacing:-.035em;
+  font-weight:600;
+  color:var(--portal-navy,#0b2039);
+}
+
+.portal-courses-hero p {
+  margin:0;
+  color:#6d7c8f;
+  font-size:15px;
+  line-height:1.65;
+}
+
+
+.portal-course-library {
+  display:grid;
+  gap:24px;
+}
+
+.portal-course-library-card {
+  overflow:hidden;
+  background:#fff;
+  border:1px solid var(--portal-border,#dde5ee);
+  border-radius:20px;
+}
+
+.portal-course-library-card > header {
+  padding:30px 32px 25px;
+  border-bottom:1px solid #e7ecf2;
+}
+
+.portal-course-library-card > header h2 {
+  margin:5px 0 7px;
+  font-family:var(--font-serif);
+  font-size:30px;
+  line-height:1.16;
+  letter-spacing:-.025em;
+  font-weight:600;
+  color:#0b2039;
+}
+
+.portal-course-library-card > header p {
+  margin:0;
+  color:#778497;
+  font-size:13px;
+}
+
+
+.portal-course-module-list {
+  display:grid;
+}
+
+.portal-course-module {
+  border-top:1px solid #edf1f5;
+}
+
+.portal-course-module:first-child {
+  border-top:0;
+}
+
+.portal-course-module > summary {
+  display:grid;
+  grid-template-columns:64px minmax(0,1fr) 100px 24px;
+  gap:14px;
+  align-items:center;
+  padding:20px 32px;
+  cursor:pointer;
+  list-style:none;
+}
+
+.portal-course-module > summary::-webkit-details-marker {
+  display:none;
+}
+
+.portal-course-module-code {
+  color:#245bb9;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.05em;
+}
+
+.portal-course-module > summary strong {
+  color:#2c435e;
+  font-size:14px;
+}
+
+.portal-course-module > summary small {
+  text-align:right;
+  color:#8a96a5;
+  font-size:11px;
+}
+
+.portal-course-module > summary i {
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:#f1f5fa;
+  color:#50657c;
+  font-size:15px;
+  font-style:normal;
+}
+
+.portal-course-module[open] > summary i {
+  transform:rotate(45deg);
+}
+
+
+.portal-course-lesson-list {
+  padding:0 32px 20px 110px;
+}
+
+.portal-course-lesson {
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr);
+  gap:10px;
+  padding:11px 0;
+  border-top:1px solid #f0f3f6;
+}
+
+.portal-course-lesson span {
+  color:#8b97a7;
+  font-size:12px;
+  font-weight:700;
+}
+
+.portal-course-lesson strong {
+  color:#3c5169;
+  font-size:13px;
+  line-height:1.55;
+  font-weight:650;
+}
+
+
+/* Courses is a dedicated learner view. Hide legacy tutoring LMS blocks. */
+.portal-view-courses > .portal-learning-header,
+.portal-view-courses > .portal-course-switchbar,
+.portal-view-courses > .portal-main-grid,
+.portal-view-courses > .portal-progress-report-panel,
+.portal-view-courses > .lms-section {
+  display:none !important;
+}
+
+
+@media(max-width:760px) {
+  .portal-home-course-grid {
+    grid-template-columns:1fr;
+  }
+
+  .portal-course-library-card > header {
+    padding:24px 20px 20px;
+  }
+
+  .portal-course-module > summary {
+    grid-template-columns:52px minmax(0,1fr) 22px;
+    padding:17px 20px;
+  }
+
+  .portal-course-module > summary small {
+    grid-column:2;
+    grid-row:2;
+    text-align:left;
+  }
+
+  .portal-course-module > summary i {
+    grid-column:3;
+    grid-row:1 / span 2;
+  }
+
+  .portal-course-lesson-list {
+    padding:0 20px 18px;
+  }
+}

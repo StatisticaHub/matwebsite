@@ -242,7 +242,7 @@ export default async function StudentPortalPage({
     await searchParams;
 
   const portalViews = [
-    "dashboard",
+    "dashboard", "courses",
     "lessons",
     "calendar",
     "assignments",
@@ -1132,7 +1132,8 @@ const openHomework =
           </a>
 
           <a
-            href={`${portalHref("dashboard")}#my-courses`}
+            href={portalHref("courses")}
+            className={portalView === "courses" ? "is-active" : undefined}
           >
             My Courses
           </a>
@@ -1199,14 +1200,11 @@ const openHomework =
                 />
 
                 <p>
-                  Everything you need to learn, study and meet your tutor —
-                  organised in one place.
+                  Your courses and tutoring, all in one place.
                 </p>
               </div>
 
               <div className="portal-simple-time">
-                <span>Your timezone</span>
-
                 <PortalTimeZoneControl
                   token={token}
                   initialTimeZone={studentTimeZone}
@@ -1215,10 +1213,7 @@ const openHomework =
             </section>
 
 
-            <section
-              className="portal-simple-section"
-              id="my-courses"
-            >
+            <section className="portal-simple-section">
               <div className="portal-simple-section-head">
                 <div>
                   <span className="portal-kicker">
@@ -1226,24 +1221,28 @@ const openHomework =
                   </span>
 
                   <h2>
-                    Learn at your own pace
+                    Your courses
                   </h2>
-
-                  <p>
-                    Your MAT courses are organised into modules and lessons.
-                  </p>
                 </div>
+
+                {matCourseEnrollments.length > 0 && (
+                  <a
+                    href={portalHref("courses")}
+                    className="portal-simple-section-link"
+                  >
+                    View all courses →
+                  </a>
+                )}
               </div>
 
               {matCourseEnrollments.length ? (
-                <div className="portal-simple-course-grid">
+                <div className="portal-home-course-grid">
                   {matCourseEnrollments.map(
                     (enrollment) => {
                       const course =
                         matAcademicCourses.find(
                           (item) =>
-                            item.id ===
-                            enrollment.course_id,
+                            item.id === enrollment.course_id,
                         );
 
                       if (!course) {
@@ -1253,8 +1252,7 @@ const openHomework =
                       const modules =
                         matCourseModules.filter(
                           (item) =>
-                            item.course_id ===
-                            course.id,
+                            item.course_id === course.id,
                         );
 
                       const moduleIds =
@@ -1267,96 +1265,32 @@ const openHomework =
                       const lessons =
                         matCourseLessons.filter(
                           (item) =>
-                            moduleIds.has(
-                              item.module_id,
-                            ),
+                            moduleIds.has(item.module_id),
                         );
 
                       return (
-                        <article
-                          className="portal-simple-course"
+                        <a
                           key={enrollment.id}
+                          href={`${portalHref("courses")}#course-${course.id}`}
+                          className="portal-home-course-card"
                         >
-                          <div className="portal-simple-course-top">
-                            <div>
-                              <span className="portal-simple-course-code">
-                                {course.code}
-                              </span>
+                          <span className="portal-simple-course-code">
+                            {course.code}
+                          </span>
 
-                              <h3>
-                                {course.title}
-                              </h3>
+                          <h3>
+                            {course.title}
+                          </h3>
 
-                              <p>
-                                {modules.length} modules ·{" "}
-                                {lessons.length} lessons
-                              </p>
-                            </div>
-                          </div>
+                          <p>
+                            {modules.length} modules ·{" "}
+                            {lessons.length} lessons
+                          </p>
 
-                          <details className="portal-simple-course-outline">
-                            <summary>
-                              View course
-                            </summary>
-
-                            <div className="portal-simple-module-list">
-                              {modules.map(
-                                (module) => {
-                                  const moduleLessons =
-                                    lessons.filter(
-                                      (lesson) =>
-                                        lesson.module_id ===
-                                        module.id,
-                                    );
-
-                                  return (
-                                    <details
-                                      key={module.id}
-                                      className="portal-simple-module"
-                                    >
-                                      <summary>
-                                        <span>
-                                          {module.module_key}
-                                        </span>
-
-                                        <strong>
-                                          {module.title}
-                                        </strong>
-
-                                        <small>
-                                          {moduleLessons.length}{" "}
-                                          {moduleLessons.length === 1
-                                            ? "lesson"
-                                            : "lessons"}
-                                        </small>
-                                      </summary>
-
-                                      <div className="portal-simple-lesson-list">
-                                        {moduleLessons.map(
-                                          (lesson) => (
-                                            <div
-                                              className="portal-simple-lesson-row"
-                                              key={lesson.id}
-                                            >
-                                              <span className="portal-simple-lesson-number">
-                                                {lesson.lesson_number}
-                                              </span>
-
-                                              <span className="portal-simple-lesson-title">
-                                                {lesson.title ||
-                                                  `Lesson ${lesson.lesson_number}`}
-                                              </span>
-                                            </div>
-                                          ),
-                                        )}
-                                      </div>
-                                    </details>
-                                  );
-                                },
-                              )}
-                            </div>
-                          </details>
-                        </article>
+                          <strong>
+                            Open course →
+                          </strong>
+                        </a>
                       );
                     },
                   )}
@@ -1364,11 +1298,11 @@ const openHomework =
               ) : (
                 <div className="portal-simple-empty">
                   <strong>
-                    No MAT courses assigned yet
+                    No courses assigned yet
                   </strong>
 
                   <p>
-                    Your assigned courses will appear here.
+                    Your MAT courses will appear here.
                   </p>
                 </div>
               )}
@@ -1506,14 +1440,158 @@ const openHomework =
                 </article>
               </div>
             </section>
-
-
-            <StudentReferralCard
-              referralUrl={referralUrlForStudentId(
-                student.id,
-              )}
-            />
           </>
+        )}
+
+
+        {portalView === "courses" && (
+          <section className="portal-courses-view">
+            <header className="portal-courses-hero">
+              <span className="portal-kicker">
+                My Courses
+              </span>
+
+              <h1>
+                Your learning library
+              </h1>
+
+              <p>
+                Open a course, explore its modules and choose a lesson to study.
+              </p>
+            </header>
+
+
+            {matCourseEnrollments.length ? (
+              <div className="portal-course-library">
+                {matCourseEnrollments.map(
+                  (enrollment) => {
+                    const course =
+                      matAcademicCourses.find(
+                        (item) =>
+                          item.id === enrollment.course_id,
+                      );
+
+                    if (!course) {
+                      return null;
+                    }
+
+                    const modules =
+                      matCourseModules.filter(
+                        (item) =>
+                          item.course_id === course.id,
+                      );
+
+                    const moduleIds =
+                      new Set(
+                        modules.map(
+                          (item) => item.id,
+                        ),
+                      );
+
+                    const lessons =
+                      matCourseLessons.filter(
+                        (item) =>
+                          moduleIds.has(item.module_id),
+                      );
+
+                    return (
+                      <article
+                        className="portal-course-library-card"
+                        id={`course-${course.id}`}
+                        key={enrollment.id}
+                      >
+                        <header>
+                          <span className="portal-simple-course-code">
+                            {course.code}
+                          </span>
+
+                          <h2>
+                            {course.title}
+                          </h2>
+
+                          <p>
+                            {modules.length} modules ·{" "}
+                            {lessons.length} lessons
+                          </p>
+                        </header>
+
+
+                        <div className="portal-course-module-list">
+                          {modules.map(
+                            (module) => {
+                              const moduleLessons =
+                                lessons.filter(
+                                  (lesson) =>
+                                    lesson.module_id ===
+                                    module.id,
+                                );
+
+                              return (
+                                <details
+                                  key={module.id}
+                                  className="portal-course-module"
+                                >
+                                  <summary>
+                                    <span className="portal-course-module-code">
+                                      {module.module_key}
+                                    </span>
+
+                                    <strong>
+                                      {module.title}
+                                    </strong>
+
+                                    <small>
+                                      {moduleLessons.length}{" "}
+                                      {moduleLessons.length === 1
+                                        ? "lesson"
+                                        : "lessons"}
+                                    </small>
+
+                                    <i aria-hidden="true">
+                                      +
+                                    </i>
+                                  </summary>
+
+                                  <div className="portal-course-lesson-list">
+                                    {moduleLessons.map(
+                                      (lesson) => (
+                                        <div
+                                          className="portal-course-lesson"
+                                          key={lesson.id}
+                                        >
+                                          <span>
+                                            {lesson.lesson_number}
+                                          </span>
+
+                                          <strong>
+                                            {lesson.title}
+                                          </strong>
+                                        </div>
+                                      ),
+                                    )}
+                                  </div>
+                                </details>
+                              );
+                            },
+                          )}
+                        </div>
+                      </article>
+                    );
+                  },
+                )}
+              </div>
+            ) : (
+              <div className="portal-simple-empty">
+                <strong>
+                  No courses assigned yet
+                </strong>
+
+                <p>
+                  Your MAT courses will appear here once assigned.
+                </p>
+              </div>
+            )}
+          </section>
         )}
 
 
