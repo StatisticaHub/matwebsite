@@ -389,6 +389,99 @@ export default async function StudentPortalPage({
    * engagement. They are intentionally loaded independently from
    * Physics / Statistics / other tutoring workspaces.
    */
+  let portalTutoringSpaces: Array<{
+    id: string;
+    subject: string;
+    title: string;
+    status: string;
+    tutor_id: string | null;
+    tutorName: string | null;
+  }> = [];
+
+  const tutoringSpaceClient =
+    createAdminClient();
+
+  const {
+    data: tutoringSpaceRows,
+    error: tutoringSpaceError,
+  } =
+    await tutoringSpaceClient
+      .from("tutoring_engagements")
+      .select(
+        "id,subject,title,status,tutor_id",
+      )
+      .eq("student_id", student.id)
+      .in("status", [
+        "active",
+        "completed",
+        "paused",
+      ])
+      .order("created_at", {
+        ascending: false,
+      });
+
+  if (tutoringSpaceError) {
+    console.error(
+      "Could not load tutoring spaces:",
+      tutoringSpaceError.message,
+    );
+  } else {
+    const tutorIds = [
+      ...new Set(
+        (tutoringSpaceRows || [])
+          .map((item) => item.tutor_id)
+          .filter(
+            (item): item is string =>
+              Boolean(item),
+          ),
+      ),
+    ];
+
+    let tutorNames =
+      new Map<string, string>();
+
+    if (tutorIds.length) {
+      const {
+        data: tutorRows,
+        error: tutorError,
+      } =
+        await tutoringSpaceClient
+          .from("tutors")
+          .select("id,name")
+          .in("id", tutorIds);
+
+      if (tutorError) {
+        console.error(
+          "Could not load tutoring-space tutors:",
+          tutorError.message,
+        );
+      } else {
+        tutorNames =
+          new Map(
+            (tutorRows || []).map(
+              (item) => [
+                item.id,
+                item.name,
+              ],
+            ),
+          );
+      }
+    }
+
+    portalTutoringSpaces =
+      (tutoringSpaceRows || []).map(
+        (item) => ({
+          ...item,
+          tutorName: item.tutor_id
+            ? tutorNames.get(
+                item.tutor_id,
+              ) || null
+            : null,
+        }),
+      );
+  }
+
+
   let matCourseEnrollments: Array<{
     id: string;
     course_id: string;
@@ -538,7 +631,22 @@ export default async function StudentPortalPage({
           );
         } else {
           matCourseLessons =
-            lessonRows || [];
+            (lessonRows || []).map(
+              (lesson) => ({
+                id: lesson.id,
+                module_id: lesson.module_id,
+                lesson_number:
+                  Number(lesson.lesson_number),
+                title:
+                  String(
+                    lesson.title || "",
+                  ).trim(),
+                sort_order:
+                  Number(
+                    lesson.sort_order || 0,
+                  ),
+              }),
+            );
         }
       }
     }
@@ -1223,23 +1331,25 @@ const openHomework =
                                         </small>
                                       </summary>
 
-                                      <ol>
+                                      <div className="portal-simple-lesson-list">
                                         {moduleLessons.map(
                                           (lesson) => (
-                                            <li
+                                            <div
+                                              className="portal-simple-lesson-row"
                                               key={lesson.id}
                                             >
-                                              <span>
-                                                {lesson.lesson_number}.
+                                              <span className="portal-simple-lesson-number">
+                                                {lesson.lesson_number}
                                               </span>
 
-                                              <strong>
-                                                {lesson.title}
-                                              </strong>
-                                            </li>
+                                              <span className="portal-simple-lesson-title">
+                                                {lesson.title ||
+                                                  `Lesson ${lesson.lesson_number}`}
+                                              </span>
+                                            </div>
                                           ),
                                         )}
-                                      </ol>
+                                      </div>
                                     </details>
                                   );
                                 },
@@ -1282,9 +1392,9 @@ const openHomework =
                 </div>
               </div>
 
-              {courses.length ? (
+              {portalTutoringSpaces.length ? (
                 <div className="portal-simple-tutoring-grid">
-                  {courses.map((course) => (
+                  {portalTutoringSpaces.map((course) => (
                     <article
                       className="portal-simple-tutoring-card"
                       key={course.id}
@@ -1306,6 +1416,12 @@ const openHomework =
                             ? `Tutor: ${course.tutorName}`
                             : "Tutor being arranged"}
                         </p>
+
+                        {course.status !== "active" && (
+                          <small className="portal-simple-tutoring-state">
+                            {course.status}
+                          </small>
+                        )}
                       </div>
 
                       <div className="portal-simple-card-actions">
