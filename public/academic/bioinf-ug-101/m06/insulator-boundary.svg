@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid meet" role="img">
+<title>Regulatory boundaries</title>
+<desc>Boundaries can limit inappropriate enhancer action.</desc>
+<rect x="35" y="35" width="1130" height="450" rx="28" fill="white" stroke="currentColor" stroke-width="3"/>
+<text x="70" y="100" font-size="34" font-family="Arial, sans-serif" font-weight="700">Regulatory boundaries</text>
+<line x1="70" y1="132" x2="1130" y2="132" stroke="currentColor" stroke-width="2"/>
+<rect x="95" y="180" width="1010" height="135" rx="20" fill="none" stroke="currentColor" stroke-width="3"/>
+<text x="600" y="255" text-anchor="middle" font-size="27" font-family="Arial, sans-serif">domain | boundary | neighbouring domain</text>
+<text x="95" y="380" font-size="23" font-family="Arial, sans-serif">Boundaries can limit inappropriate enhancer action.</text>
+</svg>
