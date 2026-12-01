@@ -3,204 +3,221 @@ import Link from "next/link";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import {
-  DEFAULT_TIME_ZONE,
-  dateKeyInTimeZone,
-  formatDateTimeInTimeZone,
-  normalizeTimeZone,
-} from "@/lib/time-zone";
-
 export const metadata = {
-  title: "Tutor dashboard",
+  title: "Tutor portal",
 };
 
 export const dynamic = "force-dynamic";
 
+type Engagement = {
+  id: string;
+  student_id: string;
+  subject: string;
+  title: string;
+  current_focus: string | null;
+  students: {
+    name: string;
+    academic_level: string | null;
+  } | null;
+};
 
-export default async function TutorDashboardPage() {
-  const auth =
-    await getTutorSession();
+type TutorSession = {
+  id: string;
+  engagement_id: string;
+  scheduled_for: string | null;
+  topic: string;
+  status: string;
+  tutoring_engagements: {
+    subject: string;
+    students: {
+      name: string;
+    } | null;
+  } | null;
+};
+
+type RawEngagement = {
+  id: string;
+  student_id: string;
+  subject: string;
+  title: string;
+  current_focus: string | null;
+  students:
+    | Array<{
+        name: string;
+        academic_level: string | null;
+      }>
+    | {
+        name: string;
+        academic_level: string | null;
+      }
+    | null;
+};
+
+type RawTutorSession = {
+  id: string;
+  engagement_id: string;
+  scheduled_for: string | null;
+  topic: string;
+  status: string;
+  tutoring_engagements:
+    | Array<{
+        subject: string;
+        students:
+          | Array<{
+              name: string;
+            }>
+          | {
+              name: string;
+            }
+          | null;
+      }>
+    | {
+        subject: string;
+        students:
+          | Array<{
+              name: string;
+            }>
+          | {
+              name: string;
+            }
+          | null;
+      }
+    | null;
+};
+
+type Homework = {
+  id: string;
+  engagement_id: string;
+  title: string;
+  due_date: string | null;
+  status: string;
+};
+
+type TrainingEnrollment = {
+  id: string;
+  course_id: string;
+  status: string;
+};
+
+type Course = {
+  id: string;
+  code: string;
+  title: string;
+};
+
+function firstRelation<T>(
+  value: T | T[] | null | undefined,
+): T | null {
+  if (!value) {
+    return null;
+  }
+
+  return Array.isArray(value)
+    ? value[0] || null
+    : value;
+}
+
+function formatDateTime(
+  value: string | null,
+  timezone: string,
+) {
+  if (!value) {
+    return "Not scheduled";
+  }
+
+  return new Intl.DateTimeFormat(
+    "en-GB",
+    {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: timezone,
+    },
+  ).format(new Date(value));
+}
+
+function formatDate(
+  value: string | null,
+  timezone: string,
+) {
+  if (!value) {
+    return "No due date";
+  }
+
+  return new Intl.DateTimeFormat(
+    "en-GB",
+    {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: timezone,
+    },
+  ).format(
+    new Date(`${value}T12:00:00Z`),
+  );
+}
+
+export default async function TutorHomePage() {
+  const auth = await getTutorSession();
 
   if (!auth) {
     return null;
   }
 
+  const tutor = auth.tutor;
+  const supabase = createAdminClient();
 
-  const tutorTimeZone =
-    normalizeTimeZone(
-      auth.tutor.timezone,
-      DEFAULT_TIME_ZONE,
-    );
+  const timezone =
+    tutor.timezone || "Europe/London";
 
+  const now = new Date().toISOString();
 
-  const fmt = (
-    value: string | null,
-  ) =>
-    formatDateTimeInTimeZone(
-      value,
-      tutorTimeZone,
-    );
-
-
-  const dayKey = (
-    value: Date,
-  ) =>
-    dateKeyInTimeZone(
-      value,
-      tutorTimeZone,
-    );
-
-
-  const timeOnly = (
-    value: string | null,
-  ) => {
-    if (!value) {
-      return "—";
-    }
-
-    return new Intl.DateTimeFormat(
-      "en-GB",
-      {
-        timeStyle: "short",
-        timeZone:
-          tutorTimeZone,
-      },
-    ).format(
-      new Date(value),
-    );
-  };
-
-
-  const dueLabel = (
-    value: string | null,
-  ) => {
-    if (!value) {
-      return "No due date";
-    }
-
-    const date =
-      new Date(
-        `${value}T12:00:00`,
-      );
-
-    if (
-      Number.isNaN(
-        date.getTime(),
-      )
-    ) {
-      return value;
-    }
-
-    return new Intl.DateTimeFormat(
-      "en-GB",
-      {
-        dateStyle:
-          "medium",
-        timeZone:
-          tutorTimeZone,
-      },
-    ).format(date);
-  };
-
-
-  const supabase =
-    createAdminClient();
-
-
-  /*
-   * Primary tutor-owned data.
-   *
-   * The dashboard never trusts a student or
-   * engagement identifier supplied by the browser.
-   */
   const [
-    sessionResult,
     engagementResult,
-  ] =
-    await Promise.all([
-      supabase
-        .from(
-          "tutoring_sessions",
-        )
-        .select(
-          `
-          id,
-          scheduled_for,
-          completed_at,
-          duration_minutes,
-          status,
-          topic,
-          meeting_url,
-          zoom_ended_at,
-          lesson_notes,
-          understanding_rating,
-          next_topic,
-          tutoring_engagements(
-            id,
-            subject,
-            title,
-            students(
-              id,
-              name
-            )
-          )
-        `,
-        )
-        .eq(
-          "tutor_id",
-          auth.tutor.id,
-        )
-        .order(
-          "scheduled_for",
-          {
-            ascending: false,
-            nullsFirst: false,
-          },
-        )
-        .limit(300),
+    sessionResult,
+    trainingResult,
+  ] = await Promise.all([
+    supabase
+      .from("tutoring_engagements")
+      .select(
+        "id,student_id,subject,title,current_focus,students(name,academic_level)",
+      )
+      .eq("tutor_id", tutor.id)
+      .eq("status", "active")
+      .order("created_at", {
+        ascending: false,
+      }),
 
-      supabase
-        .from(
-          "tutoring_engagements",
-        )
-        .select(
-          `
-          id,
-          status,
-          subject,
-          title,
-          current_focus,
-          upcoming_deadline,
-          students(
-            id,
-            name,
-            academic_level
-          )
-        `,
-        )
-        .eq(
-          "tutor_id",
-          auth.tutor.id,
-        )
-        .eq(
-          "status",
-          "active",
-        )
-        .order(
-          "created_at",
-          {
-            ascending: false,
-          },
-        ),
-    ]);
+    supabase
+      .from("tutoring_sessions")
+      .select(
+        "id,engagement_id,scheduled_for,topic,status,tutoring_engagements(subject,students(name))",
+      )
+      .eq("tutor_id", tutor.id)
+      .eq("status", "planned")
+      .gte("scheduled_for", now)
+      .order("scheduled_for", {
+        ascending: true,
+      })
+      .limit(6),
 
-
-  if (sessionResult.error) {
-    throw new Error(
-      sessionResult.error.message,
-    );
-  }
-
+    supabase
+      .from("tutor_course_enrollments")
+      .select(
+        "id,course_id,status",
+      )
+      .eq("tutor_id", tutor.id)
+      .in("status", [
+        "assigned",
+        "active",
+        "paused",
+      ])
+      .order("assigned_at", {
+        ascending: false,
+      }),
+  ]);
 
   if (engagementResult.error) {
     throw new Error(
@@ -208,886 +225,501 @@ export default async function TutorDashboardPage() {
     );
   }
 
+  if (sessionResult.error) {
+    throw new Error(
+      sessionResult.error.message,
+    );
+  }
 
-  const sessions =
-    (
-      sessionResult.data ||
-      []
-    ) as any[];
+  if (trainingResult.error) {
+    throw new Error(
+      trainingResult.error.message,
+    );
+  }
 
+  const engagements: Engagement[] = (
+    (engagementResult.data || []) as RawEngagement[]
+  ).map((row) => ({
+    ...row,
+    students: firstRelation(row.students),
+  }));
 
-  const engagements =
-    (
-      engagementResult.data ||
-      []
-    ) as any[];
+  const sessions: TutorSession[] = (
+    (sessionResult.data || []) as RawTutorSession[]
+  ).map((row) => {
+    const engagement = firstRelation(
+      row.tutoring_engagements,
+    );
 
+    return {
+      ...row,
+      tutoring_engagements: engagement
+        ? {
+            ...engagement,
+            students: firstRelation(
+              engagement.students,
+            ),
+          }
+        : null,
+    };
+  });
 
-  const engagementIds =
+  const training =
+    (trainingResult.data ||
+      []) as TrainingEnrollment[];
+
+  // ----------------------------------------------------------
+  // Assignments awaiting tutor attention
+  // ----------------------------------------------------------
+
+  const engagementIds = engagements.map(
+    (item) => item.id,
+  );
+
+  let assignments: Homework[] = [];
+
+  if (engagementIds.length) {
+    const { data, error } = await supabase
+      .from("homework")
+      .select(
+        "id,engagement_id,title,due_date,status",
+      )
+      .in(
+        "engagement_id",
+        engagementIds,
+      )
+      .eq("status", "submitted")
+      .order("due_date", {
+        ascending: true,
+      })
+      .limit(6);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    assignments =
+      (data || []) as Homework[];
+  }
+
+  // ----------------------------------------------------------
+  // Training course names
+  // ----------------------------------------------------------
+
+  const trainingCourseIds =
+    training.map(
+      (item) => item.course_id,
+    );
+
+  let trainingCourses: Course[] = [];
+
+  if (trainingCourseIds.length) {
+    const { data, error } = await supabase
+      .from("academic_courses")
+      .select("id,code,title")
+      .in("id", trainingCourseIds)
+      .order("code");
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    trainingCourses =
+      (data || []) as Course[];
+  }
+
+  const courseById = new Map(
+    trainingCourses.map(
+      (course) => [
+        course.id,
+        course,
+      ],
+    ),
+  );
+
+  const engagementById = new Map(
     engagements.map(
-      (item) =>
-        item.id,
-    );
-
-
-  /*
-   * Secondary action queues.
-   *
-   * Both are restricted to engagement IDs that
-   * already belong to the authenticated tutor.
-   */
-  let awaitingReview:
-    any[] = [];
-
-  let openRequests:
-    any[] = [];
-
-
-  if (
-    engagementIds.length
-  ) {
-    const [
-      homeworkResult,
-      requestResult,
-    ] =
-      await Promise.all([
-        supabase
-          .from(
-            "homework",
-          )
-          .select(
-            "id,engagement_id,title,due_date,status,updated_at",
-          )
-          .in(
-            "engagement_id",
-            engagementIds,
-          )
-          .eq(
-            "status",
-            "submitted",
-          )
-          .order(
-            "updated_at",
-            {
-              ascending: false,
-            },
-          )
-          .limit(30),
-
-        supabase
-          .from(
-            "student_support_requests",
-          )
-          .select(
-            "id,student_id,engagement_id,category,message,status,created_at",
-          )
-          .in(
-            "engagement_id",
-            engagementIds,
-          )
-          .eq(
-            "category",
-            "session_request",
-          )
-          .in(
-            "status",
-            [
-              "new",
-              "in_progress",
-            ],
-          )
-          .order(
-            "created_at",
-            {
-              ascending: false,
-            },
-          )
-          .limit(30),
-      ]);
-
-
-    if (homeworkResult.error) {
-      throw new Error(
-        homeworkResult.error.message,
-      );
-    }
-
-
-    if (requestResult.error) {
-      throw new Error(
-        requestResult.error.message,
-      );
-    }
-
-
-    awaitingReview =
-      homeworkResult.data ||
-      [];
-
-    openRequests =
-      requestResult.data ||
-      [];
-  }
-
-
-  const engagementById =
-    new Map(
-      engagements.map(
-        (item) => [
-          item.id,
-          item,
-        ],
-      ),
-    );
-
-
-  const now =
-    new Date();
-
-  const nowMs =
-    now.getTime();
-
-  const todayKey =
-    dayKey(now);
-
-
-  /*
-   * Priority 1:
-   * lesson has happened but the tutor has
-   * not yet completed the teaching record.
-   */
-  const needsCloseout =
-    sessions
-      .filter(
-        (item) =>
-          item.status ===
-            "planned" &&
-          item.scheduled_for &&
-          (
-            item.zoom_ended_at ||
-            new Date(
-              item.scheduled_for,
-            ).getTime() <
-              nowMs
-          ),
-      )
-      .sort(
-        (a, b) =>
-          new Date(
-            b.scheduled_for,
-          ).getTime() -
-          new Date(
-            a.scheduled_for,
-          ).getTime(),
-      );
-
-
-  /*
-   * Priority 2:
-   * future planned lessons.
-   */
-  const upcoming =
-    sessions
-      .filter(
-        (item) =>
-          item.status ===
-            "planned" &&
-          item.scheduled_for &&
-          new Date(
-            item.scheduled_for,
-          ).getTime() >=
-            nowMs,
-      )
-      .sort(
-        (a, b) =>
-          new Date(
-            a.scheduled_for,
-          ).getTime() -
-          new Date(
-            b.scheduled_for,
-          ).getTime(),
-      );
-
-
-  const today =
-    upcoming.filter(
-      (item) =>
-        dayKey(
-          new Date(
-            item.scheduled_for,
-          ),
-        ) === todayKey,
-    );
-
-
-  const todayMinutes =
-    today.reduce(
-      (
-        sum,
-        item,
-      ) =>
-        sum +
-        Number(
-          item.duration_minutes ||
-            0,
-        ),
-      0,
-    );
-
-
-  /*
-   * Priority 5:
-   * group active engagements by actual student,
-   * then flag students with no future lesson
-   * across any of their active courses.
-   */
-  const futureEngagementIds =
-    new Set(
-      upcoming
-        .map(
-          (item) =>
-            item
-              .tutoring_engagements
-              ?.id,
-        )
-        .filter(Boolean),
-    );
-
-
-  const studentGroups =
-    new Map<
-      string,
-      {
-        id: string;
-        name: string;
-        engagements: any[];
-        hasUpcoming: boolean;
-      }
-    >();
-
-
-  for (
-    const engagement
-    of engagements
-  ) {
-    const student =
-      engagement.students;
-
-    if (
-      !student?.id
-    ) {
-      continue;
-    }
-
-
-    const existing =
-      studentGroups.get(
-        student.id,
-      );
-
-
-    if (existing) {
-      existing.engagements.push(
+      (engagement) => [
+        engagement.id,
         engagement,
-      );
+      ],
+    ),
+  );
 
-      if (
-        futureEngagementIds.has(
-          engagement.id,
-        )
-      ) {
-        existing.hasUpcoming =
-          true;
-      }
-
-      continue;
-    }
-
-
-    studentGroups.set(
-      student.id,
-      {
-        id:
-          student.id,
-        name:
-          student.name ||
-          "Student",
-        engagements: [
-          engagement,
-        ],
-        hasUpcoming:
-          futureEngagementIds.has(
-            engagement.id,
-          ),
-      },
-    );
-  }
-
-
-  const studentsNeedingAttention =
-    Array.from(
-      studentGroups.values(),
-    ).filter(
-      (item) =>
-        !item.hasUpcoming,
-    );
-
-
-  const firstCloseout =
-    needsCloseout[0] ||
-    null;
-
-  const nextLesson =
-    upcoming[0] ||
-    null;
-
-  const firstReview =
-    awaitingReview[0] ||
-    null;
-
-  const firstRequest =
-    openRequests[0] ||
-    null;
-
-  const firstAttention =
-    studentsNeedingAttention[0] ||
-    null;
-
-
-  const reviewEngagement =
-    firstReview
-      ? engagementById.get(
-          firstReview.engagement_id,
-        )
-      : null;
-
-
-  const requestEngagement =
-    firstRequest
-      ? engagementById.get(
-          firstRequest.engagement_id,
-        )
-      : null;
-
+  const firstName =
+    tutor.name?.trim().split(/\s+/)[0] ||
+    "Tutor";
 
   return (
-    <div className="tutor-page tutor-dashboard-page">
-
-      <header className="tutor-dashboard-hero">
+    <div className="tutor-page tutor-simple-home">
+      <header className="tutor-page-head tutor-simple-home-head">
         <div>
           <span className="tutor-eyebrow">
-            Teaching workspace
+            My Academic Tutor
           </span>
 
           <h1>
-            Welcome back,{" "}
-            {auth.tutor.name}.
+            Welcome, {firstName}
           </h1>
 
           <p>
-            See what needs your attention next,
-            then move straight into teaching,
-            feedback or student follow-up.
+            Your students, upcoming
+            teaching and Tutor Training
+            in one place.
           </p>
-        </div>
-
-        <div className="tutor-dashboard-hero-actions">
-          <Link
-            className="tutor-primary-button"
-            href="/tutor/sessions"
-          >
-            Open sessions
-          </Link>
-
-          <Link
-            className="tutor-secondary-button"
-            href="/tutor/students"
-          >
-            My students
-          </Link>
         </div>
       </header>
 
+      {/* =====================================================
+          QUICK LINKS
+      ====================================================== */}
 
-      <section className="tutor-command-metrics">
-        <article
-          className={
-            needsCloseout.length
-              ? "attention"
-              : ""
-          }
+      <section className="tutor-home-shortcuts">
+        <Link
+          href="/tutor/students"
+          className="tutor-home-shortcut"
         >
-          <span>
-            Needs close-out
-          </span>
-
+          <span>Students</span>
           <strong>
-            {needsCloseout.length}
+            {engagements.length}
           </strong>
-
           <small>
-            {needsCloseout.length
-              ? "Lesson records waiting"
-              : "Everything up to date"}
+            Active students
           </small>
-        </article>
+        </Link>
 
-
-        <article>
-          <span>
-            Upcoming lessons
-          </span>
-
-          <strong>
-            {upcoming.length}
-          </strong>
-
-          <small>
-            {today.length
-              ? `${today.length} today · ${todayMinutes} min`
-              : "No lessons today"}
-          </small>
-        </article>
-
-
-        <article
-          className={
-            awaitingReview.length
-              ? "attention"
-              : ""
-          }
+        <Link
+          href="/tutor/sessions"
+          className="tutor-home-shortcut"
         >
-          <span>
-            Homework review
-          </span>
-
+          <span>Sessions</span>
           <strong>
-            {awaitingReview.length}
+            {sessions.length}
           </strong>
-
           <small>
-            {awaitingReview.length
-              ? "Submitted work waiting"
-              : "Nothing waiting"}
+            Upcoming
           </small>
-        </article>
+        </Link>
 
-
-        <article
-          className={
-            openRequests.length
-              ? "attention"
-              : ""
-          }
+        <Link
+          href="/tutor/assignments"
+          className="tutor-home-shortcut"
         >
-          <span>
-            Student requests
-          </span>
-
+          <span>Assignments</span>
           <strong>
-            {openRequests.length}
+            {assignments.length}
           </strong>
-
           <small>
-            {openRequests.length
-              ? "Open scheduling requests"
-              : "No open requests"}
+            Awaiting review
           </small>
-        </article>
+        </Link>
+
+        <Link
+          href="/tutor/training"
+          className="tutor-home-shortcut"
+        >
+          <span>Tutor Training</span>
+          <strong>
+            {training.length}
+          </strong>
+          <small>
+            Assigned courses
+          </small>
+        </Link>
       </section>
 
+      {/* =====================================================
+          NEXT SESSION
+      ====================================================== */}
 
-      <section className="tutor-priority-board">
-
-        <div className="tutor-priority-head">
+      <section className="tutor-panel tutor-home-section">
+        <div className="tutor-home-section-head">
           <div>
             <span className="tutor-eyebrow">
-              Next actions
+              Teaching
             </span>
 
-            <h2>
-              What needs your attention
-            </h2>
-
-            <p>
-              Work through these in priority order.
-            </p>
-          </div>
-
-          <span>
-            Updated from live tutoring records
-          </span>
-        </div>
-
-
-        <div className="tutor-priority-grid">
-
-          <article className="tutor-priority-card is-primary">
-            <div className="tutor-priority-card-top">
-              <span className="tutor-priority-number">
-                1
-              </span>
-
-              <span className="tutor-eyebrow">
-                Sessions needing close-out
-              </span>
-            </div>
-
-            <strong className="tutor-priority-count">
-              {needsCloseout.length}
-            </strong>
-
-            <h3>
-              {firstCloseout
-                ? firstCloseout.topic
-                : "All lesson records are complete"}
-            </h3>
-
-            <p>
-              {firstCloseout
-                ? `${
-                    firstCloseout
-                      .tutoring_engagements
-                      ?.students
-                      ?.name ||
-                    "Student"
-                  } · ${fmt(
-                    firstCloseout.scheduled_for,
-                  )}`
-                : "There are no completed or elapsed lessons waiting for notes and follow-up."}
-            </p>
-
-            <div className="tutor-priority-actions">
-              {firstCloseout ? (
-                <Link
-                  className="tutor-primary-button"
-                  href={`/tutor/sessions/${firstCloseout.id}`}
-                >
-                  Complete lesson record
-                </Link>
-              ) : (
-                <Link
-                  className="tutor-secondary-button"
-                  href="/tutor/sessions"
-                >
-                  View sessions
-                </Link>
-              )}
-            </div>
-          </article>
-
-
-          <article className="tutor-priority-card">
-            <div className="tutor-priority-card-top">
-              <span className="tutor-priority-number">
-                2
-              </span>
-
-              <span className="tutor-eyebrow">
-                Upcoming lessons
-              </span>
-            </div>
-
-            <strong className="tutor-priority-count">
-              {upcoming.length}
-            </strong>
-
-            <h3>
-              {nextLesson
-                ? nextLesson.topic
-                : "No future lesson booked"}
-            </h3>
-
-            <p>
-              {nextLesson
-                ? `${
-                    nextLesson
-                      .tutoring_engagements
-                      ?.students
-                      ?.name ||
-                    "Student"
-                  } · ${fmt(
-                    nextLesson.scheduled_for,
-                  )}`
-                : "Future lessons will appear here once they are scheduled."}
-            </p>
-
-            <div className="tutor-priority-actions">
-              {nextLesson?.meeting_url && (
-                <a
-                  className="tutor-primary-button"
-                  href={
-                    nextLesson.meeting_url
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Join lesson ↗
-                </a>
-              )}
-
-              <Link
-                className="tutor-secondary-button"
-                href="/tutor/sessions"
-              >
-                View schedule
-              </Link>
-            </div>
-          </article>
-
-
-          <article className="tutor-priority-card">
-            <div className="tutor-priority-card-top">
-              <span className="tutor-priority-number">
-                3
-              </span>
-
-              <span className="tutor-eyebrow">
-                Homework awaiting review
-              </span>
-            </div>
-
-            <strong className="tutor-priority-count">
-              {awaitingReview.length}
-            </strong>
-
-            <h3>
-              {firstReview
-                ? firstReview.title
-                : "No submitted work waiting"}
-            </h3>
-
-            <p>
-              {firstReview
-                ? `${
-                    reviewEngagement
-                      ?.students
-                      ?.name ||
-                    "Student"
-                  } · ${
-                    reviewEngagement
-                      ?.subject ||
-                    "Tutoring"
-                  } · ${dueLabel(
-                    firstReview.due_date,
-                  )}`
-                : "Homework submitted by students will appear here for review and feedback."}
-            </p>
-
-            <div className="tutor-priority-actions">
-              <Link
-                className={
-                  firstReview
-                    ? "tutor-primary-button"
-                    : "tutor-secondary-button"
-                }
-                href="/tutor/assignments"
-              >
-                {firstReview
-                  ? "Review submitted work"
-                  : "View assignments"}
-              </Link>
-            </div>
-          </article>
-
-
-          <article className="tutor-priority-card">
-            <div className="tutor-priority-card-top">
-              <span className="tutor-priority-number">
-                4
-              </span>
-
-              <span className="tutor-eyebrow">
-                Student requests
-              </span>
-            </div>
-
-            <strong className="tutor-priority-count">
-              {openRequests.length}
-            </strong>
-
-            <h3>
-              {firstRequest
-                ? `${
-                    requestEngagement
-                      ?.students
-                      ?.name ||
-                    "Student"
-                  } needs a response`
-                : "No open session requests"}
-            </h3>
-
-            <p>
-              {firstRequest
-                ? firstRequest.message
-                : "New session, reschedule and cancellation requests will surface here."}
-            </p>
-
-            <div className="tutor-priority-actions">
-              <Link
-                className={
-                  firstRequest
-                    ? "tutor-primary-button"
-                    : "tutor-secondary-button"
-                }
-                href="/tutor/sessions"
-              >
-                {firstRequest
-                  ? "Review request"
-                  : "Open sessions"}
-              </Link>
-            </div>
-          </article>
-
-
-          <article className="tutor-priority-card is-attention">
-            <div className="tutor-priority-card-top">
-              <span className="tutor-priority-number">
-                5
-              </span>
-
-              <span className="tutor-eyebrow">
-                Students needing attention
-              </span>
-            </div>
-
-            <strong className="tutor-priority-count">
-              {studentsNeedingAttention.length}
-            </strong>
-
-            <h3>
-              {firstAttention
-                ? firstAttention.name
-                : "Every active student has a next lesson"}
-            </h3>
-
-            <p>
-              {firstAttention
-                ? `No future lesson is currently booked across ${
-                    firstAttention.engagements.length ===
-                    1
-                      ? "their active course"
-                      : `${firstAttention.engagements.length} active courses`
-                  }.`
-                : "There are no active students currently without a future lesson."}
-            </p>
-
-            <div className="tutor-priority-actions">
-              {firstAttention ? (
-                <Link
-                  className="tutor-primary-button"
-                  href={`/tutor/progress/${firstAttention.engagements[0].id}`}
-                >
-                  Open student
-                </Link>
-              ) : (
-                <Link
-                  className="tutor-secondary-button"
-                  href="/tutor/students"
-                >
-                  View students
-                </Link>
-              )}
-            </div>
-          </article>
-
-        </div>
-      </section>
-
-
-      <section className="tutor-panel tutor-dashboard-section">
-        <div className="tutor-panel-head">
-          <div>
-            <span className="tutor-eyebrow">
-              Today
-            </span>
-
-            <h2>
-              Teaching schedule
-            </h2>
+            <h2>Upcoming sessions</h2>
           </div>
 
           <Link href="/tutor/sessions">
-            View all →
+            View all
           </Link>
         </div>
 
+        {sessions.length ? (
+          <div className="tutor-home-list">
+            {sessions
+              .slice(0, 4)
+              .map((session) => (
+                <Link
+                  key={session.id}
+                  href={`/tutor/sessions/${session.id}`}
+                  className="tutor-home-list-row"
+                >
+                  <div>
+                    <strong>
+                      {session
+                        .tutoring_engagements
+                        ?.students?.name ||
+                        "Student"}
+                    </strong>
 
-        <div className="tutor-command-list">
-          {today.map(
-            (item) => (
-              <article
-                key={item.id}
-              >
-                <div className="tutor-command-time">
-                  <strong>
-                    {timeOnly(
-                      item.scheduled_for,
-                    )}
-                  </strong>
+                    <span>
+                      {session.topic}
+                    </span>
+                  </div>
 
-                  <span>
-                    {
-                      item.duration_minutes
-                    }{" "}
-                    min
-                  </span>
-                </div>
+                  <div className="tutor-home-list-side">
+                    <span>
+                      {formatDateTime(
+                        session.scheduled_for,
+                        timezone,
+                      )}
+                    </span>
 
-                <div className="tutor-command-copy">
-                  <span className="tutor-eyebrow">
-                    {item
-                      .tutoring_engagements
-                      ?.subject ||
-                      "Tutoring"}
-                  </span>
+                    <small>
+                      {session
+                        .tutoring_engagements
+                        ?.subject ||
+                        "Tutoring"}
+                    </small>
+                  </div>
+                </Link>
+              ))}
+          </div>
+        ) : (
+          <div className="tutor-home-empty">
+            <strong>
+              No upcoming sessions
+            </strong>
 
-                  <strong>
-                    {item.topic}
-                  </strong>
-
-                  <small>
-                    {item
-                      .tutoring_engagements
-                      ?.students
-                      ?.name ||
-                      "Student"}
-                  </small>
-                </div>
-
-                <div className="tutor-command-actions">
-                  {item.meeting_url && (
-                    <a
-                      className="tutor-secondary-button"
-                      href={
-                        item.meeting_url
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Join ↗
-                    </a>
-                  )}
-
-                  <Link
-                    className="tutor-primary-link"
-                    href={`/tutor/sessions/${item.id}`}
-                  >
-                    Open →
-                  </Link>
-                </div>
-              </article>
-            ),
-          )}
-
-          {!today.length && (
-            <div className="tutor-empty tutor-command-empty">
-              No lessons scheduled for today.
-            </div>
-          )}
-        </div>
+            <p>
+              Your scheduled sessions will
+              appear here.
+            </p>
+          </div>
+        )}
       </section>
 
+      <div className="tutor-home-two-column">
+        {/* ===================================================
+            STUDENTS
+        ==================================================== */}
+
+        <section className="tutor-panel tutor-home-section">
+          <div className="tutor-home-section-head">
+            <div>
+              <span className="tutor-eyebrow">
+                Teaching
+              </span>
+
+              <h2>My students</h2>
+            </div>
+
+            <Link href="/tutor/students">
+              View all
+            </Link>
+          </div>
+
+          {engagements.length ? (
+            <div className="tutor-home-list">
+              {engagements
+                .slice(0, 5)
+                .map((engagement) => (
+                  <Link
+                    key={engagement.id}
+                    href={`/tutor/students/${engagement.id}`}
+                    className="tutor-home-list-row"
+                  >
+                    <div>
+                      <strong>
+                        {engagement.students
+                          ?.name ||
+                          "Student"}
+                      </strong>
+
+                      <span>
+                        {engagement.subject}
+                      </span>
+                    </div>
+
+                    <small>
+                      {engagement.current_focus ||
+                        engagement.title}
+                    </small>
+                  </Link>
+                ))}
+            </div>
+          ) : (
+            <div className="tutor-home-empty">
+              <p>
+                No active students are
+                currently assigned.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* ===================================================
+            ASSIGNMENTS
+        ==================================================== */}
+
+        <section className="tutor-panel tutor-home-section">
+          <div className="tutor-home-section-head">
+            <div>
+              <span className="tutor-eyebrow">
+                Student work
+              </span>
+
+              <h2>
+                Assignments to review
+              </h2>
+            </div>
+
+            <Link href="/tutor/assignments">
+              View all
+            </Link>
+          </div>
+
+          {assignments.length ? (
+            <div className="tutor-home-list">
+              {assignments
+                .slice(0, 5)
+                .map((assignment) => {
+                  const engagement =
+                    engagementById.get(
+                      assignment.engagement_id,
+                    );
+
+                  return (
+                    <Link
+                      key={assignment.id}
+                      href="/tutor/assignments"
+                      className="tutor-home-list-row"
+                    >
+                      <div>
+                        <strong>
+                          {
+                            assignment.title
+                          }
+                        </strong>
+
+                        <span>
+                          {engagement
+                            ?.students
+                            ?.name ||
+                            "Student"}
+                        </span>
+                      </div>
+
+                      <small>
+                        {formatDate(
+                          assignment.due_date,
+                          timezone,
+                        )}
+                      </small>
+                    </Link>
+                  );
+                })}
+            </div>
+          ) : (
+            <div className="tutor-home-empty">
+              <strong>
+                Nothing waiting
+              </strong>
+
+              <p>
+                Submitted student work that
+                needs feedback will appear
+                here.
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <div className="tutor-home-two-column">
+        {/* ===================================================
+            AVAILABILITY
+        ==================================================== */}
+
+        <section className="tutor-panel tutor-home-action-card">
+          <div>
+            <span className="tutor-eyebrow">
+              Your schedule
+            </span>
+
+            <h2>Availability</h2>
+
+            <p>
+              Manage your exact availability
+              week by week.
+            </p>
+
+            <small>
+              Times shown in {timezone}
+            </small>
+          </div>
+
+          <Link
+            href="/tutor/availability"
+            className="tutor-primary-button"
+          >
+            Update availability
+          </Link>
+        </section>
+
+        {/* ===================================================
+            TRAINING
+        ==================================================== */}
+
+        <section className="tutor-panel tutor-home-action-card">
+          <div>
+            <span className="tutor-eyebrow">
+              Development
+            </span>
+
+            <h2>Tutor Training</h2>
+
+            {training.length ? (
+              <div className="tutor-home-training-list">
+                {training
+                  .slice(0, 3)
+                  .map((item) => {
+                    const course =
+                      courseById.get(
+                        item.course_id,
+                      );
+
+                    return (
+                      <span key={item.id}>
+                        <strong>
+                          {course?.code ||
+                            "MAT"}
+                        </strong>{" "}
+                        {course?.title ||
+                          "Training course"}
+                      </span>
+                    );
+                  })}
+              </div>
+            ) : (
+              <p>
+                Your assigned MAT training
+                courses will appear here.
+              </p>
+            )}
+          </div>
+
+          <Link
+            href="/tutor/training"
+            className="tutor-primary-button"
+          >
+            Open Tutor Training
+          </Link>
+        </section>
+      </div>
     </div>
   );
 }

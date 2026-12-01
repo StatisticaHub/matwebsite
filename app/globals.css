@@ -18563,3 +18563,214 @@ html {
 }
 
 /* MAT TUTOR TRAINING PORTAL v1 END */
+
+
+
+/* MAT SIMPLE TUTOR HOME v1 START */
+
+.tutor-simple-home {
+  max-width: 1160px;
+}
+
+.tutor-simple-home-head {
+  margin-bottom: 1.25rem;
+}
+
+.tutor-home-shortcuts {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.tutor-home-shortcut {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid #dbe5ef;
+  border-radius: 14px;
+  background: #fff;
+  text-decoration: none;
+}
+
+.tutor-home-shortcut:hover {
+  border-color: #aebfcd;
+}
+
+.tutor-home-shortcut > span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.68;
+}
+
+.tutor-home-shortcut > strong {
+  font-size: 1.65rem;
+  line-height: 1.1;
+}
+
+.tutor-home-shortcut > small {
+  opacity: 0.62;
+}
+
+.tutor-home-section {
+  margin-bottom: 1rem;
+}
+
+.tutor-home-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.tutor-home-section-head h2 {
+  margin: 0.15rem 0 0;
+}
+
+.tutor-home-section-head > a {
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.tutor-home-list {
+  display: grid;
+}
+
+.tutor-home-list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #edf1f4;
+  text-decoration: none;
+}
+
+.tutor-home-list-row:last-child {
+  border-bottom: 0;
+}
+
+.tutor-home-list-row > div:first-child {
+  min-width: 0;
+}
+
+.tutor-home-list-row strong {
+  display: block;
+}
+
+.tutor-home-list-row span,
+.tutor-home-list-row small {
+  display: block;
+  margin-top: 0.15rem;
+  opacity: 0.66;
+}
+
+.tutor-home-list-row > small {
+  max-width: 45%;
+  text-align: right;
+}
+
+.tutor-home-list-side {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.tutor-home-list-side span {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.tutor-home-empty {
+  padding: 1.25rem 0;
+}
+
+.tutor-home-empty p {
+  margin: 0.3rem 0 0;
+  opacity: 0.68;
+}
+
+.tutor-home-two-column {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tutor-home-action-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.tutor-home-action-card h2 {
+  margin: 0.2rem 0 0.4rem;
+}
+
+.tutor-home-action-card p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.tutor-home-action-card small {
+  display: block;
+  margin-top: 0.55rem;
+  opacity: 0.6;
+}
+
+.tutor-home-action-card .tutor-primary-button {
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+
+.tutor-home-training-list {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.tutor-home-training-list span {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .tutor-home-shortcuts {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .tutor-home-two-column {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .tutor-home-shortcuts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tutor-home-list-row {
+    display: grid;
+  }
+
+  .tutor-home-list-row > small,
+  .tutor-home-list-side {
+    max-width: none;
+    text-align: left;
+  }
+
+  .tutor-home-action-card {
+    display: grid;
+    align-items: stretch;
+  }
+
+  .tutor-home-action-card .tutor-primary-button {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* MAT SIMPLE TUTOR HOME v1 END */
