@@ -24,88 +24,168 @@ function value(formData: FormData, key: string) {
   return typeof raw === "string" ? raw.trim() : "";
 }
 
-export async function assignAcademicCourse(formData: FormData) {
-  const { supabase } = await adminContext();
+async function getOrCreateLearnerProfile(
+  supabase: ReturnType<typeof createAdminClient>,
+  studentId: string,
+) {
+  const { data: existing, error: existingError } = await supabase
+    .from("learner_profiles")
+    .select("id")
+    .eq("student_id", studentId)
+    .maybeSingle();
 
-  const engagementId = value(formData, "engagementId");
+  if (existingError) {
+    throw new Error(existingError.message);
+  }
+
+  if (existing) {
+    return existing;
+  }
+
+  const { data: student, error: studentError } = await supabase
+    .from("students")
+    .select("id,name,email")
+    .eq("id", studentId)
+    .maybeSingle();
+
+  if (studentError) {
+    throw new Error(studentError.message);
+  }
+
+  if (!student) {
+    throw new Error("Student not found.");
+  }
+
+  const { data: created, error: createError } = await supabase
+    .from("learner_profiles")
+    .insert({
+      student_id: student.id,
+      email: student.email,
+      display_name: student.name,
+      status: "active",
+      origin: "tutoring",
+    })
+    .select("id")
+    .single();
+
+  if (createError || !created) {
+    throw new Error(
+      createError?.message || "Could not create learner profile.",
+    );
+  }
+
+  return created;
+}
+
+export async function assignLearnerAcademicCourse(
+  formData: FormData,
+) {
+  const { session, supabase } = await adminContext();
+
   const studentId = value(formData, "studentId");
   const courseId = value(formData, "courseId");
 
-  if (!engagementId || !studentId) {
+  if (!studentId || !courseId) {
     return;
   }
 
-  let academicCourseId: string | null = null;
+  const { data: course, error: courseError } = await supabase
+    .from("academic_courses")
+    .select("id")
+    .eq("id", courseId)
+    .maybeSingle();
 
-  if (courseId) {
-    const { data: course, error: courseError } = await supabase
-      .from("academic_courses")
-      .select("id")
-      .eq("id", courseId)
-      .maybeSingle();
-
-    if (courseError) {
-      throw new Error(courseError.message);
-    }
-
-    if (!course) {
-      throw new Error("The selected academic course could not be found.");
-    }
-
-    academicCourseId = course.id;
+  if (courseError) {
+    throw new Error(courseError.message);
   }
 
-  const { error } = await supabase
-    .from("tutoring_engagements")
-    .update({
-      academic_course_id: academicCourseId,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", engagementId)
-    .eq("student_id", studentId);
+  if (!course) {
+    throw new Error("Academic course not found.");
+  }
 
-  if (error) {
-    throw new Error(error.message);
+  const learner = await getOrCreateLearnerProfile(
+    supabase,
+    studentId,
+  );
+
+  const { data: existing, error: existingError } = await supabase
+    .from("learner_course_enrollments")
+    .select("id,status")
+    .eq("learner_id", learner.id)
+    .eq("course_id", course.id)
+    .maybeSingle();
+
+  if (existingError) {
+    throw new Error(existingError.message);
+  }
+
+  if (!existing) {
+    const { error: insertError } = await supabase
+      .from("learner_course_enrollments")
+      .insert({
+        learner_id: learner.id,
+        course_id: course.id,
+        status: "assigned",
+        source_kind: "admin",
+        assigned_by_user_id: session.user.id,
+      });
+
+    if (insertError) {
+      throw new Error(insertError.message);
+    }
   }
 
   revalidatePath(`/admin/students/${studentId}`);
 }
 
-export async function setCurrentAcademicLesson(formData: FormData) {
+export async function setLearnerAcademicLesson(
+  formData: FormData,
+) {
   const { supabase } = await adminContext();
 
-  const engagementId = value(formData, "engagementId");
   const studentId = value(formData, "studentId");
+  const enrollmentId = value(formData, "enrollmentId");
   const lessonId = value(formData, "lessonId");
 
-  if (!engagementId || !studentId || !lessonId) {
+  if (!studentId || !enrollmentId || !lessonId) {
     return;
   }
 
-  const { data: engagement, error: engagementError } = await supabase
-    .from("tutoring_engagements")
-    .select("id,student_id,academic_course_id")
-    .eq("id", engagementId)
+  const { data: learner, error: learnerError } = await supabase
+    .from("learner_profiles")
+    .select("id")
     .eq("student_id", studentId)
     .maybeSingle();
 
-  if (engagementError) {
-    throw new Error(engagementError.message);
+  if (learnerError) {
+    throw new Error(learnerError.message);
   }
 
-  if (!engagement) {
-    throw new Error("Tutoring engagement not found.");
+  if (!learner) {
+    throw new Error("Learner profile not found.");
   }
 
-  if (!engagement.academic_course_id) {
-    throw new Error("Assign an academic course before choosing a lesson.");
+  const { data: enrollment, error: enrollmentError } =
+    await supabase
+      .from("learner_course_enrollments")
+      .select(
+        "id,learner_id,course_id,status,started_at",
+      )
+      .eq("id", enrollmentId)
+      .eq("learner_id", learner.id)
+      .maybeSingle();
+
+  if (enrollmentError) {
+    throw new Error(enrollmentError.message);
+  }
+
+  if (!enrollment) {
+    throw new Error("Course enrollment not found.");
   }
 
   const { data: lesson, error: lessonError } = await supabase
     .from("academic_lessons")
-    .select(
-      "id,module_id,lesson_number,title,summary,lifecycle_status",
-    )
+    .select("id,module_id")
     .eq("id", lessonId)
     .maybeSingle();
 
@@ -114,12 +194,12 @@ export async function setCurrentAcademicLesson(formData: FormData) {
   }
 
   if (!lesson) {
-    throw new Error("The selected academic lesson could not be found.");
+    throw new Error("Academic lesson not found.");
   }
 
   const { data: module, error: moduleError } = await supabase
     .from("academic_course_modules")
-    .select("id,course_id,module_key,title")
+    .select("id,course_id")
     .eq("id", lesson.module_id)
     .maybeSingle();
 
@@ -127,73 +207,29 @@ export async function setCurrentAcademicLesson(formData: FormData) {
     throw new Error(moduleError.message);
   }
 
-  if (!module || module.course_id !== engagement.academic_course_id) {
+  if (!module || module.course_id !== enrollment.course_id) {
     throw new Error(
-      "The selected lesson does not belong to this student's academic course.",
+      "The selected lesson does not belong to this MAT course.",
     );
   }
 
-  const { data: existing, error: existingError } = await supabase
-    .from("learning_plan_items")
-    .select("id")
-    .eq("engagement_id", engagementId)
-    .eq("academic_lesson_id", lesson.id)
-    .maybeSingle();
+  const now = new Date().toISOString();
 
-  if (existingError) {
-    throw new Error(existingError.message);
-  }
-
-  if (!existing) {
-    const { data: lastItem, error: lastItemError } = await supabase
-      .from("learning_plan_items")
-      .select("sort_order")
-      .eq("engagement_id", engagementId)
-      .order("sort_order", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (lastItemError) {
-      throw new Error(lastItemError.message);
-    }
-
-    const nextSortOrder =
-      typeof lastItem?.sort_order === "number"
-        ? lastItem.sort_order + 10
-        : 10;
-
-    const { error: insertError } = await supabase
-      .from("learning_plan_items")
-      .insert({
-        engagement_id: engagementId,
-        academic_lesson_id: lesson.id,
-        topic: lesson.title,
-        objective:
-          lesson.summary ||
-          `Complete ${module.module_key} · Lesson ${lesson.lesson_number}`,
-        priority: "medium",
-        progress_status: "needs_work",
-        mastery_percent: 0,
-        sort_order: nextSortOrder,
-        next_step: `Continue with ${lesson.title}`,
-      });
-
-    if (insertError) {
-      throw new Error(insertError.message);
-    }
-  }
-
-  const { error: engagementUpdateError } = await supabase
-    .from("tutoring_engagements")
+  const { error: updateError } = await supabase
+    .from("learner_course_enrollments")
     .update({
-      module: `${module.module_key} · ${module.title}`,
-      current_focus: lesson.title,
-      updated_at: new Date().toISOString(),
+      current_lesson_id: lesson.id,
+      status:
+        enrollment.status === "assigned"
+          ? "active"
+          : enrollment.status,
+      started_at: enrollment.started_at || now,
+      updated_at: now,
     })
-    .eq("id", engagementId);
+    .eq("id", enrollment.id);
 
-  if (engagementUpdateError) {
-    throw new Error(engagementUpdateError.message);
+  if (updateError) {
+    throw new Error(updateError.message);
   }
 
   revalidatePath(`/admin/students/${studentId}`);
