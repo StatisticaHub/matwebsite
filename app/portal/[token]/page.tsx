@@ -42,6 +42,8 @@ import {
   sessionStatusLabels,
 } from "@/lib/delivery-data";
 
+import AcademicMarkdown from "@/components/AcademicMarkdown";
+
 import {
   isNewProgressReport,
   masteryLabel,
@@ -74,6 +76,7 @@ type Params = Promise<{
 type SearchParams = Promise<{
   course?: string;
   view?: string;
+  lesson?: string;
 }>;
 
 
@@ -323,6 +326,13 @@ export default async function StudentPortalPage({
     supportRequests,
     progressReports,
   } = context;
+
+
+  const selectedAcademicLessonId =
+    typeof query.lesson === "string"
+      ? query.lesson
+      : null;
+
 
   /*
    * Every stored session remains UTC.
@@ -644,6 +654,106 @@ export default async function StudentPortalPage({
                 sort_order:
                   Number(
                     lesson.sort_order || 0,
+                  ),
+              }),
+            );
+        }
+      }
+    }
+  }
+
+
+  let selectedAcademicLesson:
+    | {
+        id: string;
+        module_id: string;
+        lesson_number: number;
+        title: string;
+      }
+    | null = null;
+
+  let selectedAcademicLessonSections: Array<{
+    id: string;
+    lesson_id: string;
+    title: string | null;
+    body: string | null;
+    sort_order: number;
+  }> = [];
+
+  if (selectedAcademicLessonId) {
+    const lessonReaderClient =
+      createAdminClient();
+
+    const {
+      data: lessonRow,
+      error: lessonRowError,
+    } =
+      await lessonReaderClient
+        .from("academic_lessons")
+        .select(
+          "id,module_id,lesson_number,title",
+        )
+        .eq("id", selectedAcademicLessonId)
+        .maybeSingle();
+
+    if (lessonRowError) {
+      console.error(
+        "Could not load academic lesson:",
+        lessonRowError.message,
+      );
+    } else if (lessonRow) {
+      const moduleBelongsToLearner =
+        matCourseModules.some(
+          (module) =>
+            module.id === lessonRow.module_id,
+        );
+
+      if (moduleBelongsToLearner) {
+        selectedAcademicLesson = {
+          id: lessonRow.id,
+          module_id: lessonRow.module_id,
+          lesson_number:
+            Number(lessonRow.lesson_number),
+          title: String(
+            lessonRow.title || "",
+          ),
+        };
+
+        const {
+          data: sectionRows,
+          error: sectionError,
+        } =
+          await lessonReaderClient
+            .from("academic_lesson_sections")
+            .select(
+              "id,lesson_id,title,body,sort_order",
+            )
+            .eq(
+              "lesson_id",
+              lessonRow.id,
+            )
+            .order("sort_order", {
+              ascending: true,
+            });
+
+        if (sectionError) {
+          console.error(
+            "Could not load academic lesson sections:",
+            sectionError.message,
+          );
+        } else {
+          selectedAcademicLessonSections =
+            (sectionRows || []).map(
+              (section) => ({
+                id: section.id,
+                lesson_id: section.lesson_id,
+                title:
+                  section.title || null,
+                body:
+                  section.body || null,
+                sort_order:
+                  Number(
+                    section.sort_order || 0,
                   ),
               }),
             );
@@ -1446,22 +1556,78 @@ const openHomework =
 
         {portalView === "courses" && (
           <section className="portal-courses-view">
-            <header className="portal-courses-hero">
-              <span className="portal-kicker">
-                My Courses
-              </span>
+            {selectedAcademicLesson ? (
+              <div className="portal-lesson-reader">
+                <a
+                  className="portal-lesson-back"
+                  href={portalHref("courses")}
+                >
+                  ← Back to My Courses
+                </a>
 
-              <h1>
-                Your learning library
-              </h1>
+                <header className="portal-lesson-reader-header">
+                  <span className="portal-kicker">
+                    Lesson {selectedAcademicLesson.lesson_number}
+                  </span>
 
-              <p>
-                Open a course, explore its modules and choose a lesson to study.
-              </p>
-            </header>
+                  <h1>
+                    {selectedAcademicLesson.title}
+                  </h1>
+                </header>
+
+                <div className="portal-lesson-reader-body">
+                  {selectedAcademicLessonSections.length ? (
+                    selectedAcademicLessonSections.map(
+                      (section) => (
+                        <section
+                          key={section.id}
+                          className="portal-lesson-content-section"
+                        >
+                          {section.title && (
+                            <h2>
+                              {section.title}
+                            </h2>
+                          )}
+
+                          {section.body && (
+                            <AcademicMarkdown
+                              content={section.body}
+                            />
+                          )}
+                        </section>
+                      ),
+                    )
+                  ) : (
+                    <div className="portal-simple-empty">
+                      <strong>
+                        Lesson content is being prepared
+                      </strong>
+
+                      <p>
+                        This lesson does not yet have published content.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <>
+                <header className="portal-courses-hero">
+                  <span className="portal-kicker">
+                    My Courses
+                  </span>
+
+                  <h1>
+                    Your learning library
+                  </h1>
+
+                  <p>
+                    Open a course, explore its modules and choose a lesson to study.
+                  </p>
+                </header>
 
 
-            {matCourseEnrollments.length ? (
+                {matCourseEnrollments.length ? (
               <div className="portal-course-library">
                 {matCourseEnrollments.map(
                   (enrollment) => {
@@ -1555,9 +1721,14 @@ const openHomework =
                                   <div className="portal-course-lesson-list">
                                     {moduleLessons.map(
                                       (lesson) => (
-                                        <div
+                                        <a
                                           className="portal-course-lesson"
                                           key={lesson.id}
+                                          href={`${portalHref(
+                                            "courses",
+                                          )}&lesson=${encodeURIComponent(
+                                            lesson.id,
+                                          )}`}
                                         >
                                           <span>
                                             {lesson.lesson_number}
@@ -1566,7 +1737,11 @@ const openHomework =
                                           <strong>
                                             {lesson.title}
                                           </strong>
-                                        </div>
+
+                                          <i aria-hidden="true">
+                                            →
+                                          </i>
+                                        </a>
                                       ),
                                     )}
                                   </div>
@@ -1580,16 +1755,18 @@ const openHomework =
                   },
                 )}
               </div>
-            ) : (
-              <div className="portal-simple-empty">
-                <strong>
-                  No courses assigned yet
-                </strong>
+                ) : (
+                  <div className="portal-simple-empty">
+                    <strong>
+                      No courses assigned yet
+                    </strong>
 
-                <p>
-                  Your MAT courses will appear here once assigned.
-                </p>
-              </div>
+                    <p>
+                      Your MAT courses will appear here once assigned.
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </section>
         )}
