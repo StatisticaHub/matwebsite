@@ -18281,3 +18281,285 @@ html {
 
 }
 
+
+
+
+/* MAT TUTOR TRAINING PORTAL v1 START */
+
+.tutor-training-page {
+  max-width: 1180px;
+}
+
+.tutor-training-course-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.tutor-training-course-card {
+  display: block;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.tutor-training-course-card:hover {
+  transform: translateY(-2px);
+}
+
+.tutor-training-course-card.is-active {
+  border-color: #245b78;
+}
+
+.tutor-training-course-card h2 {
+  margin: 0.35rem 0 0.5rem;
+}
+
+.tutor-training-course-card > p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.tutor-training-course-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+  font-size: 0.86rem;
+}
+
+.tutor-training-course-meta span {
+  text-transform: capitalize;
+}
+
+.tutor-training-course-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+
+.tutor-training-course-head h2 {
+  margin:
+    0.2rem 0
+    0.35rem;
+}
+
+.tutor-training-course-head p {
+  margin: 0;
+  opacity: 0.68;
+}
+
+.tutor-training-modules {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.tutor-training-module {
+  border:
+    1px solid
+    #dbe5ef;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.tutor-training-module summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tutor-training-module summary::-webkit-details-marker {
+  display: none;
+}
+
+.tutor-training-module summary div {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.tutor-training-module summary span {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  opacity: 0.58;
+}
+
+.tutor-training-module summary strong {
+  font-size: 1rem;
+}
+
+.tutor-training-module summary small {
+  white-space: nowrap;
+  opacity: 0.62;
+}
+
+.tutor-training-module-description {
+  margin:
+    -0.25rem 1rem
+    1rem;
+  opacity: 0.72;
+}
+
+.tutor-training-lessons {
+  border-top:
+    1px solid
+    #e8eef3;
+}
+
+.tutor-training-lesson-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding:
+    0.9rem 1rem;
+  text-decoration: none;
+  border-bottom:
+    1px solid
+    #eef2f5;
+}
+
+.tutor-training-lesson-row:last-child {
+  border-bottom: 0;
+}
+
+.tutor-training-lesson-row:hover {
+  background: #f8fafc;
+}
+
+.tutor-training-lesson-row > div {
+  min-width: 0;
+}
+
+.tutor-training-lesson-row span {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.74rem;
+  opacity: 0.55;
+}
+
+.tutor-training-lesson-row strong {
+  display: block;
+}
+
+.tutor-training-lesson-row p {
+  margin:
+    0.25rem 0 0;
+  font-size: 0.87rem;
+  opacity: 0.68;
+}
+
+.tutor-training-lesson-row > small {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.tutor-training-reader {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.tutor-training-reader-head {
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.35rem;
+  border-bottom:
+    1px solid
+    #e5e7eb;
+}
+
+.tutor-training-reader-head h2 {
+  margin:
+    0.35rem 0
+    0.65rem;
+  font-size: clamp(
+    1.55rem,
+    3vw,
+    2.15rem
+  );
+}
+
+.tutor-training-reader-head > p {
+  margin: 0;
+  max-width: 760px;
+  line-height: 1.65;
+  opacity: 0.76;
+}
+
+.tutor-training-reader-meta {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+}
+
+.tutor-training-reader-meta span {
+  padding:
+    0.35rem
+    0.55rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 0.78rem;
+  text-transform: capitalize;
+}
+
+.tutor-training-reader-sections {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.tutor-training-reader-section {
+  min-width: 0;
+}
+
+.tutor-training-reader-section > h3 {
+  margin:
+    0 0
+    0.75rem;
+}
+
+.tutor-training-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.tutor-training-empty h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 720px) {
+  .tutor-training-course-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tutor-training-course-head {
+    display: grid;
+  }
+
+  .tutor-training-module summary {
+    align-items: flex-start;
+  }
+
+  .tutor-training-lesson-row {
+    display: grid;
+  }
+
+  .tutor-training-lesson-row > small {
+    justify-self: start;
+  }
+
+  .tutor-training-reader {
+    width: 100%;
+  }
+}
+
+/* MAT TUTOR TRAINING PORTAL v1 END */

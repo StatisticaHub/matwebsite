@@ -91,7 +91,18 @@ export default async function TutorDetailPage({
           <h1>{tutor.name}</h1>
           <p>{tutor.email}</p>
         </div>
-        <span className={`admin-status tutor-${tutor.status}`}>{tutor.status}</span>
+        <div className="admin-head-actions">
+          <Link
+            className="admin-secondary-button"
+            href={`/admin/tutors/${tutor.id}/training`}
+          >
+            Tutor Training
+          </Link>
+
+          <span className={`admin-status tutor-${tutor.status}`}>
+            {tutor.status}
+          </span>
+        </div>
       </header>
 
       {query.updated === "1" && (

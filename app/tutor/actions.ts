@@ -48,6 +48,200 @@ async function tutorContext() {
   return { session, supabase: createAdminClient() };
 }
 
+
+export async function saveTutorWeeklyAvailability(
+  formData: FormData,
+) {
+  const { session, supabase } = await tutorContext();
+
+  const tutorId = session.tutor.id;
+  const weekStart = text(formData, "weekStart", 10);
+  const timezone = text(formData, "timezone", 120) || "Europe/London";
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
+    throw new Error("Invalid availability week.");
+  }
+
+  try {
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: timezone,
+    }).format(new Date());
+  } catch {
+    throw new Error("Invalid timezone.");
+  }
+
+  function addDays(dateString: string, amount: number) {
+    const date = new Date(`${dateString}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + amount);
+    return date.toISOString().slice(0, 10);
+  }
+
+  const weekDates = Array.from(
+    { length: 7 },
+    (_, index) => addDays(weekStart, index),
+  );
+
+  const weekEnd = weekDates[6];
+
+  const capacity = nullableNumber(
+    formData,
+    "weeklyCapacityHours",
+  );
+
+  const maxStudents = nullableNumber(
+    formData,
+    "maxActiveStudents",
+  );
+
+  const { error: tutorError } = await supabase
+    .from("tutors")
+    .update({
+      timezone,
+      availability_notes: nullableText(
+        formData,
+        "availabilityNotes",
+        2000,
+      ),
+      weekly_capacity_hours:
+        capacity !== null
+          ? Math.max(0, Math.min(80, capacity))
+          : null,
+      max_active_students:
+        maxStudents !== null
+          ? Math.max(
+              0,
+              Math.min(100, Math.round(maxStudents)),
+            )
+          : null,
+      accepts_trials:
+        formData.get("acceptsTrials") === "yes",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", tutorId);
+
+  if (tutorError) {
+    throw new Error(tutorError.message);
+  }
+
+  const { error: deleteError } = await supabase
+    .from("tutor_availability_overrides")
+    .delete()
+    .eq("tutor_id", tutorId)
+    .gte("availability_date", weekStart)
+    .lte("availability_date", weekEnd);
+
+  if (deleteError) {
+    throw new Error(deleteError.message);
+  }
+
+  const rows: Array<{
+    tutor_id: string;
+    availability_date: string;
+    mode: "available" | "unavailable";
+    start_time: string | null;
+    end_time: string | null;
+  }> = [];
+
+  for (const date of weekDates) {
+    if (formData.get(`unavailable_${date}`) === "yes") {
+      rows.push({
+        tutor_id: tutorId,
+        availability_date: date,
+        mode: "unavailable",
+        start_time: null,
+        end_time: null,
+      });
+
+      continue;
+    }
+
+    const starts = new Map<number, string>();
+    const ends = new Map<number, string>();
+
+    for (const [key, rawValue] of formData.entries()) {
+      const value = String(rawValue || "").trim();
+
+      let match = key.match(
+        new RegExp(
+          `^slot_${date}_(\\\\d+)_start$`,
+        ),
+      );
+
+      if (match && value) {
+        starts.set(Number(match[1]), value);
+        continue;
+      }
+
+      match = key.match(
+        new RegExp(
+          `^slot_${date}_(\\\\d+)_end$`,
+        ),
+      );
+
+      if (match && value) {
+        ends.set(Number(match[1]), value);
+      }
+    }
+
+    const indexes = Array.from(
+      new Set([
+        ...starts.keys(),
+        ...ends.keys(),
+      ]),
+    ).sort((a, b) => a - b);
+
+    for (const index of indexes) {
+      const start = starts.get(index);
+      const end = ends.get(index);
+
+      if (!start || !end) {
+        continue;
+      }
+
+      if (
+        !/^\d{2}:\d{2}$/.test(start) ||
+        !/^\d{2}:\d{2}$/.test(end)
+      ) {
+        continue;
+      }
+
+      if (end <= start) {
+        throw new Error(
+          `End time must be later than start time on ${date}.`,
+        );
+      }
+
+      rows.push({
+        tutor_id: tutorId,
+        availability_date: date,
+        mode: "available",
+        start_time: start,
+        end_time: end,
+      });
+    }
+  }
+
+  if (rows.length) {
+    const { error: insertError } = await supabase
+      .from("tutor_availability_overrides")
+      .insert(rows);
+
+    if (insertError) {
+      throw new Error(insertError.message);
+    }
+  }
+
+  revalidatePath("/tutor");
+  revalidatePath("/tutor/availability");
+
+  redirect(
+    `/tutor/availability?week=${encodeURIComponent(
+      weekStart,
+    )}&saved=1`,
+  );
+}
+
+
 export async function updateTutorAvailabilityFromPortal(formData: FormData) {
   const { session, supabase } = await tutorContext();
   const availabilityDays = formData.getAll("availabilityDays").map(String).filter(Boolean);
