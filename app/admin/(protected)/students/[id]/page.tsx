@@ -30,6 +30,10 @@ import {
   updateTutoringSessionStatus,
 } from "@/app/admin/delivery-actions";
 import type { StudentCommunication } from "@/lib/student-communications";
+import {
+  assignAcademicCourse,
+  setCurrentAcademicLesson,
+} from "@/app/admin/academic-pathway-actions";
 import { acknowledgeStudentCommunicationFailure } from "@/app/admin/student-management-actions";
 import AdminStudentActivityTimeline from "@/components/AdminStudentActivityTimeline";
 
@@ -113,12 +117,84 @@ export default async function StudentDetailPage({
   const communications = (communicationData || []) as StudentCommunication[];
   const tutor = engagement?.tutor_id ? tutors.find((item) => item.id === engagement.tutor_id) : null;
 
+  const { data: academicCourseData, error: academicCourseError } =
+    await supabase
+      .from("academic_courses")
+      .select("id,code,title,academic_level,lifecycle_status")
+      .order("sort_order")
+      .order("code");
+
+  if (academicCourseError) {
+    throw new Error(academicCourseError.message);
+  }
+
+  const academicCourses = academicCourseData || [];
+
+  const selectedAcademicCourse =
+    engagement?.academic_course_id
+      ? academicCourses.find(
+          (course) =>
+            course.id === engagement.academic_course_id,
+        ) || null
+      : null;
+
+  let academicModules: Array<{
+    id: string;
+    course_id: string;
+    module_key: string;
+    title: string;
+    sort_order: number;
+  }> = [];
+
+  let academicLessons: Array<{
+    id: string;
+    module_id: string;
+    lesson_number: number;
+    title: string;
+    lifecycle_status: string;
+    sort_order: number;
+  }> = [];
+
   let plan: LearningPlanItem[] = [];
   let sessions: TutoringSession[] = [];
   let homework: Homework[] = [];
   let resources: LearningResource[] = [];
 
   if (engagement) {
+    if (engagement.academic_course_id) {
+      const [moduleResult, lessonResult] = await Promise.all([
+        supabase
+          .from("academic_course_modules")
+          .select("id,course_id,module_key,title,sort_order")
+          .eq("course_id", engagement.academic_course_id)
+          .order("sort_order"),
+        supabase
+          .from("academic_lessons")
+          .select(
+            "id,module_id,lesson_number,title,lifecycle_status,sort_order",
+          )
+          .order("lesson_number"),
+      ]);
+
+      if (moduleResult.error) {
+        throw new Error(moduleResult.error.message);
+      }
+
+      if (lessonResult.error) {
+        throw new Error(lessonResult.error.message);
+      }
+
+      academicModules = moduleResult.data || [];
+
+      const moduleIds = new Set(
+        academicModules.map((module) => module.id),
+      );
+
+      academicLessons = (lessonResult.data || []).filter(
+        (lesson) => moduleIds.has(lesson.module_id),
+      );
+    }
+
     const [planResult, sessionResult, homeworkResult, resourceResult] = await Promise.all([
       supabase.from("learning_plan_items").select("*").eq("engagement_id", engagement.id).order("sort_order").order("created_at"),
       supabase.from("tutoring_sessions").select("*").eq("engagement_id", engagement.id).order("scheduled_for", { ascending: false, nullsFirst: false }),
@@ -130,6 +206,40 @@ export default async function StudentDetailPage({
     homework = (homeworkResult.data || []) as Homework[];
     resources = (resourceResult.data || []) as LearningResource[];
   }
+
+  const academicLessonIds = new Set(
+    academicLessons.map((lesson) => lesson.id),
+  );
+
+  const academicPlanItems = plan.filter(
+    (item) =>
+      item.academic_lesson_id &&
+      academicLessonIds.has(item.academic_lesson_id),
+  );
+
+  const currentAcademicPlanItem =
+    academicPlanItems.find(
+      (item) => item.progress_status !== "mastered",
+    ) ||
+    academicPlanItems[academicPlanItems.length - 1] ||
+    null;
+
+  const currentAcademicLesson =
+    currentAcademicPlanItem?.academic_lesson_id
+      ? academicLessons.find(
+          (lesson) =>
+            lesson.id ===
+            currentAcademicPlanItem.academic_lesson_id,
+        ) || null
+      : null;
+
+  const currentAcademicModule =
+    currentAcademicLesson
+      ? academicModules.find(
+          (module) =>
+            module.id === currentAcademicLesson.module_id,
+        ) || null
+      : null;
 
   const mastered = plan.filter((item) => item.progress_status === "mastered").length;
   const completedSessions = sessions.filter((item) => item.status === "completed");
@@ -527,6 +637,178 @@ export default async function StudentDetailPage({
             {engagement.assessment_summary && <div className="admin-learning-goal"><span>Initial academic assessment</span><p>{engagement.assessment_summary}</p></div>}
             {engagement.goal && <div className="admin-learning-goal"><span>Learning goal</span><p>{engagement.goal}</p></div>}
             {engagement.target && <div className="admin-learning-goal"><span>Target</span><p>{engagement.target}</p></div>}
+          </section>
+
+          <section className="admin-panel admin-detail-card">
+            <div className="admin-card-head">
+              <div>
+                <span className="admin-eyebrow">Learning OS</span>
+                <h2>Academic pathway</h2>
+              </div>
+              <span>
+                {selectedAcademicCourse
+                  ? "Connected to MAT curriculum"
+                  : "Not connected"}
+              </span>
+            </div>
+
+            <div className="admin-summary-grid">
+              <div>
+                <span>Canonical course</span>
+                <strong>
+                  {selectedAcademicCourse
+                    ? `${selectedAcademicCourse.code} · ${selectedAcademicCourse.title}`
+                    : "Not assigned"}
+                </strong>
+              </div>
+
+              <div>
+                <span>Current module</span>
+                <strong>
+                  {currentAcademicModule
+                    ? `${currentAcademicModule.module_key} · ${currentAcademicModule.title}`
+                    : "Not started"}
+                </strong>
+              </div>
+
+              <div>
+                <span>Current lesson</span>
+                <strong>
+                  {currentAcademicLesson
+                    ? `${currentAcademicLesson.lesson_number}. ${currentAcademicLesson.title}`
+                    : "Not selected"}
+                </strong>
+              </div>
+
+              <div>
+                <span>Structured pathway</span>
+                <strong>
+                  {academicPlanItems.length
+                    ? `${academicPlanItems.length} lesson${academicPlanItems.length === 1 ? "" : "s"} tracked`
+                    : "No lessons tracked"}
+                </strong>
+              </div>
+            </div>
+
+            <div className="admin-delivery-columns">
+              <form
+                action={assignAcademicCourse}
+                className="admin-compact-form"
+              >
+                <input
+                  type="hidden"
+                  name="engagementId"
+                  value={engagement.id}
+                />
+                <input
+                  type="hidden"
+                  name="studentId"
+                  value={student.id}
+                />
+
+                <label>
+                  <span>MAT academic course</span>
+                  <select
+                    name="courseId"
+                    defaultValue={
+                      engagement.academic_course_id || ""
+                    }
+                  >
+                    <option value="">
+                      No canonical course
+                    </option>
+                    {academicCourses.map((course) => (
+                      <option
+                        key={course.id}
+                        value={course.id}
+                      >
+                        {course.code} · {course.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <button
+                  className="admin-primary-button"
+                  type="submit"
+                >
+                  Save academic course
+                </button>
+              </form>
+
+              <form
+                action={setCurrentAcademicLesson}
+                className="admin-compact-form"
+              >
+                <input
+                  type="hidden"
+                  name="engagementId"
+                  value={engagement.id}
+                />
+                <input
+                  type="hidden"
+                  name="studentId"
+                  value={student.id}
+                />
+
+                <label>
+                  <span>Current academic lesson</span>
+                  <select
+                    name="lessonId"
+                    defaultValue={
+                      currentAcademicLesson?.id || ""
+                    }
+                    disabled={!selectedAcademicCourse}
+                    required
+                  >
+                    <option value="">
+                      {selectedAcademicCourse
+                        ? "Choose lesson"
+                        : "Assign a course first"}
+                    </option>
+
+                    {academicModules.flatMap((module) =>
+                      academicLessons
+                        .filter(
+                          (lesson) =>
+                            lesson.module_id === module.id,
+                        )
+                        .map((lesson) => (
+                          <option
+                            key={lesson.id}
+                            value={lesson.id}
+                          >
+                            {module.module_key} ·{" "}
+                            {lesson.lesson_number}.{" "}
+                            {lesson.title}
+                          </option>
+                        )),
+                    )}
+                  </select>
+                </label>
+
+                <button
+                  className="admin-secondary-button"
+                  type="submit"
+                  disabled={!selectedAcademicCourse}
+                >
+                  Set current lesson
+                </button>
+              </form>
+            </div>
+
+            {selectedAcademicCourse && (
+              <div className="admin-learning-goal">
+                <span>Course structure</span>
+                <p>
+                  {academicModules.length} modules ·{" "}
+                  {academicLessons.length} lessons available.
+                  Selecting a lesson creates a structured learning-plan
+                  record without bulk-enrolling the student into every
+                  lesson.
+                </p>
+              </div>
+            )}
           </section>
 
           <div className="admin-delivery-columns">

@@ -82,6 +82,7 @@ export type TutoringEngagement = {
   weak_topics: string[];
   assessment_summary: string | null;
   notes: string | null;
+  academic_course_id: string | null;
 };
 
 export type LearningPlanItem = {
@@ -99,6 +100,8 @@ export type LearningPlanItem = {
   next_step: string | null;
   sort_order: number;
   notes: string | null;
+  concept_id: string | null;
+  academic_lesson_id: string | null;
 };
 
 export type TutoringSession = {
@@ -120,6 +123,7 @@ export type TutoringSession = {
   student_rate: number | null;
   tutor_rate: number | null;
   currency: string;
+  academic_lesson_id: string | null;
 };
 
 export type Homework = {
@@ -134,6 +138,7 @@ export type Homework = {
   due_date: string | null;
   status: HomeworkStatus;
   tutor_feedback: string | null;
+  academic_lesson_id: string | null;
 };
 
 export type LearningResource = {
