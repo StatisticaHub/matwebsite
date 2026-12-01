@@ -4,7 +4,6 @@ import { getStudentSession } from "@/lib/student-auth";
 
 import LearningMaterialUploadForm from "@/components/LearningMaterialUploadForm";
 
-import StudentDashboardOverview from "@/components/StudentDashboardOverview";
 import StudentReferralCard from "@/components/StudentReferralCard";
 
 import LearningMaterialsList, {
@@ -382,6 +381,167 @@ export default async function StudentPortalPage({
     }
 
     redirect("/portal/login?expired=1");
+  }
+
+
+  /*
+   * MAT academic courses belong to the learner, not to a tutoring
+   * engagement. They are intentionally loaded independently from
+   * Physics / Statistics / other tutoring workspaces.
+   */
+  let matCourseEnrollments: Array<{
+    id: string;
+    course_id: string;
+    status: string;
+  }> = [];
+
+  let matAcademicCourses: Array<{
+    id: string;
+    code: string;
+    title: string;
+    academic_level: string | null;
+  }> = [];
+
+  let matCourseModules: Array<{
+    id: string;
+    course_id: string;
+    module_key: string;
+    title: string;
+    sort_order: number;
+  }> = [];
+
+  let matCourseLessons: Array<{
+    id: string;
+    module_id: string;
+    lesson_number: number;
+    title: string;
+    sort_order: number;
+  }> = [];
+
+  const learningOsClient =
+    createAdminClient();
+
+  const {
+    data: learnerProfile,
+    error: learnerProfileError,
+  } =
+    await learningOsClient
+      .from("learner_profiles")
+      .select("id")
+      .eq("student_id", student.id)
+      .maybeSingle();
+
+  if (learnerProfileError) {
+    console.error(
+      "Could not load learner profile:",
+      learnerProfileError.message,
+    );
+  }
+
+  if (learnerProfile) {
+    const {
+      data: enrollmentRows,
+      error: enrollmentError,
+    } =
+      await learningOsClient
+        .from("learner_course_enrollments")
+        .select("id,course_id,status")
+        .eq("learner_id", learnerProfile.id)
+        .in("status", [
+          "assigned",
+          "active",
+          "paused",
+          "completed",
+        ])
+        .order("assigned_at", {
+          ascending: true,
+        });
+
+    if (enrollmentError) {
+      console.error(
+        "Could not load MAT course enrollments:",
+        enrollmentError.message,
+      );
+    } else {
+      matCourseEnrollments =
+        enrollmentRows || [];
+    }
+
+    const matCourseIds =
+      matCourseEnrollments.map(
+        (item) => item.course_id,
+      );
+
+    if (matCourseIds.length) {
+      const [
+        academicCourseResult,
+        academicModuleResult,
+      ] = await Promise.all([
+        learningOsClient
+          .from("academic_courses")
+          .select(
+            "id,code,title,academic_level",
+          )
+          .in("id", matCourseIds)
+          .order("sort_order"),
+        learningOsClient
+          .from("academic_course_modules")
+          .select(
+            "id,course_id,module_key,title,sort_order",
+          )
+          .in("course_id", matCourseIds)
+          .order("sort_order"),
+      ]);
+
+      if (academicCourseResult.error) {
+        console.error(
+          "Could not load MAT courses:",
+          academicCourseResult.error.message,
+        );
+      } else {
+        matAcademicCourses =
+          academicCourseResult.data || [];
+      }
+
+      if (academicModuleResult.error) {
+        console.error(
+          "Could not load MAT course modules:",
+          academicModuleResult.error.message,
+        );
+      } else {
+        matCourseModules =
+          academicModuleResult.data || [];
+      }
+
+      const matModuleIds =
+        matCourseModules.map(
+          (item) => item.id,
+        );
+
+      if (matModuleIds.length) {
+        const {
+          data: lessonRows,
+          error: lessonError,
+        } =
+          await learningOsClient
+            .from("academic_lessons")
+            .select(
+              "id,module_id,lesson_number,title,sort_order",
+            )
+            .in("module_id", matModuleIds)
+            .order("lesson_number");
+
+        if (lessonError) {
+          console.error(
+            "Could not load MAT course lessons:",
+            lessonError.message,
+          );
+        } else {
+          matCourseLessons =
+            lessonRows || [];
+        }
+      }
+    }
   }
 
 
@@ -864,6 +1024,12 @@ const openHomework =
           </a>
 
           <a
+            href={`${portalHref("dashboard")}#my-courses`}
+          >
+            My Courses
+          </a>
+
+          <a
             href={portalHref("calendar")}
             className={portalView === "calendar" ? "is-active" : undefined}
           >
@@ -875,13 +1041,6 @@ const openHomework =
             className={portalView === "assignments" ? "is-active" : undefined}
           >
             Assignments
-          </a>
-
-          <a
-            href={portalHref("progress")}
-            className={portalView === "progress" ? "is-active" : undefined}
-          >
-            Progress
           </a>
 
           <a
@@ -918,219 +1077,328 @@ const openHomework =
         id="overview"
       >
 
-        {courses.length > 1 && (
-          <section
-            className="portal-course-switchbar"
-            aria-label="Your courses"
-          >
-            <div className="portal-course-switchbar-context">
-              <span className="portal-kicker">
-                Courses
-              </span>
+        {portalView === "dashboard" && (
+          <>
+            <section className="portal-simple-welcome">
+              <div>
+                <span className="portal-kicker">
+                  Learning portal
+                </span>
 
-              <strong>
-                {engagement?.subject ||
-                  "Choose a learning space"}
-              </strong>
+                <StudentWelcomeGreeting
+                  name={student.name}
+                  animate
+                />
 
-              <small>
-                {courses.length} active{" "}
-                {courses.length === 1
-                  ? "course"
-                  : "courses"}
-              </small>
-            </div>
+                <p>
+                  Everything you need to learn, study and meet your tutor —
+                  organised in one place.
+                </p>
+              </div>
+
+              <div className="portal-simple-time">
+                <span>Your timezone</span>
+
+                <PortalTimeZoneControl
+                  token={token}
+                  initialTimeZone={studentTimeZone}
+                />
+              </div>
+            </section>
 
 
-            <div
-              className="portal-course-switchbar-list"
-              role="list"
+            <section
+              className="portal-simple-section"
+              id="my-courses"
             >
-              {courses.map(
-                (course) => {
-                  const selected =
-                    engagement?.id ===
-                    course.id;
+              <div className="portal-simple-section-head">
+                <div>
+                  <span className="portal-kicker">
+                    My Courses
+                  </span>
 
-                  return (
-                    <a
+                  <h2>
+                    Learn at your own pace
+                  </h2>
+
+                  <p>
+                    Your MAT courses are organised into modules and lessons.
+                  </p>
+                </div>
+              </div>
+
+              {matCourseEnrollments.length ? (
+                <div className="portal-simple-course-grid">
+                  {matCourseEnrollments.map(
+                    (enrollment) => {
+                      const course =
+                        matAcademicCourses.find(
+                          (item) =>
+                            item.id ===
+                            enrollment.course_id,
+                        );
+
+                      if (!course) {
+                        return null;
+                      }
+
+                      const modules =
+                        matCourseModules.filter(
+                          (item) =>
+                            item.course_id ===
+                            course.id,
+                        );
+
+                      const moduleIds =
+                        new Set(
+                          modules.map(
+                            (item) => item.id,
+                          ),
+                        );
+
+                      const lessons =
+                        matCourseLessons.filter(
+                          (item) =>
+                            moduleIds.has(
+                              item.module_id,
+                            ),
+                        );
+
+                      return (
+                        <article
+                          className="portal-simple-course"
+                          key={enrollment.id}
+                        >
+                          <div className="portal-simple-course-top">
+                            <div>
+                              <span className="portal-simple-course-code">
+                                {course.code}
+                              </span>
+
+                              <h3>
+                                {course.title}
+                              </h3>
+
+                              <p>
+                                {modules.length} modules ·{" "}
+                                {lessons.length} lessons
+                              </p>
+                            </div>
+                          </div>
+
+                          <details className="portal-simple-course-outline">
+                            <summary>
+                              View course
+                            </summary>
+
+                            <div className="portal-simple-module-list">
+                              {modules.map(
+                                (module) => {
+                                  const moduleLessons =
+                                    lessons.filter(
+                                      (lesson) =>
+                                        lesson.module_id ===
+                                        module.id,
+                                    );
+
+                                  return (
+                                    <details
+                                      key={module.id}
+                                      className="portal-simple-module"
+                                    >
+                                      <summary>
+                                        <span>
+                                          {module.module_key}
+                                        </span>
+
+                                        <strong>
+                                          {module.title}
+                                        </strong>
+
+                                        <small>
+                                          {moduleLessons.length}{" "}
+                                          {moduleLessons.length === 1
+                                            ? "lesson"
+                                            : "lessons"}
+                                        </small>
+                                      </summary>
+
+                                      <ol>
+                                        {moduleLessons.map(
+                                          (lesson) => (
+                                            <li
+                                              key={lesson.id}
+                                            >
+                                              <span>
+                                                {lesson.lesson_number}.
+                                              </span>
+
+                                              <strong>
+                                                {lesson.title}
+                                              </strong>
+                                            </li>
+                                          ),
+                                        )}
+                                      </ol>
+                                    </details>
+                                  );
+                                },
+                              )}
+                            </div>
+                          </details>
+                        </article>
+                      );
+                    },
+                  )}
+                </div>
+              ) : (
+                <div className="portal-simple-empty">
+                  <strong>
+                    No MAT courses assigned yet
+                  </strong>
+
+                  <p>
+                    Your assigned courses will appear here.
+                  </p>
+                </div>
+              )}
+            </section>
+
+
+            <section className="portal-simple-section">
+              <div className="portal-simple-section-head">
+                <div>
+                  <span className="portal-kicker">
+                    Tutoring
+                  </span>
+
+                  <h2>
+                    Your tutoring spaces
+                  </h2>
+
+                  <p>
+                    Sessions and assignments from your one-to-one tutoring.
+                  </p>
+                </div>
+              </div>
+
+              {courses.length ? (
+                <div className="portal-simple-tutoring-grid">
+                  {courses.map((course) => (
+                    <article
+                      className="portal-simple-tutoring-card"
                       key={course.id}
-                      role="listitem"
-                      aria-current={
-                        selected
-                          ? "page"
-                          : undefined
-                      }
-                      className={
-                        selected
-                          ? "portal-course-switchbar-item is-active"
-                          : "portal-course-switchbar-item"
-                      }
-                      href={`/portal/${encodeURIComponent(
-                        token,
-                      )}?view=${encodeURIComponent(
-                        portalView,
-                      )}&course=${encodeURIComponent(
-                        course.id,
-                      )}`}
                     >
-                      <span
-                        className="portal-course-switchbar-icon"
-                        aria-hidden="true"
-                      >
+                      <div className="portal-simple-tutoring-icon">
                         {course.subject
                           .trim()
                           .slice(0, 2)
                           .toUpperCase()}
-                      </span>
+                      </div>
 
-                      <span className="portal-course-switchbar-copy">
-                        <strong>
+                      <div>
+                        <h3>
                           {course.subject}
-                        </strong>
+                        </h3>
 
-                        <small>
+                        <p>
                           {course.tutorName
                             ? `Tutor: ${course.tutorName}`
                             : "Tutor being arranged"}
-                        </small>
-                      </span>
+                        </p>
+                      </div>
 
-                      {selected ? (
-                        <span className="portal-course-switchbar-status">
-                          Current
-                        </span>
-                      ) : (
-                        <span
-                          className="portal-course-switchbar-arrow"
-                          aria-hidden="true"
+                      <div className="portal-simple-card-actions">
+                        <a
+                          href={`/portal/${encodeURIComponent(
+                            token,
+                          )}?view=calendar&course=${encodeURIComponent(
+                            course.id,
+                          )}`}
                         >
-                          →
-                        </span>
-                      )}
-                    </a>
-                  );
-                },
+                          Sessions
+                        </a>
+
+                        <a
+                          href={`/portal/${encodeURIComponent(
+                            token,
+                          )}?view=assignments&course=${encodeURIComponent(
+                            course.id,
+                          )}`}
+                        >
+                          Assignments
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="portal-simple-empty">
+                  <strong>
+                    No tutoring spaces yet
+                  </strong>
+
+                  <p>
+                    Your tutoring workspace will appear here once it is ready.
+                  </p>
+                </div>
               )}
-            </div>
-          </section>
-        )}
+            </section>
 
 
-        <section className="portal-learning-header">
-
-          <div className="portal-learning-header-main">
-
-            <span className="portal-kicker">
-              Current learning space
-            </span>
-
-            <div className="portal-learning-header-title-row">
-
-              <StudentWelcomeGreeting
-                name={student.name}
-                animate={portalView === "dashboard"}
-              />
-
-              {engagement && (
-                <span className="portal-learning-course-pill">
-                  {engagement.subject}
-                </span>
-              )}
-
-            </div>
-
-            <p>
-              {engagement
-                ? `Your ${engagement.subject} tutoring workspace.`
-                : "Your tutoring team is preparing your learning record."}
-            </p>
-
-
-            {portalView === "dashboard" && engagement && (
-              <div className="portal-learning-orientation">
-
-                <div className="portal-learning-orientation-item">
-                  <span>
-                    Tutor
+            <section className="portal-simple-section portal-simple-upcoming">
+              <div className="portal-simple-section-head">
+                <div>
+                  <span className="portal-kicker">
+                    Upcoming
                   </span>
 
-                  <strong>
-                    {tutor?.name ||
-                      "Being arranged"}
-                  </strong>
+                  <h2>
+                    What’s next
+                  </h2>
                 </div>
-
-
-                <div className="portal-learning-orientation-item is-focus">
-                  <span>
-                    Current focus
-                  </span>
-
-                  <strong>
-                    {engagement.current_focus ||
-                      completedSessions[0]?.next_topic ||
-                      "Your next learning focus will appear here"}
-                  </strong>
-                </div>
-
               </div>
-            )}
 
-          </div>
+              <div className="portal-simple-upcoming-grid">
+                <article>
+                  <span>Next session</span>
+
+                  <strong>
+                    {nextSession
+                      ? portalDateTime(
+                          nextSession.scheduled_for,
+                        )
+                      : "No session booked"}
+                  </strong>
+
+                  <a href={portalHref("calendar")}>
+                    View sessions →
+                  </a>
+                </article>
+
+                <article>
+                  <span>Assignment</span>
+
+                  <strong>
+                    {openHomework[0]?.title ||
+                      "Nothing due right now"}
+                  </strong>
+
+                  <a href={portalHref("assignments")}>
+                    View assignments →
+                  </a>
+                </article>
+              </div>
+            </section>
 
 
-          <div className="portal-learning-header-tools">
-
-            <div className="portal-learning-timezone-copy">
-              <span>
-                Your local time
-              </span>
-
-              <small>
-                Session times use your saved timezone.
-              </small>
-            </div>
-
-            <PortalTimeZoneControl
-              token={token}
-              initialTimeZone={studentTimeZone}
+            <StudentReferralCard
+              referralUrl={referralUrlForStudentId(
+                student.id,
+              )}
             />
-
-          </div>
-
-        </section>
-
-
-        {engagement && (
-          <>
-            <StudentDashboardOverview
-              token={token}
-              courseId={engagement.id}
-              subject={engagement.subject}
-              currentFocus={engagement.current_focus || null}
-              nextDeadline={engagement.upcoming_deadline || null}
-              confidence={engagement.confidence || null}
-              nextSession={nextSession as any}
-              nextMeetingUrl={nextMeetingUrl}
-              nextHomework={(openHomework[0] || null) as any}
-              recentSession={(completedSessions[0] || null) as any}
-              averageProgress={averageProgress}
-              mastered={mastered}
-              planCount={plan.length}
-              timeZone={studentTimeZone}
-            />
-
-            {portalView === "dashboard" && (
-              <StudentReferralCard
-                referralUrl={referralUrlForStudentId(
-                  student.id,
-                )}
-              />
-            )}
           </>
         )}
-
 
 
         {/* ==================================================================

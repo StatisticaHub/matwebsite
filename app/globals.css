@@ -17166,3 +17166,350 @@ html {
 }
 
 /* ===== END MAT ACADEMIC COURSE MOBILE SYSTEM V2 ===== */
+
+
+/* ============================================================
+   MAT STUDENT PORTAL · SIMPLE LEARNING EXPERIENCE
+   ============================================================ */
+
+.portal-simple-welcome {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:32px;
+  padding:34px 0 38px;
+  border-bottom:1px solid var(--portal-border,#dde5ee);
+}
+
+.portal-simple-welcome h1 {
+  margin:7px 0 10px;
+  font-family:var(--font-serif);
+  font-size:clamp(36px,5vw,56px);
+  line-height:1.03;
+  letter-spacing:-.035em;
+  color:var(--portal-navy,#0b2039);
+  font-weight:600;
+}
+
+.portal-simple-welcome p {
+  max-width:650px;
+  margin:0;
+  color:var(--portal-muted,#6d7c8f);
+  line-height:1.65;
+}
+
+.portal-simple-time {
+  min-width:210px;
+}
+
+.portal-simple-time > span {
+  display:block;
+  margin-bottom:7px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--portal-muted,#6d7c8f);
+}
+
+.portal-simple-section {
+  padding:42px 0 8px;
+}
+
+.portal-simple-section-head {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:20px;
+}
+
+.portal-simple-section-head h2 {
+  margin:5px 0 5px;
+  font-family:var(--font-serif);
+  font-size:30px;
+  line-height:1.15;
+  color:var(--portal-navy,#0b2039);
+  font-weight:600;
+  letter-spacing:-.02em;
+}
+
+.portal-simple-section-head p {
+  margin:0;
+  color:var(--portal-muted,#6d7c8f);
+  font-size:14px;
+}
+
+.portal-simple-course-grid {
+  display:grid;
+  gap:16px;
+}
+
+.portal-simple-course {
+  background:#fff;
+  border:1px solid var(--portal-border,#dde5ee);
+  border-radius:18px;
+  overflow:hidden;
+}
+
+.portal-simple-course-top {
+  padding:26px 28px 22px;
+}
+
+.portal-simple-course-code {
+  display:block;
+  margin-bottom:7px;
+  color:#245bb9;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.portal-simple-course h3 {
+  margin:0;
+  color:var(--portal-navy,#0b2039);
+  font-family:var(--font-serif);
+  font-size:26px;
+  line-height:1.18;
+  font-weight:600;
+}
+
+.portal-simple-course-top p {
+  margin:8px 0 0;
+  color:var(--portal-muted,#6d7c8f);
+  font-size:13px;
+}
+
+.portal-simple-course-outline {
+  border-top:1px solid var(--portal-border,#dde5ee);
+}
+
+.portal-simple-course-outline > summary {
+  padding:16px 28px;
+  cursor:pointer;
+  list-style:none;
+  color:#245bb9;
+  font-size:13px;
+  font-weight:800;
+}
+
+.portal-simple-course-outline > summary::-webkit-details-marker {
+  display:none;
+}
+
+.portal-simple-course-outline > summary::after {
+  content:"+";
+  float:right;
+  color:#7a8797;
+}
+
+.portal-simple-course-outline[open] > summary::after {
+  content:"−";
+}
+
+.portal-simple-module-list {
+  padding:0 28px 24px;
+}
+
+.portal-simple-module {
+  border-top:1px solid #edf0f4;
+}
+
+.portal-simple-module > summary {
+  display:grid;
+  grid-template-columns:58px minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  padding:17px 0;
+  cursor:pointer;
+  list-style:none;
+}
+
+.portal-simple-module > summary::-webkit-details-marker {
+  display:none;
+}
+
+.portal-simple-module > summary span {
+  color:#245bb9;
+  font-size:12px;
+  font-weight:850;
+}
+
+.portal-simple-module > summary strong {
+  color:#263d57;
+  font-size:14px;
+}
+
+.portal-simple-module > summary small {
+  color:#8490a0;
+  font-size:11px;
+}
+
+.portal-simple-module ol {
+  margin:0 0 15px 70px;
+  padding:0;
+  list-style:none;
+}
+
+.portal-simple-module li {
+  display:grid;
+  grid-template-columns:32px minmax(0,1fr);
+  gap:8px;
+  padding:9px 0;
+  border-top:1px solid #f1f3f6;
+}
+
+.portal-simple-module li span {
+  color:#8a96a5;
+  font-size:12px;
+}
+
+.portal-simple-module li strong {
+  color:#42566e;
+  font-size:13px;
+  font-weight:650;
+}
+
+.portal-simple-tutoring-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.portal-simple-tutoring-card {
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr);
+  gap:15px;
+  padding:22px;
+  background:#fff;
+  border:1px solid var(--portal-border,#dde5ee);
+  border-radius:16px;
+}
+
+.portal-simple-tutoring-icon {
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:#edf4ff;
+  color:#245bb9;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.05em;
+}
+
+.portal-simple-tutoring-card h3 {
+  margin:2px 0 5px;
+  color:var(--portal-navy,#0b2039);
+  font-size:18px;
+}
+
+.portal-simple-tutoring-card p {
+  margin:0;
+  color:var(--portal-muted,#6d7c8f);
+  font-size:13px;
+}
+
+.portal-simple-card-actions {
+  grid-column:2;
+  display:flex;
+  gap:16px;
+  padding-top:7px;
+}
+
+.portal-simple-card-actions a,
+.portal-simple-upcoming-grid a {
+  color:#245bb9;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:800;
+}
+
+.portal-simple-upcoming {
+  padding-bottom:34px;
+}
+
+.portal-simple-upcoming-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.portal-simple-upcoming-grid article {
+  display:grid;
+  gap:8px;
+  padding:22px;
+  background:#fff;
+  border:1px solid var(--portal-border,#dde5ee);
+  border-radius:16px;
+}
+
+.portal-simple-upcoming-grid span {
+  color:#7a8797;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.portal-simple-upcoming-grid strong {
+  color:#263d57;
+  font-size:15px;
+  line-height:1.45;
+}
+
+.portal-simple-empty {
+  padding:28px;
+  background:#fff;
+  border:1px solid var(--portal-border,#dde5ee);
+  border-radius:16px;
+}
+
+.portal-simple-empty strong {
+  display:block;
+  color:#263d57;
+}
+
+.portal-simple-empty p {
+  margin:5px 0 0;
+  color:#7a8797;
+  font-size:13px;
+}
+
+@media(max-width:760px) {
+  .portal-simple-welcome {
+    align-items:flex-start;
+    flex-direction:column;
+    padding-top:24px;
+  }
+
+  .portal-simple-time {
+    width:100%;
+  }
+
+  .portal-simple-tutoring-grid,
+  .portal-simple-upcoming-grid {
+    grid-template-columns:1fr;
+  }
+
+  .portal-simple-course-top,
+  .portal-simple-course-outline > summary,
+  .portal-simple-module-list {
+    padding-left:18px;
+    padding-right:18px;
+  }
+
+  .portal-simple-module > summary {
+    grid-template-columns:50px minmax(0,1fr);
+  }
+
+  .portal-simple-module > summary small {
+    grid-column:2;
+  }
+
+  .portal-simple-module ol {
+    margin-left:0;
+  }
+}
