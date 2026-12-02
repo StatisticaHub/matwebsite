@@ -20236,3 +20236,145 @@ html {
 }
 
 /* MAT SIMPLE COURSE LEARNING FLOW v1 END */
+
+
+
+/* MAT SIMPLE TUTOR TEACHING DESK v1 START */
+
+.tutor-home-next-session {
+  display: grid;
+  gap: 1rem;
+}
+
+.tutor-home-next-session-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.tutor-home-next-session-main > div {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.tutor-home-next-session-main strong {
+  color: #172433;
+  font-size: 1.05rem;
+}
+
+.tutor-home-next-session-main span,
+.tutor-home-next-session-main small {
+  color: #687789;
+}
+
+.tutor-home-simple-links {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.tutor-home-simple-links a {
+  color: #5d6f82;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+
+.tutor-session-prep {
+  margin-bottom: 1rem;
+}
+
+.tutor-session-prep-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tutor-session-prep-head h2 {
+  margin: 0.25rem 0 0;
+}
+
+.tutor-session-prep-head > a {
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.tutor-session-prep-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.tutor-session-prep-grid article {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem;
+  border: 1px solid #e3eaf0;
+  border-radius: 12px;
+  background: #fafcfe;
+}
+
+.tutor-session-prep-grid span {
+  color: #788798;
+  font-size: 0.72rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tutor-session-prep-grid strong {
+  color: #172433;
+  font-size: 0.92rem;
+}
+
+.tutor-session-prep-grid small {
+  color: #687789;
+  line-height: 1.45;
+}
+
+.tutor-session-prep-join {
+  margin-top: 1rem;
+}
+
+
+@media (max-width: 760px) {
+
+  .tutor-home-next-session-main {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tutor-home-next-session-main
+  .tutor-primary-button {
+    width: 100%;
+    text-align: center;
+  }
+
+  .tutor-home-simple-links {
+    flex-wrap: wrap;
+  }
+
+  .tutor-session-prep-head {
+    flex-direction: column;
+  }
+
+  .tutor-session-prep-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tutor-session-prep-join {
+    width: 100%;
+    text-align: center;
+  }
+
+}
+
+/* MAT SIMPLE TUTOR TEACHING DESK v1 END */

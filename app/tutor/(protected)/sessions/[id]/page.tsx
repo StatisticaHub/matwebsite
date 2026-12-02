@@ -35,16 +35,231 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
 
   const { id } = await params; const query = await searchParams;
   const { data, error } = await createAdminClient().from("tutoring_sessions")
-    .select("engagement_id,id,scheduled_for,completed_at,duration_minutes,status,topic,lesson_notes,understanding_rating,next_topic,homework_summary,meeting_url,tutor_id,tutoring_engagements(id,tutor_id,subject,title,students(name,academic_level))")
+    .select("engagement_id,id,scheduled_for,completed_at,duration_minutes,status,topic,lesson_notes,understanding_rating,next_topic,homework_summary,meeting_url,tutor_id,tutoring_engagements(id,tutor_id,subject,title,current_focus,students(name,academic_level))")
     .eq("id", id).single();
   if (error || !data) notFound();
   const row = data as any;
   if (row.tutor_id !== auth.tutor.id && row.tutoring_engagements?.tutor_id !== auth.tutor.id) notFound();
   const meeting = safeUrl(row.meeting_url);
+
+  const engagementId =
+    row.tutoring_engagements?.id || null;
+
+  let currentWeek: any = null;
+  let previousSession: any = null;
+  let outstandingHomework: any[] = [];
+
+  if (engagementId) {
+    const [
+      weekResult,
+      previousSessionResult,
+      homeworkResult,
+    ] = await Promise.all([
+      createAdminClient()
+        .from("tutoring_weeks")
+        .select(
+          "id,week_number,title,focus,objectives,status",
+        )
+        .eq(
+          "engagement_id",
+          engagementId,
+        )
+        .in(
+          "status",
+          ["published", "draft"],
+        )
+        .order(
+          "week_number",
+          {
+            ascending: false,
+          },
+        )
+        .limit(1)
+        .maybeSingle(),
+
+      createAdminClient()
+        .from("tutoring_sessions")
+        .select(
+          "id,topic,completed_at,lesson_notes,next_topic,homework_summary",
+        )
+        .eq(
+          "engagement_id",
+          engagementId,
+        )
+        .eq(
+          "status",
+          "completed",
+        )
+        .neq(
+          "id",
+          row.id,
+        )
+        .order(
+          "completed_at",
+          {
+            ascending: false,
+            nullsFirst: false,
+          },
+        )
+        .limit(1)
+        .maybeSingle(),
+
+      createAdminClient()
+        .from("homework")
+        .select(
+          "id,title,status,due_date",
+        )
+        .eq(
+          "engagement_id",
+          engagementId,
+        )
+        .in(
+          "status",
+          [
+            "assigned",
+            "submitted",
+          ],
+        )
+        .order(
+          "due_date",
+          {
+            ascending: true,
+            nullsFirst: false,
+          },
+        )
+        .limit(3),
+    ]);
+
+    if (weekResult.error) {
+      throw new Error(
+        weekResult.error.message,
+      );
+    }
+
+    if (previousSessionResult.error) {
+      throw new Error(
+        previousSessionResult.error.message,
+      );
+    }
+
+    if (homeworkResult.error) {
+      throw new Error(
+        homeworkResult.error.message,
+      );
+    }
+
+    currentWeek =
+      weekResult.data || null;
+
+    previousSession =
+      previousSessionResult.data || null;
+
+    outstandingHomework =
+      homeworkResult.data || [];
+  }
+
   return <div className="tutor-page">
     <div className="tutor-breadcrumb"><Link href="/tutor/sessions">← Sessions</Link><span>{row.topic}</span></div>
     <header className="tutor-page-head"><div><span className="tutor-eyebrow">{row.tutoring_engagements?.subject || "Tutoring"}</span><h1>{row.topic}</h1><p>{row.tutoring_engagements?.students?.name || "Student"} · {fmt(row.scheduled_for)}</p></div><span className={`tutor-status ${row.status}`}>{sessionStatusLabels[row.status as SessionStatus]}</span></header>
     {query.saved === "1" && <div className="tutor-alert success" role="status" aria-live="polite">Session record saved.</div>}
+
+    {row.status !== "completed" && (
+      <section className="tutor-panel tutor-session-prep">
+        <div className="tutor-session-prep-head">
+          <div>
+            <span className="tutor-eyebrow">
+              Prepare session
+            </span>
+
+            <h2>
+              What you need before teaching
+            </h2>
+          </div>
+
+          {engagementId && (
+            <Link
+              href={`/tutor/students/${engagementId}`}
+            >
+              Student workspace →
+            </Link>
+          )}
+        </div>
+
+
+        <div className="tutor-session-prep-grid">
+          <article>
+            <span>
+              Current focus
+            </span>
+
+            <strong>
+              {currentWeek?.focus ||
+                row.tutoring_engagements
+                  ?.current_focus ||
+                row.topic}
+            </strong>
+
+            {currentWeek && (
+              <small>
+                Week {currentWeek.week_number}
+                {currentWeek.title
+                  ? ` · ${currentWeek.title}`
+                  : ""}
+              </small>
+            )}
+          </article>
+
+
+          <article>
+            <span>
+              Last session
+            </span>
+
+            <strong>
+              {previousSession?.topic ||
+                "No previous lesson"}
+            </strong>
+
+            <small>
+              {previousSession?.next_topic ||
+                previousSession?.lesson_notes ||
+                "No previous notes"}
+            </small>
+          </article>
+
+
+          <article>
+            <span>
+              Homework
+            </span>
+
+            <strong>
+              {outstandingHomework.length
+                ? `${outstandingHomework.length} outstanding`
+                : "Nothing outstanding"}
+            </strong>
+
+            <small>
+              {outstandingHomework[0]?.title ||
+                "Student is clear to continue"}
+            </small>
+          </article>
+        </div>
+
+
+        {meeting && (
+          <a
+            className="tutor-primary-button tutor-session-prep-join"
+            href={meeting}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Join session ↗
+          </a>
+        )}
+      </section>
+    )}
+
     <TutorLessonContinuityRecord
       sessionId={row.id}
       engagementId={row.tutoring_engagements?.id || null}

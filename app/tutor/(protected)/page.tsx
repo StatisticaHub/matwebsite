@@ -350,6 +350,10 @@ export default async function TutorHomePage() {
     tutor.name?.trim().split(/\s+/)[0] ||
     "Tutor";
 
+  const nextSession =
+    sessions[0] || null;
+
+
   return (
     <div className="tutor-page tutor-simple-home">
       <header className="tutor-page-head tutor-simple-home-head">
@@ -363,242 +367,138 @@ export default async function TutorHomePage() {
           </h1>
 
           <p>
-            Your students, upcoming
-            teaching and Tutor Training
-            in one place.
+            Your teaching workspace.
           </p>
         </div>
       </header>
 
-      {/* =====================================================
-          QUICK LINKS
-      ====================================================== */}
-
-      <section className="tutor-home-shortcuts">
-        <Link
-          href="/tutor/students"
-          className="tutor-home-shortcut"
-        >
-          <span>Students</span>
-          <strong>
-            {engagements.length}
-          </strong>
-          <small>
-            Active students
-          </small>
-        </Link>
-
-        <Link
-          href="/tutor/sessions"
-          className="tutor-home-shortcut"
-        >
-          <span>Sessions</span>
-          <strong>
-            {sessions.length}
-          </strong>
-          <small>
-            Upcoming
-          </small>
-        </Link>
-
-        <Link
-          href="/tutor/training"
-          className="tutor-home-shortcut"
-        >
-          <span>Tutor Training</span>
-          <strong>
-            {training.length}
-          </strong>
-          <small>
-            Assigned courses
-          </small>
-        </Link>
-      </section>
 
       {/* =====================================================
           NEXT SESSION
+      ====================================================== */}
+
+      <section className="tutor-panel tutor-home-next-session">
+        <div className="tutor-home-section-head">
+          <div>
+            <span className="tutor-eyebrow">
+              Next session
+            </span>
+
+            <h2>
+              {nextSession
+                ? nextSession
+                    .tutoring_engagements
+                    ?.students?.name ||
+                  "Student"
+                : "Nothing scheduled"}
+            </h2>
+          </div>
+
+          <Link href="/tutor/sessions">
+            All sessions
+          </Link>
+        </div>
+
+
+        {nextSession ? (
+          <div className="tutor-home-next-session-main">
+            <div>
+              <strong>
+                {nextSession.topic}
+              </strong>
+
+              <span>
+                {nextSession
+                  .tutoring_engagements
+                  ?.subject ||
+                  "Tutoring"}
+              </span>
+
+              <small>
+                {formatDateTime(
+                  nextSession.scheduled_for,
+                  timezone,
+                )}
+              </small>
+            </div>
+
+            <Link
+              className="tutor-primary-button"
+              href={`/tutor/sessions/${nextSession.id}`}
+            >
+              Prepare session →
+            </Link>
+          </div>
+        ) : (
+          <div className="tutor-home-empty">
+            <p>
+              Your next scheduled lesson will appear here.
+            </p>
+          </div>
+        )}
+      </section>
+
+
+      {/* =====================================================
+          NEEDS ATTENTION
       ====================================================== */}
 
       <section className="tutor-panel tutor-home-section">
         <div className="tutor-home-section-head">
           <div>
             <span className="tutor-eyebrow">
-              Teaching
+              Needs attention
             </span>
 
-            <h2>Upcoming sessions</h2>
+            <h2>
+              {assignments.length
+                ? `${assignments.length} assignment${
+                    assignments.length === 1
+                      ? ""
+                      : "s"
+                  } to review`
+                : "You're up to date"}
+            </h2>
           </div>
-
-          <Link href="/tutor/sessions">
-            View all
-          </Link>
         </div>
 
-        {sessions.length ? (
+
+        {assignments.length ? (
           <div className="tutor-home-list">
-            {sessions
+            {assignments
               .slice(0, 4)
-              .map((session) => (
-                <Link
-                  key={session.id}
-                  href={`/tutor/sessions/${session.id}`}
-                  className="tutor-home-list-row"
-                >
-                  <div>
-                    <strong>
-                      {session
-                        .tutoring_engagements
-                        ?.students?.name ||
-                        "Student"}
-                    </strong>
+              .map((assignment) => {
+                const engagement =
+                  engagementById.get(
+                    assignment.engagement_id,
+                  );
 
-                    <span>
-                      {session.topic}
-                    </span>
-                  </div>
-
-                  <div className="tutor-home-list-side">
-                    <span>
-                      {formatDateTime(
-                        session.scheduled_for,
-                        timezone,
-                      )}
-                    </span>
-
-                    <small>
-                      {session
-                        .tutoring_engagements
-                        ?.subject ||
-                        "Tutoring"}
-                    </small>
-                  </div>
-                </Link>
-              ))}
-          </div>
-        ) : (
-          <div className="tutor-home-empty">
-            <strong>
-              No upcoming sessions
-            </strong>
-
-            <p>
-              Your scheduled sessions will
-              appear here.
-            </p>
-          </div>
-        )}
-      </section>
-
-      <div className="tutor-home-two-column">
-        {/* ===================================================
-            STUDENTS
-        ==================================================== */}
-
-        <section className="tutor-panel tutor-home-section">
-          <div className="tutor-home-section-head">
-            <div>
-              <span className="tutor-eyebrow">
-                Teaching
-              </span>
-
-              <h2>My students</h2>
-            </div>
-
-            <Link href="/tutor/students">
-              View all
-            </Link>
-          </div>
-
-          {engagements.length ? (
-            <div className="tutor-home-list">
-              {engagements
-                .slice(0, 5)
-                .map((engagement) => (
+                return (
                   <Link
-                    key={engagement.id}
-                    href={`/tutor/students/${engagement.id}`}
+                    key={assignment.id}
+                    href={
+                      engagement
+                        ? `/tutor/students/${engagement.id}`
+                        : "/tutor/students"
+                    }
                     className="tutor-home-list-row"
                   >
                     <div>
                       <strong>
-                        {engagement.students
-                          ?.name ||
+                        {engagement
+                          ?.students?.name ||
                           "Student"}
                       </strong>
 
                       <span>
-                        {engagement.subject}
+                        {assignment.title}
                       </span>
                     </div>
 
-                    <small>
-                      {engagement.current_focus ||
-                        engagement.title}
-                    </small>
-                  </Link>
-                ))}
-            </div>
-          ) : (
-            <div className="tutor-home-empty">
-              <p>
-                No active students are
-                currently assigned.
-              </p>
-            </div>
-          )}
-        </section>
-
-        {/* ===================================================
-            ASSIGNMENTS
-        ==================================================== */}
-
-        <section className="tutor-panel tutor-home-section">
-          <div className="tutor-home-section-head">
-            <div>
-              <span className="tutor-eyebrow">
-                Student work
-              </span>
-
-              <h2>
-                Assignments to review
-              </h2>
-            </div>
-
-            <Link href="/tutor/students">
-              View students
-            </Link>
-          </div>
-
-          {assignments.length ? (
-            <div className="tutor-home-list">
-              {assignments
-                .slice(0, 5)
-                .map((assignment) => {
-                  const engagement =
-                    engagementById.get(
-                      assignment.engagement_id,
-                    );
-
-                  return (
-                    <Link
-                      key={assignment.id}
-                      href={`/tutor/students/${assignment.engagement_id}`}
-                      className="tutor-home-list-row"
-                    >
-                      <div>
-                        <strong>
-                          {
-                            assignment.title
-                          }
-                        </strong>
-
-                        <span>
-                          {engagement
-                            ?.students
-                            ?.name ||
-                            "Student"}
-                        </span>
-                      </div>
+                    <div className="tutor-home-list-side">
+                      <span>
+                        Review
+                      </span>
 
                       <small>
                         {formatDate(
@@ -606,106 +506,97 @@ export default async function TutorHomePage() {
                           timezone,
                         )}
                       </small>
-                    </Link>
-                  );
-                })}
-            </div>
-          ) : (
-            <div className="tutor-home-empty">
-              <strong>
-                Nothing waiting
-              </strong>
-
-              <p>
-                Submitted student work that
-                needs feedback will appear
-                here.
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
-
-      <div className="tutor-home-two-column">
-        {/* ===================================================
-            AVAILABILITY
-        ==================================================== */}
-
-        <section className="tutor-panel tutor-home-action-card">
-          <div>
-            <span className="tutor-eyebrow">
-              Your schedule
-            </span>
-
-            <h2>Availability</h2>
-
+                    </div>
+                  </Link>
+                );
+              })}
+          </div>
+        ) : (
+          <div className="tutor-home-empty">
             <p>
-              Manage your exact availability
-              week by week.
+              No submitted assignments need your review.
             </p>
-
-            <small>
-              Times shown in {timezone}
-            </small>
           </div>
+        )}
+      </section>
 
-          <Link
-            href="/tutor/availability"
-            className="tutor-primary-button"
-          >
-            Update availability
-          </Link>
-        </section>
 
-        {/* ===================================================
-            TRAINING
-        ==================================================== */}
+      {/* =====================================================
+          MY STUDENTS
+      ====================================================== */}
 
-        <section className="tutor-panel tutor-home-action-card">
+      <section className="tutor-panel tutor-home-section">
+        <div className="tutor-home-section-head">
           <div>
             <span className="tutor-eyebrow">
-              Development
+              My students
             </span>
 
-            <h2>Tutor Training</h2>
-
-            {training.length ? (
-              <div className="tutor-home-training-list">
-                {training
-                  .slice(0, 3)
-                  .map((item) => {
-                    const course =
-                      courseById.get(
-                        item.course_id,
-                      );
-
-                    return (
-                      <span key={item.id}>
-                        <strong>
-                          {course?.code ||
-                            "MAT"}
-                        </strong>{" "}
-                        {course?.title ||
-                          "Training course"}
-                      </span>
-                    );
-                  })}
-              </div>
-            ) : (
-              <p>
-                Your assigned MAT training
-                courses will appear here.
-              </p>
-            )}
+            <h2>
+              {engagements.length} active
+            </h2>
           </div>
 
-          <Link
-            href="/tutor/training"
-            className="tutor-primary-button"
-          >
-            Open Tutor Training
+          <Link href="/tutor/students">
+            View all
           </Link>
-        </section>
+        </div>
+
+
+        {engagements.length ? (
+          <div className="tutor-home-list">
+            {engagements
+              .slice(0, 6)
+              .map((engagement) => (
+                <Link
+                  key={engagement.id}
+                  href={`/tutor/students/${engagement.id}`}
+                  className="tutor-home-list-row"
+                >
+                  <div>
+                    <strong>
+                      {engagement.students
+                        ?.name ||
+                        "Student"}
+                    </strong>
+
+                    <span>
+                      {engagement.subject}
+                    </span>
+                  </div>
+
+                  <div className="tutor-home-list-side">
+                    <span>
+                      Open →
+                    </span>
+
+                    {engagement.current_focus && (
+                      <small>
+                        {engagement.current_focus}
+                      </small>
+                    )}
+                  </div>
+                </Link>
+              ))}
+          </div>
+        ) : (
+          <div className="tutor-home-empty">
+            <p>
+              Your active students will appear here.
+            </p>
+          </div>
+        )}
+      </section>
+
+
+      <div className="tutor-home-simple-links">
+        <Link href="/tutor/availability">
+          Availability
+        </Link>
+
+        <Link href="/tutor/training">
+          Tutor Training
+        </Link>
       </div>
     </div>
   );
