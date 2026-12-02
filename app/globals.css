@@ -20907,3 +20907,374 @@ html {
 }
 
 /* MAT PUBLIC COURSE ACCESS CLARITY v1 END */
+
+/* ==========================================================================
+   MAT HOMEPAGE PRODUCT HERO V2
+   ========================================================================== */
+
+.home-v2-hero {
+  padding: clamp(64px, 7vw, 92px) 0 clamp(66px, 7vw, 88px);
+  background:
+    radial-gradient(
+      circle at 82% 14%,
+      rgba(54, 101, 148, .10),
+      transparent 28%
+    ),
+    linear-gradient(
+      180deg,
+      #f8fafc 0%,
+      #ffffff 100%
+    );
+}
+
+.home-v2-hero-grid {
+  grid-template-columns:
+    minmax(0, .92fr)
+    minmax(480px, 1.08fr);
+  gap: clamp(44px, 6vw, 82px);
+}
+
+.home-v2-hero-copy {
+  max-width: 650px;
+}
+
+.home-v2-hero h1 {
+  max-width: 650px;
+  font-size: clamp(46px, 4.6vw, 68px);
+}
+
+.home-product-workspace {
+  position: relative;
+  min-width: 0;
+  padding: 18px 18px 34px 0;
+}
+
+.home-product-window {
+  overflow: hidden;
+  border: 1px solid #cfd9e3;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 28px 70px rgba(25, 50, 78, .13);
+}
+
+.home-product-window-top {
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 17px 21px;
+  border-bottom: 1px solid #e5ebf0;
+  background: #fcfdfe;
+}
+
+.home-product-window-top > div {
+  display: grid;
+  gap: 4px;
+}
+
+.home-product-window-top strong {
+  color: #18304d;
+  font-size: 14px;
+}
+
+.home-product-mini-label {
+  color: #7d8c9d;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+
+.home-product-status {
+  border: 1px solid #cfe1d7;
+  border-radius: 999px;
+  padding: 6px 9px;
+  background: #f2f9f5;
+  color: #39684e;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.home-product-main {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.45fr)
+    minmax(170px, .72fr);
+  min-height: 385px;
+}
+
+.home-product-lesson {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 30px;
+}
+
+.home-product-lesson-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8190a0;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+
+.home-product-lesson h2 {
+  max-width: 330px;
+  margin: 37px 0 12px;
+  color: #162d48;
+  font-family: var(--font-serif);
+  font-size: clamp(27px, 2.3vw, 34px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+
+.home-product-lesson > p {
+  margin: 0;
+  color: #68798b;
+  font-size: 13px;
+  line-height: 1.66;
+}
+
+.home-product-concepts {
+  display: flex;
+  margin-top: 23px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.home-product-concepts span {
+  border: 1px solid #dde6ee;
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: #f7f9fb;
+  color: #526980;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.home-product-lesson-footer {
+  display: flex;
+  margin-top: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid #e7ecf1;
+  padding-top: 18px;
+}
+
+.home-product-lesson-footer > div {
+  display: grid;
+  gap: 3px;
+}
+
+.home-product-lesson-footer small {
+  color: #8a97a5;
+  font-size: 9px;
+}
+
+.home-product-lesson-footer strong {
+  color: #244d78;
+  font-size: 12px;
+}
+
+.home-product-sidebar {
+  display: grid;
+  align-content: start;
+  border-left: 1px solid #e5eaf0;
+  background: #f7f9fb;
+}
+
+.home-product-sidebar > div {
+  padding: 22px 20px;
+  border-bottom: 1px solid #e3e9ef;
+}
+
+.home-product-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-product-progress-head span,
+.home-product-next > span {
+  color: #8291a1;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .11em;
+}
+
+.home-product-progress-head strong {
+  color: #234e78;
+  font-size: 12px;
+}
+
+.home-product-progress-track {
+  overflow: hidden;
+  height: 5px;
+  margin: 13px 0 8px;
+  border-radius: 999px;
+  background: #dfe6ed;
+}
+
+.home-product-progress-track span {
+  display: block;
+  width: 29%;
+  height: 100%;
+  border-radius: inherit;
+  background: #315f8f;
+}
+
+.home-product-progress small,
+.home-product-next small,
+.home-product-tutor small {
+  color: #8794a2;
+  font-size: 9px;
+}
+
+.home-product-tutor {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.home-product-tutor-icon {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  place-items: center;
+  border-radius: 10px;
+  background: #173f70;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.home-product-tutor > div,
+.home-product-next {
+  display: grid;
+  gap: 3px;
+}
+
+.home-product-tutor strong,
+.home-product-next strong {
+  color: #263e58;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.home-product-float-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #d1dbe5;
+  border-radius: 12px;
+  padding: 11px 13px;
+  background: rgba(255, 255, 255, .97);
+  box-shadow:
+    0 15px 38px rgba(26, 51, 79, .12);
+}
+
+.home-product-float-card > span {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border-radius: 8px;
+  background: #edf3f8;
+  color: #315f8f;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.home-product-float-card > div {
+  display: grid;
+  gap: 1px;
+}
+
+.home-product-float-card strong {
+  color: #243b55;
+  font-size: 10px;
+}
+
+.home-product-float-card small {
+  color: #8793a0;
+  font-size: 8px;
+}
+
+.home-product-float-one {
+  right: -18px;
+  bottom: 8px;
+}
+
+.home-product-float-two {
+  top: 142px;
+  left: -28px;
+}
+
+.home-product-window {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.home-product-workspace:hover .home-product-window {
+  transform: translateY(-3px);
+  box-shadow:
+    0 34px 78px rgba(25, 50, 78, .16);
+}
+
+@media (max-width: 900px) {
+  .home-v2-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-product-workspace {
+    width: min(100%, 720px);
+    padding-left: 20px;
+  }
+}
+
+@media (max-width: 620px) {
+  .home-product-workspace {
+    padding: 8px 0 25px;
+  }
+
+  .home-product-main {
+    grid-template-columns: 1fr;
+  }
+
+  .home-product-sidebar {
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid #e5eaf0;
+    border-left: 0;
+  }
+
+  .home-product-next,
+  .home-product-float-card {
+    display: none;
+  }
+
+  .home-product-lesson {
+    min-height: 350px;
+    padding: 23px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-product-window {
+    transition: none;
+  }
+
+  .home-product-workspace:hover .home-product-window {
+    transform: none;
+  }
+}
+
+/* ===== END MAT HOMEPAGE PRODUCT HERO V2 ===== */

@@ -62,14 +62,15 @@ export default async function HomePage() {
             </span>
 
             <h1>
-              Learn difficult quantitative and technical subjects
-              <span> properly.</span>
+              Learn complex quantitative, scientific and technical
+              subjects with clarity and confidence.
             </h1>
 
             <p>
-              Structured courses, free academic learning and specialist
-              one-to-one tutoring across statistics, mathematics, data science,
-              bioinformatics, computer science and research methods.
+              Structured academic courses, independent learning resources and
+              specialist one-to-one tutoring across mathematics, statistics,
+              the sciences, computing, data science, bioinformatics and
+              research methods.
             </p>
 
 
@@ -109,75 +110,126 @@ export default async function HomePage() {
           </div>
 
 
-          <aside className="home-v2-hero-card">
+          <div
+            className="home-product-workspace"
+            aria-label="Preview of the MAT learning workspace"
+          >
+            <div className="home-product-window">
 
-            <span className="home-v2-card-kicker">
-              ONE LEARNING SYSTEM
-            </span>
-
-            <h2>
-              Start independently. Add teaching when you need it.
-            </h2>
-
-            <p>
-              MAT connects self-directed learning, structured courses and
-              personalised tutoring instead of treating them as separate
-              experiences.
-            </p>
-
-
-            <div className="home-v2-principles">
-
-              <div>
-                <span>01</span>
-
+              <div className="home-product-window-top">
                 <div>
-                  <strong>
-                    Learn
-                  </strong>
+                  <span className="home-product-mini-label">
+                    MAT LEARNING SPACE
+                  </span>
 
-                  <p>
-                    Use courses and clear academic explanations to build the
-                    foundation.
-                  </p>
+                  <strong>
+                    Probability &amp; Random Variables
+                  </strong>
                 </div>
+
+                <span className="home-product-status">
+                  In progress
+                </span>
               </div>
 
+              <div className="home-product-main">
 
-              <div>
-                <span>02</span>
+                <div className="home-product-lesson">
+                  <div className="home-product-lesson-meta">
+                    <span>LESSON 18</span>
+                    <span>24 MIN</span>
+                  </div>
 
-                <div>
-                  <strong>
-                    Get support
-                  </strong>
-
-                  <p>
-                    Work with a specialist tutor when a concept, method or
-                    application needs personalised teaching.
-                  </p>
-                </div>
-              </div>
-
-
-              <div>
-                <span>03</span>
-
-                <div>
-                  <strong>
-                    Keep progressing
-                  </strong>
+                  <h2>
+                    Continuous random variables
+                  </h2>
 
                   <p>
-                    Continue through your MAT course, lessons, assignments and
-                    tutoring in one learning environment.
+                    Build the connection between probability density,
+                    cumulative probability and expectation.
                   </p>
-                </div>
-              </div>
 
+                  <div className="home-product-concepts">
+                    <span>PDF → CDF</span>
+                    <span>Expectation</span>
+                    <span>Variance</span>
+                  </div>
+
+                  <div className="home-product-lesson-footer">
+                    <div>
+                      <small>Next concept</small>
+                      <strong>Uniform distribution</strong>
+                    </div>
+
+                    <span aria-hidden="true">→</span>
+                  </div>
+                </div>
+
+                <aside className="home-product-sidebar">
+
+                  <div className="home-product-progress">
+                    <div className="home-product-progress-head">
+                      <span>COURSE PROGRESS</span>
+                      <strong>29%</strong>
+                    </div>
+
+                    <div className="home-product-progress-track">
+                      <span />
+                    </div>
+
+                    <small>
+                      14 of 48 lessons completed
+                    </small>
+                  </div>
+
+                  <div className="home-product-tutor">
+                    <span className="home-product-tutor-icon">
+                      1:1
+                    </span>
+
+                    <div>
+                      <small>Need explanation?</small>
+                      <strong>
+                        Add specialist tutoring
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="home-product-next">
+                    <span>UP NEXT</span>
+
+                    <strong>
+                      Expectation &amp; variance
+                    </strong>
+
+                    <small>
+                      Continue your structured pathway
+                    </small>
+                  </div>
+
+                </aside>
+              </div>
             </div>
 
-          </aside>
+            <div className="home-product-float-card home-product-float-one">
+              <span>✓</span>
+
+              <div>
+                <strong>Lesson complete</strong>
+                <small>Progress saved automatically</small>
+              </div>
+            </div>
+
+            <div className="home-product-float-card home-product-float-two">
+              <span>?</span>
+
+              <div>
+                <strong>Personalised support</strong>
+                <small>Tutoring when you need it</small>
+              </div>
+            </div>
+
+          </div>
 
         </div>
       </section>
