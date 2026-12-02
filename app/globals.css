@@ -21278,3 +21278,404 @@ html {
 }
 
 /* ===== END MAT HOMEPAGE PRODUCT HERO V2 ===== */
+
+/* ==========================================================================
+   MAT HOMEPAGE STRUCTURE V3
+   Featured courses · pathway · compact tutoring
+   ========================================================================== */
+
+.home-v3-courses {
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #f7f9fc 100%
+    );
+}
+
+.home-v3-course-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home-v3-course-card {
+  display: flex;
+  min-height: 310px;
+  flex-direction: column;
+  border: 1px solid #dce4ec;
+  border-radius: 18px;
+  padding: 26px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  box-shadow:
+    0 10px 30px rgba(23, 48, 76, .04);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.home-v3-course-card:hover {
+  transform: translateY(-4px);
+  border-color: #b9c9d8;
+  box-shadow:
+    0 22px 46px rgba(23, 48, 76, .09);
+}
+
+.home-v3-course-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #7a8999;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.home-v3-course-card h3 {
+  margin: 42px 0 12px;
+  color: #17304d;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+
+.home-v3-course-card > p {
+  margin: 0;
+  color: #6b7b8e;
+  font-size: var(--mat-font-small);
+  line-height: 1.65;
+}
+
+.home-v3-course-foot {
+  display: flex;
+  margin-top: auto;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 30px;
+}
+
+.home-v3-course-foot span {
+  color: #8290a0;
+  font-size: var(--mat-font-small);
+}
+
+.home-v3-course-foot strong {
+  color: #315f8f;
+  font-size: var(--mat-font-small);
+}
+
+
+/* --------------------------------------------------------------------------
+   One learning pathway
+   -------------------------------------------------------------------------- */
+
+.home-v3-pathway {
+  background: #10243d;
+  color: #fff;
+}
+
+.home-v3-pathway-head {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.1fr)
+    minmax(280px, .6fr);
+  gap: 50px;
+  align-items: end;
+  margin-bottom: 42px;
+}
+
+.home-v3-pathway .home-v2-kicker {
+  color: #9db5cd;
+}
+
+.home-v3-pathway-head h2 {
+  max-width: 760px;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -.035em;
+}
+
+.home-v3-pathway-head > p {
+  margin: 0;
+  color: rgba(255,255,255,.68);
+  font-size: var(--mat-font-compact);
+  line-height: 1.7;
+}
+
+.home-v3-pathway-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  border-top:
+    1px solid rgba(255,255,255,.16);
+  border-bottom:
+    1px solid rgba(255,255,255,.16);
+}
+
+.home-v3-pathway-grid a {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  padding: 26px 22px;
+  border-right:
+    1px solid rgba(255,255,255,.14);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background 160ms ease;
+}
+
+.home-v3-pathway-grid a:last-child {
+  border-right: 0;
+}
+
+.home-v3-pathway-grid a:hover {
+  background:
+    rgba(255,255,255,.06);
+}
+
+.home-v3-pathway-grid span {
+  color: #88a4c0;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.home-v3-pathway-grid strong {
+  margin-top: 38px;
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.home-v3-pathway-grid small {
+  margin-top: 9px;
+  color: rgba(255,255,255,.63);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+
+/* --------------------------------------------------------------------------
+   Subjects: denser 8-card system
+   -------------------------------------------------------------------------- */
+
+.home-v2-subject-grid {
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-v2-subject-card {
+  min-height: 210px;
+}
+
+.home-v2-subject-card h3 {
+  margin-top: 24px;
+}
+
+
+/* --------------------------------------------------------------------------
+   Compact tutoring
+   -------------------------------------------------------------------------- */
+
+.home-v3-tutoring {
+  background: #f7f9fb;
+}
+
+.home-v3-tutoring-layout {
+  display: grid;
+  grid-template-columns:
+    minmax(0, .9fr)
+    minmax(0, 1.1fr);
+  gap: clamp(48px, 8vw, 100px);
+  align-items: center;
+}
+
+.home-v3-tutoring-copy {
+  max-width: 620px;
+}
+
+.home-v3-tutoring-copy h2 {
+  margin: 0;
+  color: #152b45;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 3.5vw, 49px);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -.035em;
+}
+
+.home-v3-tutoring-copy > p {
+  margin: 19px 0 0;
+  color: #68798c;
+  font-size: var(--mat-font-compact);
+  line-height: 1.72;
+}
+
+.home-v3-tutoring-actions {
+  display: flex;
+  margin-top: 28px;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.home-v3-tutoring-actions > a:last-child {
+  color: #315f8f;
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.home-v3-tutoring-steps {
+  border-top: 1px solid #dce4ec;
+}
+
+.home-v3-tutoring-steps article {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 18px;
+  padding: 24px 0;
+  border-bottom: 1px solid #dce4ec;
+}
+
+.home-v3-tutoring-steps article > span {
+  color: #8290a0;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.home-v3-tutoring-steps article > div {
+  display: grid;
+  gap: 5px;
+}
+
+.home-v3-tutoring-steps strong {
+  color: #203650;
+  font-size: 15px;
+}
+
+.home-v3-tutoring-steps p {
+  margin: 0;
+  color: #748294;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+
+/* --------------------------------------------------------------------------
+   Testimonials: compact two-card presentation
+   -------------------------------------------------------------------------- */
+
+.home-v2-testimonials {
+  padding-top: 78px;
+  padding-bottom: 78px;
+}
+
+.home-v2-testimonials .testimonial-grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+}
+
+.home-v2-testimonials .testimonial-card {
+  min-height: auto;
+}
+
+
+/* --------------------------------------------------------------------------
+   Learning Hub slightly tighter
+   -------------------------------------------------------------------------- */
+
+.home-v2-resource-section {
+  padding-top: 82px;
+  padding-bottom: 84px;
+}
+
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1050px) {
+  .home-v3-course-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .home-v3-course-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .home-v3-pathway-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .home-v3-pathway-grid a:nth-child(2) {
+    border-right: 0;
+  }
+
+  .home-v3-pathway-grid a:nth-child(-n+2) {
+    border-bottom:
+      1px solid rgba(255,255,255,.14);
+  }
+
+  .home-v2-subject-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .home-v3-pathway-head,
+  .home-v3-tutoring-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .home-v3-pathway-head {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 620px) {
+  .home-v3-course-grid,
+  .home-v3-pathway-grid,
+  .home-v2-subject-grid,
+  .home-v2-testimonials .testimonial-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-v3-course-card:last-child {
+    grid-column: auto;
+  }
+
+  .home-v3-pathway-grid a {
+    min-height: 155px;
+    border-right: 0;
+    border-bottom:
+      1px solid rgba(255,255,255,.14);
+  }
+
+  .home-v3-pathway-grid a:last-child {
+    border-bottom: 0;
+  }
+
+  .home-v3-pathway-grid strong {
+    margin-top: 25px;
+  }
+}
+
+/* ===== END MAT HOMEPAGE STRUCTURE V3 ===== */
