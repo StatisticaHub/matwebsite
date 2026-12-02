@@ -1,55 +1,163 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { createAdminClient } from "@/lib/supabase/admin";
+
+
+export const dynamic = "force-dynamic";
+
 
 export const metadata: Metadata = {
   title: "Academic Courses",
   description:
-    "Explore structured My Academic Tutor learning pathways across statistics, mathematics, data science, bioinformatics, computer science and research methods.",
+    "Explore published My Academic Tutor university-level courses across statistics, medical statistics, mathematics, bioinformatics and data science.",
 };
 
 
-const courseAreas = [
+type CourseRow = {
+  id: string;
+  slug: string;
+  code: string;
+  title: string;
+  description: string | null;
+  academic_level:
+    | "undergraduate"
+    | "postgraduate";
+  minimum_lessons: number;
+  target_min_lessons: number;
+  target_max_lessons: number;
+  sort_order: number;
+};
+
+
+type CourseFamily = {
+  key: string;
+  title: string;
+  description: string;
+  prefixes: string[];
+};
+
+
+const families: CourseFamily[] = [
   {
+    key: "statistics",
     title: "Statistics",
-    href: "/subjects/statistics",
     description:
-      "Probability, distributions, inference, regression, modelling and advanced statistical reasoning.",
+      "Probability, inference, modelling, statistical computing and advanced statistical reasoning.",
+    prefixes: ["STAT-"],
   },
   {
+    key: "medical-statistics",
+    title: "Medical Statistics",
+    description:
+      "Biostatistics, clinical trials, epidemiology, survival analysis and health-data methods.",
+    prefixes: ["MEDSTAT-"],
+  },
+  {
+    key: "mathematics",
     title: "Mathematics",
-    href: "/subjects/mathematics",
     description:
-      "Foundations through calculus, analysis, algebra and mathematical problem-solving.",
+      "Calculus, analysis, algebra, probability, numerical methods and advanced mathematical foundations.",
+    prefixes: ["MATH-"],
   },
   {
-    title: "Data Science",
-    href: "/subjects/data-science",
-    description:
-      "Data analysis, programming, modelling and computational workflows.",
-  },
-  {
+    key: "bioinformatics",
     title: "Bioinformatics",
-    href: "/subjects/bioinformatics",
     description:
-      "Genomics, biological data analysis and computational research methods.",
+      "Genomics, transcriptomics, biological data analysis and reproducible computational biology.",
+    prefixes: ["BIOINF-"],
   },
   {
-    title: "Computer Science",
-    href: "/subjects/computer-science",
+    key: "data-science",
+    title: "Data Science",
     description:
-      "Programming, computational thinking and technical foundations.",
-  },
-  {
-    title: "Research Methods",
-    href: "/subjects/research-methods",
-    description:
-      "Study design, quantitative reasoning, analysis and research interpretation.",
+      "Programming, data analysis, modelling, machine learning and reproducible computational workflows.",
+    prefixes: ["DS-", "DATA-"],
   },
 ];
 
 
-export default function CoursesPage() {
+function familyForCourse(
+  code: string,
+) {
+  return families.find((family) =>
+    family.prefixes.some((prefix) =>
+      code.startsWith(prefix),
+    ),
+  );
+}
+
+
+function levelLabel(
+  level: CourseRow["academic_level"],
+) {
+  return level === "undergraduate"
+    ? "Undergraduate"
+    : "Postgraduate";
+}
+
+
+export default async function CoursesPage() {
+  const supabase =
+    createAdminClient();
+
+  const {
+    data,
+    error,
+  } = await supabase
+    .from("academic_courses")
+    .select(
+      `
+        id,
+        slug,
+        code,
+        title,
+        description,
+        academic_level,
+        minimum_lessons,
+        target_min_lessons,
+        target_max_lessons,
+        sort_order
+      `,
+    )
+    .eq(
+      "lifecycle_status",
+      "published",
+    )
+    .order(
+      "academic_level",
+      { ascending: true },
+    )
+    .order(
+      "sort_order",
+      { ascending: true },
+    );
+
+  if (error) {
+    throw new Error(
+      `Unable to load MAT courses: ${error.message}`,
+    );
+  }
+
+  const courses =
+    (data || []) as CourseRow[];
+
+  const grouped = families
+    .map((family) => ({
+      family,
+      courses: courses.filter(
+        (course) =>
+          familyForCourse(
+            course.code,
+          )?.key ===
+          family.key,
+      ),
+    }))
+    .filter(
+      (group) =>
+        group.courses.length > 0,
+    );
+
   return (
     <>
       <section className="page-hero courses-public-hero">
@@ -59,22 +167,28 @@ export default function CoursesPage() {
           </div>
 
           <h1>
-            Structured courses for difficult quantitative and technical subjects.
+            University-level learning,
+            built course by course.
           </h1>
 
           <p className="page-lead">
-            Build understanding systematically through organised modules,
-            lessons and academic pathways. Use MAT independently, or combine
-            your course with one-to-one tutoring when you need personalised
-            explanation.
+            MAT courses are structured
+            academic programmes with
+            substantial lessons,
+            organised modules and
+            clear learning outcomes.
+            Published courses have
+            completed MAT&apos;s
+            academic review and
+            release process.
           </p>
 
           <div className="button-row">
             <Link
-              href="#course-areas"
+              href="#published-courses"
               className="button button-primary button-large"
             >
-              Explore course areas
+              Browse published courses
             </Link>
 
             <Link
@@ -89,54 +203,170 @@ export default function CoursesPage() {
 
 
       <section
-        className="section courses-public-section"
-        id="course-areas"
+        className="section courses-live-section"
+        id="published-courses"
       >
         <div className="shell">
           <div className="section-head">
             <div>
               <div className="eyebrow">
-                COURSE AREAS
+                PUBLISHED COURSES
               </div>
 
               <h2>
-                Choose the subject you want to study.
+                Learn through a complete
+                academic pathway.
               </h2>
 
               <p>
-                Each subject pathway brings together structured MAT courses,
-                academic concepts and related learning resources.
+                Only courses that have
+                completed MAT&apos;s
+                review and publication
+                lifecycle appear here.
               </p>
             </div>
           </div>
 
-          <div className="courses-public-grid">
-            {courseAreas.map(
-              (area) => (
+
+          {grouped.length > 0 ? (
+            <div className="courses-live-families">
+              {grouped.map(
+                ({
+                  family,
+                  courses:
+                    familyCourses,
+                }) => (
+                  <section
+                    key={family.key}
+                    className="courses-live-family"
+                  >
+                    <div className="courses-live-family-head">
+                      <div>
+                        <span>
+                          Course area
+                        </span>
+
+                        <h2>
+                          {family.title}
+                        </h2>
+
+                        <p>
+                          {
+                            family.description
+                          }
+                        </p>
+                      </div>
+
+                      <strong>
+                        {
+                          familyCourses.length
+                        }{" "}
+                        published{" "}
+                        {familyCourses.length ===
+                        1
+                          ? "course"
+                          : "courses"}
+                      </strong>
+                    </div>
+
+
+                    <div className="courses-live-grid">
+                      {familyCourses.map(
+                        (course) => (
+                          <Link
+                            key={
+                              course.id
+                            }
+                            href={`/courses/${course.slug}`}
+                            className="courses-live-card"
+                          >
+                            <div className="courses-live-card-meta">
+                              <span>
+                                {
+                                  course.code
+                                }
+                              </span>
+
+                              <span>
+                                {levelLabel(
+                                  course.academic_level,
+                                )}
+                              </span>
+                            </div>
+
+                            <h3>
+                              {
+                                course.title
+                              }
+                            </h3>
+
+                            <p>
+                              {course.description ||
+                                "A structured MAT academic course."}
+                            </p>
+
+                            <div className="courses-live-card-foot">
+                              <span>
+                                {
+                                  course.minimum_lessons
+                                }
+                                + substantial
+                                lessons
+                              </span>
+
+                              <strong>
+                                View course →
+                              </strong>
+                            </div>
+                          </Link>
+                        ),
+                      )}
+                    </div>
+                  </section>
+                ),
+              )}
+            </div>
+          ) : (
+            <div className="courses-live-empty">
+              <span className="eyebrow">
+                COURSE DEVELOPMENT
+              </span>
+
+              <h2>
+                The MAT academic
+                catalogue is being
+                prepared for public
+                release.
+              </h2>
+
+              <p>
+                Our university-level
+                courses are currently
+                moving through academic
+                authoring, review and
+                publishing. Courses will
+                appear here automatically
+                once they complete that
+                process.
+              </p>
+
+              <div className="button-row">
                 <Link
-                  href={area.href}
-                  key={area.href}
-                  className="courses-public-card"
+                  href="/learn"
+                  className="button button-secondary"
                 >
-                  <span>
-                    Structured learning
-                  </span>
-
-                  <h3>
-                    {area.title}
-                  </h3>
-
-                  <p>
-                    {area.description}
-                  </p>
-
-                  <strong>
-                    Explore courses →
-                  </strong>
+                  Browse free learning
                 </Link>
-              ),
-            )}
-          </div>
+
+                <Link
+                  href="/find-a-tutor"
+                  className="button button-primary"
+                >
+                  Get 1:1 tutoring
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -149,13 +379,18 @@ export default function CoursesPage() {
             </div>
 
             <h2>
-              Study independently or add specialist teaching when you need it.
+              Study independently or
+              add specialist teaching.
             </h2>
 
             <p>
-              MAT courses give you the structured path. The Learning Hub gives
-              you free explanations. One-to-one tutoring gives you personalised
-              teaching around the parts that need more attention.
+              MAT courses provide the
+              structured academic path.
+              The Learning Hub provides
+              focused explanations, and
+              one-to-one tutoring adds
+              personalised teaching when
+              you need it.
             </p>
           </div>
 
