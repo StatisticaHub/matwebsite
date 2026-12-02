@@ -2,11 +2,24 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
+import { createAdminClient } from "@/lib/supabase/admin";
+
 import TutoringLeadForm from "@/components/TutoringLeadForm";
 import {
   academicLevels,
   subjects,
 } from "@/lib/tutoring-data";
+
+// MAT_LEVEL_COURSE_LEVEL_MAP
+const courseLevelForAcademicLevel: Record<
+  string,
+  "undergraduate" | "postgraduate"
+> = {
+  undergraduate: "undergraduate",
+  masters: "postgraduate",
+  "phd-research": "postgraduate",
+};
+
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
@@ -271,6 +284,56 @@ export default async function Page({
   const pageUrl =
     `${siteUrl}/levels/${level.slug}`;
 
+  // MAT_LEVEL_PUBLISHED_COURSES
+  const courseAcademicLevel =
+    courseLevelForAcademicLevel[level.slug];
+
+  let publishedCourses: Array<{
+    id: string;
+    slug: string;
+    code: string;
+    title: string;
+    description: string | null;
+    academic_level: "undergraduate" | "postgraduate";
+    minimum_lessons: number;
+    sort_order: number;
+  }> = [];
+
+  if (courseAcademicLevel) {
+    const supabase =
+      createAdminClient();
+
+    const {
+      data: courseRows,
+      error: courseError,
+    } = await supabase
+      .from("academic_courses")
+      .select(
+        `
+          id,
+          slug,
+          code,
+          title,
+          description,
+          academic_level,
+          minimum_lessons,
+          sort_order
+        `,
+      )
+      .eq("lifecycle_status", "published")
+      .eq("academic_level", courseAcademicLevel)
+      .order("sort_order", { ascending: true });
+
+    if (courseError) {
+      throw new Error(
+        `Unable to load published ${level.name} courses: ${courseError.message}`,
+      );
+    }
+
+    publishedCourses =
+      courseRows || [];
+  }
+
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -490,6 +553,74 @@ export default async function Page({
           </div>
         </div>
       </section>
+
+      {/* MAT_LEVEL_COURSE_BRIDGE */}
+      {publishedCourses.length > 0 && (
+        <section className="section section-soft">
+          <div className="shell">
+            <div className="section-head">
+              <div>
+                <div className="eyebrow">
+                  STRUCTURED COURSES
+                </div>
+
+                <h2>
+                  Published courses at {level.name.toLowerCase()} level.
+                </h2>
+
+                <p className="section-intro">
+                  Work through a complete MAT academic pathway when you want
+                  systematic learning rather than support with only one topic.
+                </p>
+              </div>
+
+              <Link
+                href="/courses"
+                className="text-link"
+              >
+                Explore all courses →
+              </Link>
+            </div>
+
+            <div className="courses-live-grid">
+              {publishedCourses.map((course) => (
+                <Link
+                  key={course.id}
+                  href={`/courses/${course.slug}`}
+                  className="courses-live-card"
+                >
+                  <div className="courses-live-card-meta">
+                    <span>{course.code}</span>
+
+                    <span>
+                      {course.academic_level === "undergraduate"
+                        ? "Undergraduate"
+                        : "Postgraduate"}
+                    </span>
+                  </div>
+
+                  <h3>{course.title}</h3>
+
+                  <p>
+                    {course.description ||
+                      "A structured MAT academic course."}
+                  </p>
+
+                  <div className="courses-live-card-foot">
+                    <span>
+                      {course.minimum_lessons}+ substantial lessons
+                    </span>
+
+                    <strong>
+                      Explore course →
+                    </strong>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section section-soft">
         <div className="shell">

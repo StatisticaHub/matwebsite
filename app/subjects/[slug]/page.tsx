@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { createAdminClient } from "@/lib/supabase/admin";
+
 import TutoringLeadForm from "@/components/TutoringLeadForm";
 import { subjects } from "@/lib/tutoring-data";
 import { getResourcesForSubject } from "@/lib/resources";
@@ -11,6 +13,16 @@ import StickyTutoringCta from "@/components/StickyTutoringCta";
 import SubjectRelatedSupport from "@/components/SubjectRelatedSupport";
 import TrackedLink from "@/components/TrackedLink";
 import { subjectConversionFaqs } from "@/lib/seo-conversion";
+// MAT_SUBJECT_COURSE_PREFIXES
+const subjectCoursePrefixes: Record<string, string[]> = {
+  statistics: ["STAT-", "MEDSTAT-"],
+  mathematics: ["MATH-"],
+  bioinformatics: ["BIOINF-"],
+  "data-science": ["DS-", "DATA-"],
+  "machine-learning-ai": ["DS-", "DATA-"],
+};
+
+
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
   "https://www.myacademictutor.com";
@@ -92,6 +104,59 @@ export default async function Page({
 
   const related =
     getResourcesForSubject(subject.slug, 3);
+
+  // MAT_SUBJECT_PUBLISHED_COURSES
+  const coursePrefixes =
+    subjectCoursePrefixes[subject.slug] || [];
+
+  let publishedCourses: Array<{
+    id: string;
+    slug: string;
+    code: string;
+    title: string;
+    description: string | null;
+    academic_level: "undergraduate" | "postgraduate";
+    minimum_lessons: number;
+    sort_order: number;
+  }> = [];
+
+  if (coursePrefixes.length) {
+    const supabase =
+      createAdminClient();
+
+    const {
+      data: courseRows,
+      error: courseError,
+    } = await supabase
+      .from("academic_courses")
+      .select(
+        `
+          id,
+          slug,
+          code,
+          title,
+          description,
+          academic_level,
+          minimum_lessons,
+          sort_order
+        `,
+      )
+      .eq("lifecycle_status", "published")
+      .order("sort_order", { ascending: true });
+
+    if (courseError) {
+      throw new Error(
+        `Unable to load published ${subject.name} courses: ${courseError.message}`,
+      );
+    }
+
+    publishedCourses = (courseRows || []).filter(
+      (course) =>
+        coursePrefixes.some((prefix) =>
+          course.code.startsWith(prefix),
+        ),
+    );
+  }
 
   const pageUrl =
     `${siteUrl}/subjects/${subject.slug}`;
@@ -304,6 +369,75 @@ export default async function Page({
           <SubjectRelatedSupport subjectSlug={subject.slug} />
         </div>
       </section>
+
+      {/* MAT_SUBJECT_COURSE_BRIDGE */}
+      {publishedCourses.length > 0 && (
+        <section className="section section-soft">
+          <div className="shell">
+            <div className="section-head">
+              <div>
+                <div className="eyebrow">
+                  STRUCTURED {subject.name.toUpperCase()} COURSES
+                </div>
+
+                <h2>
+                  Follow the subject through a complete academic pathway.
+                </h2>
+
+                <p className="section-intro">
+                  Published MAT courses organise substantial lessons into a
+                  structured sequence when you want more than a single guide
+                  or tutoring session.
+                </p>
+              </div>
+
+              <Link
+                href="/courses"
+                className="text-link"
+              >
+                Explore all courses →
+              </Link>
+            </div>
+
+            <div className="courses-live-grid">
+              {publishedCourses.map((course) => (
+                <Link
+                  key={course.id}
+                  href={`/courses/${course.slug}`}
+                  className="courses-live-card"
+                >
+                  <div className="courses-live-card-meta">
+                    <span>{course.code}</span>
+
+                    <span>
+                      {course.academic_level === "undergraduate"
+                        ? "Undergraduate"
+                        : "Postgraduate"}
+                    </span>
+                  </div>
+
+                  <h3>{course.title}</h3>
+
+                  <p>
+                    {course.description ||
+                      "A structured MAT academic course."}
+                  </p>
+
+                  <div className="courses-live-card-foot">
+                    <span>
+                      {course.minimum_lessons}+ substantial lessons
+                    </span>
+
+                    <strong>
+                      Explore course →
+                    </strong>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {related.length ? (
       <section className="section section-tint">
