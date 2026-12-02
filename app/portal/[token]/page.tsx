@@ -495,6 +495,7 @@ export default async function StudentPortalPage({
   let matCourseEnrollments: Array<{
     id: string;
     course_id: string;
+    current_lesson_id: string | null;
     status: string;
   }> = [];
 
@@ -520,6 +521,10 @@ export default async function StudentPortalPage({
     title: string;
     sort_order: number;
   }> = [];
+
+  let completedMatLessonIds =
+    new Set<string>();
+
 
   const learningOsClient =
     createAdminClient();
@@ -548,7 +553,7 @@ export default async function StudentPortalPage({
     } =
       await learningOsClient
         .from("learner_course_enrollments")
-        .select("id,course_id,status")
+        .select("id,course_id,current_lesson_id,status")
         .eq("learner_id", learnerProfile.id)
         .in("status", [
           "assigned",
@@ -663,6 +668,36 @@ export default async function StudentPortalPage({
   }
 
 
+  if (learnerProfile) {
+    const {
+      data: progressRows,
+      error: progressError,
+    } =
+      await learningOsClient
+        .from("learner_lesson_progress")
+        .select("lesson_id")
+        .eq(
+          "learner_id",
+          learnerProfile.id,
+        );
+
+    if (progressError) {
+      console.error(
+        "Could not load MAT lesson progress:",
+        progressError.message,
+      );
+    } else {
+      completedMatLessonIds =
+        new Set(
+          (progressRows || []).map(
+            (item) =>
+              item.lesson_id,
+          ),
+        );
+    }
+  }
+
+
   let selectedAcademicLesson:
     | {
         id: string;
@@ -761,6 +796,185 @@ export default async function StudentPortalPage({
       }
     }
   }
+
+
+  const matModuleById =
+    new Map(
+      matCourseModules.map(
+        (module) => [
+          module.id,
+          module,
+        ],
+      ),
+    );
+
+
+  function orderedLessonsForCourse(
+    courseId: string,
+  ) {
+    const modules =
+      matCourseModules
+        .filter(
+          (module) =>
+            module.course_id ===
+            courseId,
+        )
+        .sort(
+          (a, b) =>
+            a.sort_order -
+            b.sort_order,
+        );
+
+    const moduleOrder =
+      new Map(
+        modules.map(
+          (module, index) => [
+            module.id,
+            index,
+          ],
+        ),
+      );
+
+    return matCourseLessons
+      .filter(
+        (lesson) =>
+          moduleOrder.has(
+            lesson.module_id,
+          ),
+      )
+      .sort(
+        (a, b) =>
+          (
+            moduleOrder.get(
+              a.module_id,
+            ) ?? 0
+          ) -
+            (
+              moduleOrder.get(
+                b.module_id,
+              ) ?? 0
+            ) ||
+          a.sort_order -
+            b.sort_order ||
+          a.lesson_number -
+            b.lesson_number,
+      );
+  }
+
+
+  const continueEnrollment =
+    matCourseEnrollments.find(
+      (item) =>
+        ![
+          "completed",
+          "paused",
+        ].includes(
+          item.status,
+        ),
+    ) || null;
+
+
+  const continueCourse =
+    continueEnrollment
+      ? matAcademicCourses.find(
+          (course) =>
+            course.id ===
+            continueEnrollment.course_id,
+        ) || null
+      : null;
+
+
+  const continueCourseLessons =
+    continueCourse
+      ? orderedLessonsForCourse(
+          continueCourse.id,
+        )
+      : [];
+
+
+  const continueLesson =
+    continueEnrollment?.current_lesson_id
+      ? continueCourseLessons.find(
+          (lesson) =>
+            lesson.id ===
+            continueEnrollment.current_lesson_id,
+        ) ||
+        continueCourseLessons.find(
+          (lesson) =>
+            !completedMatLessonIds.has(
+              lesson.id,
+            ),
+        ) ||
+        continueCourseLessons[0] ||
+        null
+      : continueCourseLessons.find(
+          (lesson) =>
+            !completedMatLessonIds.has(
+              lesson.id,
+            ),
+        ) ||
+        continueCourseLessons[0] ||
+        null;
+
+
+  const selectedAcademicModule =
+    selectedAcademicLesson
+      ? matModuleById.get(
+          selectedAcademicLesson.module_id,
+        ) || null
+      : null;
+
+
+  const selectedAcademicCourse =
+    selectedAcademicModule
+      ? matAcademicCourses.find(
+          (course) =>
+            course.id ===
+            selectedAcademicModule.course_id,
+        ) || null
+      : null;
+
+
+  const selectedCourseLessons =
+    selectedAcademicCourse
+      ? orderedLessonsForCourse(
+          selectedAcademicCourse.id,
+        )
+      : [];
+
+
+  const selectedLessonIndex =
+    selectedAcademicLesson
+      ? selectedCourseLessons.findIndex(
+          (lesson) =>
+            lesson.id ===
+            selectedAcademicLesson.id,
+        )
+      : -1;
+
+
+  const previousAcademicLesson =
+    selectedLessonIndex > 0
+      ? selectedCourseLessons[
+          selectedLessonIndex - 1
+        ]
+      : null;
+
+
+  const nextAcademicLesson =
+    selectedLessonIndex >= 0
+      ? selectedCourseLessons[
+          selectedLessonIndex + 1
+        ] || null
+      : null;
+
+
+  const selectedLessonCompleted =
+    selectedAcademicLesson
+      ? completedMatLessonIds.has(
+          selectedAcademicLesson.id,
+        )
+      : false;
 
 
   if (engagement) {
@@ -1323,6 +1537,36 @@ const openHomework =
             </section>
 
 
+            {continueCourse && continueLesson && (
+              <section className="portal-simple-continue">
+                <div>
+                  <span className="portal-kicker">
+                    Continue learning
+                  </span>
+
+                  <strong>
+                    {continueCourse.title}
+                  </strong>
+
+                  <p>
+                    Lesson {continueLesson.lesson_number} ·{" "}
+                    {continueLesson.title}
+                  </p>
+                </div>
+
+                <a
+                  href={`${portalHref(
+                    "courses",
+                  )}&lesson=${encodeURIComponent(
+                    continueLesson.id,
+                  )}`}
+                >
+                  Continue →
+                </a>
+              </section>
+            )}
+
+
             <section className="portal-simple-section">
               <div className="portal-simple-section-head">
                 <div>
@@ -1609,6 +1853,66 @@ const openHomework =
                     </div>
                   )}
                 </div>
+
+                <nav
+                  className="portal-lesson-navigation"
+                  aria-label="Lesson navigation"
+                >
+                  <div>
+                    {previousAcademicLesson ? (
+                      <a
+                        href={`${portalHref(
+                          "courses",
+                        )}&lesson=${encodeURIComponent(
+                          previousAcademicLesson.id,
+                        )}`}
+                      >
+                        ← Previous
+                      </a>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+
+                  <div className="portal-lesson-completion">
+                    {selectedLessonCompleted ? (
+                      <span className="is-complete">
+                        ✓ Completed
+                      </span>
+                    ) : (
+                      <form
+                        method="post"
+                        action={`/api/portal/${encodeURIComponent(
+                          token,
+                        )}/courses/lessons/${encodeURIComponent(
+                          selectedAcademicLesson.id,
+                        )}/complete`}
+                      >
+                        <button type="submit">
+                          Mark complete
+                        </button>
+                      </form>
+                    )}
+                  </div>
+
+                  <div>
+                    {nextAcademicLesson ? (
+                      <a
+                        href={`${portalHref(
+                          "courses",
+                        )}&lesson=${encodeURIComponent(
+                          nextAcademicLesson.id,
+                        )}`}
+                      >
+                        Next →
+                      </a>
+                    ) : (
+                      <a href={portalHref("courses")}>
+                        Course contents →
+                      </a>
+                    )}
+                  </div>
+                </nav>
               </div>
             ) : (
               <>
@@ -1679,6 +1983,19 @@ const openHomework =
                           <p>
                             {modules.length} modules ·{" "}
                             {lessons.length} lessons
+                            {lessons.length > 0 && (
+                              <>
+                                {" · "}
+                                {
+                                  lessons.filter(
+                                    (lesson) =>
+                                      completedMatLessonIds.has(
+                                        lesson.id,
+                                      ),
+                                  ).length
+                                }/{lessons.length} complete
+                              </>
+                            )}
                           </p>
                         
                     </summary>

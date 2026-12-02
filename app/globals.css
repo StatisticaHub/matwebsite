@@ -20123,3 +20123,116 @@ html {
 }
 
 /* MAT COURSE PROGRESSIVE DISCLOSURE v1 END */
+
+
+
+/* MAT SIMPLE COURSE LEARNING FLOW v1 START */
+
+.student-portal-shell .portal-simple-continue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid #d7e2ed;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.student-portal-shell .portal-simple-continue > div {
+  min-width: 0;
+}
+
+.student-portal-shell .portal-simple-continue strong {
+  display: block;
+  margin-top: 0.25rem;
+  color: #172433;
+  font-size: 1rem;
+}
+
+.student-portal-shell .portal-simple-continue p {
+  margin: 0.3rem 0 0;
+  color: #687789;
+  font-size: 0.88rem;
+}
+
+.student-portal-shell .portal-simple-continue > a {
+  flex: 0 0 auto;
+  font-size: 0.88rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.student-portal-shell .portal-lesson-navigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #e4eaf0;
+}
+
+.student-portal-shell .portal-lesson-navigation > div:last-child {
+  text-align: right;
+}
+
+.student-portal-shell .portal-lesson-navigation a,
+.student-portal-shell .portal-lesson-completion button,
+.student-portal-shell .portal-lesson-completion > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0.55rem 0.8rem;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.student-portal-shell .portal-lesson-navigation a {
+  color: #355f8d;
+  text-decoration: none;
+}
+
+.student-portal-shell .portal-lesson-completion form {
+  margin: 0;
+}
+
+.student-portal-shell .portal-lesson-completion button {
+  border: 0;
+  background: #173f68;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.student-portal-shell .portal-lesson-completion .is-complete {
+  background: #edf7f0;
+  color: #35714a;
+}
+
+@media (max-width: 680px) {
+  .student-portal-shell .portal-simple-continue {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .student-portal-shell .portal-lesson-navigation {
+    grid-template-columns: 1fr;
+  }
+
+  .student-portal-shell .portal-lesson-navigation > div,
+  .student-portal-shell .portal-lesson-navigation > div:last-child {
+    text-align: left;
+  }
+
+  .student-portal-shell .portal-lesson-navigation a,
+  .student-portal-shell .portal-lesson-completion button,
+  .student-portal-shell .portal-lesson-completion > span {
+    width: 100%;
+  }
+}
+
+/* MAT SIMPLE COURSE LEARNING FLOW v1 END */
