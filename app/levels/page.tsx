@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Online Tutoring by Academic Level",
 
   description:
-    "Explore online tutoring for learners aged 18+, including GCSE, IGCSE, A-Level and IB-level study, undergraduate courses, Master's study, PhD research and professional learning.",
+    "Explore academic levels through structured courses, free learning resources and personalised tutoring, from school-level foundations to university, postgraduate and professional study.",
 
   alternates: {
     canonical:
@@ -44,20 +44,28 @@ export default function Page() {
           </div>
 
           <h1>
-            Tutoring that matches the level and course you are actually studying.
+            Learning that matches the academic level you are actually studying.
           </h1>
 
           <p className="page-lead">
-            Different courses and academic stages need different kinds of
-            explanation. Choose your level to see how tutoring can fit the work
-            you are doing. Live one-to-one tutoring enquiries are currently for
-            learners aged 18+.
+            Different academic stages need different kinds of explanation,
+            practice and support. Choose your level to explore relevant subjects,
+            structured courses where available, free learning resources and
+            personalised tutoring. Live one-to-one tutoring enquiries are
+            currently for learners aged 18+.
           </p>
 
           <div className="button-row">
             <Link
-              href="/find-a-tutor"
+              href="/courses"
               className="button button-primary button-large"
+            >
+              Explore courses
+            </Link>
+
+            <Link
+              href="/find-a-tutor"
+              className="button button-secondary button-large"
             >
               Request tutoring
             </Link>
@@ -96,7 +104,7 @@ export default function Page() {
                 </div>
 
                 <span className="text-link">
-                  Explore {level.name} tutoring
+                  Explore {level.name} learning
                 </span>
               </Link>
             )

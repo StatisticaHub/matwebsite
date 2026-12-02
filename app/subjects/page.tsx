@@ -4,7 +4,7 @@ import { subjects } from "@/lib/tutoring-data";
 
 export const metadata: Metadata = {
   title: "Subjects",
-  description: "Explore online tutoring for learners aged 18+ across mathematics, statistics, science, computing, data science and research methods.",
+  description: "Explore structured learning, free academic resources and personalised tutoring across mathematics, statistics, science, computing, data science and research methods.",
 };
 
 export default function Page() {
@@ -13,8 +13,30 @@ export default function Page() {
       <section className="page-hero compact-hero">
         <div className="shell">
           <div className="eyebrow">SUBJECTS</div>
-          <h1>Learn the subject at the level you are actually studying it.</h1>
-          <p className="page-lead">Explore learning from school-level foundations through advanced university and research methods. Live one-to-one tutoring enquiries are currently available to learners aged 18+.</p>
+          <h1>Explore subjects through structured learning, clear resources and specialist support.</h1>
+
+          <p className="page-lead">
+            Choose a subject to explore the learning available across MAT.
+            Published courses, free Learning Hub resources and personalised
+            one-to-one tutoring can support different stages of the same
+            learning journey.
+          </p>
+
+          <div className="button-row">
+            <Link
+              className="button button-primary button-large"
+              href="/courses"
+            >
+              Explore courses
+            </Link>
+
+            <Link
+              className="button button-secondary button-large"
+              href="/learn"
+            >
+              Learning Hub
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -27,13 +49,21 @@ export default function Page() {
                 <h2>{subject.name}</h2>
                 <p>{subject.short}</p>
                 <div className="tag-row">{subject.topics.slice(0, 4).map((topic) => <span className="tag" key={topic}>{topic}</span>)}</div>
-                <span className="text-link">Explore {subject.name} learning & tutoring</span>
+                <span className="text-link">Explore {subject.name} learning</span>
               </Link>
             ))}
           </div>
           <div className="center-cta">
-            <p>Studying something related that is not listed?</p>
-            <Link className="button button-primary" href="/find-a-tutor">Tell us what you are studying</Link>
+            <p>
+              Need individual help with a subject, course or topic?
+            </p>
+
+            <Link
+              className="button button-primary"
+              href="/find-a-tutor"
+            >
+              Request personalised tutoring
+            </Link>
           </div>
         </div>
       </section>
