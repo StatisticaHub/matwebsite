@@ -62,6 +62,54 @@ export default function Page() {
         </div>
       </section>
 
+      {/* MAT_TUTORING_LEARNING_PATHS_BRIDGE */}
+      <section className="section">
+        <div className="shell two-col">
+          <div>
+            <div className="eyebrow">
+              OTHER WAYS TO LEARN
+            </div>
+
+            <h2>
+              Tutoring is one route through MAT, not the only one.
+            </h2>
+
+            <p>
+              If you want to work through a subject systematically, explore a
+              published MAT course. If you only need to review one concept,
+              start with a free Learning Hub guide.
+            </p>
+          </div>
+
+          <div className="quote-card">
+            <div className="eyebrow">
+              LEARN FIRST
+            </div>
+
+            <strong>
+              Choose the amount of structure and support that fits what you
+              need today.
+            </strong>
+
+            <div className="button-row">
+              <Link
+                href="/courses"
+                className="button button-primary"
+              >
+                Explore courses
+              </Link>
+
+              <Link
+                href="/learn"
+                className="button button-secondary"
+              >
+                Learning Hub
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="section section-soft tutoring-service-choice">
         <div className="shell">
           <div className="eyebrow">WAYS TO USE TUTORING</div>

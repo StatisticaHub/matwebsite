@@ -200,7 +200,15 @@ function SpecialistPage({
                 <h2>Free guides related to {page.title.toLowerCase()}.</h2>
                 <p>Use a free guide to review the idea, then bring the difficult part to a tutor if you still need help.</p>
               </div>
-              <Link href="/learn" className="text-link">Browse Learning Hub</Link>
+              <div className="button-row">
+                <Link href="/learn" className="text-link">
+                  Browse Learning Hub →
+                </Link>
+
+                <Link href="/courses" className="text-link">
+                  Explore structured courses →
+                </Link>
+              </div>
             </div>
             <div className="resource-grid">
               {relatedLearning.map((resource) => <LearningResourceCard key={resource.slug} resource={resource} />)}
@@ -371,11 +379,15 @@ export default async function Page({
               explanation adapted to your course.
             </strong>
 
-            <p>
+            <div className="button-row">
               <Link href="/learn" className="text-link">
                 Browse the Learning Hub →
               </Link>
-            </p>
+
+              <Link href="/courses" className="text-link">
+                Explore structured courses →
+              </Link>
+            </div>
           </div>
         </div>
       </section>
