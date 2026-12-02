@@ -19629,3 +19629,191 @@ html {
 
 /* MAT TUTOR MOBILE REFINEMENT v1 END */
 
+
+
+
+/* MAT LIVE MOBILE QA FIX v1 START */
+
+.tutor-app,
+.tutor-main,
+.tutor-page {
+  min-width: 0;
+}
+
+.tutor-page {
+  box-sizing: border-box;
+}
+
+
+/* ----------------------------------------------------------
+   MOBILE
+   ---------------------------------------------------------- */
+
+@media (max-width: 620px) {
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .tutor-app,
+  .tutor-main,
+  .tutor-page {
+    width: 100%;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: clip;
+  }
+
+
+  /* Undo the earlier 700px mobile table width.
+     This was causing the visible right-side clipping. */
+
+  .tutor-session-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+
+  /* Turn session tables into readable mobile cards. */
+
+  .tutor-session-table,
+  .tutor-session-table tbody,
+  .tutor-session-table tr,
+  .tutor-session-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .tutor-session-table thead {
+    display: none;
+  }
+
+  .tutor-session-table tbody {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .tutor-session-table tr {
+    padding: 0.85rem;
+    border: 1px solid #e1e8ef;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .tutor-session-table td {
+    display: grid;
+    grid-template-columns:
+      minmax(76px, 0.34fr)
+      minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.3rem 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+  }
+
+  .tutor-session-table td::before {
+    color: #738196;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .tutor-session-table td:nth-child(1)::before {
+    content: "Date";
+  }
+
+  .tutor-session-table td:nth-child(2)::before {
+    content: "Student";
+  }
+
+  .tutor-session-table td:nth-child(3)::before {
+    content: "Lesson";
+  }
+
+  .tutor-session-table td:nth-child(4)::before {
+    content: "Duration";
+  }
+
+  .tutor-session-table td:nth-child(5)::before {
+    content: "Status";
+  }
+
+  .tutor-session-table td:nth-child(6)::before {
+    content: "";
+  }
+
+
+  /* Cleaner Sessions page spacing */
+
+  .tutor-sessions-workspace
+    .tutor-page-head {
+    margin-bottom: 0.9rem;
+  }
+
+  .tutor-session-section {
+    padding: 0.9rem !important;
+    margin-bottom: 0.8rem;
+  }
+
+  .tutor-session-section
+    .tutor-panel-head {
+    margin-bottom: 0.65rem;
+  }
+
+  .tutor-session-card,
+  .tutor-session-card.featured {
+    padding: 0.85rem !important;
+  }
+
+
+  /* Availability should look like an action,
+     not another full content panel. */
+
+  .tutor-sessions-workspace
+    .tutor-page-head-actions
+    .tutor-secondary-button,
+  .tutor-sessions-workspace
+    .tutor-head-actions
+    .tutor-secondary-button {
+    width: auto !important;
+    justify-self: start;
+    padding-inline: 0.9rem;
+  }
+
+
+  /* Mobile tutor nav */
+
+  .tutor-app > .tutor-sidebar
+    .tutor-sidebar-nav {
+    padding-right: 24px !important;
+  }
+
+  .tutor-app > .tutor-sidebar
+    .tutor-sidebar-nav a {
+    font-size: 10.5px !important;
+    padding-inline: 10px !important;
+  }
+}
+
+
+/* Extra-small iPhones */
+
+@media (max-width: 390px) {
+
+  .tutor-page {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .tutor-session-table td {
+    grid-template-columns:
+      68px minmax(0, 1fr);
+  }
+}
+
+/* MAT LIVE MOBILE QA FIX v1 END */

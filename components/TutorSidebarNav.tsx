@@ -11,9 +11,9 @@ type Props = {
 };
 
 const mainItems = [
-  { href: "/tutor", label: "Dashboard" },
+  { href: "/tutor", label: "Home" },
   { href: "/tutor/students", label: "Students" },
-  { href: "/tutor/sessions", label: "Calendar" },
+  { href: "/tutor/sessions", label: "Sessions" },
   { href: "/tutor/assignments", label: "Assignments" },
   { href: "/tutor/materials", label: "Resources" },
   { href: "/tutor/progress", label: "Progress" },

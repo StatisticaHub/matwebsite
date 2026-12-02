@@ -15,7 +15,7 @@ import {
 } from "@/lib/time-zone";
 
 export const metadata = {
-  title: "Teaching calendar",
+  title: "Sessions",
 };
 
 export const dynamic = "force-dynamic";
@@ -505,9 +505,9 @@ export default async function TutorSessionsPage() {
           <span className="tutor-eyebrow">
             Teaching
           </span>
-          <h1>Teaching calendar</h1>
+          <h1>Sessions</h1>
           <p>
-            Prepare upcoming lessons, join live sessions and close out completed teaching from one calendar.
+            View today's lessons, upcoming sessions and recent teaching records.
           </p>
         </div>
 
@@ -1192,11 +1192,11 @@ export default async function TutorSessionsPage() {
             </span>
 
             <h2>
-              Schedule a session with a student
+              Schedule a session
             </h2>
 
             <p className="tutor-help">
-              Create the next lesson directly. It will appear in the student's portal and the MAT admin calendar.
+              Add the student's next lesson to the teaching schedule.
             </p>
           </div>
         </div>
@@ -1488,7 +1488,7 @@ export default async function TutorSessionsPage() {
             <span className="tutor-eyebrow">
               Calendar
             </span>
-            <h2>Upcoming lessons</h2>
+            <h2>Upcoming sessions</h2>
           </div>
 
           <span>{upcoming.length} booked</span>
@@ -1557,7 +1557,7 @@ export default async function TutorSessionsPage() {
             <span className="tutor-eyebrow">
               History
             </span>
-            <h2>Recent completed lessons</h2>
+            <h2>Recent sessions</h2>
           </div>
 
           <span>{completed.length} completed</span>
