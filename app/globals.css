@@ -19866,3 +19866,130 @@ html {
 }
 
 /* MAT STUDENT WEEK WORKSPACE v2 END */
+
+
+
+/* MAT STUDENT WEEKLY LEARNING v2 START */
+
+/* ----------------------------------------------------------
+   Clear weekly learning hierarchy
+   ---------------------------------------------------------- */
+
+.portal-week-session-area,
+.portal-week-homework,
+.portal-week-files {
+  position: relative;
+}
+
+.portal-week-session-area {
+  border-bottom: 1px solid #e7ebf0;
+}
+
+.portal-week-homework {
+  border-bottom: 1px solid #e7ebf0;
+}
+
+.portal-week-section-title h3 {
+  margin-top: 0.15rem;
+}
+
+
+/* ----------------------------------------------------------
+   Recordings inside each session
+   ---------------------------------------------------------- */
+
+.portal-week-session-recordings {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e6ebf0;
+}
+
+.portal-week-session-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.portal-week-session-subhead strong {
+  color: #536a82;
+  font-size: var(--mat-font-micro);
+}
+
+.portal-week-session-subhead span {
+  color: #8591a0;
+  font-size: var(--mat-font-micro);
+}
+
+.portal-week-recording-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.portal-week-recording-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 42px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #dfe7ef;
+  border-radius: 9px;
+  background: #f8fafc;
+  text-decoration: none;
+}
+
+.portal-week-recording-link:hover {
+  border-color: #b9cce0;
+  background: #f4f8fc;
+}
+
+.portal-week-recording-link span {
+  color: #194f88;
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+
+.portal-week-recording-link small {
+  color: #7d8997;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.portal-week-section-empty {
+  display: block;
+  color: #8995a4;
+  font-size: 0.78rem;
+}
+
+
+/* ----------------------------------------------------------
+   Session resources
+   ---------------------------------------------------------- */
+
+.portal-week-session-files {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+}
+
+
+/* ----------------------------------------------------------
+   Mobile
+   ---------------------------------------------------------- */
+
+@media (max-width: 620px) {
+
+  .portal-week-session-subhead,
+  .portal-week-recording-link {
+    align-items: flex-start;
+  }
+
+  .portal-week-recording-link {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+}
+
+/* MAT STUDENT WEEKLY LEARNING v2 END */

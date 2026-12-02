@@ -319,12 +319,11 @@ export default async function StudentWeeklyHomework({
       <div className="portal-week-section-title">
 
         <span className="portal-kicker">
-          Practice
+          Student work
         </span>
 
         <h3>
-          Homework &
-          assignments
+          Assignments
         </h3>
 
       </div>

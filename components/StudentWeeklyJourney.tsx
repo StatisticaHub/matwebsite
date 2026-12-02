@@ -50,6 +50,15 @@ type MaterialRow =
   };
 
 
+type RecordingRow = {
+  id: string;
+  session_id: string;
+  file_type: string | null;
+  file_extension: string | null;
+  file_size_bytes: number | null;
+};
+
+
 function formatDate(
   value: string | null,
 ) {
@@ -272,6 +281,80 @@ export default async function StudentWeeklyJourney({
       sessionResult.data ||
       []
     ) as SessionRow[];
+
+  const recordingBySession =
+    new Map<string, RecordingRow[]>();
+
+  const sessionIds =
+    sessions.map(
+      (session) => session.id,
+    );
+
+  if (sessionIds.length) {
+    const {
+      data: recordingRows,
+      error: recordingError,
+    } =
+      await supabase
+        .from("session_recordings")
+        .select(
+          "id,session_id,file_type,file_extension,file_size_bytes",
+        )
+        .in(
+          "session_id",
+          sessionIds,
+        )
+        .eq(
+          "student_visible",
+          true,
+        )
+        .eq(
+          "status",
+          "completed",
+        )
+        .in(
+          "file_type",
+          [
+            "MP4",
+            "M4A",
+            "VTT",
+            "TRANSCRIPT",
+          ],
+        )
+        .order(
+          "created_at",
+          {
+            ascending: true,
+          },
+        );
+
+    if (recordingError) {
+      console.error(
+        "Could not load weekly student recordings:",
+        recordingError,
+      );
+    }
+
+    for (
+      const recording
+      of (recordingRows || []) as RecordingRow[]
+    ) {
+      const existing =
+        recordingBySession.get(
+          recording.session_id,
+        ) || [];
+
+      existing.push(
+        recording,
+      );
+
+      recordingBySession.set(
+        recording.session_id,
+        existing,
+      );
+    }
+  }
+
 
 
   const materials =
@@ -531,6 +614,12 @@ export default async function StudentWeeklyJourney({
                   );
 
 
+                const sessionRecordings =
+                  recordingBySession.get(
+                    session.id,
+                  ) || [];
+
+
                 const meetingUrl =
                   safeExternalUrl(
                     session.meeting_url,
@@ -664,13 +753,86 @@ export default async function StudentWeeklyJourney({
                       )}
 
 
+                      <section className="portal-week-session-recordings">
+
+                        <div className="portal-week-session-subhead">
+
+                          <strong>
+                            Recording
+                          </strong>
+
+                          <span>
+                            {sessionRecordings.length} available
+                          </span>
+
+                        </div>
+
+
+                        {sessionRecordings.length > 0 ? (
+
+                          <div className="portal-week-recording-list">
+
+                            {sessionRecordings.map(
+                              (recording) => {
+
+                                const type =
+                                  String(
+                                    recording.file_type ||
+                                    recording.file_extension ||
+                                    "",
+                                  ).toUpperCase();
+
+                                const label =
+                                  type === "MP4"
+                                    ? "Watch recording"
+                                    : type === "M4A"
+                                      ? "Listen to audio"
+                                      : type === "VTT" ||
+                                          type === "TRANSCRIPT"
+                                        ? "Open transcript"
+                                        : "Open recording";
+
+                                return (
+                                  <a
+                                    key={
+                                      recording.id
+                                    }
+                                    href={`/portal/${encodeURIComponent(
+                                      token,
+                                    )}/recordings/${recording.id}`}
+                                    className="portal-week-recording-link"
+                                  >
+                                    <span>
+                                      {label}
+                                    </span>
+
+                                    <small>
+                                      {type || "Recording"}
+                                    </small>
+                                  </a>
+                                );
+                              },
+                            )}
+
+                          </div>
+
+                        ) : (
+
+                          <small className="portal-week-section-empty">
+                            No recording has been shared for this session.
+                          </small>
+
+                        )}
+
+                      </section>
+
+
                       <div className="portal-week-session-files">
 
                         <div>
 
                           <strong>
-                            Session
-                            materials
+                            Resources
                           </strong>
 
                           <span>
@@ -758,11 +920,11 @@ export default async function StudentWeeklyJourney({
             <div className="portal-week-section-title">
 
               <span className="portal-kicker">
-                Shared learning
+                Learning files
               </span>
 
               <h3>
-                Weekly materials
+                Resources
               </h3>
 
             </div>
