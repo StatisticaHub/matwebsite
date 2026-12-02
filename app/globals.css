@@ -18774,3 +18774,216 @@ html {
 }
 
 /* MAT SIMPLE TUTOR HOME v1 END */
+
+
+
+/* MAT SIMPLE ASSIGNMENTS v1 START */
+
+.tutor-assignments-page {
+  max-width: 1080px;
+}
+
+.tutor-simple-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.tutor-simple-notice > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.tutor-simple-notice strong {
+  color: #1b304b;
+}
+
+.tutor-simple-notice span {
+  font-size: 0.86rem;
+  color: #6c798a;
+}
+
+.tutor-simple-notice > a {
+  flex: 0 0 auto;
+  font-size: 0.88rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.tutor-assignment-workspace {
+  margin-top: 0;
+}
+
+.tutor-assignment-card {
+  box-shadow: none;
+}
+
+.tutor-assignment-card.attention {
+  border-left-width: 3px;
+}
+
+.tutor-assignment-card.is-closed {
+  opacity: 0.72;
+}
+
+@media (max-width: 620px) {
+  .tutor-simple-notice {
+    display: grid;
+  }
+
+  .tutor-simple-notice > a {
+    justify-self: start;
+  }
+}
+
+/* MAT SIMPLE ASSIGNMENTS v1 END */
+
+
+
+/* MAT SIMPLE STUDENTS v1 START */
+
+.tutor-students-v2 {
+  max-width: 1080px;
+}
+
+.tutor-students-v2-head {
+  margin-bottom: 1rem;
+}
+
+.tutor-students-v2-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.tutor-students-v2-card {
+  border: 1px solid #dbe5ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.tutor-students-v2-student {
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.tutor-students-v2-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 0.82rem;
+}
+
+.tutor-students-v2-name-row h2 {
+  font-size: 1.05rem;
+}
+
+.tutor-students-v2-courses {
+  display: grid;
+}
+
+.tutor-students-v2-course {
+  padding: 1rem 1.1rem;
+}
+
+.tutor-students-v2-course + .tutor-students-v2-course {
+  border-top: 1px solid #edf1f5;
+}
+
+.tutor-students-v2-course h3 {
+  font-size: 1rem;
+}
+
+.tutor-students-v2-focus {
+  margin-top: 0.45rem;
+}
+
+.tutor-students-v2-course-info {
+  margin-top: 0.75rem;
+}
+
+.tutor-students-v2-actions {
+  gap: 0.55rem;
+}
+
+@media (max-width: 620px) {
+  .tutor-students-v2-student {
+    padding: 0.9rem;
+  }
+
+  .tutor-students-v2-course {
+    padding: 0.9rem;
+  }
+}
+
+/* MAT SIMPLE STUDENTS v1 END */
+
+
+
+/* MAT SIMPLE SESSIONS v1 START */
+
+.tutor-sessions-workspace {
+  max-width: 1080px;
+}
+
+.tutor-session-section {
+  margin-bottom: 1rem;
+}
+
+.tutor-session-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tutor-session-card,
+.tutor-session-card.featured {
+  box-shadow: none;
+  border-radius: 12px;
+}
+
+.tutor-session-card.featured {
+  border-color: #cbd8e5;
+}
+
+.tutor-session-card-copy h3 {
+  margin-bottom: 0.2rem;
+}
+
+.tutor-session-card-actions {
+  gap: 0.5rem;
+}
+
+.tutor-session-section .tutor-panel-head {
+  margin-bottom: 0.75rem;
+}
+
+.tutor-session-section .tutor-panel-head h2 {
+  margin-bottom: 0;
+}
+
+@media (max-width: 620px) {
+  .tutor-session-card,
+  .tutor-session-card.featured {
+    gap: 0.75rem;
+  }
+
+  .tutor-session-card-actions {
+    width: 100%;
+  }
+
+  .tutor-session-card-actions
+    .tutor-primary-button,
+  .tutor-session-card-actions
+    .tutor-secondary-button {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* MAT SIMPLE SESSIONS v1 END */

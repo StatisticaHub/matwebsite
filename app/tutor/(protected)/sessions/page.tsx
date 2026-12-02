@@ -1372,38 +1372,14 @@ export default async function TutorSessionsPage() {
       </section>
 
 
-      <section className="tutor-session-metrics">
-        <article>
-          <span>Today</span>
-          <strong>{today.length}</strong>
-          <small>Scheduled lessons</small>
-        </article>
-
-        <article className={needsCloseout.length ? "attention" : ""}>
-          <span>Needs close-out</span>
-          <strong>{needsCloseout.length}</strong>
-          <small>Lesson records waiting</small>
-        </article>
-
-        <article>
-          <span>Upcoming</span>
-          <strong>{upcoming.length}</strong>
-          <small>Future lessons</small>
-        </article>
-
-        <article>
-          <span>Completed</span>
-          <strong>{completed.length}</strong>
-          <small>Delivered sessions</small>
-        </article>
-      </section>
+      
 
       {today.length > 0 && (
         <section className="tutor-panel tutor-session-section">
           <div className="tutor-panel-head">
             <div>
               <span className="tutor-eyebrow">Today</span>
-              <h2>Teaching schedule</h2>
+              <h2>Today's sessions</h2>
             </div>
           </div>
 
@@ -1462,7 +1438,7 @@ export default async function TutorSessionsPage() {
           <div className="tutor-panel-head">
             <div>
               <span className="tutor-eyebrow">
-                Action required
+                Lesson record
               </span>
 
               <h2>Complete lesson records</h2>

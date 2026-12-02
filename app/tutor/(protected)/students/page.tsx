@@ -532,18 +532,6 @@ export default async function TutorStudentsPage() {
     );
 
 
-  const activeCourses =
-    rows.filter(
-      (row) =>
-        row.status ===
-        "active",
-    ).length;
-
-
-  const awaitingReviewTotal =
-    homeworkRows.length;
-
-
   return (
     <div className="tutor-page tutor-students-v2">
 
@@ -552,7 +540,7 @@ export default async function TutorStudentsPage() {
         <div>
 
           <span className="tutor-eyebrow">
-            Learners
+            Teaching
           </span>
 
           <h1>
@@ -560,76 +548,12 @@ export default async function TutorStudentsPage() {
           </h1>
 
           <p>
-            Your learners, courses and current teaching priorities in one place.
+            Open a student to manage lessons, homework, sessions and resources.
           </p>
 
         </div>
 
       </header>
-
-
-      <section className="tutor-students-v2-metrics">
-
-        <article>
-
-          <span>
-            Students
-          </span>
-
-          <strong>
-            {
-              students.length
-            }
-          </strong>
-
-          <small>
-            Learners assigned to you
-          </small>
-
-        </article>
-
-
-        <article>
-
-          <span>
-            Active courses
-          </span>
-
-          <strong>
-            {
-              activeCourses
-            }
-          </strong>
-
-          <small>
-            Current teaching workspaces
-          </small>
-
-        </article>
-
-
-        <article>
-
-          <span>
-            Awaiting review
-          </span>
-
-          <strong>
-            {
-              awaitingReviewTotal
-            }
-          </strong>
-
-          <small>
-            Student submissions waiting
-          </small>
-
-        </article>
-
-      </section>
-
-
-      <TutorStudentRecency />
 
 
       <div className="tutor-students-v2-list">
@@ -639,13 +563,6 @@ export default async function TutorStudentsPage() {
             student,
             courses,
           }) => {
-
-            const activeForStudent =
-              courses.filter(
-                (course) =>
-                  course.status ===
-                  "active",
-              ).length;
 
             const initials =
               student.name
@@ -690,16 +607,6 @@ export default async function TutorStudentsPage() {
                           }
                         </h2>
 
-                        <span className="tutor-students-v2-count">
-                          {
-                            activeForStudent
-                          }{" "}
-                          active{" "}
-                          {activeForStudent ===
-                          1
-                            ? "course"
-                            : "courses"}
-                        </span>
 
                       </div>
 

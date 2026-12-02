@@ -196,7 +196,7 @@ export default async function TutorAssignmentsPage() {
         <header className="tutor-page-head">
           <div>
             <span className="tutor-eyebrow">
-              Learning workflow
+              Student work
             </span>
 
             <h1>
@@ -204,10 +204,7 @@ export default async function TutorAssignmentsPage() {
             </h1>
 
             <p>
-              Review assigned work,
-              submissions and tutor
-              feedback across all of
-              your students.
+              View homework and review student submissions.
             </p>
           </div>
         </header>
@@ -362,13 +359,6 @@ export default async function TutorAssignmentsPage() {
         ),
     );
 
-  const completed =
-    homework.filter(
-      (item) =>
-        item.status ===
-        "completed",
-    );
-
   const priorityRows =
     [
       ...awaitingReview,
@@ -408,7 +398,7 @@ export default async function TutorAssignmentsPage() {
       <header className="tutor-page-head tutor-page-head-actions">
         <div>
           <span className="tutor-eyebrow">
-            Learning workflow
+            Student work
           </span>
 
           <h1>
@@ -416,10 +406,7 @@ export default async function TutorAssignmentsPage() {
           </h1>
 
           <p>
-            Review assigned work,
-            student submissions and
-            feedback across your
-            current learners.
+            Review homework, submissions and feedback for your students.
           </p>
         </div>
 
@@ -431,112 +418,35 @@ export default async function TutorAssignmentsPage() {
         </Link>
       </header>
 
-      <section className="tutor-command-metrics">
-        <article className={
-          awaitingReview.length
-            ? "attention"
-            : ""
-        }>
-          <span>
-            Awaiting review
-          </span>
-
-          <strong>
-            {awaitingReview.length}
-          </strong>
-
-          <small>
-            Student submissions
-          </small>
-        </article>
-
-        <article className={
-          overdue.length
-            ? "attention"
-            : ""
-        }>
-          <span>
-            Overdue
-          </span>
-
-          <strong>
-            {overdue.length}
-          </strong>
-
-          <small>
-            Open past due date
-          </small>
-        </article>
-
-        <article>
-          <span>
-            Open
-          </span>
-
-          <strong>
-            {open.length}
-          </strong>
-
-          <small>
-            Active assignments
-          </small>
-        </article>
-
-        <article>
-          <span>
-            Completed
-          </span>
-
-          <strong>
-            {completed.length}
-          </strong>
-
-          <small>
-            Finished work
-          </small>
-        </article>
-      </section>
-
       {awaitingReview.length > 0 && (
-        <section
-          className="tutor-assignment-review-callout"
-          aria-labelledby="tutor-review-queue-title"
-        >
+        <div className="tutor-simple-notice">
           <div>
-            <span className="tutor-eyebrow">
-              Action required
-            </span>
-
-            <h2 id="tutor-review-queue-title">
+            <strong>
               {awaitingReview.length === 1
-                ? "1 student submission is ready for review"
-                : `${awaitingReview.length} student submissions are ready for review`}
-            </h2>
+                ? "1 submission is ready for review"
+                : `${awaitingReview.length} submissions are ready for review`}
+            </strong>
 
-            <p>
-              Submitted work is placed first below so you can review,
-              give feedback and update its status before moving on.
-            </p>
+            <span>
+              Submitted work appears first below.
+            </span>
           </div>
 
-          <a
-            className="tutor-primary-button"
-            href={`#assignment-${awaitingReview[0].id}`}
-          >
-            Review next submission
+          <a href={`#assignment-${awaitingReview[0].id}`}>
+            Review next →
           </a>
-        </section>
+        </div>
       )}
 
       <section className="tutor-panel tutor-assignment-workspace">
         <div className="tutor-panel-head">
           <div>
             <span className="tutor-eyebrow">
-              Assignment workflow
+              Assignments
             </span>
 
             <h2>
-              All student work
+              Student work
             </h2>
           </div>
 
