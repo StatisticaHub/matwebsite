@@ -16,13 +16,13 @@ export default function Footer() {
             </strong>
 
             <p>
-              Online learning and personalised tutoring built around clear
-              explanation, guided practice and real understanding.
+              Structured academic courses, independent learning and personalised
+              tutoring built around clear explanation and real understanding.
             </p>
 
             <p className="footer-small">
-              Free learning resources and personalised one-to-one tutoring
-              are available online.
+              Learn through complete courses, focused Learning Hub resources
+              or personalised one-to-one support.
             </p>
 
           </div>
@@ -36,8 +36,12 @@ export default function Footer() {
                 Learn
               </b>
 
+              <Link href="/courses">
+                Courses
+              </Link>
+
               <Link href="/learn">
-                Learning hub
+                Learning Hub
               </Link>
 
               <Link href="/subjects">
