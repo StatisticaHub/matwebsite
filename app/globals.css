@@ -19135,3 +19135,497 @@ html {
 }
 
 /* MAT SIMPLE STUDENT WORKSPACE TOP v1 END */
+
+/* MAT TUTOR MOBILE REFINEMENT v1 START */
+
+/* ==========================================================
+   TABLET / NARROW LAPTOP
+   ========================================================== */
+
+@media (max-width: 900px) {
+
+  .tutor-app {
+    display: block !important;
+    min-height: 100vh;
+  }
+
+  .tutor-app > .tutor-sidebar {
+    position: sticky !important;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px 18px 10px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+
+  .tutor-sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 !important;
+  }
+
+  .tutor-sidebar-brand .tutor-brand {
+    margin: 0 !important;
+  }
+
+  .tutor-sidebar-brand > small {
+    margin: 0 !important;
+    white-space: nowrap;
+  }
+
+  .tutor-app > .tutor-sidebar .tutor-sidebar-nav {
+    margin-top: 9px !important;
+    padding-bottom: 2px !important;
+  }
+
+  .tutor-main {
+    min-width: 0;
+  }
+
+  .tutor-page {
+    width: 100%;
+    max-width: none !important;
+    padding: 22px 20px 36px !important;
+  }
+
+  .tutor-page-head {
+    gap: 14px;
+  }
+
+  .tutor-head-actions,
+  .tutor-page-head-actions {
+    flex-wrap: wrap;
+  }
+
+  .tutor-form-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .tutor-assignment-card {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-assignment-review-form {
+    border-left: 0 !important;
+    border-top: 1px solid #e7edf3;
+  }
+
+  .tutor-week-session {
+    grid-template-columns: auto minmax(0,1fr);
+  }
+
+  .tutor-training-course-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================
+   MOBILE
+   ========================================================== */
+
+@media (max-width: 620px) {
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .tutor-app > .tutor-sidebar {
+    padding:
+      10px 14px 8px !important;
+  }
+
+  .tutor-sidebar-brand > small {
+    display: none;
+  }
+
+  .tutor-sidebar-brand .tutor-brand {
+    font-size: 16px !important;
+  }
+
+  .tutor-app > .tutor-sidebar .tutor-sidebar-nav {
+    margin:
+      8px -14px 0 !important;
+    padding:
+      0 14px 2px !important;
+    scroll-padding-inline: 14px;
+  }
+
+  .tutor-app > .tutor-sidebar
+  .tutor-sidebar-nav a {
+    min-height: 34px !important;
+    padding:
+      0 11px !important;
+    border-radius: 8px !important;
+    font-size: 11px !important;
+  }
+
+  .tutor-page {
+    padding:
+      18px 14px 30px !important;
+  }
+
+  .tutor-page-head,
+  .tutor-page-head-actions {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .tutor-app .tutor-page-head h1 {
+    font-size: 27px !important;
+    line-height: 1.15 !important;
+  }
+
+  .tutor-page-head p {
+    max-width: none;
+  }
+
+  .tutor-head-actions,
+  .tutor-page-head-actions > a,
+  .tutor-page-head-actions > button {
+    width: 100%;
+  }
+
+  .tutor-head-actions {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .tutor-head-actions
+    .tutor-primary-button,
+  .tutor-head-actions
+    .tutor-secondary-button {
+    width: 100%;
+    text-align: center;
+  }
+
+
+  /* ---------- Home ---------- */
+
+  .tutor-home-shortcuts {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px;
+  }
+
+  .tutor-home-shortcut {
+    padding: 0.85rem;
+  }
+
+  .tutor-home-shortcut > strong {
+    font-size: 1.4rem;
+  }
+
+  .tutor-home-section-head {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .tutor-home-section-head > a {
+    justify-self: start;
+  }
+
+  .tutor-home-list-row {
+    display: grid !important;
+    gap: 0.35rem;
+  }
+
+  .tutor-home-list-side,
+  .tutor-home-list-row > small {
+    max-width: none !important;
+    text-align: left !important;
+  }
+
+
+  /* ---------- Students ---------- */
+
+  .tutor-students-v2-card {
+    border-radius: 12px;
+  }
+
+  .tutor-students-v2-student {
+    display: grid !important;
+    grid-template-columns: auto minmax(0,1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  .tutor-students-v2-course {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem;
+  }
+
+  .tutor-students-v2-course-info {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px;
+  }
+
+  .tutor-students-v2-actions {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .tutor-students-v2-actions
+    .tutor-primary-button,
+  .tutor-students-v2-actions
+    .tutor-secondary-button {
+    width: 100%;
+    text-align: center;
+  }
+
+
+  /* ---------- Sessions ---------- */
+
+  .tutor-session-card,
+  .tutor-session-card.featured {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    padding: 0.9rem !important;
+  }
+
+  .tutor-session-card-time {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+
+  .tutor-session-card-actions {
+    display: grid !important;
+    grid-template-columns: 1fr;
+  }
+
+  .tutor-session-table {
+    min-width: 700px;
+  }
+
+
+  /* ---------- Assignments ---------- */
+
+  .tutor-assignment-card {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-assignment-card-main,
+  .tutor-assignment-review-form {
+    padding: 0.9rem !important;
+  }
+
+  .tutor-assignment-card-head {
+    display: grid !important;
+    gap: 0.6rem;
+  }
+
+  .tutor-assignment-card-head
+    .tutor-status {
+    justify-self: start;
+  }
+
+  .tutor-assignment-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.8rem;
+  }
+
+  .tutor-assignment-review-form {
+    border-left: 0 !important;
+    border-top: 1px solid #e7edf3;
+  }
+
+  .tutor-assignment-review-form
+    .tutor-primary-button {
+    width: 100%;
+  }
+
+
+  /* ---------- Student workspace ---------- */
+
+  .tutor-week-stack {
+    gap: 0.9rem;
+  }
+
+  .tutor-week-card,
+  .tutor-week {
+    border-radius: 12px;
+  }
+
+  .tutor-week-session {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem;
+  }
+
+  .tutor-week-session-number {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .tutor-week-session-number span,
+  .tutor-week-session-number strong {
+    display: inline;
+  }
+
+  .tutor-week-session-title {
+    display: grid !important;
+    gap: 0.45rem;
+  }
+
+  .tutor-week-session-title > span {
+    justify-self: start;
+  }
+
+  .tutor-week-session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .tutor-week-create-session
+    .tutor-form-grid,
+  .tutor-week-settings
+    .tutor-form-grid,
+  .tutor-week-create
+    .tutor-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-week-status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tutor-week-assign {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-week-assign
+    .tutor-secondary-button {
+    width: 100%;
+  }
+
+
+  /* ---------- Availability ---------- */
+
+  .tutor-availability-day,
+  .tutor-availability-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-availability-slot {
+    grid-template-columns:
+      minmax(0,1fr)
+      minmax(0,1fr)
+      auto !important;
+    gap: 7px;
+  }
+
+  .tutor-availability-slot input {
+    min-width: 0;
+    width: 100%;
+  }
+
+
+  /* ---------- Training ---------- */
+
+  .tutor-training-course-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-training-course-head {
+    display: grid !important;
+    gap: 0.4rem;
+  }
+
+  .tutor-training-module summary {
+    align-items: flex-start !important;
+  }
+
+  .tutor-training-lesson-row {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .tutor-training-lesson-row > small {
+    justify-self: start;
+  }
+
+  .tutor-training-reader {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tutor-training-reader img,
+  .tutor-training-reader svg,
+  .tutor-training-reader table {
+    max-width: 100%;
+  }
+
+
+  /* ---------- Forms / panels globally ---------- */
+
+  .tutor-form-grid,
+  .tutor-check-grid,
+  .tutor-check-grid.compact {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-panel {
+    padding: 0.9rem;
+  }
+
+  .tutor-panel-head {
+    gap: 8px;
+  }
+
+  .tutor-primary-button,
+  .tutor-secondary-button {
+    min-height: 40px;
+  }
+
+  textarea,
+  select,
+  input {
+    max-width: 100%;
+  }
+}
+
+
+/* ==========================================================
+   VERY SMALL PHONES
+   ========================================================== */
+
+@media (max-width: 390px) {
+
+  .tutor-home-shortcuts {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-students-v2-course-info {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-availability-slot {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tutor-availability-slot button {
+    justify-self: start;
+  }
+}
+
+/* MAT TUTOR MOBILE REFINEMENT v1 END */
+
