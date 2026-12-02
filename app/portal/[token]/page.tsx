@@ -1381,7 +1381,7 @@ const openHomework =
                       return (
                         <a
                           key={enrollment.id}
-                          href={`${portalHref("courses")}#course-${course.id}`}
+                          href={portalHref("courses")}
                           className="portal-home-course-card"
                         >
                           <span className="portal-simple-course-code">
@@ -1661,12 +1661,13 @@ const openHomework =
                       );
 
                     return (
-                      <article
+                      <details
                         className="portal-course-library-card"
                         id={`course-${course.id}`}
                         key={enrollment.id}
                       >
-                        <header>
+                    <summary className="portal-course-library-summary">
+
                           <span className="portal-simple-course-code">
                             {course.code}
                           </span>
@@ -1679,7 +1680,9 @@ const openHomework =
                             {modules.length} modules ·{" "}
                             {lessons.length} lessons
                           </p>
-                        </header>
+                        
+                    </summary>
+
 
 
                         <div className="portal-course-module-list">
@@ -1750,7 +1753,8 @@ const openHomework =
                             },
                           )}
                         </div>
-                      </article>
+                      
+                  </details>
                     );
                   },
                 )}

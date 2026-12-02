@@ -156,7 +156,7 @@ export default async function TutorTrainingPage({
     query.course &&
     enrollmentByCourseId.has(query.course)
       ? query.course
-      : courses[0]?.id || null;
+      : null;
 
   const selectedCourse = selectedCourseId
     ? courseById.get(selectedCourseId) || null
@@ -392,9 +392,6 @@ export default async function TutorTrainingPage({
                       <details
                         key={module.id}
                         className="tutor-training-module"
-                        open={
-                          modules.length <= 3
-                        }
                       >
                         <summary>
                           <div>

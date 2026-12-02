@@ -19993,3 +19993,133 @@ html {
 }
 
 /* MAT STUDENT WEEKLY LEARNING v2 END */
+
+
+
+/* MAT COURSE PROGRESSIVE DISCLOSURE v1 START */
+
+
+/* ==========================================================
+   STUDENT MAT COURSES
+   ========================================================== */
+
+.student-portal-shell
+.portal-course-library-card {
+  overflow: hidden;
+}
+
+.student-portal-shell
+.portal-course-library-card
+> summary {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto;
+  align-items: center;
+  gap: 1rem;
+
+  padding:
+    1.2rem
+    1.25rem;
+
+  cursor: pointer;
+  list-style: none;
+}
+
+.student-portal-shell
+.portal-course-library-card
+> summary::-webkit-details-marker {
+  display: none;
+}
+
+.student-portal-shell
+.portal-course-library-card
+> summary::after {
+  content: "Open course +";
+
+  color: #356da8;
+  font-size: 0.78rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.student-portal-shell
+.portal-course-library-card[open]
+> summary::after {
+  content: "Close course −";
+}
+
+.student-portal-shell
+.portal-course-library-card
+> summary:hover {
+  background: #f8fafc;
+}
+
+
+/* Keep the actual module list visually separate
+   from the clickable course summary. */
+
+.student-portal-shell
+.portal-course-library-card[open]
+.portal-course-library-card {
+  border-color: #cfddeb;
+}
+
+.student-portal-shell
+.portal-course-module-list {
+  border-top: 1px solid #e7edf3;
+}
+
+
+/* Modules remain closed until explicitly clicked. */
+
+.student-portal-shell
+.portal-course-module
+> summary {
+  cursor: pointer;
+}
+
+
+/* ==========================================================
+   TUTOR TRAINING
+   ========================================================== */
+
+.tutor-training-course-grid
+.tutor-training-course-card {
+  min-height: 0;
+}
+
+.tutor-training-course-card
+.tutor-training-course-meta strong {
+  white-space: nowrap;
+}
+
+.tutor-training-module
+> summary {
+  cursor: pointer;
+}
+
+
+/* ==========================================================
+   MOBILE
+   ========================================================== */
+
+@media (max-width: 620px) {
+
+  .student-portal-shell
+  .portal-course-library-card
+  > summary {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    padding: 1rem;
+  }
+
+  .student-portal-shell
+  .portal-course-library-card
+  > summary::after {
+    justify-self: start;
+  }
+
+}
+
+/* MAT COURSE PROGRESSIVE DISCLOSURE v1 END */
