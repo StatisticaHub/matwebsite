@@ -19817,3 +19817,52 @@ html {
 }
 
 /* MAT LIVE MOBILE QA FIX v1 END */
+
+
+
+/* MAT STUDENT WEEK WORKSPACE v2 START */
+
+.tutor-week-sessions,
+.tutor-week-assignments,
+.tutor-week-materials {
+  margin-top: 1rem;
+}
+
+.tutor-week-assignments {
+  padding-top: 1rem;
+  border-top: 1px solid #e8edf3;
+}
+
+.tutor-week-assignments
+  > .tutor-panel-head {
+  margin-bottom: 0.75rem;
+}
+
+.tutor-week-assignments
+  .tutor-week-homework {
+  margin: 0;
+}
+
+.tutor-week-materials {
+  margin-top: 1rem;
+}
+
+.tutor-week-section-summary {
+  min-height: 44px;
+}
+
+@media (max-width: 620px) {
+
+  .tutor-week-sessions,
+  .tutor-week-assignments,
+  .tutor-week-materials {
+    margin-top: 0.85rem;
+  }
+
+  .tutor-week-assignments {
+    padding-top: 0.85rem;
+  }
+
+}
+
+/* MAT STUDENT WEEK WORKSPACE v2 END */

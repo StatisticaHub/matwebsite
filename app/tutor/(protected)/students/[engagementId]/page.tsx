@@ -834,16 +834,72 @@ export default async function TutorStudentWeeklyWorkspace({
                 )}
 
 
+                <section className="tutor-week-assignments">
+
+                  <div className="tutor-panel-head">
+
+                    <div>
+
+                      <span className="tutor-panel-kicker">
+                        Student work
+                      </span>
+
+                      <h3>
+                        Assignments
+                      </h3>
+
+                    </div>
+
+                  </div>
+
+
+                  <TutorWeeklyHomework
+                    engagementId={
+                      engagement.id
+                    }
+                    weekId={
+                      week.id
+                    }
+                    timeZone={
+                      tutorTimeZone
+                    }
+                    sessions={sessions
+                      .filter(
+                        (item) =>
+                          item.week_id ===
+                          week.id,
+                      )
+                      .map(
+                        (item) => ({
+                          id:
+                            item.id,
+
+                          topic:
+                            item.topic,
+
+                          scheduled_for:
+                            item.scheduled_for,
+
+                          week_position:
+                            item.week_position,
+                        }),
+                      )}
+                  />
+
+                </section>
+
+
+
                 <details className="tutor-week-materials tutor-week-collapsible">
 
                   <summary className="tutor-week-section-summary">
                     <span>
                       <span className="tutor-panel-kicker">
-                        Resources
+                        Learning resources
                       </span>
 
                       <strong>
-                        Materials
+                        Resources
                       </strong>
                     </span>
 
@@ -924,39 +980,6 @@ export default async function TutorStudentWeeklyWorkspace({
 
                   </div>
 
-
-                  <TutorWeeklyHomework
-                    engagementId={
-                      engagement.id
-                    }
-                    weekId={
-                      week.id
-                    }
-                    timeZone={
-                      tutorTimeZone
-                    }
-                    sessions={sessions
-                      .filter(
-                        (item) =>
-                          item.week_id ===
-                          week.id,
-                      )
-                      .map(
-                        (item) => ({
-                          id:
-                            item.id,
-
-                          topic:
-                            item.topic,
-
-                          scheduled_for:
-                            item.scheduled_for,
-
-                          week_position:
-                            item.week_position,
-                        }),
-                      )}
-                  />
 
 
                   <details className="tutor-week-create-session">

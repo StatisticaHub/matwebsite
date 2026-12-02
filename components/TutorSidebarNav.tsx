@@ -14,8 +14,6 @@ const mainItems = [
   { href: "/tutor", label: "Home" },
   { href: "/tutor/students", label: "Students" },
   { href: "/tutor/sessions", label: "Sessions" },
-  { href: "/tutor/assignments", label: "Assignments" },
-  { href: "/tutor/materials", label: "Resources" },
   { href: "/tutor/progress", label: "Progress" },
   { href: "/tutor/availability", label: "Availability" },
   { href: "/tutor/trials", label: "Trials" },

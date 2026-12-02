@@ -402,19 +402,6 @@ export default async function TutorHomePage() {
         </Link>
 
         <Link
-          href="/tutor/assignments"
-          className="tutor-home-shortcut"
-        >
-          <span>Assignments</span>
-          <strong>
-            {assignments.length}
-          </strong>
-          <small>
-            Awaiting review
-          </small>
-        </Link>
-
-        <Link
           href="/tutor/training"
           className="tutor-home-shortcut"
         >
