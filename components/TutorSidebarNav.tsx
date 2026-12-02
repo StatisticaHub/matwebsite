@@ -14,9 +14,8 @@ const mainItems = [
   { href: "/tutor", label: "Home" },
   { href: "/tutor/students", label: "Students" },
   { href: "/tutor/sessions", label: "Sessions" },
-  { href: "/tutor/progress", label: "Progress" },
   { href: "/tutor/availability", label: "Availability" },
-  { href: "/tutor/trials", label: "Trials" },
+  { href: "/tutor/training", label: "Tutor Training" },
 ];
 
 export default function TutorSidebarNav({

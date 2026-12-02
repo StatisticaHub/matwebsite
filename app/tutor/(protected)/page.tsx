@@ -564,8 +564,8 @@ export default async function TutorHomePage() {
               </h2>
             </div>
 
-            <Link href="/tutor/assignments">
-              View all
+            <Link href="/tutor/students">
+              View students
             </Link>
           </div>
 
@@ -582,7 +582,7 @@ export default async function TutorHomePage() {
                   return (
                     <Link
                       key={assignment.id}
-                      href="/tutor/assignments"
+                      href={`/tutor/students/${assignment.engagement_id}`}
                       className="tutor-home-list-row"
                     >
                       <div>
