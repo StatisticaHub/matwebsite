@@ -5,14 +5,14 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "FAQs",
   description:
-    "Questions about personalised online tutoring, tutor matching, pricing, academic integrity, the MAT Learning Hub and student learning portal.",
+    "Questions about MAT courses, the Learning Hub, personalised tutoring, pricing, academic integrity and the Student Portal.",
 };
 
 
 const faqs = [
   [
     "What does My Academic Tutor provide?",
-    "My Academic Tutor provides free educational resources and personalised one-to-one online tutoring. Tutoring can support individual topics, exams, university modules, technical software, statistics, research methods and ongoing study.",
+    "My Academic Tutor provides structured academic courses, free Learning Hub resources and personalised one-to-one online tutoring. Learners can follow a complete course, study individual concepts independently or request tutoring for focused or ongoing support.",
   ],
   [
     "How do I start tutoring?",
@@ -56,7 +56,7 @@ const faqs = [
   ],
   [
     "What is the student learning portal?",
-    "Active tutoring students can use a private MAT learning space for sessions, homework, learning files, progress records and support.",
+    "Enrolled MAT students can use the private Student Portal to access their assigned courses and learning activity. Tutoring students may also use it for sessions, homework, learning files and support.",
   ],
   [
     "Can I use the Learning Hub without booking tutoring?",
@@ -68,7 +68,7 @@ const faqs = [
   ],
   [
     "Are structured MAT courses available?",
-    "Structured courses and programmes are not currently offered for enrolment. Current services are free educational resources and personalised one-to-one tutoring.",
+    "Yes. Published MAT courses are available through the public Courses catalogue. Course overview pages are public, while enrolled students access the full learning experience through the Student Portal.",
   ],
 ];
 
@@ -89,8 +89,8 @@ export default function Page() {
           </h1>
 
           <p className="page-lead">
-            How tutoring works, what it costs, what support is available and
-            what to expect before you book.
+            How MAT courses, independent learning and personalised tutoring
+            work, what support is available and what to expect.
           </p>
 
         </div>
@@ -114,9 +114,16 @@ export default function Page() {
 
             <Link
               className="button button-primary"
+              href="/courses"
+            >
+              Explore courses
+            </Link>
+
+            <Link
+              className="button button-secondary"
               href="/learn"
             >
-              Explore free learning
+              Learning Hub
             </Link>
 
             <Link

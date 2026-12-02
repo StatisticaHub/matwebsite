@@ -5,7 +5,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "My Academic Tutor combines free educational resources with personalised one-to-one online tutoring built around clear explanation, practice and independent learning.",
+    "My Academic Tutor combines structured academic courses, free educational resources and personalised one-to-one tutoring in one learning environment.",
 };
 
 
@@ -24,10 +24,11 @@ export default function Page() {
           </h1>
 
           <p className="page-lead">
-            My Academic Tutor brings independent learning and personalised
-            teaching together. Students can explore educational resources and
-            work one-to-one with a tutor when they need deeper explanation,
-            guided practice, feedback or individual support.
+            My Academic Tutor brings structured courses, independent learning
+            and personalised teaching together. Students can follow complete
+            academic pathways, explore individual learning resources and work
+            one-to-one with a tutor when they need deeper explanation, guided
+            practice, feedback or individual support.
           </p>
 
         </div>
@@ -55,9 +56,10 @@ export default function Page() {
             </p>
 
             <p>
-              MAT brings free educational resources and personalised tutoring
-              into one learning environment so students can begin independently
-              and access more direct support when they need it.
+              MAT brings structured courses, free educational resources and
+              personalised tutoring into one learning environment so students can
+              move between complete academic pathways, independent study and more
+              direct support when they need it.
             </p>
 
           </div>
@@ -75,9 +77,9 @@ export default function Page() {
             </strong>
 
             <p>
-              Whether someone is reading a guide or working with a tutor, the
-              objective is stronger understanding, better reasoning and skills
-              they can use without constant support.
+              Whether someone is following a course, reading a guide or
+              working with a tutor, the objective is stronger understanding,
+              better reasoning and skills they can use independently.
             </p>
 
           </div>
@@ -104,12 +106,12 @@ export default function Page() {
             <article>
 
               <strong>
-                Free learning
+                Structured courses
               </strong>
 
               <p>
-                Explanations, guides and educational resources help learners
-                understand concepts and explore subjects independently.
+                Reviewed MAT courses organise substantial lessons into complete
+                academic pathways that learners can follow systematically.
               </p>
 
             </article>
@@ -133,13 +135,12 @@ export default function Page() {
             <article>
 
               <strong>
-                Guided practice
+                Free learning
               </strong>
 
               <p>
-                Sessions can move from explanation to worked examples and
-                student practice so understanding develops into independent
-                problem-solving.
+                Learning Hub guides and explanations help learners understand
+                individual concepts and explore subjects independently.
               </p>
 
             </article>
@@ -180,14 +181,14 @@ export default function Page() {
 
             <p>
               MAT is designed around what the learner is trying to understand
-              or achieve. The right next step might be a free resource, guided
-              practice or personalised teaching.
+              or achieve. The right next step might be a structured course, a
+              focused Learning Hub guide or personalised teaching.
             </p>
 
             <p>
               These routes are designed to work together so students can move
-              between independent learning and one-to-one support as their needs
-              change.
+              between structured learning, independent study and one-to-one
+              support as their needs change.
             </p>
 
           </div>
@@ -204,18 +205,25 @@ export default function Page() {
             </h2>
 
             <p>
-              Explore the Learning Hub independently or request personalised
-              tutoring for a subject or academic problem that needs individual
-              attention.
+              Explore a published MAT course, use the Learning Hub for a
+              focused concept, or request personalised tutoring for a subject or
+              academic problem that needs individual attention.
             </p>
 
             <div className="button-row">
 
               <Link
                 className="button button-primary"
+                href="/courses"
+              >
+                Explore courses
+              </Link>
+
+              <Link
+                className="button button-secondary"
                 href="/learn"
               >
-                Explore free learning
+                Learning Hub
               </Link>
 
               <Link
