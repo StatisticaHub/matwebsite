@@ -441,8 +441,7 @@ export default async function TutorStudentWeeklyWorkspace({
         <div>
 
           <span className="tutor-eyebrow">
-            Weekly learning
-            workspace
+            Student workspace
           </span>
 
           <h1>
@@ -466,7 +465,7 @@ export default async function TutorStudentWeeklyWorkspace({
             className="tutor-secondary-button"
             href="/tutor/sessions"
           >
-            Sessions
+            All sessions
           </Link>
 
           <Link
@@ -483,89 +482,49 @@ export default async function TutorStudentWeeklyWorkspace({
       </header>
 
 
-      <section className="tutor-metric-grid">
-
-        <article>
-          <span>
-            Subject
-          </span>
-
-          <strong>
-            {
-              engagement.subject
-            }
-          </strong>
-        </article>
-
-
-        <article>
-          <span>
-            Current week
-          </span>
-
-          <strong>
-            {activeWeek
-              ? `Week ${activeWeek.week_number}`
-              : "Not set"}
-          </strong>
-        </article>
-
-
-        <article>
-          <span>
-            Total sessions
-          </span>
-
-          <strong>
-            {
-              sessions.length
-            }
-          </strong>
-        </article>
-
-
-        <article>
-          <span>
-            Needs organising
-          </span>
-
-          <strong>
-            {
-              unassignedSessions.length
-            }
-          </strong>
-        </article>
-
-      </section>
-
-
-      <TutorStudentActivityTimeline
-        engagementId={engagement.id}
-      />
-
-
-      <TutorStudentCommunicationTimeline
-        engagementId={engagement.id}
-      />
-
-
       <TutorStudentSupportRequests
         engagementId={engagement.id}
       />
+
+
+      <details className="tutor-student-history">
+
+        <summary>
+          <span>
+            History & communication
+          </span>
+
+          <small>
+            Activity and contact history
+          </small>
+        </summary>
+
+
+        <div className="tutor-student-history-body">
+
+          <TutorStudentActivityTimeline
+            engagementId={engagement.id}
+          />
+
+
+          <TutorStudentCommunicationTimeline
+            engagementId={engagement.id}
+          />
+
+        </div>
+
+      </details>
 
 
       <details className="tutor-panel tutor-week-create">
 
         <summary>
           <strong>
-            + Create Week {
-              nextWeekNumber
-            }
+            + Create next week
           </strong>
 
           <span>
-            Plan the next stage of
-            learning
+            Week {nextWeekNumber}
           </span>
         </summary>
 
@@ -875,41 +834,43 @@ export default async function TutorStudentWeeklyWorkspace({
                 )}
 
 
-                <section className="tutor-week-materials">
+                <details className="tutor-week-materials tutor-week-collapsible">
 
-                  <div className="tutor-panel-head">
-
-                    <div>
-
+                  <summary className="tutor-week-section-summary">
+                    <span>
                       <span className="tutor-panel-kicker">
-                        Whole week
+                        Resources
                       </span>
 
-                      <h3>
-                        Weekly materials
-                      </h3>
+                      <strong>
+                        Materials
+                      </strong>
+                    </span>
 
-                    </div>
-
-                  </div>
-
-
-                  <LearningMaterialsList
-                    materials={
-                      generalWeekMaterials
-                    }
-                    viewerRole="tutor"
-                    downloadBaseUrl="/api/tutor/materials"
-                    emptyText="No general weekly materials yet."
-                  />
+                    <small>
+                      {generalWeekMaterials.length} item
+                      {generalWeekMaterials.length === 1 ? "" : "s"}
+                    </small>
+                  </summary>
 
 
-                  <details>
+                  <div className="tutor-week-collapsible-body">
 
-                    <summary>
-                      + Upload weekly
-                      material
-                    </summary>
+                    <LearningMaterialsList
+                      materials={
+                        generalWeekMaterials
+                      }
+                      viewerRole="tutor"
+                      downloadBaseUrl="/api/tutor/materials"
+                      emptyText="No general weekly materials yet."
+                    />
+
+
+                    <details>
+
+                      <summary>
+                        + Add material
+                      </summary>
 
                     <LearningMaterialUploadForm
                       role="tutor"
@@ -927,9 +888,11 @@ export default async function TutorStudentWeeklyWorkspace({
                       compact
                     />
 
-                  </details>
+                    </details>
 
-                </section>
+                  </div>
+
+                </details>
 
 
                 <section className="tutor-week-sessions">
@@ -939,7 +902,7 @@ export default async function TutorStudentWeeklyWorkspace({
                     <div>
 
                       <span className="tutor-panel-kicker">
-                        Teaching
+                        This week
                       </span>
 
                       <h3>
@@ -999,7 +962,7 @@ export default async function TutorStudentWeeklyWorkspace({
                   <details className="tutor-week-create-session">
 
                     <summary>
-                      + Schedule a new session in this week
+                      + Schedule session
                     </summary>
 
 
@@ -1131,8 +1094,7 @@ export default async function TutorStudentWeeklyWorkspace({
                       <label>
 
                         <span>
-                          Preparation /
-                          tutor note
+                          Preparation note
                         </span>
 
                         <textarea
@@ -1281,12 +1243,11 @@ export default async function TutorStudentWeeklyWorkspace({
                               )}
 
 
-                              <div className="tutor-week-session-materials">
+                              <details className="tutor-week-session-materials">
 
-                                <strong>
-                                  Session
-                                  materials
-                                </strong>
+                                <summary>
+                                  Session materials
+                                </summary>
 
                                 <LearningMaterialsList
                                   materials={
@@ -1326,7 +1287,7 @@ export default async function TutorStudentWeeklyWorkspace({
 
                                 </details>
 
-                              </div>
+                              </details>
 
 
                               <div className="tutor-week-session-actions">
@@ -1472,11 +1433,19 @@ export default async function TutorStudentWeeklyWorkspace({
 
                 <footer className="tutor-week-footer">
 
-                  <details>
+                  <details className="tutor-week-settings">
 
                     <summary>
-                      Edit weekly plan
+                      Week settings
                     </summary>
+
+                    <div className="tutor-week-settings-body">
+
+                      <details>
+
+                        <summary>
+                          Edit week
+                        </summary>
 
 
                     <form
@@ -1630,10 +1599,10 @@ export default async function TutorStudentWeeklyWorkspace({
 
                     </form>
 
-                  </details>
+                      </details>
 
 
-                  <div className="tutor-week-status-actions">
+                      <div className="tutor-week-status-actions">
 
                     {week.status !==
                       "draft" && (
@@ -1731,7 +1700,11 @@ export default async function TutorStudentWeeklyWorkspace({
                       </form>
                     )}
 
-                  </div>
+                      </div>
+
+                    </div>
+
+                  </details>
 
                 </footer>
 
@@ -1770,12 +1743,11 @@ export default async function TutorStudentWeeklyWorkspace({
             <div>
 
               <span className="tutor-panel-kicker">
-                Needs organising
+                Other sessions
               </span>
 
               <h2>
-                Sessions not assigned
-                to a week
+                Sessions not yet placed in a week
               </h2>
 
             </div>

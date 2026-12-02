@@ -18987,3 +18987,151 @@ html {
 }
 
 /* MAT SIMPLE SESSIONS v1 END */
+
+
+
+/* MAT SIMPLE STUDENT WORKSPACE v1 START */
+
+.tutor-week-collapsible,
+.tutor-week-settings {
+  border-top: 1px solid #edf1f5;
+  padding-top: 0.85rem;
+}
+
+.tutor-week-section-summary,
+.tutor-week-settings > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  color: #24364d;
+}
+
+.tutor-week-section-summary::-webkit-details-marker,
+.tutor-week-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tutor-week-section-summary > span {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.tutor-week-section-summary > small {
+  font-weight: 500;
+  color: #758294;
+}
+
+.tutor-week-collapsible-body,
+.tutor-week-settings-body {
+  padding-top: 0.9rem;
+}
+
+.tutor-week-session-materials {
+  margin-top: 0.75rem;
+  border-top: 1px solid #edf1f5;
+  padding-top: 0.7rem;
+}
+
+.tutor-week-session-materials > summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #40546d;
+}
+
+.tutor-week-session-materials[open] > summary {
+  margin-bottom: 0.7rem;
+}
+
+.tutor-week-footer {
+  margin-top: 0.8rem;
+}
+
+.tutor-week-settings-body > details {
+  margin-bottom: 0.9rem;
+}
+
+.tutor-week-status-actions {
+  padding-top: 0.75rem;
+  border-top: 1px solid #edf1f5;
+}
+
+.tutor-week-create-session {
+  margin: 0.75rem 0;
+}
+
+.tutor-week-create-session > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+@media (max-width: 620px) {
+  .tutor-week-section-summary,
+  .tutor-week-settings > summary {
+    align-items: flex-start;
+  }
+}
+
+/* MAT SIMPLE STUDENT WORKSPACE v1 END */
+
+
+
+/* MAT SIMPLE STUDENT WORKSPACE TOP v1 START */
+
+.tutor-student-history {
+  margin: 0 0 1rem;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.tutor-student-history > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tutor-student-history > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tutor-student-history > summary span {
+  font-weight: 750;
+  color: #253850;
+}
+
+.tutor-student-history > summary small {
+  color: #748194;
+  font-size: 0.82rem;
+}
+
+.tutor-student-history-body {
+  display: grid;
+  gap: 1rem;
+  padding: 0 1rem 1rem;
+}
+
+.tutor-student-history-body > * {
+  margin: 0;
+}
+
+.tutor-week-create {
+  margin-top: 1rem;
+}
+
+@media (max-width: 620px) {
+  .tutor-student-history > summary {
+    display: grid;
+    gap: 0.15rem;
+  }
+}
+
+/* MAT SIMPLE STUDENT WORKSPACE TOP v1 END */
