@@ -7380,58 +7380,6 @@ body {
    LEARNING MODEL
    ========================================================================== */
 
-.home-v2-learning {
-  padding-top: 90px;
-  padding-bottom: 90px;
-}
-
-.home-v2-learning-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.home-v2-learning-grid article {
-  min-height: 260px;
-  border: 1px solid #e0e6ed;
-  border-radius: 14px;
-  padding: 27px;
-  background: #fff;
-}
-
-.home-v2-card-number {
-  display: block;
-  margin-bottom: 39px;
-  color: #91a0b1;
-  font-size: var(--mat-font-small);
-  font-weight: 850;
-}
-
-.home-v2-learning-grid h3 {
-  margin: 0 0 12px;
-  color: #18304d;
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 600;
-}
-
-.home-v2-learning-grid p {
-  margin: 0;
-  color: #68788a;
-  font-size: var(--mat-font-compact);
-  line-height: 1.65;
-}
-
-.home-v2-learning-grid a {
-  display: inline-block;
-  margin-top: 25px;
-  color: #375f89;
-  font-size: var(--mat-font-small);
-  font-weight: 800;
-  text-decoration: none;
-}
-
-
 /* ==========================================================================
    SUBJECTS
    ========================================================================== */
@@ -9141,10 +9089,6 @@ body {
 
 
 /* Learning cards */
-
-.home-v2-learning-grid {
-  gap: 18px !important;
-}
 
 .home-v2-learning-card {
   padding: 25px !important;
