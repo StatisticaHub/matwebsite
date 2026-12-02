@@ -21679,3 +21679,37 @@ html {
 }
 
 /* ===== END MAT HOMEPAGE STRUCTURE V3 ===== */
+
+/* MAT HOMEPAGE SUBJECT RANGE NOTE v1 */
+
+.home-v3-subject-more {
+  display: flex;
+  margin-top: 22px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid #dfe6ed;
+  padding-top: 18px;
+}
+
+.home-v3-subject-more span {
+  color: #728194;
+  font-size: var(--mat-font-small);
+}
+
+.home-v3-subject-more a {
+  flex: 0 0 auto;
+  color: #315f8f;
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@media (max-width: 620px) {
+  .home-v3-subject-more {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* END MAT HOMEPAGE SUBJECT RANGE NOTE v1 */
