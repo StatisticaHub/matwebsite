@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import {
   approveAcademicCourse,
+  publishAcademicCourse,
   updateAcademicCourseReleaseCheck,
 } from "@/app/admin/academic-course-review-actions";
 
@@ -119,6 +120,8 @@ export default async function CourseReviewPage({
     error?: string;
     saved?: string;
     approved?: string;
+
+    published?: string;
   }>;
 }) {
   const { courseId } = await params;
@@ -408,9 +411,14 @@ export default async function CourseReviewPage({
       (gate) => gate.passed,
     ).length;
 
+  const published =
+    report.lifecycle_status ===
+    "published";
+
   const approved =
     report.lifecycle_status ===
-    "approved";
+      "approved" ||
+    published;
 
   const readiness =
     approved
@@ -495,6 +503,12 @@ export default async function CourseReviewPage({
       {query.approved ? (
         <div className={styles.success}>
           Course approved successfully. Publishing remains a separate lifecycle step.
+        </div>
+      ) : null}
+
+      {query.published ? (
+        <div className={styles.success}>
+          Course published successfully. It is now eligible for the public MAT course catalogue.
         </div>
       ) : null}
 
@@ -1147,12 +1161,57 @@ export default async function CourseReviewPage({
                   styles.readyBadge
                 }
               >
-                ✓ Course approved
+                {published
+                  ? "✓ Course published"
+                  : "✓ Course approved"}
               </span>
 
-              <small>
-                Publishing remains a separate lifecycle step.
-              </small>
+              {published ? (
+                <>
+                  <small>
+                    This course is live in the MAT public course catalogue.
+                  </small>
+
+                  <Link
+                    href="/courses"
+                    className="admin-secondary-button"
+                  >
+                    Open public course catalogue →
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <small>
+                    Academic approval is complete. Publishing remains a separate lifecycle step.
+                  </small>
+
+                  <form
+                    action={
+                      publishAcademicCourse
+                    }
+                  >
+                    <input
+                      type="hidden"
+                      name="courseId"
+                      value={courseId}
+                    />
+
+                    <button
+                      type="submit"
+                      className="admin-primary-button"
+                    >
+                      Publish course
+                    </button>
+
+                    <small>
+                      The server re-checks the academic release gates,
+                      public metadata, learning outcomes, minimum lesson
+                      capacity and the approved module and lesson hierarchy
+                      before publication.
+                    </small>
+                  </form>
+                </>
+              )}
             </>
           ) : (
             <form

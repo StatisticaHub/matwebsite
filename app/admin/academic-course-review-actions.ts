@@ -239,3 +239,110 @@ export async function approveAcademicCourse(
     `${reviewUrl(courseId)}?approved=1`,
   );
 }
+
+export async function publishAcademicCourse(
+  formData: FormData,
+) {
+  const session =
+    await getAdminSession();
+
+  if (!session) {
+    redirect("/admin/login");
+  }
+
+  const courseId =
+    clean(
+      formData,
+      "courseId",
+      100,
+    );
+
+  if (!courseId) {
+    redirect(
+      "/admin/academic-courses?error=" +
+        encodeURIComponent(
+          "Course ID is required.",
+        ),
+    );
+  }
+
+  const reviewerEmail =
+    session.user.email?.trim() || "";
+
+  if (!reviewerEmail) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        "Admin reviewer identity is unavailable.",
+      )}`,
+    );
+  }
+
+  const supabase =
+    createAdminClient();
+
+  const {
+    data,
+    error,
+  } =
+    await supabase.rpc(
+      "mat_publish_academic_course",
+      {
+        p_course_id:
+          courseId,
+
+        p_reviewer_user_id:
+          session.user.id || null,
+
+        p_reviewer_email:
+          reviewerEmail,
+      },
+    );
+
+  if (error) {
+    redirect(
+      `${reviewUrl(courseId)}?error=${encodeURIComponent(
+        error.message,
+      )}`,
+    );
+  }
+
+  const published =
+    data &&
+    typeof data === "object" &&
+    !Array.isArray(data)
+      ? (data as {
+          slug?: string;
+        })
+      : null;
+
+  revalidatePath(
+    `/admin/academic-courses/${courseId}`,
+  );
+
+  revalidatePath(
+    reviewUrl(courseId),
+  );
+
+  revalidatePath(
+    "/admin/academic-courses",
+  );
+
+  revalidatePath(
+    "/admin/academic-publishing",
+  );
+
+  revalidatePath(
+    "/courses",
+  );
+
+  if (published?.slug) {
+    revalidatePath(
+      `/courses/${published.slug}`,
+    );
+  }
+
+  redirect(
+    `${reviewUrl(courseId)}?published=1`,
+  );
+}
+
