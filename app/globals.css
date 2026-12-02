@@ -20915,3 +20915,51 @@ html {
 }
 
 /* MAT LIVE PUBLIC COURSE CATALOGUE v1 END */
+
+
+/* MAT PUBLIC COURSE ACCESS CLARITY v1 START */
+
+.courses-access-section {
+  padding-top: 2.5rem;
+  padding-bottom: 1rem;
+}
+
+.courses-access-notice {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(220px, 0.55fr);
+  gap: 2rem;
+  align-items: center;
+  padding: 1.5rem;
+  border: 1px solid #dce5ed;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.courses-access-notice h2 {
+  margin: 0.45rem 0 0.65rem;
+}
+
+.courses-access-notice p {
+  margin: 0;
+  max-width: 720px;
+  color: #68798a;
+  line-height: 1.7;
+}
+
+.courses-access-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+
+@media (max-width: 760px) {
+
+  .courses-access-notice {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* MAT PUBLIC COURSE ACCESS CLARITY v1 END */

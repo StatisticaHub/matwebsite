@@ -361,7 +361,7 @@ export default async function CoursePage(
           </div>
 
           <div className="eyebrow">
-            {course.code}
+            COURSE OVERVIEW · {course.code}
           </div>
 
           <h1>
@@ -400,15 +400,56 @@ export default async function CoursePage(
               href="/portal/login"
               className="button button-primary button-large"
             >
-              Continue learning
+              Student portal
             </Link>
 
             <Link
               href="/find-a-tutor"
               className="button button-secondary button-large"
             >
-              Add 1:1 tutoring
+              Enquire about this course
             </Link>
+          </div>
+        </div>
+      </section>
+
+
+      <section className="section courses-access-section">
+        <div className="shell narrow">
+          <div className="courses-access-notice">
+            <div>
+              <div className="eyebrow">
+                COURSE ACCESS
+              </div>
+
+              <h2>
+                This page is the public course overview.
+              </h2>
+
+              <p>
+                The curriculum structure, learning outcomes and lesson
+                pathway are shown publicly so you can understand what the
+                course covers. Full lesson learning, assigned work,
+                progress tracking and course continuation are available
+                to enrolled MAT students through the Student Portal.
+              </p>
+            </div>
+
+            <div className="courses-access-actions">
+              <Link
+                href="/portal/login"
+                className="button button-primary"
+              >
+                Student portal
+              </Link>
+
+              <Link
+                href="/find-a-tutor"
+                className="button button-secondary"
+              >
+                Enquire about enrolment
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -474,9 +515,12 @@ export default async function CoursePage(
               </h2>
 
               <p>
-                The published academic
-                structure for this MAT
-                course.
+                This public overview shows
+                the published academic
+                structure and lesson
+                pathway. Lesson learning
+                itself is delivered through
+                the MAT Student Portal.
               </p>
             </div>
           </div>
@@ -659,33 +703,35 @@ export default async function CoursePage(
             </div>
 
             <h2>
-              Use the course
-              independently or learn
-              with a specialist tutor.
+              Learn through MAT with or
+              without specialist tutoring.
             </h2>
 
             <p>
-              MAT tutoring can sit
-              alongside the same course
-              pathway, so teaching,
-              sessions and assigned
-              lessons can remain aligned.
+              Enrolled students follow the
+              course through the Student
+              Portal. One-to-one tutoring
+              can be added alongside the
+              same academic pathway so
+              teaching, sessions and
+              assigned lessons remain
+              aligned.
             </p>
           </div>
 
           <div className="courses-public-choice-actions">
             <Link
-              href="/find-a-tutor"
+              href="/portal/login"
               className="button button-primary"
             >
-              Request tutoring
+              Student portal
             </Link>
 
             <Link
-              href="/courses"
+              href="/find-a-tutor"
               className="button button-secondary"
             >
-              Browse all courses
+              Enquire about enrolment
             </Link>
           </div>
         </div>

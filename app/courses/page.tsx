@@ -195,7 +195,7 @@ export default async function CoursesPage() {
               href="/portal/login"
               className="button button-secondary button-large"
             >
-              Continue learning
+              Student portal
             </Link>
           </div>
         </div>
@@ -223,6 +223,12 @@ export default async function CoursesPage() {
                 completed MAT&apos;s
                 review and publication
                 lifecycle appear here.
+                Public pages show the
+                academic course overview;
+                enrolled MAT students
+                access the full learning
+                experience through the
+                Student Portal.
               </p>
             </div>
           </div>
