@@ -62,8 +62,8 @@ export default async function HomePage() {
             </span>
 
             <h1>
-              Learn complex quantitative, scientific and technical
-              subjects with clarity and confidence.
+              Learn complex quantitative and technical subjects with clarity
+              and confidence.
             </h1>
 
             <p>
