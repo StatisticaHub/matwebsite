@@ -20378,3 +20378,199 @@ html {
 }
 
 /* MAT SIMPLE TUTOR TEACHING DESK v1 END */
+
+
+
+/* MAT PUBLIC EDUCATION POSITIONING v1 START */
+
+.home-platform-journeys {
+  padding-top: 3.4rem;
+  padding-bottom: 3.4rem;
+}
+
+.home-platform-journey-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.7rem;
+}
+
+.home-platform-journey-card {
+  display: flex;
+  min-height: 260px;
+  flex-direction: column;
+  padding: 1.4rem;
+  border: 1px solid #dfe6ed;
+  border-radius: 16px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.home-platform-journey-card:hover {
+  transform: translateY(-2px);
+  border-color: #bac9d8;
+  box-shadow: 0 14px 35px rgba(15, 34, 53, 0.07);
+}
+
+.home-platform-journey-card > span {
+  color: #718296;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.home-platform-journey-card h3 {
+  margin: 1.25rem 0 0.5rem;
+  color: #162637;
+  font-size: 1.25rem;
+}
+
+.home-platform-journey-card p {
+  margin: 0;
+  color: #667789;
+  line-height: 1.65;
+}
+
+.home-platform-journey-card strong {
+  margin-top: auto;
+  padding-top: 1.35rem;
+  color: #244f7a;
+  font-size: 0.86rem;
+}
+
+
+.courses-public-hero {
+  border-bottom: 1px solid #e4eaf0;
+}
+
+.courses-public-section {
+  background: #f8fafc;
+}
+
+.courses-public-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.courses-public-card {
+  display: flex;
+  min-height: 265px;
+  flex-direction: column;
+  padding: 1.35rem;
+  border: 1px solid #dfe6ed;
+  border-radius: 15px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.courses-public-card:hover {
+  transform: translateY(-2px);
+  border-color: #bac9d8;
+  box-shadow: 0 14px 35px rgba(15, 34, 53, 0.07);
+}
+
+.courses-public-card > span {
+  color: #738499;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.courses-public-card h3 {
+  margin: 1rem 0 0.45rem;
+  color: #162637;
+  font-size: 1.25rem;
+}
+
+.courses-public-card p {
+  margin: 0;
+  color: #68798a;
+  line-height: 1.65;
+}
+
+.courses-public-card strong {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: #244f7a;
+  font-size: 0.86rem;
+}
+
+.courses-public-choice {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(260px, 0.7fr);
+  align-items: center;
+  gap: 2rem;
+}
+
+.courses-public-choice h2 {
+  margin-bottom: 0.7rem;
+}
+
+.courses-public-choice p {
+  max-width: 720px;
+  color: #68798a;
+}
+
+.courses-public-choice-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+
+@media (max-width: 900px) {
+
+  .home-platform-journey-grid,
+  .courses-public-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .home-platform-journey-card:last-child,
+  .courses-public-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .courses-public-choice {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+@media (max-width: 640px) {
+
+  .home-platform-journey-grid,
+  .courses-public-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-platform-journey-card:last-child,
+  .courses-public-card:last-child {
+    grid-column: auto;
+  }
+
+  .home-platform-journey-card,
+  .courses-public-card {
+    min-height: auto;
+  }
+
+}
+
+/* MAT PUBLIC EDUCATION POSITIONING v1 END */

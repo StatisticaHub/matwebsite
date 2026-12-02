@@ -54,103 +54,230 @@ export default async function HomePage() {
 
       <section className="home-v2-hero">
         <div className="shell home-v2-hero-grid">
+
           <div className="home-v2-hero-copy">
-            <div className="home-v2-kicker">
-              ONLINE LEARNING + PERSONALISED TEACHING
-            </div>
+
+            <span className="home-v2-kicker">
+              STRUCTURED LEARNING · SPECIALIST TUTORING
+            </span>
 
             <h1>
-              Understand difficult subjects.
-              <span> Build skills that last.</span>
+              Learn difficult quantitative and technical subjects
+              <span> properly.</span>
             </h1>
 
             <p>
-              My Academic Tutor provides thoughtful one-to-one
-              teaching for students who want difficult ideas
-              explained clearly, practised properly and understood
-              at the level their course requires.
+              Structured courses, free academic learning and specialist
+              one-to-one tutoring across statistics, mathematics, data science,
+              bioinformatics, computer science and research methods.
             </p>
 
+
             <div className="home-v2-actions">
-              <TrackedLink
+
+              <Link
+                href="/courses"
                 className="button button-primary button-large"
+              >
+                Explore courses
+              </Link>
+
+              <Link
                 href="/find-a-tutor"
-                trackingId="home_v2_request_tutoring"
+                className="button button-secondary button-large"
               >
-                Request personalised tutoring
-              </TrackedLink>
+                Get 1:1 tutoring
+              </Link>
 
-              <TrackedLink
+              <Link
+                href="/portal/login"
                 className="home-v2-text-action"
-                href="/learn"
-                trackingId="home_v2_learning_hub"
-                contentType="learning_cta"
               >
-                Explore free learning
+                Continue learning
                 <span>→</span>
-              </TrackedLink>
+              </Link>
+
             </div>
 
-            <div
-              className="home-v2-trust"
-              aria-label="My Academic Tutor highlights"
-            >
-              <span>Teaching since 2020</span>
-              <span>Adult tutoring · undergraduate to research</span>
-              <span>Free learning resources</span>
-              <span>Private student learning portal</span>
+
+            <div className="home-v2-trust">
+              <span>Structured academic pathways</span>
+              <span>Specialist 1:1 teaching</span>
+              <span>University to research level</span>
             </div>
+
           </div>
 
+
           <aside className="home-v2-hero-card">
-            <div className="home-v2-card-kicker">
-              ONE LEARNING PLATFORM
-            </div>
+
+            <span className="home-v2-card-kicker">
+              ONE LEARNING SYSTEM
+            </span>
 
             <h2>
-              Different ways to learn, one goal: real understanding.
+              Start independently. Add teaching when you need it.
             </h2>
 
             <p>
-              Good tutoring should help you understand why a method
-              works, recognise when to use it and become more
-              confident working independently.
+              MAT connects self-directed learning, structured courses and
+              personalised tutoring instead of treating them as separate
+              experiences.
             </p>
 
+
             <div className="home-v2-principles">
+
               <div>
                 <span>01</span>
+
                 <div>
-                  <strong>Understand</strong>
+                  <strong>
+                    Learn
+                  </strong>
+
                   <p>
-                    Build a clear explanation from the foundations.
+                    Use courses and clear academic explanations to build the
+                    foundation.
                   </p>
                 </div>
               </div>
+
 
               <div>
                 <span>02</span>
+
                 <div>
-                  <strong>Practise</strong>
+                  <strong>
+                    Get support
+                  </strong>
+
                   <p>
-                    Apply the idea through guided examples.
+                    Work with a specialist tutor when a concept, method or
+                    application needs personalised teaching.
                   </p>
                 </div>
               </div>
 
+
               <div>
                 <span>03</span>
+
                 <div>
-                  <strong>Become independent</strong>
+                  <strong>
+                    Keep progressing
+                  </strong>
+
                   <p>
-                    Develop the confidence to solve new problems.
+                    Continue through your MAT course, lessons, assignments and
+                    tutoring in one learning environment.
                   </p>
                 </div>
               </div>
+
             </div>
+
           </aside>
+
         </div>
       </section>
+
+      {/* ============================================================
+          THREE LEARNING JOURNEYS
+          ============================================================ */}
+
+      <section className="section home-platform-journeys">
+        <div className="shell">
+
+          <div className="home-v2-section-heading">
+
+            <div>
+              <span className="home-v2-kicker">
+                CHOOSE HOW YOU WANT TO LEARN
+              </span>
+
+              <h2>
+                One platform, three simple ways to begin.
+              </h2>
+            </div>
+
+            <p>
+              Start with structured learning, ask for personalised tutoring,
+              or return to the course you are already studying.
+            </p>
+
+          </div>
+
+
+          <div className="home-platform-journey-grid">
+
+            <Link
+              href="/courses"
+              className="home-platform-journey-card"
+            >
+              <span>01</span>
+
+              <h3>
+                Learn independently
+              </h3>
+
+              <p>
+                Follow structured MAT courses and build understanding lesson
+                by lesson at your own pace.
+              </p>
+
+              <strong>
+                Explore courses →
+              </strong>
+            </Link>
+
+
+            <Link
+              href="/find-a-tutor"
+              className="home-platform-journey-card"
+            >
+              <span>02</span>
+
+              <h3>
+                Learn with a tutor
+              </h3>
+
+              <p>
+                Get specialist one-to-one teaching adapted to your subject,
+                course and current learning problem.
+              </p>
+
+              <strong>
+                Get 1:1 tutoring →
+              </strong>
+            </Link>
+
+
+            <Link
+              href="/portal/login"
+              className="home-platform-journey-card"
+            >
+              <span>03</span>
+
+              <h3>
+                Continue learning
+              </h3>
+
+              <p>
+                Return to your MAT courses, tutoring sessions and assignments
+                from your private learning portal.
+              </p>
+
+              <strong>
+                Open student portal →
+              </strong>
+            </Link>
+
+          </div>
+
+        </div>
+      </section>
+
 
       {/* ============================================================
           LEVELS

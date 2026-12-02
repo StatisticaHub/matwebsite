@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 
 const navigation = [
   { href: "/learn", label: "Learn" },
+  { href: "/courses", label: "Courses" },
   { href: "/subjects", label: "Subjects" },
   { href: "/tutoring", label: "Tutoring" },
-  { href: "/how-it-works", label: "How it works" },
   { href: "/about", label: "About" },
 ];
 
@@ -62,7 +62,7 @@ export default function Header() {
             href="/portal/login"
             className="mat-public-portal-link"
           >
-            Student portal
+            Continue learning
           </Link>
 
           <Link
@@ -109,7 +109,7 @@ export default function Header() {
               href="/portal/login"
               className="mat-mobile-portal"
             >
-              Student portal
+              Continue learning
               <span>→</span>
             </Link>
 
