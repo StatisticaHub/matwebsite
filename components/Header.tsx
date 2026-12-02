@@ -62,7 +62,7 @@ export default function Header() {
             href="/portal/login"
             className="mat-public-portal-link"
           >
-            Continue learning
+            Student portal
           </Link>
 
           <Link
@@ -109,7 +109,7 @@ export default function Header() {
               href="/portal/login"
               className="mat-mobile-portal"
             >
-              Continue learning
+              Student portal
               <span>→</span>
             </Link>
 
