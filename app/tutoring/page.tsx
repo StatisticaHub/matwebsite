@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+
 import TrackedLink from "@/components/TrackedLink";
 import { tutoringServices } from "@/lib/tutoring-services";
 import { highIntentTutoringPages } from "@/lib/high-intent-tutoring";
@@ -9,180 +10,348 @@ const siteUrl =
   "https://www.myacademictutor.com";
 
 export const metadata: Metadata = {
-  title: "Online Tutoring Services",
-  description: "One-to-one online tutoring for regular study, exams, university modules, statistics, coding, data analysis and research methods.",
-  alternates: { canonical: `${siteUrl}/tutoring` },
+  title: "Personalised Online Tutoring",
+  description:
+    "Specialist one-to-one tutoring for university study, exams, statistics, coding, data analysis and research methods.",
+  alternates: {
+    canonical: `${siteUrl}/tutoring`,
+  },
 };
 
 export default function Page() {
   return (
     <>
-      <section className="page-hero">
-        <div className="shell hero-grid">
-          <div>
-            <div className="eyebrow">TUTORING SERVICES</div>
-            <h1>One-to-one tutoring for the work you're doing right now.</h1>
-            <p className="page-lead">Choose the kind of support that fits your current goal. Sessions can follow a course over time, focus on an exam, strengthen a technical method or help you understand a research problem.</p>
+      {/* ============================================================
+          HERO
+          ============================================================ */}
+
+      <section className="tutoring-v3-hero">
+        <div className="shell tutoring-v3-hero-grid">
+          <div className="tutoring-v3-hero-copy">
+            <span className="eyebrow">
+              PERSONALISED ONE-TO-ONE TUTORING
+            </span>
+
+            <h1>
+              Understand difficult material with specialist teaching built
+              around what you are studying.
+            </h1>
+
+            <p>
+              Bring the topic, method, software problem or course material that
+              is not clicking. MAT arranges focused one-to-one teaching around
+              your academic level, current goal and learning needs.
+            </p>
+
             <div className="button-row">
               <TrackedLink
                 href="/find-a-tutor"
                 className="button button-primary button-large"
-                trackingId="tutoring_index_hero"
+                trackingId="tutoring_v3_hero"
               >
                 Request tutoring
               </TrackedLink>
-              <Link href="/subjects" className="button button-secondary button-large">Explore subjects</Link>
+
+              <Link
+                href="/subjects"
+                className="button button-secondary button-large"
+              >
+                Explore subjects
+              </Link>
+            </div>
+
+            <div className="tutoring-v3-hero-facts">
+              <span>From £20/hour</span>
+              <span>Online 1:1 teaching</span>
+              <span>University to research level</span>
             </div>
           </div>
-          <div className="hero-panel">
-            <div className="hero-panel-label">WHAT 1:1 TUTORING CAN INCLUDE</div>
-            <ul className="check-list">
-              <li>Clear explanations of difficult concepts</li>
-              <li>Worked examples and guided practice</li>
-              <li>Exam and assessment preparation</li>
-              <li>Statistics, software and coding practice</li>
-              <li>Research methods and dissertation methodology</li>
-              <li>A clear plan for what to practise next</li>
-            </ul>
-          </div>
+
+          <aside className="tutoring-v3-hero-panel">
+            <span className="tutoring-v3-panel-label">
+              WHAT A SESSION CAN DO
+            </span>
+
+            <div className="tutoring-v3-panel-list">
+              <div>
+                <span>01</span>
+                <p>
+                  <strong>Explain the difficult part</strong>
+                  Break down concepts, assumptions and methods clearly.
+                </p>
+              </div>
+
+              <div>
+                <span>02</span>
+                <p>
+                  <strong>Work through examples</strong>
+                  Practise the method with guided questions and feedback.
+                </p>
+              </div>
+
+              <div>
+                <span>03</span>
+                <p>
+                  <strong>Build independence</strong>
+                  Leave knowing how to approach the next problem yourself.
+                </p>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <section className="section tutoring-process-section">
+      {/* ============================================================
+          HOW IT WORKS
+          ============================================================ */}
+
+      <section className="section tutoring-v3-process">
         <div className="shell">
-          <div className="conversion-section-head">
-            <div className="eyebrow">HOW TUTORING WORKS</div>
-            <h2>Tell us where you're stuck. We'll arrange suitable tutoring.</h2>
-          </div>
-          <div className="conversion-journey">
-            <article><span>1</span><h3>Tell us where you're stuck</h3><p>Send us the subject, level and exact topic or problem.</p></article>
-            <article><span>2</span><h3>We read it and match carefully</h3><p>We look at the topic, level and availability, then find a suitable tutor.</p></article>
-            <article><span>3</span><h3>Meet your tutor online</h3><p>Ask questions, work through examples and practise the parts you find difficult.</p></article>
-          </div>
-        </div>
-      </section>
+          <div className="tutoring-v3-section-head">
+            <div>
+              <span className="eyebrow">
+                HOW TUTORING WORKS
+              </span>
 
-      {/* MAT_TUTORING_LEARNING_PATHS_BRIDGE */}
-      <section className="section">
-        <div className="shell two-col">
-          <div>
-            <div className="eyebrow">
-              OTHER WAYS TO LEARN
+              <h2>
+                Start with the academic problem.
+              </h2>
             </div>
-
-            <h2>
-              Tutoring is one route through MAT, not the only one.
-            </h2>
 
             <p>
-              If you want to work through a subject systematically, explore a
-              published MAT course. If you only need to review one concept,
-              start with a free Learning Hub guide.
+              You do not need to search through tutor profiles. Tell us what you
+              are studying and where you need help; we review the requirement
+              and arrange suitable support.
             </p>
           </div>
 
-          <div className="quote-card">
-            <div className="eyebrow">
-              LEARN FIRST
-            </div>
+          <div className="tutoring-v3-process-grid">
+            <article>
+              <span>01</span>
+              <h3>Tell us what you are studying</h3>
+              <p>
+                Share the subject, academic level, topic and what you want to
+                understand or improve.
+              </p>
+            </article>
 
-            <strong>
-              Choose the amount of structure and support that fits what you
-              need today.
-            </strong>
+            <article>
+              <span>02</span>
+              <h3>We review the learning need</h3>
+              <p>
+                We consider the required depth, teaching need, availability and
+                practical fit.
+              </p>
+            </article>
 
-            <div className="button-row">
-              <Link
-                href="/courses"
-                className="button button-primary"
-              >
-                Explore courses
-              </Link>
-
-              <Link
-                href="/learn"
-                className="button button-secondary"
-              >
-                Learning Hub
-              </Link>
-            </div>
+            <article>
+              <span>03</span>
+              <h3>Start focused one-to-one learning</h3>
+              <p>
+                Work through explanations, examples, questions and practice
+                with your tutor online.
+              </p>
+            </article>
           </div>
         </div>
       </section>
 
-      <section className="section section-soft tutoring-service-choice">
-        <div className="shell">
-          <div className="eyebrow">WAYS TO USE TUTORING</div>
-          <h2>Start with what you want to understand or improve.</h2>
-          <p className="section-intro">You don't need to search through profiles. Tell us what you're working on and we'll help you find the right starting point.</p>
-          <div className="service-grid service-grid-page">
-            {tutoringServices.map((service) => (
-              <Link className="service-card" href={`/tutoring/${service.slug}`} key={service.slug}>
-                <h3>{service.title}</h3>
-                <p>{service.short}</p>
-                <span className="text-link">See how this works</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ============================================================
+          WAYS TO USE TUTORING
+          ============================================================ */}
 
-      <section className="section section-tint">
+      <section className="section tutoring-v3-services">
         <div className="shell">
-          <div className="section-head">
+          <div className="tutoring-v3-section-head">
             <div>
-              <div className="eyebrow">POPULAR SPECIALIST SUPPORT</div>
-              <h2>Need help with a specific topic, method or software problem?</h2>
-              <p className="section-intro">These focused tutoring pages are designed around common student needs in statistics, quantitative study, software and research methods.</p>
+              <span className="eyebrow">
+                WAYS TO USE TUTORING
+              </span>
+
+              <h2>
+                Choose support around the goal you have now.
+              </h2>
             </div>
+
+            <p>
+              Tutoring can be a single focused intervention or continue
+              alongside a course, module, project or research programme.
+            </p>
           </div>
 
-          <div className="service-grid">
-            {highIntentTutoringPages.map((page) => (
-              <Link className="service-card" href={`/tutoring/${page.slug}`} key={page.slug}>
-                <h3>{page.title}</h3>
-                <p>{page.metaDescription}</p>
-                <span className="text-link">Explore this topic</span>
+          <div className="tutoring-v3-service-grid">
+            {tutoringServices.map((service, index) => (
+              <Link
+                href={`/tutoring/${service.slug}`}
+                key={service.slug}
+                className="tutoring-v3-service-card"
+              >
+                <span>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <h3>{service.title}</h3>
+
+                <p>{service.short}</p>
+
+                <strong>
+                  Explore support →
+                </strong>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section section-soft">
-        <div className="shell two-col">
-          <div>
-            <div className="eyebrow">HOW SESSIONS WORK</div>
-            <h2>A tutor can change the explanation when something isn't clicking.</h2>
-            <p>A tutor can change the explanation, work through another example, ask you to justify a step, check your reasoning and adapt the next session to what you have actually understood.</p>
-            <p>That matters when a course is moving quickly and one unclear topic starts affecting everything that follows.</p>
+      {/* ============================================================
+          SPECIALIST AREAS
+          ============================================================ */}
+
+      <section className="section tutoring-v3-specialist">
+        <div className="shell">
+          <div className="tutoring-v3-section-head">
+            <div>
+              <span className="eyebrow">
+                SPECIALIST SUPPORT
+              </span>
+
+              <h2>
+                Looking for help with a specific method or technical area?
+              </h2>
+            </div>
+
+            <p>
+              Explore focused support in statistics, quantitative methods,
+              software, data science and research.
+            </p>
           </div>
-          <div className="quote-card">
-            <div className="eyebrow">OUR APPROACH</div>
-            <strong>The aim is to understand it, not just get through it.</strong>
-            <p>Tutors explain the method, give you room to practise and help you spot mistakes so you can use the idea yourself later.</p>
-            <Link className="text-link" href="/academic-integrity">Academic integrity</Link>
+
+          <div className="tutoring-v3-specialist-grid">
+            {highIntentTutoringPages.map((page) => (
+              <Link
+                href={`/tutoring/${page.slug}`}
+                key={page.slug}
+              >
+                <span>{page.title}</span>
+                <strong>→</strong>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="cta-band">
-        <div className="shell cta-band-inner">
+      {/* ============================================================
+          MAT ECOSYSTEM
+          ============================================================ */}
+
+      <section className="section tutoring-v3-ecosystem">
+        <div className="shell tutoring-v3-ecosystem-grid">
           <div>
-            <div className="eyebrow eyebrow-light">NEED A TUTOR?</div>
-            <h2>Tell us what you are studying and where you are stuck.</h2>
-            <p>Tutoring starts from £20 an hour. Tell us what you're studying and we'll confirm the tutor and exact rate before you book.</p>
+            <span className="eyebrow">
+              MORE THAN TUTORING
+            </span>
+
+            <h2>
+              Use the amount of structure and support that fits your learning.
+            </h2>
+
+            <p>
+              Tutoring is one part of MAT. You can also follow a complete
+              academic course or study an individual concept independently in
+              the Learning Hub.
+            </p>
           </div>
+
+          <div className="tutoring-v3-learning-links">
+            <Link href="/courses">
+              <span>STRUCTURED LEARNING</span>
+              <strong>Explore MAT courses</strong>
+              <small>
+                Follow complete academic pathways lesson by lesson.
+              </small>
+              <b>Explore courses →</b>
+            </Link>
+
+            <Link href="/learn">
+              <span>INDEPENDENT LEARNING</span>
+              <strong>Use the Learning Hub</strong>
+              <small>
+                Review concepts, methods and technical ideas independently.
+              </small>
+              <b>Browse Learning Hub →</b>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          APPROACH
+          ============================================================ */}
+
+      <section className="section tutoring-v3-approach">
+        <div className="shell tutoring-v3-approach-grid">
+          <div>
+            <span className="eyebrow">
+              OUR TEACHING APPROACH
+            </span>
+
+            <h2>
+              The aim is to understand it, not simply get through it.
+            </h2>
+          </div>
+
+          <div>
+            <p>
+              A tutor can change the explanation, work through another example,
+              question your reasoning and adapt the session to what you have
+              actually understood.
+            </p>
+
+            <p>
+              Tutors explain and guide your practice while assessed work,
+              dissertations and academic submissions remain your own.
+            </p>
+
+            <Link
+              href="/academic-integrity"
+              className="text-link"
+            >
+              Read our academic integrity approach →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          FINAL CTA
+          ============================================================ */}
+
+      <section className="tutoring-v3-final">
+        <div className="shell tutoring-v3-final-inner">
+          <div>
+            <span>
+              READY TO START?
+            </span>
+
+            <h2>
+              Tell us what you are studying and where you need help.
+            </h2>
+
+            <p>
+              Tutoring starts from £20 an hour. We confirm the proposed tutor,
+              format and exact rate before you decide whether to book.
+            </p>
+          </div>
+
           <TrackedLink
             href="/find-a-tutor"
             className="button button-light button-large"
-            trackingId="tutoring_index_footer"
+            trackingId="tutoring_v3_footer"
           >
             Request tutoring
           </TrackedLink>
         </div>
       </section>
-
     </>
   );
 }
