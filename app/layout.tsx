@@ -6,6 +6,7 @@ import "./globals.css";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AskMatWidget from "@/components/AskMatWidget";
 import { subjects } from "@/lib/tutoring-data";
 
 
@@ -131,6 +132,8 @@ export default function RootLayout({
         <main>{children}</main>
 
         <Footer />
+
+        <AskMatWidget />
       </body>
 
       {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? (
