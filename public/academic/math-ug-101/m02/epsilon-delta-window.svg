@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560">
+  <rect width="1040" height="560" fill="#ffffff"/>
+
+  <text x="520" y="42" text-anchor="middle"
+        font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Epsilon controls output; delta controls input
+  </text>
+
+  <line x1="90" y1="440" x2="950" y2="440" stroke="#8ca0b4" stroke-width="2"/>
+  <line x1="180" y1="80" x2="180" y2="485" stroke="#8ca0b4" stroke-width="2"/>
+
+  <rect x="90" y="175" width="860" height="130" fill="#edf5ec" opacity="0.75"/>
+  <text x="865" y="195" font-family="Arial" font-size="18" fill="#55794d">L + ε</text>
+  <text x="865" y="310" font-family="Arial" font-size="18" fill="#55794d">L − ε</text>
+
+  <rect x="420" y="80" width="200" height="405" fill="#eef3fa" opacity="0.75"/>
+  <text x="420" y="475" text-anchor="middle" font-family="Arial" font-size="17" fill="#315f8f">a − δ</text>
+  <text x="620" y="475" text-anchor="middle" font-family="Arial" font-size="17" fill="#315f8f">a + δ</text>
+
+  <line x1="90" y1="240" x2="950" y2="240" stroke="#6b8f5f" stroke-width="3" stroke-dasharray="9 8"/>
+  <line x1="520" y1="80" x2="520" y2="485" stroke="#315f8f" stroke-width="3" stroke-dasharray="9 8"/>
+
+  <path d="M220 385 C300 350,370 315,430 275 C470 250,495 242,515 240
+           C545 238,585 220,630 185 C705 130,790 105,900 100"
+        fill="none" stroke="#17304d" stroke-width="5"/>
+
+  <circle cx="520" cy="240" r="8" fill="#ffffff" stroke="#17304d" stroke-width="3"/>
+
+  <text x="535" y="95" font-family="Arial" font-size="18" fill="#315f8f">x = a</text>
+  <text x="195" y="245" font-family="Arial" font-size="18" fill="#55794d">y = L</text>
+
+  <text x="520" y="530" text-anchor="middle"
+        font-family="Arial" font-size="18" fill="#50667d">
+    0 &lt; |x − a| &lt; δ  forces  |f(x) − L| &lt; ε
+  </text>
+</svg>

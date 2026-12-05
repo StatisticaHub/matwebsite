@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560">
+  <rect width="1120" height="560" fill="#ffffff"/>
+  <text x="560" y="42" text-anchor="middle" font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Three common types of discontinuity
+  </text>
+
+  <g transform="translate(45,95)">
+    <rect width="310" height="330" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="155" y="36" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17304d">Removable</text>
+    <line x1="35" y1="270" x2="275" y2="270" stroke="#8ca0b4"/>
+    <line x1="155" y1="70" x2="155" y2="295" stroke="#8ca0b4"/>
+    <path d="M45 245 C90 220,120 185,145 155" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <path d="M165 155 C190 185,220 220,265 245" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <circle cx="155" cy="155" r="8" fill="#ffffff" stroke="#315f8f" stroke-width="3"/>
+    <circle cx="155" cy="220" r="7" fill="#c95757"/>
+    <text x="155" y="315" text-anchor="middle" font-family="Arial" font-size="15" fill="#50667d">limit exists, value mismatches</text>
+  </g>
+
+  <g transform="translate(405,95)">
+    <rect width="310" height="330" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="155" y="36" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17304d">Jump</text>
+    <line x1="35" y1="270" x2="275" y2="270" stroke="#8ca0b4"/>
+    <line x1="155" y1="70" x2="155" y2="295" stroke="#8ca0b4"/>
+    <path d="M45 230 C90 210,120 190,145 170" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <path d="M165 120 C195 135,225 150,265 165" fill="none" stroke="#c95757" stroke-width="4"/>
+    <circle cx="155" cy="170" r="7" fill="#315f8f"/>
+    <circle cx="155" cy="120" r="7" fill="#c95757"/>
+    <text x="155" y="315" text-anchor="middle" font-family="Arial" font-size="15" fill="#50667d">left and right limits differ</text>
+  </g>
+
+  <g transform="translate(765,95)">
+    <rect width="310" height="330" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="155" y="36" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17304d">Infinite</text>
+    <line x1="35" y1="270" x2="275" y2="270" stroke="#8ca0b4"/>
+    <line x1="155" y1="70" x2="155" y2="295" stroke="#c95757" stroke-dasharray="8 7"/>
+    <path d="M45 250 C100 225,130 170,148 85" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <path d="M162 85 C180 170,210 225,265 250" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <text x="155" y="315" text-anchor="middle" font-family="Arial" font-size="15" fill="#50667d">unbounded local behaviour</text>
+  </g>
+
+  <text x="560" y="490" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">
+    Continuity fails for different structural reasons; the diagnosis matters.
+  </text>
+</svg>

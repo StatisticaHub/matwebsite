@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="520" viewBox="0 0 1080 520">
+  <rect width="1080" height="520" fill="#ffffff"/>
+
+  <text x="540" y="42" text-anchor="middle"
+        font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Quantifier order in the definition of limit
+  </text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#315f8f"/>
+    </marker>
+  </defs>
+
+  <g font-family="Arial" text-anchor="middle">
+    <rect x="60" y="155" width="220" height="115" rx="16"
+          fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="170" y="195" font-size="21" font-weight="700" fill="#17304d">∀ ε &gt; 0</text>
+    <text x="170" y="230" font-size="16" fill="#50667d">challenger chooses tolerance</text>
+
+    <rect x="325" y="155" width="220" height="115" rx="16"
+          fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="435" y="195" font-size="21" font-weight="700" fill="#17304d">∃ δ &gt; 0</text>
+    <text x="435" y="230" font-size="16" fill="#50667d">response may depend on ε</text>
+
+    <rect x="590" y="155" width="220" height="115" rx="16"
+          fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="700" y="190" font-size="19" font-weight="700" fill="#17304d">0 &lt; |x − a| &lt; δ</text>
+    <text x="700" y="230" font-size="16" fill="#50667d">input sufficiently close</text>
+
+    <rect x="855" y="155" width="165" height="115" rx="16"
+          fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="937" y="190" font-size="19" font-weight="700" fill="#17304d">|f(x) − L| &lt; ε</text>
+    <text x="937" y="230" font-size="16" fill="#50667d">output close</text>
+  </g>
+
+  <g stroke="#315f8f" stroke-width="4" marker-end="url(#arrow)">
+    <line x1="280" y1="212" x2="315" y2="212"/>
+    <line x1="545" y1="212" x2="580" y2="212"/>
+    <line x1="810" y1="212" x2="845" y2="212"/>
+  </g>
+
+  <text x="540" y="360" text-anchor="middle"
+        font-family="Arial" font-size="20" font-weight="700" fill="#17304d">
+    δ is chosen after ε
+  </text>
+
+  <text x="540" y="405" text-anchor="middle"
+        font-family="Arial" font-size="18" fill="#50667d">
+    Reversing the quantifiers changes the mathematical claim.
+  </text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="540" viewBox="0 0 1080 540">
+  <rect width="1080" height="540" fill="#ffffff"/>
+
+  <text x="540" y="42" text-anchor="middle"
+        font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Extreme Value Theorem
+  </text>
+
+  <line x1="90" y1="430" x2="990" y2="430" stroke="#8ca0b4" stroke-width="2"/>
+  <line x1="150" y1="80" x2="150" y2="470" stroke="#8ca0b4" stroke-width="2"/>
+
+  <path d="M240 330 C330 250,400 295,470 190 C540 100,650 165,720 260 C790 355,850 325,900 295"
+        fill="none" stroke="#315f8f" stroke-width="5"/>
+
+  <circle cx="505" cy="155" r="8" fill="#6b8f5f"/>
+  <circle cx="760" cy="315" r="8" fill="#c95757"/>
+
+  <line x1="240" y1="430" x2="240" y2="330" stroke="#8ca0b4" stroke-dasharray="6 6"/>
+  <line x1="900" y1="430" x2="900" y2="295" stroke="#8ca0b4" stroke-dasharray="6 6"/>
+
+  <text x="505" y="130" text-anchor="middle" font-family="Arial" font-size="17" fill="#55794d">absolute maximum</text>
+  <text x="760" y="350" text-anchor="middle" font-family="Arial" font-size="17" fill="#a04646">absolute minimum</text>
+
+  <text x="240" y="455" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">a</text>
+  <text x="900" y="455" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">b</text>
+
+  <text x="540" y="505" text-anchor="middle"
+        font-family="Arial" font-size="17" fill="#50667d">
+    Continuous on a closed bounded interval ⇒ absolute maximum and minimum are attained.
+  </text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520">
+  <rect width="1100" height="520" fill="#ffffff"/>
+  <text x="550" y="42" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#17304d">
+    Common local behaviours near a point
+  </text>
+
+  <g transform="translate(40,90)">
+    <rect width="240" height="300" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="120" y="34" text-anchor="middle" font-family="Arial" font-size="19" font-weight="700" fill="#17304d">Finite limit</text>
+    <line x1="25" y1="245" x2="215" y2="245" stroke="#8ca0b4"/>
+    <line x1="120" y1="65" x2="120" y2="270" stroke="#8ca0b4"/>
+    <path d="M35 220 C75 180,95 145,113 120" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <path d="M127 120 C150 145,170 180,205 220" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <circle cx="120" cy="120" r="7" fill="#ffffff" stroke="#315f8f" stroke-width="3"/>
+  </g>
+
+  <g transform="translate(300,90)">
+    <rect width="240" height="300" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="120" y="34" text-anchor="middle" font-family="Arial" font-size="19" font-weight="700" fill="#17304d">Jump</text>
+    <line x1="25" y1="245" x2="215" y2="245" stroke="#8ca0b4"/>
+    <line x1="120" y1="65" x2="120" y2="270" stroke="#8ca0b4"/>
+    <path d="M35 205 C70 180,90 165,112 150" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <path d="M128 105 C160 115,180 130,205 145" fill="none" stroke="#c95757" stroke-width="4"/>
+    <circle cx="120" cy="150" r="6" fill="#315f8f"/>
+    <circle cx="120" cy="105" r="6" fill="#c95757"/>
+  </g>
+
+  <g transform="translate(560,90)">
+    <rect width="240" height="300" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="120" y="34" text-anchor="middle" font-family="Arial" font-size="19" font-weight="700" fill="#17304d">Unbounded</text>
+    <line x1="25" y1="245" x2="215" y2="245" stroke="#8ca0b4"/>
+    <line x1="120" y1="65" x2="120" y2="270" stroke="#8ca0b4"/>
+    <path d="M35 230 C80 210,105 160,114 75" fill="none" stroke="#315f8f" stroke-width="4"/>
+    <path d="M126 75 C135 160,160 210,205 230" fill="none" stroke="#315f8f" stroke-width="4"/>
+  </g>
+
+  <g transform="translate(820,90)">
+    <rect width="240" height="300" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="120" y="34" text-anchor="middle" font-family="Arial" font-size="19" font-weight="700" fill="#17304d">Oscillation</text>
+    <line x1="25" y1="245" x2="215" y2="245" stroke="#8ca0b4"/>
+    <line x1="120" y1="65" x2="120" y2="270" stroke="#8ca0b4"/>
+    <path d="M35 180 C55 120,75 220,92 135 C102 95,108 205,114 120 C118 95,122 205,126 120 C134 205,142 95,155 135 C175 220,190 120,205 180"
+          fill="none" stroke="#315f8f" stroke-width="4"/>
+  </g>
+
+  <text x="550" y="450" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">
+    A two-sided finite limit exists only when nearby values approach one common finite number.
+  </text>
+</svg>

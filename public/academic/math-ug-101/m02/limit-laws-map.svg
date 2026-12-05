@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560">
+  <rect width="1040" height="560" fill="#ffffff"/>
+  <text x="520" y="42" text-anchor="middle" font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Core limit laws
+  </text>
+
+  <g font-family="Arial" text-anchor="middle">
+    <rect x="70" y="95" width="270" height="110" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="205" y="132" font-size="19" font-weight="700" fill="#17304d">Sum / difference</text>
+    <text x="205" y="168" font-size="17" fill="#315f8f">lim(f ± g) = L ± M</text>
+
+    <rect x="385" y="95" width="270" height="110" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="520" y="132" font-size="19" font-weight="700" fill="#17304d">Product</text>
+    <text x="520" y="168" font-size="17" fill="#315f8f">lim(fg) = LM</text>
+
+    <rect x="700" y="95" width="270" height="110" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="835" y="132" font-size="19" font-weight="700" fill="#17304d">Quotient</text>
+    <text x="835" y="168" font-size="17" fill="#315f8f">lim(f/g) = L/M</text>
+    <text x="835" y="193" font-size="15" fill="#50667d">provided M ≠ 0</text>
+
+    <rect x="225" y="280" width="270" height="110" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="360" y="317" font-size="19" font-weight="700" fill="#17304d">Constant multiple</text>
+    <text x="360" y="353" font-size="17" fill="#315f8f">lim(cf) = cL</text>
+
+    <rect x="545" y="280" width="270" height="110" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="680" y="317" font-size="19" font-weight="700" fill="#17304d">Powers</text>
+    <text x="680" y="353" font-size="17" fill="#315f8f">lim(fⁿ) = Lⁿ</text>
+  </g>
+
+  <text x="520" y="470" text-anchor="middle" font-family="Arial" font-size="18" fill="#50667d">
+    These laws are theorem-based rules and require the component limits to exist.
+  </text>
+</svg>
