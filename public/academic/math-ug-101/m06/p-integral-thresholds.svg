@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+<rect width="1200" height="600" fill="#ffffff"/>
+<text x="600" y="70" text-anchor="middle" font-family="Arial" font-size="30" font-weight="700" fill="#17304d">P Integral Thresholds</text>
+<text x="600" y="115" text-anchor="middle" font-family="Arial" font-size="18" fill="#50667d">MATH-UG-101 · Lesson 29</text>
+<rect x="100" y="210" width="220" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<rect x="490" y="210" width="220" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<rect x="880" y="210" width="220" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<line x1="320" y1="270" x2="490" y2="270" stroke="#315f8f" stroke-width="3"/>
+<line x1="710" y1="270" x2="880" y2="270" stroke="#315f8f" stroke-width="3"/>
+<text x="210" y="280" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Definition</text>
+<text x="600" y="280" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Reasoning</text>
+<text x="990" y="280" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Conclusion</text>
+<text x="600" y="475" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">MAT · Convergence reasoning visual</text>
+</svg>
