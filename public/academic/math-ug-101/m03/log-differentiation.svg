@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="540" viewBox="0 0 1080 540">
+  <rect width="1080" height="540" fill="#ffffff"/>
+  <text x="540" y="42" text-anchor="middle" font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Logarithmic Differentiation Simplifies Multiplicative Structure
+  </text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#315f8f"/>
+    </marker>
+  </defs>
+
+  <g font-family="Arial" text-anchor="middle">
+    <rect x="60" y="140" width="250" height="115" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="185" y="180" font-size="19" font-weight="700" fill="#17304d">Complicated y</text>
+    <text x="185" y="215" font-size="16" fill="#50667d">products / quotients / powers</text>
+
+    <rect x="415" y="140" width="250" height="115" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="540" y="180" font-size="19" font-weight="700" fill="#17304d">Take ln</text>
+    <text x="540" y="215" font-size="16" fill="#50667d">products → sums</text>
+
+    <rect x="770" y="140" width="250" height="115" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="895" y="180" font-size="19" font-weight="700" fill="#17304d">Differentiate implicitly</text>
+    <text x="895" y="215" font-size="16" fill="#50667d">solve for y'</text>
+  </g>
+
+  <g stroke="#315f8f" stroke-width="4" marker-end="url(#arrow)">
+    <line x1="310" y1="198" x2="405" y2="198"/>
+    <line x1="665" y1="198" x2="760" y2="198"/>
+  </g>
+
+  <rect x="280" y="350" width="520" height="105" rx="16" fill="#f5f8fb" stroke="#315f8f" stroke-width="2"/>
+  <text x="540" y="390" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17304d">
+    y = xˣ  ⇒  ln y = x ln x
+  </text>
+  <text x="540" y="425" text-anchor="middle" font-family="Arial" font-size="18" fill="#315f8f">
+    y' = xˣ(ln x + 1)
+  </text>
+</svg>

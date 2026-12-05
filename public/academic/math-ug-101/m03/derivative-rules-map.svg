@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="580" viewBox="0 0 1100 580">
+<rect width="1100" height="580" fill="#fff"/>
+<text x="550" y="45" text-anchor="middle" font-family="Arial" font-size="28" font-weight="700" fill="#17304d">Derivative Rules from Limit Structure</text>
+<rect x="400" y="90" width="300" height="90" rx="16" fill="#f5f8fb" stroke="#315f8f" stroke-width="2"/>
+<text x="550" y="125" text-anchor="middle" font-family="Arial" font-size="19" font-weight="700" fill="#17304d">Difference quotient</text>
+<text x="550" y="158" text-anchor="middle" font-family="Arial" font-size="18" fill="#315f8f">[f(x+h) − f(x)] / h</text>
+<g font-family="Arial" text-anchor="middle">
+<rect x="50" y="290" width="220" height="105" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+<text x="160" y="330" font-size="19" font-weight="700" fill="#17304d">Linearity</text>
+<text x="160" y="365" font-size="16" fill="#50667d">sum &amp; constant multiple</text>
+<rect x="300" y="290" width="220" height="105" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+<text x="410" y="330" font-size="19" font-weight="700" fill="#17304d">Power rule</text>
+<text x="410" y="365" font-size="17" fill="#315f8f">xⁿ → nxⁿ⁻¹</text>
+<rect x="550" y="290" width="220" height="105" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+<text x="660" y="330" font-size="19" font-weight="700" fill="#17304d">Product rule</text>
+<text x="660" y="365" font-size="17" fill="#315f8f">(fg)' = f'g + fg'</text>
+<rect x="800" y="290" width="220" height="105" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+<text x="910" y="330" font-size="19" font-weight="700" fill="#17304d">Quotient rule</text>
+<text x="910" y="365" font-size="16" fill="#315f8f">(f/g)' = (f'g − fg')/g²</text>
+</g>
+<g stroke="#315f8f" stroke-width="3">
+<line x1="500" y1="180" x2="160" y2="280"/>
+<line x1="530" y1="180" x2="410" y2="280"/>
+<line x1="570" y1="180" x2="660" y2="280"/>
+<line x1="600" y1="180" x2="910" y2="280"/>
+</g>
+<text x="550" y="485" text-anchor="middle" font-family="Arial" font-size="18" fill="#50667d">Derivative rules are theorems compressed from the definition and limit laws.</text>
+</svg>

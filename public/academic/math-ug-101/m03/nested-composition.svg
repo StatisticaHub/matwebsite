@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <rect width="1100" height="560" fill="#ffffff"/>
+  <text x="550" y="42" text-anchor="middle" font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Nested Function Structure
+  </text>
+
+  <g font-family="Arial" text-anchor="middle">
+    <rect x="90" y="135" width="210" height="105" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="195" y="175" font-size="20" font-weight="700" fill="#17304d">x</text>
+    <text x="195" y="210" font-size="16" fill="#50667d">starting variable</text>
+
+    <rect x="360" y="135" width="250" height="105" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="485" y="175" font-size="20" font-weight="700" fill="#17304d">u = x² + 1</text>
+    <text x="485" y="210" font-size="16" fill="#50667d">inner function</text>
+
+    <rect x="670" y="135" width="250" height="105" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="795" y="175" font-size="20" font-weight="700" fill="#17304d">y = u⁵</text>
+    <text x="795" y="210" font-size="16" fill="#50667d">outer function</text>
+  </g>
+
+  <text x="550" y="335" text-anchor="middle" font-family="Arial" font-size="22" fill="#315f8f">
+    y = (x² + 1)⁵
+  </text>
+
+  <text x="550" y="390" text-anchor="middle" font-family="Arial" font-size="20" fill="#17304d">
+    derivative = outer derivative evaluated at inner × inner derivative
+  </text>
+
+  <text x="550" y="440" text-anchor="middle" font-family="Arial" font-size="19" fill="#315f8f">
+    5(x² + 1)⁴ · 2x
+  </text>
+</svg>

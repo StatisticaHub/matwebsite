@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="540" viewBox="0 0 1040 540">
+<rect width="1040" height="540" fill="#fff"/>
+<text x="520" y="45" text-anchor="middle" font-family="Arial" font-size="28" font-weight="700" fill="#17304d">Why the Product Rule Has Two First-Order Terms</text>
+<rect x="220" y="170" width="390" height="230" fill="#eef3fa" stroke="#315f8f" stroke-width="3"/>
+<rect x="610" y="170" width="120" height="230" fill="#edf5ec" stroke="#6b8f5f" stroke-width="2"/>
+<rect x="220" y="105" width="390" height="65" fill="#fff3e6" stroke="#c98a48" stroke-width="2"/>
+<rect x="610" y="105" width="120" height="65" fill="#f6ecec" stroke="#c95757" stroke-width="2"/>
+<text x="415" y="290" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#315f8f">fg</text>
+<text x="670" y="290" text-anchor="middle" font-family="Arial" font-size="18" fill="#55794d">g Δf</text>
+<text x="415" y="145" text-anchor="middle" font-family="Arial" font-size="18" fill="#9a672f">f Δg</text>
+<text x="670" y="145" text-anchor="middle" font-family="Arial" font-size="16" fill="#a04646">Δf Δg</text>
+<text x="520" y="455" text-anchor="middle" font-family="Arial" font-size="19" fill="#17304d">Δ(fg) = gΔf + fΔg + ΔfΔg</text>
+<text x="520" y="495" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">The second-order term disappears after division and passage to the limit.</text>
+</svg>

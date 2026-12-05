@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="540" viewBox="0 0 1080 540">
+  <rect width="1080" height="540" fill="#ffffff"/>
+  <text x="540" y="42" text-anchor="middle" font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Mean Value Theorem
+  </text>
+
+  <line x1="90" y1="430" x2="990" y2="430" stroke="#8ca0b4" stroke-width="2"/>
+  <line x1="150" y1="80" x2="150" y2="480" stroke="#8ca0b4" stroke-width="2"/>
+
+  <path d="M220 360 C350 330,430 260,520 205 C625 140,740 120,880 150"
+        fill="none" stroke="#315f8f" stroke-width="5"/>
+
+  <circle cx="260" cy="350" r="7" fill="#17304d"/>
+  <circle cx="850" cy="145" r="7" fill="#17304d"/>
+
+  <line x1="260" y1="350" x2="850" y2="145" stroke="#c95757" stroke-width="3" stroke-dasharray="9 7"/>
+
+  <line x1="420" y1="300" x2="710" y2="200" stroke="#6b8f5f" stroke-width="4"/>
+
+  <circle cx="570" cy="250" r="7" fill="#6b8f5f"/>
+
+  <text x="560" y="225" font-family="Arial" font-size="17" fill="#55794d">c</text>
+  <text x="735" y="185" font-family="Arial" font-size="16" fill="#55794d">tangent</text>
+  <text x="720" y="125" font-family="Arial" font-size="16" fill="#a04646">secant</text>
+
+  <text x="540" y="495" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">
+    At some interior point, instantaneous slope equals the average slope across the interval.
+  </text>
+</svg>

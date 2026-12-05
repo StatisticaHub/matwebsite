@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="520" viewBox="0 0 1080 520">
+<rect width="1080" height="520" fill="#fff"/>
+<text x="540" y="45" text-anchor="middle" font-family="Arial" font-size="28" font-weight="700" fill="#17304d">Quotient Rule Structure</text>
+<g font-family="Arial" text-anchor="middle">
+<rect x="70" y="140" width="250" height="115" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+<text x="195" y="180" font-size="19" font-weight="700" fill="#17304d">Difference quotient</text>
+<text x="195" y="218" font-size="16" fill="#50667d">for f/g</text>
+<rect x="415" y="140" width="250" height="115" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+<text x="540" y="180" font-size="19" font-weight="700" fill="#17304d">Common denominator</text>
+<text x="540" y="218" font-size="16" fill="#50667d">separate derivative differences</text>
+<rect x="760" y="140" width="250" height="115" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+<text x="885" y="180" font-size="19" font-weight="700" fill="#17304d">Take limits</text>
+<text x="885" y="218" font-size="16" fill="#50667d">use continuity of g</text>
+</g>
+<rect x="270" y="350" width="540" height="95" rx="16" fill="#f5f8fb" stroke="#315f8f" stroke-width="2"/>
+<text x="540" y="390" text-anchor="middle" font-family="Arial" font-size="21" font-weight="700" fill="#17304d">(f/g)' = (f'g − fg') / g²</text>
+<text x="540" y="422" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">where g(x) ≠ 0</text>
+</svg>
