@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+<rect width="1200" height="600" fill="#ffffff"/>
+<text x="600" y="55" text-anchor="middle" font-family="Arial" font-size="30" font-weight="700" fill="#17304d">Equilibrium and Phase-Line Reasoning</text>
+<text x="600" y="95" text-anchor="middle" font-family="Arial" font-size="18" fill="#50667d">Sign of y′ determines direction of motion</text>
+<rect x="70" y="225" width="205" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<text x="172" y="292" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#17304d">y′ &gt; 0</text>
+<line x1="275" y1="285" x2="340" y2="285" stroke="#315f8f" stroke-width="3"/>
+<polygon points="340,285 325,277 325,293" fill="#315f8f"/>
+<rect x="355" y="225" width="205" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<text x="457" y="292" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#17304d">equilibrium</text>
+<line x1="560" y1="285" x2="625" y2="285" stroke="#315f8f" stroke-width="3"/>
+<polygon points="625,285 610,277 610,293" fill="#315f8f"/>
+<rect x="640" y="225" width="205" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<text x="742" y="292" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#17304d">y′ &lt; 0</text>
+<line x1="845" y1="285" x2="910" y2="285" stroke="#315f8f" stroke-width="3"/>
+<polygon points="910,285 895,277 895,293" fill="#315f8f"/>
+<rect x="925" y="225" width="205" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<text x="1027" y="292" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#17304d">stability</text>
+<text x="600" y="475" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">MAT · MATH-UG-101 · Applications of Differentiation</text>
+</svg>
