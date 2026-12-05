@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+<rect width="1200" height="600" fill="#ffffff"/>
+<text x="600" y="68" text-anchor="middle" font-family="Arial" font-size="30" font-weight="700" fill="#17304d">Radius Interval Map</text>
+<text x="600" y="112" text-anchor="middle" font-family="Arial" font-size="18" fill="#50667d">MATH-UG-101 · Lesson 35 · Power Series & Taylor Analysis</text>
+<rect x="90" y="220" width="235" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<rect x="482" y="220" width="235" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<rect x="875" y="220" width="235" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<line x1="325" y1="280" x2="482" y2="280" stroke="#315f8f" stroke-width="3"/>
+<line x1="717" y1="280" x2="875" y2="280" stroke="#315f8f" stroke-width="3"/>
+<text x="207" y="290" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Convergence</text>
+<text x="600" y="290" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Structure</text>
+<text x="992" y="290" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Conclusion</text>
+<text x="600" y="480" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">MAT · Rigorous series reasoning</text>
+</svg>
