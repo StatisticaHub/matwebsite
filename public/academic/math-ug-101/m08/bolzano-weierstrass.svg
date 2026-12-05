@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+<rect width="1200" height="600" fill="#ffffff"/>
+<text x="600" y="70" text-anchor="middle" font-family="Arial" font-size="30" font-weight="700" fill="#17304d">Bolzano Weierstrass</text>
+<text x="600" y="112" text-anchor="middle" font-family="Arial" font-size="18" fill="#50667d">MATH-UG-101 · M08 · Lesson 41</text>
+<rect x="85" y="220" width="240" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<rect x="480" y="220" width="240" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<rect x="875" y="220" width="240" height="120" rx="18" fill="#f7f9fc" stroke="#315f8f" stroke-width="2"/>
+<line x1="325" y1="280" x2="480" y2="280" stroke="#315f8f" stroke-width="3"/>
+<line x1="720" y1="280" x2="875" y2="280" stroke="#315f8f" stroke-width="3"/>
+<text x="205" y="290" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Hypotheses</text>
+<text x="600" y="290" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Proof Engine</text>
+<text x="995" y="290" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">Conclusion</text>
+<text x="600" y="485" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">MAT · Rigorous real-analysis reasoning</text>
+</svg>
