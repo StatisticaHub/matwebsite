@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460">
+  <rect width="900" height="460" fill="#ffffff"/>
+  <text x="450" y="42" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#17304d">
+    Function as a mapping
+  </text>
+  <text x="180" y="92" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17304d">Domain</text>
+  <text x="720" y="92" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#17304d">Codomain</text>
+
+  <ellipse cx="180" cy="260" rx="120" ry="150" fill="#f5f8fb" stroke="#315f8f" stroke-width="3"/>
+  <ellipse cx="720" cy="260" rx="120" ry="150" fill="#f5f8fb" stroke="#315f8f" stroke-width="3"/>
+
+  <g font-family="Arial" font-size="19" fill="#17304d">
+    <text x="180" y="175" text-anchor="middle">−1</text>
+    <text x="180" y="245" text-anchor="middle">0</text>
+    <text x="180" y="315" text-anchor="middle">1</text>
+
+    <text x="720" y="175" text-anchor="middle">0</text>
+    <text x="720" y="245" text-anchor="middle">1</text>
+    <text x="720" y="315" text-anchor="middle">2</text>
+  </g>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#315f8f"/>
+    </marker>
+  </defs>
+
+  <g stroke="#315f8f" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <path d="M215 170 C390 130, 520 135, 680 170"/>
+    <path d="M215 240 C390 220, 520 220, 680 240"/>
+    <path d="M215 310 C390 270, 520 270, 680 240"/>
+  </g>
+
+  <text x="450" y="412" text-anchor="middle" font-family="Arial" font-size="18" fill="#50667d">
+    Every input receives exactly one output; different inputs may share an output.
+  </text>
+</svg>

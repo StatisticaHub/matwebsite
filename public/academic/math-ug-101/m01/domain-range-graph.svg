@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+  <rect width="900" height="500" fill="#ffffff"/>
+  <text x="450" y="42" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#17304d">
+    Domain and range from a graph
+  </text>
+  <line x1="100" y1="390" x2="800" y2="390" stroke="#8ca0b4" stroke-width="2"/>
+  <line x1="450" y1="80" x2="450" y2="440" stroke="#8ca0b4" stroke-width="2"/>
+  <path d="M180 330 C260 240,310 145,450 165 C590 185,650 285,735 115" fill="none" stroke="#315f8f" stroke-width="5"/>
+  <circle cx="180" cy="330" r="7" fill="#315f8f"/>
+  <circle cx="735" cy="115" r="7" fill="#315f8f"/>
+  <line x1="180" y1="350" x2="735" y2="350" stroke="#4b9960" stroke-width="8" opacity=".28"/>
+  <line x1="770" y1="115" x2="770" y2="330" stroke="#d28b37" stroke-width="8" opacity=".28"/>
+  <text x="455" y="380" text-anchor="middle" font-family="Arial" font-size="17" fill="#367c4c">horizontal projection = domain</text>
+  <text x="785" y="230" transform="rotate(90 785 230)" text-anchor="middle" font-family="Arial" font-size="17" fill="#a56727">vertical projection = range</text>
+</svg>

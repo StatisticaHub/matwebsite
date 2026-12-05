@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480">
+  <rect width="1000" height="480" fill="#ffffff"/>
+  <text x="500" y="42" text-anchor="middle" font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Bounds on the real line
+  </text>
+
+  <line x1="100" y1="250" x2="900" y2="250" stroke="#8ca0b4" stroke-width="3"/>
+
+  <line x1="280" y1="225" x2="280" y2="275" stroke="#315f8f" stroke-width="3"/>
+  <line x1="690" y1="225" x2="690" y2="275" stroke="#315f8f" stroke-width="3"/>
+
+  <rect x="310" y="225" width="320" height="50" rx="20" fill="#dfeaf5"/>
+
+  <text x="280" y="315" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">lower bound</text>
+  <text x="690" y="315" text-anchor="middle" font-family="Arial" font-size="18" fill="#17304d">upper bound</text>
+
+  <text x="470" y="200" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#315f8f">
+    set A lies between bounds
+  </text>
+
+  <text x="500" y="390" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">
+    Bounds need not belong to the set; extrema do.
+  </text>
+</svg>

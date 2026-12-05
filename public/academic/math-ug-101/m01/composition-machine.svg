@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420">
+  <rect width="980" height="420" fill="#ffffff"/>
+  <text x="490" y="44" text-anchor="middle" font-family="Arial" font-size="27" font-weight="700" fill="#17304d">
+    Composition as successive mappings
+  </text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#315f8f"/>
+    </marker>
+  </defs>
+
+  <g font-family="Arial" text-anchor="middle">
+    <rect x="70" y="155" width="170" height="90" rx="16" fill="#f5f8fb" stroke="#315f8f" stroke-width="3"/>
+    <text x="155" y="190" font-size="20" font-weight="700" fill="#17304d">Input x</text>
+    <text x="155" y="220" font-size="17" fill="#50667d">x ∈ domain(g)</text>
+
+    <rect x="315" y="140" width="170" height="120" rx="16" fill="#f5f8fb" stroke="#315f8f" stroke-width="3"/>
+    <text x="400" y="180" font-size="23" font-weight="700" fill="#17304d">g</text>
+    <text x="400" y="215" font-size="18" fill="#50667d">x ↦ g(x)</text>
+
+    <rect x="560" y="140" width="170" height="120" rx="16" fill="#f5f8fb" stroke="#315f8f" stroke-width="3"/>
+    <text x="645" y="180" font-size="23" font-weight="700" fill="#17304d">f</text>
+    <text x="645" y="215" font-size="18" fill="#50667d">g(x) ↦ f(g(x))</text>
+
+    <rect x="805" y="155" width="130" height="90" rx="16" fill="#f5f8fb" stroke="#315f8f" stroke-width="3"/>
+    <text x="870" y="190" font-size="20" font-weight="700" fill="#17304d">Output</text>
+    <text x="870" y="220" font-size="17" fill="#50667d">f(g(x))</text>
+  </g>
+
+  <g stroke="#315f8f" stroke-width="4" marker-end="url(#arrow)">
+    <line x1="240" y1="200" x2="305" y2="200"/>
+    <line x1="485" y1="200" x2="550" y2="200"/>
+    <line x1="730" y1="200" x2="795" y2="200"/>
+  </g>
+
+  <text x="490" y="330" text-anchor="middle" font-family="Arial" font-size="19" fill="#17304d">
+    (f ∘ g)(x) = f(g(x))
+  </text>
+  <text x="490" y="365" text-anchor="middle" font-family="Arial" font-size="17" fill="#50667d">
+    The output of g must lie in the domain of f.
+  </text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <rect width="1000" height="520" fill="#ffffff"/>
+  <text x="500" y="42" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#17304d">
+    Core graph transformations
+  </text>
+
+  <g font-family="Arial" text-anchor="middle">
+    <rect x="55" y="95" width="205" height="140" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="157" y="125" font-size="19" font-weight="700" fill="#17304d">Vertical shift</text>
+    <text x="157" y="163" font-size="20" fill="#315f8f">f(x) + k</text>
+    <text x="157" y="198" font-size="16" fill="#50667d">up if k &gt; 0</text>
+
+    <rect x="285" y="95" width="205" height="140" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="387" y="125" font-size="19" font-weight="700" fill="#17304d">Horizontal shift</text>
+    <text x="387" y="163" font-size="20" fill="#315f8f">f(x − h)</text>
+    <text x="387" y="198" font-size="16" fill="#50667d">right if h &gt; 0</text>
+
+    <rect x="515" y="95" width="205" height="140" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="617" y="125" font-size="19" font-weight="700" fill="#17304d">Vertical scale</text>
+    <text x="617" y="163" font-size="20" fill="#315f8f">a f(x)</text>
+    <text x="617" y="198" font-size="16" fill="#50667d">stretch if |a| &gt; 1</text>
+
+    <rect x="745" y="95" width="205" height="140" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="847" y="125" font-size="19" font-weight="700" fill="#17304d">Horizontal scale</text>
+    <text x="847" y="163" font-size="20" fill="#315f8f">f(bx)</text>
+    <text x="847" y="198" font-size="16" fill="#50667d">compression if |b| &gt; 1</text>
+
+    <rect x="170" y="285" width="250" height="140" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="295" y="315" font-size="19" font-weight="700" fill="#17304d">Reflect in x-axis</text>
+    <text x="295" y="353" font-size="20" fill="#315f8f">−f(x)</text>
+    <text x="295" y="388" font-size="16" fill="#50667d">output sign changes</text>
+
+    <rect x="580" y="285" width="250" height="140" rx="16" fill="#f7f9fc" stroke="#d2dde8"/>
+    <text x="705" y="315" font-size="19" font-weight="700" fill="#17304d">Reflect in y-axis</text>
+    <text x="705" y="353" font-size="20" fill="#315f8f">f(−x)</text>
+    <text x="705" y="388" font-size="16" fill="#50667d">input sign changes</text>
+  </g>
+</svg>
