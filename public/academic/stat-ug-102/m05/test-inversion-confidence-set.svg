@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Confidence sets are inverted hypothesis tests</title>
+<desc>The confidence set contains exactly the parameter values not rejected at level α.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Confidence sets are inverted hypothesis tests</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">The confidence set contains exactly the parameter values not rejected at level α.</text>
+<rect x="80" y="200" width="300" height="300" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="230" y="250" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#0f172a">Candidate θ₀</text><text x="230" y="340" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#0f172a">test H₀: θ=θ₀</text><line x1="405" y1="350" x2="545" y2="350" stroke="#2563eb" stroke-width="4"/><polygon points="545,350 533.9171812132264,356.79493397609855 533.9171812132264,343.20506602390145" fill="#2563eb"/><rect x="570" y="200" width="260" height="300" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="700" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#0f172a">Decision</text><text x="700" y="330" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700" fill="#0f172a">reject?</text><text x="700" y="400" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="600" fill="#0f172a">p(θ₀) &gt; α</text><line x1="855" y1="350" x2="995" y2="350" stroke="#15803d" stroke-width="4"/><polygon points="995,350 983.9171812132264,356.79493397609855 983.9171812132264,343.20506602390145" fill="#15803d"/><rect x="1020" y="220" width="140" height="260" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="1090" y="275" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Keep</text><text x="1090" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">θ₀</text><text x="1090" y="420" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#0f172a">in C(X)</text></svg>

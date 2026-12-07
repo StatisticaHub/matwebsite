@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Pivot inversion converts a probability statement into a confidence interval</title>
+<desc>Start with a parameter-free distribution, then solve the inequalities for θ.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Pivot inversion converts a probability statement into a confidence interval</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Start with a parameter-free distribution, then solve the inequalities for θ.</text>
+<rect x="55" y="235" width="230" height="200" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="170" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Pivot</text><text x="170" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">Q(X,θ)</text><line x1="290" y1="335" x2="310" y2="335" stroke="#2563eb" stroke-width="3"/><polygon points="310,335 298.9171812132264,341.79493397609855 298.9171812132264,328.20506602390145" fill="#2563eb"/><rect x="315" y="235" width="230" height="200" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="430" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Probability</text><text x="430" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">P(a≤Q≤b)=1−α</text><line x1="550" y1="335" x2="570" y2="335" stroke="#2563eb" stroke-width="3"/><polygon points="570,335 558.9171812132264,341.79493397609855 558.9171812132264,328.20506602390145" fill="#2563eb"/><rect x="605" y="235" width="230" height="200" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="720" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Invert</text><text x="720" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">solve for θ</text><line x1="840" y1="335" x2="860" y2="335" stroke="#2563eb" stroke-width="3"/><polygon points="860,335 848.9171812132264,341.79493397609855 848.9171812132264,328.20506602390145" fill="#2563eb"/><rect x="885" y="235" width="230" height="200" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="1000" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Confidence set</text><text x="1000" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">C(X)</text></svg>

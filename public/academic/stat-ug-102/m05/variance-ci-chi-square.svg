@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Exact normal variance interval is asymmetric</title>
+<desc>Chi-square quantiles invert in opposite order when solving for σ².</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Exact normal variance interval is asymmetric</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Chi-square quantiles invert in opposite order when solving for σ².</text>
+<rect x="80" y="220" width="300" height="250" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="230" y="275" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#0f172a">Lower endpoint</text><text x="230" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">(n−1)S² / χ²upper</text><text x="600" y="350" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#64748b">≤ σ² ≤</text><rect x="820" y="220" width="300" height="250" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="970" y="275" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#0f172a">Upper endpoint</text><text x="970" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">(n−1)S² / χ²lower</text><text x="600" y="530" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#475569">asymmetry comes from the χ² distribution</text></svg>

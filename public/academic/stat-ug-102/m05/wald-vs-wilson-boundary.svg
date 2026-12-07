@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Wald versus Wilson interval near a probability boundary</title>
+<desc>Wilson intervals respect binomial geometry better when p is near 0 or 1.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Wald versus Wilson interval near a probability boundary</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Wilson intervals respect binomial geometry better when p is near 0 or 1.</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">proportion p</text><line x1="130" y1="580" x2="1080" y2="580" stroke="#64748b" stroke-width="2"/><text x="130" y="620" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">0</text><text x="1080" y="620" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">1</text><line x1="60" y1="330" x2="420" y2="330" stroke="#dc2626" stroke-width="6"/><text x="240" y="300" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#dc2626">naive Wald</text><text x="85" y="360" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#dc2626">extends below 0</text><line x1="130" y1="450" x2="430" y2="450" stroke="#2563eb" stroke-width="6"/><text x="280" y="420" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#1d4ed8">Wilson</text><circle cx="210" cy="450" r="7" fill="#fff" stroke="#2563eb" stroke-width="4"/></svg>

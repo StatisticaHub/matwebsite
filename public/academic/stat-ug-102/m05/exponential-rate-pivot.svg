@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Exponential rate pivot</title>
+<desc>If S=ΣXᵢ and Xᵢ~Exp(λ), then 2λS~χ²₂ₙ.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Exponential rate pivot</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">If S=ΣXᵢ and Xᵢ~Exp(λ), then 2λS~χ²₂ₙ.</text>
+<rect x="90" y="210" width="280" height="260" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="230" y="265" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Observed statistic</text><text x="230" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="29" font-weight="700" fill="#0f172a">S = ΣXᵢ</text><line x1="395" y1="340" x2="545" y2="340" stroke="#2563eb" stroke-width="4"/><polygon points="545,340 533.9171812132264,346.79493397609855 533.9171812132264,333.20506602390145" fill="#2563eb"/><text x="470" y="315" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#2563eb">scale by 2λ</text><rect x="570" y="210" width="280" height="260" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="710" y="265" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Pivot</text><text x="710" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">2λS</text><line x1="875" y1="340" x2="1015" y2="340" stroke="#15803d" stroke-width="4"/><polygon points="1015,340 1003.9171812132264,346.79493397609855 1003.9171812132264,333.20506602390145" fill="#15803d"/><rect x="1030" y="240" width="120" height="200" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="1090" y="305" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="31" font-weight="700" fill="#15803d">χ²</text><text x="1090" y="360" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#0f172a">2n df</text></svg>

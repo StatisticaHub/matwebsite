@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Uniform endpoint pivot</title>
+<desc>M/θ has a parameter-free distribution when M=X(n).</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Uniform endpoint pivot</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">M/θ has a parameter-free distribution when M=X(n).</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">u = M/θ</text><text x="90" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">CDF</text><path d="M 130.0 560.0 L 140.0 560.0 L 150.0 560.0 L 160.0 560.0 L 170.0 560.0 L 180.0 560.0 L 190.0 560.0 L 200.0 560.0 L 210.0 560.0 L 220.0 560.0 L 230.0 560.0 L 240.0 560.0 L 250.0 560.0 L 260.0 560.0 L 270.0 560.0 L 280.0 560.0 L 290.0 560.0 L 300.0 559.9 L 310.0 559.9 L 320.0 559.9 L 330.0 559.9 L 340.0 559.8 L 350.0 559.8 L 360.0 559.8 L 370.0 559.7 L 380.0 559.6 L 390.0 559.5 L 400.0 559.4 L 410.0 559.3 L 420.0 559.2 L 430.0 559.1 L 440.0 558.9 L 450.0 558.7 L 460.0 558.5 L 470.0 558.2 L 480.0 558.0 L 490.0 557.7 L 500.0 557.3 L 510.0 556.9 L 520.0 556.5 L 530.0 556.0 L 540.0 555.5 L 550.0 554.9 L 560.0 554.3 L 570.0 553.6 L 580.0 552.8 L 590.0 552.0 L 600.0 551.1 L 610.0 550.1 L 620.0 549.0 L 630.0 547.9 L 640.0 546.6 L 650.0 545.3 L 660.0 543.8 L 670.0 542.2 L 680.0 540.5 L 690.0 538.6 L 700.0 536.7 L 710.0 534.6 L 720.0 532.3 L 730.0 529.9 L 740.0 527.3 L 750.0 524.5 L 760.0 521.5 L 770.0 518.4 L 780.0 515.0 L 790.0 511.4 L 800.0 507.7 L 810.0 503.6 L 820.0 499.4 L 830.0 494.8 L 840.0 490.0 L 850.0 485.0 L 860.0 479.6 L 870.0 474.0 L 880.0 468.0 L 890.0 461.7 L 900.0 455.1 L 910.0 448.1 L 920.0 440.7 L 930.0 433.0 L 940.0 424.8 L 950.0 416.3 L 960.0 407.3 L 970.0 397.9 L 980.0 388.0 L 990.0 377.6 L 1000.0 366.8 L 1010.0 355.4 L 1020.0 343.5 L 1030.0 331.1 L 1040.0 318.1 L 1050.0 304.5 L 1060.0 290.3 L 1070.0 275.5" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="760" y="240" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#1d4ed8">P(M/θ ≤ u)=uⁿ</text><text x="130" y="620" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">0</text><text x="1080" y="620" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">1</text></svg>

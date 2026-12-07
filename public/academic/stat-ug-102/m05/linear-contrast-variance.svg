@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>A linear contrast inherits variance from the covariance matrix</title>
+<desc>Var(cᵀβ̂)=cᵀΣc.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">A linear contrast inherits variance from the covariance matrix</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Var(cᵀβ̂)=cᵀΣc.</text>
+<rect x="90" y="230" width="280" height="230" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="230" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#0f172a">Estimator vector</text><text x="230" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="32" font-weight="700" fill="#0f172a">β̂</text><line x1="395" y1="345" x2="520" y2="345" stroke="#2563eb" stroke-width="4"/><polygon points="520,345 508.9171812132264,351.79493397609855 508.9171812132264,338.20506602390145" fill="#2563eb"/><text x="455" y="320" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#2563eb">contrast cᵀ</text><rect x="545" y="230" width="280" height="230" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="685" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#0f172a">Scalar target</text><text x="685" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">cᵀβ̂</text><line x1="850" y1="345" x2="995" y2="345" stroke="#15803d" stroke-width="4"/><polygon points="995,345 983.9171812132264,351.79493397609855 983.9171812132264,338.20506602390145" fill="#15803d"/><rect x="1020" y="230" width="140" height="230" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="1090" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">Variance</text><text x="1090" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#15803d">cᵀΣc</text></svg>

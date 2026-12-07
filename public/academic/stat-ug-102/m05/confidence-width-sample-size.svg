@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Sample size controls confidence interval width</title>
+<desc>For a normal mean, half-width shrinks at the n⁻¹ᐟ² rate.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Sample size controls confidence interval width</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">For a normal mean, half-width shrinks at the n⁻¹ᐟ² rate.</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">sample size n</text><text x="90" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">interval half-width</text><path d="M 150.0 198.0 L 160.0 261.8 L 170.0 298.9 L 180.0 324.0 L 190.0 342.3 L 200.0 356.5 L 210.0 367.9 L 220.0 377.3 L 230.0 385.2 L 240.0 392.1 L 250.0 398.0 L 260.0 403.2 L 270.0 407.9 L 280.0 412.0 L 290.0 415.8 L 300.0 419.3 L 310.0 422.4 L 320.0 425.3 L 330.0 428.0 L 340.0 430.4 L 350.0 432.7 L 360.0 434.9 L 370.0 436.9 L 380.0 438.8 L 390.0 440.6 L 400.0 442.2 L 410.0 443.8 L 420.0 445.3 L 430.0 446.8 L 440.0 448.1 L 450.0 449.4 L 460.0 450.7 L 470.0 451.8 L 480.0 453.0 L 490.0 454.0 L 500.0 455.1 L 510.0 456.1 L 520.0 457.0 L 530.0 458.0 L 540.0 458.8 L 550.0 459.7 L 560.0 460.5 L 570.0 461.3 L 580.0 462.1 L 590.0 462.8 L 600.0 463.5 L 610.0 464.2 L 620.0 464.9 L 630.0 465.6 L 640.0 466.2 L 650.0 466.8 L 660.0 467.4 L 670.0 468.0 L 680.0 468.6 L 690.0 469.1 L 700.0 469.7 L 710.0 470.2 L 720.0 470.7 L 730.0 471.2 L 740.0 471.7 L 750.0 472.2 L 760.0 472.6 L 770.0 473.1 L 780.0 473.5 L 790.0 473.9 L 800.0 474.4 L 810.0 474.8 L 820.0 475.2 L 830.0 475.6 L 840.0 476.0 L 850.0 476.3 L 860.0 476.7 L 870.0 477.1 L 880.0 477.4 L 890.0 477.8 L 900.0 478.1 L 910.0 478.4 L 920.0 478.8 L 930.0 479.1 L 940.0 479.4 L 950.0 479.7 L 960.0 480.0 L 970.0 480.3 L 980.0 480.6 L 990.0 480.9 L 1000.0 481.2 L 1010.0 481.5 L 1020.0 481.7 L 1030.0 482.0 L 1040.0 482.3 L 1050.0 482.5 L 1060.0 482.8" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="760" y="250" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#1d4ed8">width ∝ 1/√n</text><text x="760" y="300" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">doubling n does not halve width</text></svg>

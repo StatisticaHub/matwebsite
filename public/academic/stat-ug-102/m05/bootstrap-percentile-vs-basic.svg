@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Percentile and basic bootstrap intervals use the bootstrap distribution differently</title>
+<desc>Percentile reads quantiles directly; basic reflects bootstrap error around θ̂.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Percentile and basic bootstrap intervals use the bootstrap distribution differently</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Percentile reads quantiles directly; basic reflects bootstrap error around θ̂.</text>
+<rect x="70" y="190" width="480" height="360" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="310" y="240" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#1d4ed8">Percentile interval</text><text x="310" y="320" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">[q*α/2 , q*1−α/2]</text><text x="310" y="405" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">uses bootstrap estimate quantiles directly</text><rect x="650" y="190" width="480" height="360" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="890" y="240" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#c2410c">Basic interval</text><text x="890" y="320" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#0f172a">[2θ̂−q*U , 2θ̂−q*L]</text><text x="890" y="405" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">reflects bootstrap error around θ̂</text></svg>

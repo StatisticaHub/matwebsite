@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Coverage function across parameter values</title>
+<desc>Actual coverage γ(θ) can differ from the nominal confidence level.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Coverage function across parameter values</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Actual coverage γ(θ) can differ from the nominal confidence level.</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">parameter θ</text><text x="90" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">coverage probability</text><line x1="120" y1="260" x2="1080" y2="260" stroke="#15803d" stroke-width="3" stroke-dasharray="8 7"/><text x="1030" y="245" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#15803d">nominal 0.95</text><path d="M 140.0 266.2 L 150.0 266.6 L 160.0 267.1 L 170.0 267.8 L 180.0 268.6 L 190.0 269.7 L 200.0 270.9 L 210.0 272.3 L 220.0 273.9 L 230.0 275.7 L 240.0 277.6 L 250.0 279.7 L 260.0 281.9 L 270.0 284.2 L 280.0 286.4 L 290.0 288.5 L 300.0 290.4 L 310.0 292.0 L 320.0 293.4 L 330.0 294.4 L 340.0 294.9 L 350.0 295.0 L 360.0 294.6 L 370.0 293.8 L 380.0 292.6 L 390.0 291.1 L 400.0 289.2 L 410.0 287.2 L 420.0 285.0 L 430.0 282.7 L 440.0 280.5 L 450.0 278.3 L 460.0 276.2 L 470.0 274.3 L 480.0 272.5 L 490.0 270.9 L 500.0 269.4 L 510.0 268.1 L 520.0 267.0 L 530.0 265.9 L 540.0 264.9 L 550.0 264.0 L 560.0 263.1 L 570.0 262.2 L 580.0 261.2 L 590.0 260.2 L 600.0 259.1 L 610.0 257.9 L 620.0 256.7 L 630.0 255.3 L 640.0 253.9 L 650.0 252.5 L 660.0 251.0 L 670.0 249.5 L 680.0 248.0 L 690.0 246.6 L 700.0 245.3 L 710.0 244.1 L 720.0 243.0 L 730.0 242.2 L 740.0 241.5 L 750.0 241.2 L 760.0 241.0 L 770.0 241.1 L 780.0 241.5 L 790.0 242.0 L 800.0 242.8 L 810.0 243.8 L 820.0 245.0 L 830.0 246.3 L 840.0 247.7 L 850.0 249.2 L 860.0 250.7 L 870.0 252.2 L 880.0 253.8 L 890.0 255.4 L 900.0 257.1 L 910.0 258.9 L 920.0 260.9 L 930.0 263.2 L 940.0 265.6 L 950.0 268.2 L 960.0 270.8 L 970.0 273.0 L 980.0 274.6 L 990.0 275.5 L 1000.0 275.5 L 1010.0 274.7 L 1020.0 273.4 L 1030.0 271.7 L 1040.0 270.1 L 1050.0 268.5" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="750" y="345" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#1d4ed8">γ(θ)</text></svg>

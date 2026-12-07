@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Unknown variance widens finite-sample confidence intervals</title>
+<desc>Student t critical values exceed Normal critical values for finite degrees of freedom.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Unknown variance widens finite-sample confidence intervals</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Student t critical values exceed Normal critical values for finite degrees of freedom.</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">degrees of freedom</text><text x="90" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">critical value</text><line x1="130" y1="360" x2="1080" y2="360" stroke="#15803d" stroke-width="3" stroke-dasharray="8 7"/><text x="1010" y="345" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#15803d">z critical value</text><path d="M 150.0 277.2 L 160.0 297.4 L 170.0 308.5 L 180.0 315.7 L 190.0 320.7 L 200.0 324.6 L 210.0 327.6 L 220.0 330.0 L 230.0 332.0 L 240.0 333.7 L 250.0 335.2 L 260.0 336.4 L 270.0 337.6 L 280.0 338.6 L 290.0 339.4 L 300.0 340.2 L 310.0 341.0 L 320.0 341.6 L 330.0 342.2 L 340.0 342.8 L 350.0 343.3 L 360.0 343.8 L 370.0 344.2 L 380.0 344.7 L 390.0 345.0 L 400.0 345.4 L 410.0 345.8 L 420.0 346.1 L 430.0 346.4 L 440.0 346.7 L 450.0 346.9 L 460.0 347.2 L 470.0 347.4 L 480.0 347.7 L 490.0 347.9 L 500.0 348.1 L 510.0 348.3 L 520.0 348.5 L 530.0 348.7 L 540.0 348.9 L 550.0 349.1 L 560.0 349.2 L 570.0 349.4 L 580.0 349.5 L 590.0 349.7 L 600.0 349.8 L 610.0 350.0 L 620.0 350.1 L 630.0 350.2 L 640.0 350.4 L 650.0 350.5 L 660.0 350.6 L 670.0 350.7 L 680.0 350.8 L 690.0 350.9 L 700.0 351.0 L 710.0 351.1 L 720.0 351.2 L 730.0 351.3 L 740.0 351.4 L 750.0 351.5 L 760.0 351.6 L 770.0 351.7 L 780.0 351.8 L 790.0 351.9 L 800.0 351.9 L 810.0 352.0 L 820.0 352.1 L 830.0 352.2 L 840.0 352.2 L 850.0 352.3 L 860.0 352.4 L 870.0 352.4 L 880.0 352.5 L 890.0 352.6 L 900.0 352.6 L 910.0 352.7 L 920.0 352.8 L 930.0 352.8 L 940.0 352.9 L 950.0 352.9 L 960.0 353.0 L 970.0 353.0 L 980.0 353.1 L 990.0 353.1 L 1000.0 353.2 L 1010.0 353.2 L 1020.0 353.3 L 1030.0 353.3 L 1040.0 353.4 L 1050.0 353.4" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="650" y="220" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#1d4ed8">t critical value</text><text x="720" y="420" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#475569">tν → Normal as ν grows</text></svg>
