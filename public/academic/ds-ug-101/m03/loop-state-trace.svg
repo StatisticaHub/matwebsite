@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">Loop execution as repeated state transition</text>
+
+<rect x="90" y="140" width="180" height="85" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="180" y="175" text-anchor="middle" font-size="20">current state</text>
+<text x="180" y="205" text-anchor="middle" font-size="18">i, total</text>
+
+<path d="M280 182 H395" stroke="#334155" stroke-width="4"/>
+
+<rect x="405" y="125" width="200" height="115" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="505" y="165" text-anchor="middle" font-size="20">loop body</text>
+<text x="505" y="200" text-anchor="middle" font-size="17">update variables</text>
+
+<path d="M615 182 H730" stroke="#334155" stroke-width="4"/>
+
+<rect x="740" y="140" width="150" height="85" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="815" y="175" text-anchor="middle" font-size="20">new state</text>
+
+<path d="M815 235 C815 330 180 330 180 235" stroke="#334155" stroke-width="3" fill="none"/>
+
+<text x="480" y="360" text-anchor="middle" font-size="17" fill="#475569">Each iteration should be explainable from the state before it.</text>
+</g>
+</svg>

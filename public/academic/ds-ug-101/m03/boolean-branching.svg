@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">Conditional execution</text>
+
+<polygon points="480,90 620,170 480,250 340,170"
+ fill="#fff" stroke="#334155" stroke-width="3"/>
+
+<text x="480" y="165" text-anchor="middle" font-size="20" font-weight="700">condition?</text>
+
+<path d="M340 170 H170 V300" stroke="#334155" stroke-width="3" fill="none"/>
+<path d="M620 170 H790 V300" stroke="#334155" stroke-width="3" fill="none"/>
+
+<text x="245" y="150" font-size="18">TRUE</text>
+<text x="690" y="150" font-size="18">FALSE</text>
+
+<rect x="80" y="300" width="200" height="70" rx="14" fill="#fff" stroke="#334155" stroke-width="3"/>
+<rect x="680" y="300" width="200" height="70" rx="14" fill="#fff" stroke="#334155" stroke-width="3"/>
+
+<text x="180" y="342" text-anchor="middle" font-size="20">execute branch A</text>
+<text x="780" y="342" text-anchor="middle" font-size="20">execute branch B</text>
+</g>
+</svg>
