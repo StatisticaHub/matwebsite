@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">Exception handling changes control flow</text>
+<rect x="80" y="135" width="180" height="90" rx="15" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="170" y="188" text-anchor="middle" font-size="20">try operation</text>
+<path d="M270 180 H390" stroke="#334155" stroke-width="4"/>
+<polygon points="500,115 610,180 500,245 390,180" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="500" y="175" text-anchor="middle" font-size="18">error?</text>
+<path d="M610 180 H760" stroke="#334155" stroke-width="4"/>
+<text x="680" y="160" font-size="17">no</text>
+<rect x="770" y="135" width="130" height="90" rx="15" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="835" y="188" text-anchor="middle" font-size="20">continue</text>
+<path d="M500 245 V320 H260" stroke="#334155" stroke-width="4" fill="none"/>
+<text x="515" y="285" font-size="17">yes</text>
+<rect x="80" y="285" width="180" height="75" rx="15" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="170" y="330" text-anchor="middle" font-size="20">handle / fail</text>
+</g>
+</svg>
