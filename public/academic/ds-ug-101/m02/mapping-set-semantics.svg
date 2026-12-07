@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">Mappings and sets answer different questions</text>
+
+<rect x="90" y="100" width="340" height="240" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="260" y="145" text-anchor="middle" font-size="24" font-weight="700">Dictionary</text>
+<text x="135" y="195" font-size="18">"age" → 28</text>
+<text x="135" y="235" font-size="18">"city" → "Bristol"</text>
+<text x="135" y="275" font-size="18">"score" → 91.5</text>
+<text x="260" y="315" text-anchor="middle" font-size="16" fill="#475569">Retrieve a value by key</text>
+
+<rect x="530" y="100" width="340" height="240" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="700" y="145" text-anchor="middle" font-size="24" font-weight="700">Set</text>
+<circle cx="645" cy="220" r="38" fill="#fff" stroke="#334155" stroke-width="2"/>
+<circle cx="715" cy="220" r="38" fill="#fff" stroke="#334155" stroke-width="2"/>
+<circle cx="680" cy="265" r="38" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="700" y="315" text-anchor="middle" font-size="16" fill="#475569">Membership + uniqueness</text>
+</g>
+</svg>
