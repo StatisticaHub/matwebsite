@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">Notebook state depends on execution history</text>
+
+<rect x="70" y="100" width="220" height="90" rx="15" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="180" y="145" text-anchor="middle" font-size="20">Cell 1</text>
+<text x="180" y="172" text-anchor="middle" font-size="16">x = 5</text>
+
+<rect x="370" y="100" width="220" height="90" rx="15" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="480" y="145" text-anchor="middle" font-size="20">Cell 2</text>
+<text x="480" y="172" text-anchor="middle" font-size="16">y = x + 1</text>
+
+<rect x="670" y="100" width="220" height="90" rx="15" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="780" y="145" text-anchor="middle" font-size="20">Cell 3</text>
+<text x="780" y="172" text-anchor="middle" font-size="16">print(y)</text>
+
+<path d="M290 145 H360" stroke="#334155" stroke-width="4"/>
+<path d="M590 145 H660" stroke="#334155" stroke-width="4"/>
+
+<rect x="280" y="260" width="400" height="90" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="480" y="300" text-anchor="middle" font-size="20" font-weight="700">Kernel / session state</text>
+<text x="480" y="330" text-anchor="middle" font-size="16">values persist until reset or overwritten</text>
+
+<path d="M480 190 V250" stroke="#334155" stroke-width="3"/>
+
+<text x="480" y="390" text-anchor="middle" font-size="16" fill="#475569">Visible cell order and actual execution order can diverge.</text>
+</g>
+</svg>
