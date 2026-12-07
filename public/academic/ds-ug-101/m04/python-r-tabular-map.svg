@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">Equivalent tabular tasks, different APIs</text>
+<text x="230" y="105" text-anchor="middle" font-size="24" font-weight="700">pandas</text>
+<text x="730" y="105" text-anchor="middle" font-size="24" font-weight="700">R / tidyverse</text>
+<text x="230" y="160" text-anchor="middle" font-size="18">df["age"]</text>
+<text x="730" y="160" text-anchor="middle" font-size="18">df$age</text>
+<text x="230" y="220" text-anchor="middle" font-size="18">df.loc[mask]</text>
+<text x="730" y="220" text-anchor="middle" font-size="18">filter(df, condition)</text>
+<text x="230" y="280" text-anchor="middle" font-size="18">groupby(...).agg(...)</text>
+<text x="730" y="280" text-anchor="middle" font-size="18">group_by() |> summarise()</text>
+<text x="480" y="350" text-anchor="middle" font-size="17" fill="#475569">Translate the analytical operation, not punctuation.</text>
+</g>
+</svg>

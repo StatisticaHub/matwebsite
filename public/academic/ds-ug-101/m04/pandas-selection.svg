@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">Selection, filtering and assignment</text>
+<rect x="90" y="105" width="220" height="220" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="200" y="150" text-anchor="middle" font-size="22" font-weight="700">Select</text>
+<text x="200" y="200" text-anchor="middle" font-size="17">columns</text>
+<text x="200" y="235" text-anchor="middle" font-size="17">rows</text>
+<text x="200" y="270" text-anchor="middle" font-size="17">labels / positions</text>
+
+<rect x="370" y="105" width="220" height="220" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="480" y="150" text-anchor="middle" font-size="22" font-weight="700">Filter</text>
+<text x="480" y="200" text-anchor="middle" font-size="17">boolean condition</text>
+<text x="480" y="235" text-anchor="middle" font-size="17">mask</text>
+
+<rect x="650" y="105" width="220" height="220" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="760" y="150" text-anchor="middle" font-size="22" font-weight="700">Assign</text>
+<text x="760" y="200" text-anchor="middle" font-size="17">new column</text>
+<text x="760" y="235" text-anchor="middle" font-size="17">update subset</text>
+</g>
+</svg>

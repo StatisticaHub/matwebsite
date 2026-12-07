@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">Missingness and type conversion</text>
+<rect x="90" y="120" width="210" height="180" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="195" y="165" text-anchor="middle" font-size="22" font-weight="700">Raw value</text>
+<text x="195" y="215" text-anchor="middle" font-size="17">"unknown"</text>
+
+<path d="M310 210 H400" stroke="#334155" stroke-width="4"/>
+
+<rect x="410" y="120" width="210" height="180" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="515" y="165" text-anchor="middle" font-size="22" font-weight="700">Parse</text>
+<text x="515" y="215" text-anchor="middle" font-size="17">numeric?</text>
+
+<path d="M630 210 H720" stroke="#334155" stroke-width="4"/>
+
+<rect x="730" y="120" width="150" height="180" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="805" y="165" text-anchor="middle" font-size="22" font-weight="700">Result</text>
+<text x="805" y="215" text-anchor="middle" font-size="17">missing / error</text>
+</g>
+</svg>

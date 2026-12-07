@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">R data frames and tibbles</text>
+<rect x="110" y="110" width="300" height="220" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="260" y="155" text-anchor="middle" font-size="24" font-weight="700">data.frame</text>
+<text x="260" y="205" text-anchor="middle" font-size="17">rectangular</text>
+<text x="260" y="240" text-anchor="middle" font-size="17">heterogeneous columns</text>
+<text x="260" y="275" text-anchor="middle" font-size="17">base R semantics</text>
+
+<rect x="550" y="110" width="300" height="220" rx="18" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="700" y="155" text-anchor="middle" font-size="24" font-weight="700">tibble</text>
+<text x="700" y="205" text-anchor="middle" font-size="17">modern printing</text>
+<text x="700" y="240" text-anchor="middle" font-size="17">stricter subsetting</text>
+<text x="700" y="275" text-anchor="middle" font-size="17">tidyverse workflows</text>
+</g>
+</svg>
