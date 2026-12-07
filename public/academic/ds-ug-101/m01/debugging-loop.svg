@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+<title id="title">Systematic debugging loop</title>
+<desc id="desc">Read the error, locate the failing operation, form a hypothesis, test a minimal change, and rerun.</desc>
+<rect width="960" height="430" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">Debugging is evidence-driven</text>
+
+<g fill="#fff" stroke="#334155" stroke-width="3">
+<rect x="65" y="145" width="145" height="95" rx="16"/>
+<rect x="245" y="145" width="145" height="95" rx="16"/>
+<rect x="425" y="145" width="145" height="95" rx="16"/>
+<rect x="605" y="145" width="145" height="95" rx="16"/>
+<rect x="785" y="145" width="120" height="95" rx="16"/>
+</g>
+
+<g font-size="18" text-anchor="middle">
+<text x="137" y="185">Read</text><text x="137" y="215">message</text>
+<text x="317" y="185">Locate</text><text x="317" y="215">failure</text>
+<text x="497" y="185">Form</text><text x="497" y="215">hypothesis</text>
+<text x="677" y="185">Change one</text><text x="677" y="215">thing</text>
+<text x="845" y="185">Rerun</text><text x="845" y="215">test</text>
+</g>
+
+<g stroke="#334155" stroke-width="3" fill="none">
+<path d="M210 192 H235"/>
+<path d="M390 192 H415"/>
+<path d="M570 192 H595"/>
+<path d="M750 192 H775"/>
+<path d="M845 250 C845 345 137 345 137 250"/>
+</g>
+</g>
+</svg>

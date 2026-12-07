@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+<title id="title">Type and coercion map</title>
+<desc id="desc">Logical, integer, floating point and text values have different operations and coercion risks.</desc>
+<rect width="960" height="430" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif">
+<text x="480" y="45" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">Types constrain valid operations</text>
+
+<rect x="80" y="105" width="170" height="85" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="165" y="155" text-anchor="middle" font-size="22" font-weight="700">logical</text>
+
+<rect x="295" y="105" width="170" height="85" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="380" y="155" text-anchor="middle" font-size="22" font-weight="700">integer</text>
+
+<rect x="510" y="105" width="170" height="85" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="595" y="155" text-anchor="middle" font-size="22" font-weight="700">floating</text>
+
+<rect x="725" y="105" width="170" height="85" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="810" y="155" text-anchor="middle" font-size="22" font-weight="700">text</text>
+
+<path d="M250 147 H285" stroke="#334155" stroke-width="3" marker-end="url(#a)"/>
+<path d="M465 147 H500" stroke="#334155" stroke-width="3" marker-end="url(#a)"/>
+
+<text x="480" y="255" text-anchor="middle" font-size="22" font-weight="700">Coercion may be explicit or implicit</text>
+<text x="480" y="300" text-anchor="middle" font-size="18" fill="#475569">Always ask: what type exists before and after the operation?</text>
+<text x="480" y="335" text-anchor="middle" font-size="18" fill="#475569">Silent conversion can change meaning as well as representation.</text>
+</g>
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+<path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+</marker>
+</defs>
+</svg>
