@@ -1,6 +1,6 @@
-const PYODIDE_VERSION = "314.0.8";
-const PYODIDE_BASE =
-  `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+import {
+  loadPyodide,
+} from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 
 let pyodidePromise = null;
 
@@ -12,21 +12,9 @@ function sendRuntime(status, error) {
   });
 }
 
-async function getPyodide() {
+function getPyodide() {
   if (!pyodidePromise) {
-    pyodidePromise = (async () => {
-      importScripts(`${PYODIDE_BASE}pyodide.js`);
-
-      if (typeof self.loadPyodide !== "function") {
-        throw new Error(
-          "Pyodide loader did not become available."
-        );
-      }
-
-      return await self.loadPyodide({
-        indexURL: PYODIDE_BASE,
-      });
-    })();
+    pyodidePromise = loadPyodide();
   }
 
   return pyodidePromise;

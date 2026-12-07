@@ -142,6 +142,9 @@ export default function AcademicCodeConsole({
 
     const worker = new Worker(
       "/python-runtime.worker.js",
+      {
+        type: "module",
+      },
     );
 
     worker.addEventListener(
