@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Rao–Blackwell improvement follows from total variance</title>
+<desc>Var(U)=E[Var(U|T)] + Var(E[U|T]).</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Rao–Blackwell improvement follows from total variance</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Var(U)=E[Var(U|T)] + Var(E[U|T]).</text>
+<rect x="70" y="220" width="310" height="270" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="225" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#c2410c">Original estimator</text><text x="225" y="340" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a">U</text><text x="225" y="415" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#0f172a">Var(U)</text><line x1="405" y1="350" x2="575" y2="350" stroke="#2563eb" stroke-width="4"/><polygon points="575,350 563.9171812132264,356.79493397609855 563.9171812132264,343.20506602390145" fill="#2563eb"/><text x="490" y="325" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#2563eb">condition on T</text><rect x="600" y="220" width="330" height="270" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="765" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#15803d">Rao–Blackwell estimator</text><text x="765" y="340" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">U* = E[U|T]</text><text x="765" y="415" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Var(U*) ≤ Var(U)</text><rect x="960" y="255" width="180" height="200" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="1050" y="305" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">Removed</text><text x="1050" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">noise</text><text x="1050" y="405" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600" fill="#0f172a">E Var(U|T)</text></svg>

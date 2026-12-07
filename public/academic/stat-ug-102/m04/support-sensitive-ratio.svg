@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Support terms can determine minimal sufficiency</title>
+<desc>For Uniform(0,θ), discarding the indicator destroys the key likelihood-ratio information.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Support terms can determine minimal sufficiency</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">For Uniform(0,θ), discarding the indicator destroys the key likelihood-ratio information.</text>
+<rect x="70" y="180" width="460" height="350" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="300" y="225" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#c2410c">Incorrect simplification</text><text x="300" y="300" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">L(θ) ∝ θ⁻ⁿ</text><text x="300" y="370" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#dc2626">support discarded</text><text x="300" y="430" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">cannot recover X(n)</text><rect x="670" y="180" width="460" height="350" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="900" y="225" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#15803d">Correct likelihood</text><text x="900" y="300" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">L(θ)=θ⁻ⁿ 1(θ≥X(n))</text><text x="900" y="370" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#15803d">boundary retained</text><text x="900" y="430" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">X(n) emerges as minimal sufficient</text></svg>

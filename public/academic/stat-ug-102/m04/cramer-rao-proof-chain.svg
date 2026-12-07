@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Cramér–Rao proof chain</title>
+<desc>Score identity + covariance identity + Cauchy–Schwarz produce the information bound.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Cramér–Rao proof chain</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Score identity + covariance identity + Cauchy–Schwarz produce the information bound.</text>
+<rect x="55" y="220" width="245" height="190" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="177.5" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">E[U]=0</text><text x="177.5" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="500" fill="#475569">regularity</text><line x1="305" y1="315" x2="335" y2="315" stroke="#2563eb" stroke-width="3"/><polygon points="335,315 323.9171812132264,321.79493397609855 323.9171812132264,308.20506602390145" fill="#2563eb"/><rect x="340" y="220" width="245" height="190" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="462.5" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Cov(T,U)=τ′(θ)</text><text x="462.5" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="500" fill="#475569">differentiate E[T]</text><line x1="590" y1="315" x2="620" y2="315" stroke="#2563eb" stroke-width="3"/><polygon points="620,315 608.9171812132264,321.79493397609855 608.9171812132264,308.20506602390145" fill="#2563eb"/><rect x="625" y="220" width="245" height="190" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="747.5" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Cov² ≤ Var(T)Var(U)</text><text x="747.5" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="500" fill="#475569">Cauchy–Schwarz</text><line x1="875" y1="315" x2="905" y2="315" stroke="#2563eb" stroke-width="3"/><polygon points="905,315 893.9171812132264,321.79493397609855 893.9171812132264,308.20506602390145" fill="#2563eb"/><rect x="910" y="220" width="245" height="190" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="1032.5" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Var(T) ≥ τ′(θ)²/I(θ)</text><text x="1032.5" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="500" fill="#475569">information bound</text></svg>

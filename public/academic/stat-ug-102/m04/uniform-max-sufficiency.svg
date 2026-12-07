@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Uniform upper-endpoint sufficiency</title>
+<desc>The sample maximum is the only θ-relevant feature of the observed sample.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Uniform upper-endpoint sufficiency</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">The sample maximum is the only θ-relevant feature of the observed sample.</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">observation value</text><line x1="220" y1="570" x2="220" y2="510" stroke="#64748b" stroke-width="4"/><line x1="330" y1="570" x2="330" y2="510" stroke="#64748b" stroke-width="4"/><line x1="410" y1="570" x2="410" y2="510" stroke="#64748b" stroke-width="4"/><line x1="535" y1="570" x2="535" y2="510" stroke="#64748b" stroke-width="4"/><line x1="680" y1="570" x2="680" y2="510" stroke="#64748b" stroke-width="4"/><line x1="780" y1="570" x2="780" y2="510" stroke="#64748b" stroke-width="4"/><circle cx="780" cy="510" r="8" fill="#fff" stroke="#dc2626" stroke-width="4"/><line x1="780" y1="570" x2="780" y2="225" stroke="#dc2626" stroke-width="2" stroke-dasharray="8 7"/><text x="780" y="610" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#dc2626">X(n)</text><line x1="780" y1="230" x2="940" y2="190" stroke="#dc2626" stroke-width="3"/><polygon points="940,190 930.8961000325155,199.28003261750928 927.6000729145682,186.0959241457198" fill="#dc2626"/><text x="955" y="185" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#dc2626">likelihood boundary</text><text x="600" y="420" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">other sample positions do not alter the θ-dependent boundary</text></svg>

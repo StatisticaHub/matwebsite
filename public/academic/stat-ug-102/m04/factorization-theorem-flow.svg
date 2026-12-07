@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Neyman–Fisher factorisation theorem</title>
+<desc>Separate parameter-dependent information from parameter-free sample detail.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Neyman–Fisher factorisation theorem</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Separate parameter-dependent information from parameter-free sample detail.</text>
+<rect x="80" y="235" width="300" height="210" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="230" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Joint model</text><text x="230" y="350" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">fθ(x)</text><line x1="400" y1="340" x2="520" y2="340" stroke="#2563eb" stroke-width="4"/><polygon points="520,340 508.9171812132264,346.79493397609855 508.9171812132264,333.20506602390145" fill="#2563eb"/><rect x="540" y="185" width="260" height="310" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="670" y="240" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#1d4ed8">Parameter part</text><text x="670" y="325" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">gθ(T(x))</text><text x="670" y="395" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="500" fill="#0f172a">all θ-dependence</text><text x="835" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="700" fill="#0f172a">×</text><rect x="880" y="235" width="250" height="210" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="1005" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#c2410c">Carrier</text><text x="1005" y="350" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">h(x)</text><text x="1005" y="400" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="500" fill="#0f172a">parameter-free</text></svg>

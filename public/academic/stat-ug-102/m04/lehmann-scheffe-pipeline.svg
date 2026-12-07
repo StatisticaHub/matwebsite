@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Lehmann–Scheffé theorem combines three structural ideas</title>
+<desc>Unbiasedness + Rao–Blackwellisation + completeness produce the unique UMVU estimator.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Lehmann–Scheffé theorem combines three structural ideas</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Unbiasedness + Rao–Blackwellisation + completeness produce the unique UMVU estimator.</text>
+<rect x="45" y="255" width="195" height="180" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="143" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Any unbiased U</text><line x1="243" y1="345" x2="270" y2="345" stroke="#2563eb" stroke-width="3"/><polygon points="270,345 258.9171812132264,351.79493397609855 258.9171812132264,338.20506602390145" fill="#2563eb"/><rect x="275" y="255" width="195" height="180" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="373" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Condition on sufficient T</text><line x1="473" y1="345" x2="500" y2="345" stroke="#2563eb" stroke-width="3"/><polygon points="500,345 488.9171812132264,351.79493397609855 488.9171812132264,338.20506602390145" fill="#2563eb"/><rect x="505" y="255" width="195" height="180" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="603" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#0f172a">U*=E[U|T]</text><line x1="703" y1="345" x2="730" y2="345" stroke="#2563eb" stroke-width="3"/><polygon points="730,345 718.9171812132264,351.79493397609855 718.9171812132264,338.20506602390145" fill="#2563eb"/><rect x="735" y="255" width="195" height="180" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="833" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Completeness gives uniqueness</text><line x1="933" y1="345" x2="960" y2="345" stroke="#2563eb" stroke-width="3"/><polygon points="960,345 948.9171812132264,351.79493397609855 948.9171812132264,338.20506602390145" fill="#2563eb"/><rect x="965" y="255" width="195" height="180" rx="14" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/><text x="1063" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#0f172a">UMVU</text></svg>

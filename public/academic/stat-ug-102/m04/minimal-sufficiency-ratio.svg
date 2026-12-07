@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Minimal sufficiency through likelihood ratios</title>
+<desc>Two samples belong to the same class when L(θ;x)/L(θ;y) is parameter-free.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Minimal sufficiency through likelihood ratios</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Two samples belong to the same class when L(θ;x)/L(θ;y) is parameter-free.</text>
+<rect x="70" y="215" width="300" height="260" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="220" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">Sample x</text><text x="220" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">L(θ;x)</text><text x="470" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="700" fill="#0f172a">÷</text><rect x="520" y="215" width="300" height="260" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="670" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">Sample y</text><text x="670" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">L(θ;y)</text><line x1="845" y1="345" x2="1010" y2="345" stroke="#2563eb" stroke-width="4"/><polygon points="1010,345 998.9171812132264,351.79493397609855 998.9171812132264,338.20506602390145" fill="#2563eb"/><rect x="1025" y="240" width="130" height="210" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="1090" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Ratio</text><text x="1090" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#15803d">free of θ</text><text x="1090" y="395" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">⇔</text><text x="1090" y="425" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">T(x)=T(y)</text></svg>

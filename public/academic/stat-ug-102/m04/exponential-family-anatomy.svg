@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Anatomy of a canonical exponential family</title>
+<desc>f(x;η)=h(x) exp{ηᵀT(x)−A(η)}.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Anatomy of a canonical exponential family</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">f(x;η)=h(x) exp{ηᵀT(x)−A(η)}.</text>
+<rect x="55" y="220" width="220" height="250" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="165" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">h(x)</text><text x="165" y="365" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">base measure</text><rect x="305" y="220" width="220" height="250" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="415" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">T(x)</text><text x="415" y="365" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">natural statistic</text><rect x="555" y="220" width="220" height="250" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="665" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">η</text><text x="665" y="365" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">natural parameter</text><rect x="805" y="220" width="220" height="250" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="915" y="290" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700" fill="#0f172a">A(η)</text><text x="915" y="365" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#475569">log-partition</text><text x="600" y="550" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">Likelihood, moments, information and sufficiency emerge from this structure</text></svg>

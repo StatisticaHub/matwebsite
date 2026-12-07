@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Bernoulli sample proportion attains the information bound</title>
+<desc>Var(p̂)=p(1−p)/n equals 1/Iₙ(p).</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Bernoulli sample proportion attains the information bound</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Var(p̂)=p(1−p)/n equals 1/Iₙ(p).</text>
+<rect x="90" y="180" width="310" height="330" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="245" y="235" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#1d4ed8">Estimator variance</text><text x="245" y="320" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="600" fill="#0f172a">Var(p̂)</text><text x="245" y="365" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">= p(1−p)/n</text><text x="600" y="350" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="700" fill="#64748b">=</text><rect x="800" y="180" width="310" height="330" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="955" y="235" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#15803d">Information bound</text><text x="955" y="315" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="600" fill="#0f172a">1 / Iₙ(p)</text><text x="955" y="365" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">= p(1−p)/n</text><text x="600" y="560" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#15803d">Equality ⇒ Cramér–Rao efficiency</text></svg>

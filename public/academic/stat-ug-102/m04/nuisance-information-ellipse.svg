@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Nuisance parameters inflate uncertainty through the full information matrix</title>
+<desc>The relevant variance comes from I(θ)⁻¹, not simply reciprocal diagonal entries.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Nuisance parameters inflate uncertainty through the full information matrix</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">The relevant variance comes from I(θ)⁻¹, not simply reciprocal diagonal entries.</text>
+<line x1="120" y1="575" x2="1080" y2="575" stroke="#334155" stroke-width="2"/><line x1="120" y1="575" x2="120" y2="150" stroke="#334155" stroke-width="2"/><text x="1080" y="615" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">parameter of interest ψ</text><text x="100" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">nuisance λ</text><ellipse cx="600" cy="355" rx="330" ry="110" transform="rotate(-28 600 355)" fill="none" stroke="#94a3b8" stroke-width="3"/><ellipse cx="600" cy="355" rx="210" ry="70" transform="rotate(-28 600 355)" fill="none" stroke="#2563eb" stroke-width="4"/><circle cx="600" cy="355" r="8" fill="#fff" stroke="#dc2626" stroke-width="4"/><text x="630" y="335" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#dc2626">joint optimum</text><line x1="865" y1="465" x2="790" y2="395" stroke="#2563eb" stroke-width="3"/><polygon points="790,395 802.7384605229353,397.5945372430591 793.4658455991685,407.5294818042377" fill="#2563eb"/><text x="875" y="490" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#1d4ed8">correlated uncertainty</text></svg>

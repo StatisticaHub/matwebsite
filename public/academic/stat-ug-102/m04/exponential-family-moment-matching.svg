@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Canonical MLE equations are moment-matching equations</title>
+<desc>Observed sufficient-statistic averages are matched to their model expectations.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Canonical MLE equations are moment-matching equations</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Observed sufficient-statistic averages are matched to their model expectations.</text>
+<rect x="80" y="220" width="350" height="250" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="255" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#1d4ed8">Observed</text><text x="255" y="350" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">(1/n) Σ T(Xᵢ)</text><text x="600" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="700" fill="#64748b">=</text><rect x="770" y="220" width="350" height="250" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="945" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#15803d">Model expectation</text><text x="945" y="350" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">∇A(η̂)</text><text x="600" y="545" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Score equation U(η̂)=0</text></svg>

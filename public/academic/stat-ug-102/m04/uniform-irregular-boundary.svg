@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Uniform(0,θ) is irregular because the support moves</title>
+<desc>The usual differentiation-under-the-integral proof cannot ignore the θ-dependent boundary.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Uniform(0,θ) is irregular because the support moves</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">The usual differentiation-under-the-integral proof cannot ignore the θ-dependent boundary.</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">x</text><text x="90" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">density</text><rect x="160" y="245" width="560" height="235" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><line x1="720" y1="580" x2="720" y2="205" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 7"/><text x="720" y="620" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#dc2626">θ</text><text x="440" y="225" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#1d4ed8">f(x;θ)=1/θ</text><line x1="720" y1="210" x2="875" y2="170" stroke="#dc2626" stroke-width="3"/><polygon points="875,170 865.9666625273184,179.34873328877475 862.5708532446558,166.18997231845773" fill="#dc2626"/><text x="890" y="165" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#dc2626">support boundary depends on θ</text><text x="600" y="525" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" fill="#0f172a">0 ≤ x ≤ θ</text></svg>

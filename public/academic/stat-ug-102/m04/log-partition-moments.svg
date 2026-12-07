@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Derivatives of the log-partition function generate moments</title>
+<desc>∇A(η)=E[T(X)] and ∇²A(η)=Cov(T(X)).</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Derivatives of the log-partition function generate moments</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">∇A(η)=E[T(X)] and ∇²A(η)=Cov(T(X)).</text>
+<rect x="100" y="230" width="270" height="230" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="235" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="32" font-weight="700" fill="#1d4ed8">A(η)</text><text x="235" y="365" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a">log-partition</text><line x1="395" y1="330" x2="525" y2="330" stroke="#2563eb" stroke-width="4"/><polygon points="525,330 513.9171812132264,336.79493397609855 513.9171812132264,323.20506602390145" fill="#2563eb"/><text x="460" y="305" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#2563eb">differentiate</text><rect x="550" y="180" width="260" height="190" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="680" y="235" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700" fill="#0f172a">∇A(η)</text><text x="680" y="300" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">E[T(X)]</text><rect x="550" y="405" width="260" height="190" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="680" y="460" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700" fill="#0f172a">∇²A(η)</text><text x="680" y="525" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Cov(T(X))</text><line x1="835" y1="275" x2="1040" y2="275" stroke="#64748b" stroke-width="3"/><polygon points="1040,275 1028.9171812132265,281.79493397609855 1028.9171812132265,268.20506602390145" fill="#64748b"/><line x1="835" y1="500" x2="1040" y2="500" stroke="#64748b" stroke-width="3"/><polygon points="1040,500 1028.9171812132265,506.79493397609855 1028.9171812132265,493.20506602390145" fill="#64748b"/><text x="1060" y="280" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">mean</text><text x="1060" y="505" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a">information</text></svg>

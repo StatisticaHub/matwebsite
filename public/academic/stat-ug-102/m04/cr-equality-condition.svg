@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Equality in Cauchy–Schwarz determines efficient estimators</title>
+<desc>Efficiency requires estimator error to be linearly proportional to the score.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Equality in Cauchy–Schwarz determines efficient estimators</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Efficiency requires estimator error to be linearly proportional to the score.</text>
+<rect x="120" y="190" width="360" height="300" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="300" y="250" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">Estimator error</text><text x="300" y="330" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="31" font-weight="700" fill="#0f172a">T − τ(θ)</text><text x="300" y="410" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#0f172a">random estimation error</text><line x1="500" y1="340" x2="700" y2="340" stroke="#2563eb" stroke-width="4"/><polygon points="700,340 688.9171812132264,346.79493397609855 688.9171812132264,333.20506602390145" fill="#2563eb"/><text x="600" y="315" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#2563eb">linear dependence</text><rect x="720" y="190" width="360" height="300" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="900" y="250" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">Score</text><text x="900" y="330" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="31" font-weight="700" fill="#0f172a">a(θ) U(θ)</text><text x="900" y="410" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#0f172a">likelihood direction</text></svg>
