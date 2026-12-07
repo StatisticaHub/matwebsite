@@ -1,0 +1,242 @@
+.console {
+  overflow: hidden;
+  margin: 1.5rem 0;
+  border: 1px solid #dbe3eb;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 34px rgba(20, 42, 64, 0.06);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.25rem 1.3rem;
+  border-bottom: 1px solid #e5ebf0;
+}
+
+.header h3 {
+  margin: 0.25rem 0 0;
+  color: #172a3d;
+  font-size: 1.1rem;
+}
+
+.header p {
+  max-width: 720px;
+  margin: 0.45rem 0 0;
+  color: #68798a;
+  line-height: 1.55;
+}
+
+.eyebrow {
+  color: #697e92;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  padding: 0.38rem 0.65rem;
+  border-radius: 999px;
+  background: #eef3f7;
+  color: #516477;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.statusReady {
+  background: #eaf7ef;
+  color: #24643e;
+}
+
+.statusRunning,
+.statusLoading {
+  background: #fff5dd;
+  color: #795b12;
+}
+
+.statusError {
+  background: #fff0ef;
+  color: #8b332f;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem 0;
+}
+
+.tab,
+.activeTab {
+  border: 0;
+  border-radius: 9px 9px 0 0;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tab {
+  background: #edf2f6;
+  color: #607386;
+}
+
+.activeTab {
+  background: #172a3d;
+  color: #ffffff;
+}
+
+.editorHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #172a3d;
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+.editorHeader span {
+  color: #b9c8d6;
+}
+
+.editor {
+  display: block;
+  width: 100%;
+  min-height: 290px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  padding: 1.1rem 1.2rem;
+  background: #0f1e2b;
+  color: #edf4fa;
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    monospace;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.9rem 1rem;
+  border-top: 1px solid #283b4c;
+  background: #172a3d;
+}
+
+.runButton,
+.secondaryButton {
+  border-radius: 9px;
+  padding: 0.65rem 0.95rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.runButton {
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #172a3d;
+}
+
+.runButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.secondaryButton {
+  border: 1px solid #506477;
+  background: transparent;
+  color: #dce7f0;
+}
+
+.output {
+  min-height: 120px;
+  padding: 1rem;
+  background: #f8fafc;
+}
+
+.outputHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+
+.outputHeader strong {
+  color: #263b4f;
+  font-size: 0.82rem;
+}
+
+.outputHeader button {
+  border: 0;
+  background: transparent;
+  color: #496985;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.output pre {
+  overflow: auto;
+  margin: 0.45rem 0;
+  padding: 0.8rem;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #263b4f;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.output .error {
+  background: #fff2f1;
+  color: #8f302b;
+}
+
+.output .result {
+  border-left: 3px solid #667f96;
+}
+
+.empty {
+  margin: 0;
+  color: #8493a2;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+  }
+
+  .editorHeader {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .editor {
+    min-height: 240px;
+  }
+}

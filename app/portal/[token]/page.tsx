@@ -43,6 +43,7 @@ import {
 } from "@/lib/delivery-data";
 
 import AcademicMarkdown from "@/components/AcademicMarkdown";
+import AcademicCodeConsole from "@/components/AcademicCodeConsole";
 
 import {
   isNewProgressReport,
@@ -715,6 +716,20 @@ export default async function StudentPortalPage({
     sort_order: number;
   }> = [];
 
+  let selectedAcademicLessonExercises: Array<{
+    id: string;
+    lesson_id: string;
+    section_id: string | null;
+    title: string;
+    instructions: string | null;
+    allow_python: boolean;
+    allow_r: boolean;
+    default_language: "python" | "r";
+    python_starter_code: string | null;
+    r_starter_code: string | null;
+    sort_order: number;
+  }> = [];
+
   if (selectedAcademicLessonId) {
     const lessonReaderClient =
       createAdminClient();
@@ -797,6 +812,77 @@ export default async function StudentPortalPage({
     }
   }
 
+
+
+  if (selectedAcademicLesson) {
+    const codingExerciseClient =
+      createAdminClient();
+
+    const {
+      data: exerciseRows,
+      error: exerciseError,
+    } =
+      await codingExerciseClient
+        .from("academic_code_exercises")
+        .select(
+          "id,lesson_id,section_id,title,instructions,allow_python,allow_r,default_language,python_starter_code,r_starter_code,sort_order",
+        )
+        .eq(
+          "lesson_id",
+          selectedAcademicLesson.id,
+        )
+        .order("sort_order", {
+          ascending: true,
+        });
+
+    if (exerciseError) {
+      console.error(
+        "Could not load academic coding exercises:",
+        exerciseError.message,
+      );
+    } else {
+      selectedAcademicLessonExercises =
+        (exerciseRows || []).map(
+          (exercise) => ({
+            id: exercise.id,
+            lesson_id:
+              exercise.lesson_id,
+            section_id:
+              exercise.section_id || null,
+            title:
+              String(
+                exercise.title || "",
+              ),
+            instructions:
+              exercise.instructions ||
+              null,
+            allow_python:
+              Boolean(
+                exercise.allow_python,
+              ),
+            allow_r:
+              Boolean(
+                exercise.allow_r,
+              ),
+            default_language:
+              exercise.default_language ===
+              "r"
+                ? "r"
+                : "python",
+            python_starter_code:
+              exercise.python_starter_code ||
+              null,
+            r_starter_code:
+              exercise.r_starter_code ||
+              null,
+            sort_order:
+              Number(
+                exercise.sort_order || 0,
+              ),
+          }),
+        );
+    }
+  }
 
   const matModuleById =
     new Map(
@@ -1838,6 +1924,44 @@ const openHomework =
                               content={section.body}
                             />
                           )}
+
+                          {selectedAcademicLessonExercises
+                            .filter(
+                              (exercise) =>
+                                exercise.section_id ===
+                                section.id,
+                            )
+                            .map(
+                              (exercise) => (
+                                <AcademicCodeConsole
+                                  key={exercise.id}
+                                  title={
+                                    exercise.title
+                                  }
+                                  instructions={
+                                    exercise.instructions ||
+                                    undefined
+                                  }
+                                  defaultLanguage={
+                                    exercise.default_language
+                                  }
+                                  allowPython={
+                                    exercise.allow_python
+                                  }
+                                  allowR={
+                                    exercise.allow_r
+                                  }
+                                  pythonStarterCode={
+                                    exercise.python_starter_code ||
+                                    undefined
+                                  }
+                                  rStarterCode={
+                                    exercise.r_starter_code ||
+                                    undefined
+                                  }
+                                />
+                              ),
+                            )}
                         </section>
                       ),
                     )
@@ -1852,6 +1976,43 @@ const openHomework =
                       </p>
                     </div>
                   )}
+
+                  {selectedAcademicLessonExercises
+                    .filter(
+                      (exercise) =>
+                        !exercise.section_id,
+                    )
+                    .map(
+                      (exercise) => (
+                        <AcademicCodeConsole
+                          key={exercise.id}
+                          title={
+                            exercise.title
+                          }
+                          instructions={
+                            exercise.instructions ||
+                            undefined
+                          }
+                          defaultLanguage={
+                            exercise.default_language
+                          }
+                          allowPython={
+                            exercise.allow_python
+                          }
+                          allowR={
+                            exercise.allow_r
+                          }
+                          pythonStarterCode={
+                            exercise.python_starter_code ||
+                            undefined
+                          }
+                          rStarterCode={
+                            exercise.r_starter_code ||
+                            undefined
+                          }
+                        />
+                      ),
+                    )}
                 </div>
 
                 <nav
