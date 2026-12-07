@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Student t construction</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">A t variable is a normal variable scaled by an independent chi-square term.</text>
+
+    <rect x="110" y="220" width="220" height="110" rx="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+    <text x="220" y="270" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700">Z</text>
+    <text x="220" y="305" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18">standard normal</text>
+
+    <rect x="470" y="190" width="260" height="170" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+    <text x="600" y="240" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Scale term</text>
+    <text x="600" y="285" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24">√(V / ν)</text>
+    <text x="600" y="325" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18">V ~ χ²<tspan baseline-shift="sub">ν</tspan>, independent of Z</text>
+
+    <rect x="890" y="220" width="220" height="110" rx="16" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+    <text x="1000" y="270" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700">T = Z / √(V/ν)</text>
+    <text x="1000" y="305" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18">T ~ t<tspan baseline-shift="sub">ν</tspan></text>
+
+    <line x1="330" y1="275" x2="470" y2="275" stroke="#374151" stroke-width="3"/>
+    <polygon points="470,275 454,266 454,284" fill="#374151"/>
+    <line x1="730" y1="275" x2="890" y2="275" stroke="#374151" stroke-width="3"/>
+    <polygon points="890,275 874,266 874,284" fill="#374151"/>
+
+    <text x="110" y="470" font-family="Inter, Arial, sans-serif" font-size="21" fill="#111827">In normal sampling:</text>
+    <text x="110" y="510" font-family="Inter, Arial, sans-serif" font-size="21" fill="#1F2937">T = (X̄ − μ) / (S/√n) ~ t<tspan baseline-shift="sub">n−1</tspan></text>
+    <text x="110" y="545" font-family="Inter, Arial, sans-serif" font-size="20" fill="#4B5563">This yields exact confidence intervals and hypothesis tests for μ.</text>
+
+</svg>

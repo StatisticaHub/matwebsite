@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Estimand → estimator → estimate</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">Separate the population target, the random rule, and the realised numerical answer.</text>
+
+    <rect x="90" y="220" width="270" height="170" rx="16" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+    <text x="225" y="270" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#111827">Estimand</text>
+    <text x="225" y="315" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" fill="#374151">θ</text>
+    <text x="225" y="350" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">target feature of population</text>
+
+    <rect x="465" y="220" width="270" height="170" rx="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+    <text x="600" y="270" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#111827">Estimator</text>
+    <text x="600" y="315" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" fill="#374151">T(X₁,…,Xₙ)</text>
+    <text x="600" y="350" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">random rule based on sample</text>
+
+    <rect x="840" y="220" width="270" height="170" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+    <text x="975" y="270" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#111827">Estimate</text>
+    <text x="975" y="315" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" fill="#374151">t = T(x₁,…,xₙ)</text>
+    <text x="975" y="350" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">realised number after data</text>
+
+    <line x1="360" y1="305" x2="465" y2="305" stroke="#374151" stroke-width="3"/>
+    <polygon points="465,305 449,296 449,314" fill="#374151"/>
+    <line x1="735" y1="305" x2="840" y2="305" stroke="#374151" stroke-width="3"/>
+    <polygon points="840,305 824,296 824,314" fill="#374151"/>
+
+    <text x="80" y="510" font-family="Inter, Arial, sans-serif" font-size="23" font-weight="700" fill="#111827">Example</text>
+    <text x="100" y="555" font-family="Inter, Arial, sans-serif" font-size="21" fill="#1F2937">Estimand: population mean μ</text>
+    <text x="100" y="590" font-family="Inter, Arial, sans-serif" font-size="21" fill="#1F2937">Estimator: sample mean X̄</text>
+    <text x="100" y="625" font-family="Inter, Arial, sans-serif" font-size="21" fill="#1F2937">Estimate: x̄ = 12.4 from observed data</text>
+
+</svg>

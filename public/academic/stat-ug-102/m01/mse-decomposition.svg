@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Mean squared error decomposition</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">MSE combines variance and squared bias.</text>
+
+    <rect x="120" y="190" width="290" height="150" rx="16" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+    <text x="265" y="250" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700">MSE(T)</text>
+    <text x="265" y="295" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24">E[(T−θ)²]</text>
+
+    <text x="470" y="275" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="700" fill="#111827">=</text>
+
+    <rect x="580" y="190" width="220" height="150" rx="16" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+    <text x="690" y="250" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Variance</text>
+    <text x="690" y="295" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22">Var(T)</text>
+
+    <text x="850" y="275" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="700" fill="#111827">+</text>
+
+    <rect x="930" y="190" width="180" height="150" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+    <text x="1020" y="240" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="23" font-weight="700">Bias²</text>
+    <text x="1020" y="285" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20">[E(T)−θ]²</text>
+
+    <rect x="120" y="430" width="990" height="135" rx="14" fill="#F9FAFB" stroke="#D1D5DB"/>
+    <text x="150" y="475" font-family="Inter, Arial, sans-serif" font-size="22" fill="#111827">Interpretation:</text>
+    <text x="150" y="515" font-family="Inter, Arial, sans-serif" font-size="20" fill="#374151">• Variance measures instability across repeated samples.</text>
+    <text x="150" y="548" font-family="Inter, Arial, sans-serif" font-size="20" fill="#374151">• Bias measures systematic displacement from the target θ.</text>
+
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Risk curves for competing estimators</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">Risk compares procedures across parameter values under a chosen loss.</text>
+
+    <line x1="130" y1="560" x2="1080" y2="560" stroke="#111827" stroke-width="2"/>
+    <line x1="170" y1="560" x2="170" y2="190" stroke="#111827" stroke-width="2"/>
+
+    <path d="M200 500 C 300 450, 380 390, 460 350 C 540 310, 660 305, 760 335 C 860 365, 940 420, 1030 490"
+          fill="none" stroke="#2563EB" stroke-width="5"/>
+    <path d="M200 470 C 300 460, 380 445, 460 420 C 540 395, 660 375, 760 360 C 860 350, 940 355, 1030 370"
+          fill="none" stroke="#DC2626" stroke-width="5"/>
+
+    <text x="870" y="325" font-family="Inter, Arial, sans-serif" font-size="20" fill="#DC2626">R(θ, δ₂)</text>
+    <text x="880" y="470" font-family="Inter, Arial, sans-serif" font-size="20" fill="#2563EB">R(θ, δ₁)</text>
+
+    <text x="100" y="620" font-family="Inter, Arial, sans-serif" font-size="20" fill="#111827">Horizontal axis: parameter θ</text>
+    <text x="420" y="620" font-family="Inter, Arial, sans-serif" font-size="20" fill="#111827">Vertical axis: expected loss (risk)</text>
+
+    <text x="770" y="180" font-family="Inter, Arial, sans-serif" font-size="21" fill="#111827">Example loss: squared error</text>
+
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Dominance versus crossing risk</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">One procedure may dominate everywhere, or curves may cross and force trade-offs.</text>
+
+    <rect x="80" y="170" width="470" height="430" rx="16" fill="#F9FAFB" stroke="#D1D5DB"/>
+    <text x="315" y="215" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Uniform dominance</text>
+    <line x1="130" y1="540" x2="500" y2="540" stroke="#111827" stroke-width="2"/>
+    <line x1="160" y1="540" x2="160" y2="260" stroke="#111827" stroke-width="2"/>
+    <path d="M190 490 C 260 450, 320 420, 390 395 C 430 380, 460 370, 490 360" fill="none" stroke="#DC2626" stroke-width="4"/>
+    <path d="M190 430 C 260 400, 320 375, 390 350 C 430 335, 460 325, 490 315" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <text x="390" y="300" font-family="Inter, Arial, sans-serif" font-size="18" fill="#2563EB">δ₁ better everywhere</text>
+    <text x="355" y="515" font-family="Inter, Arial, sans-serif" font-size="18" fill="#DC2626">δ₂</text>
+
+    <rect x="650" y="170" width="470" height="430" rx="16" fill="#F9FAFB" stroke="#D1D5DB"/>
+    <text x="885" y="215" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Crossing risks</text>
+    <line x1="700" y1="540" x2="1070" y2="540" stroke="#111827" stroke-width="2"/>
+    <line x1="730" y1="540" x2="730" y2="260" stroke="#111827" stroke-width="2"/>
+    <path d="M760 480 C 820 430, 880 390, 950 350 C 1000 320, 1030 300, 1060 285" fill="none" stroke="#DC2626" stroke-width="4"/>
+    <path d="M760 300 C 820 330, 880 360, 950 405 C 1000 435, 1030 460, 1060 490" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <circle cx="910" cy="375" r="6" fill="#111827"/>
+    <text x="928" y="370" font-family="Inter, Arial, sans-serif" font-size="16">crossing point</text>
+
+    <text x="85" y="635" font-family="Inter, Arial, sans-serif" font-size="20" fill="#111827">Dominance simplifies choice; crossings motivate minimax, Bayes or local criteria.</text>
+
+</svg>

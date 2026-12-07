@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Exact sampling distribution of p̂</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">For Bernoulli data, p̂ = X/n where X ~ Binomial(n,p).</text>
+
+    <line x1="120" y1="560" x2="1080" y2="560" stroke="#111827" stroke-width="2"/>
+    <line x1="160" y1="560" x2="160" y2="220" stroke="#111827" stroke-width="2"/>
+
+    <rect x="220" y="500" width="36" height="60" fill="#93C5FD"/>
+    <rect x="310" y="450" width="36" height="110" fill="#60A5FA"/>
+    <rect x="400" y="360" width="36" height="200" fill="#3B82F6"/>
+    <rect x="490" y="290" width="36" height="270" fill="#2563EB"/>
+    <rect x="580" y="250" width="36" height="310" fill="#1D4ED8"/>
+    <rect x="670" y="290" width="36" height="270" fill="#2563EB"/>
+    <rect x="760" y="360" width="36" height="200" fill="#3B82F6"/>
+    <rect x="850" y="450" width="36" height="110" fill="#60A5FA"/>
+    <rect x="940" y="500" width="36" height="60" fill="#93C5FD"/>
+
+    <text x="220" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.1</text>
+    <text x="310" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.2</text>
+    <text x="400" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.3</text>
+    <text x="490" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.4</text>
+    <text x="580" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.5</text>
+    <text x="670" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.6</text>
+    <text x="760" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.7</text>
+    <text x="850" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.8</text>
+    <text x="940" y="595" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17">0.9</text>
+
+    <text x="760" y="260" font-family="Inter, Arial, sans-serif" font-size="21" fill="#111827">E(p̂) = p</text>
+    <text x="760" y="295" font-family="Inter, Arial, sans-serif" font-size="21" fill="#111827">Var(p̂) = p(1−p)/n</text>
+    <text x="760" y="330" font-family="Inter, Arial, sans-serif" font-size="19" fill="#4B5563">discrete support: 0,1/n,…,1</text>
+
+</svg>

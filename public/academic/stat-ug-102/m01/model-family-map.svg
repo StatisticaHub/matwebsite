@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Statistical model family</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">A parameter value selects one distribution from a model family.</text>
+
+    <rect x="70" y="170" width="220" height="90" rx="14" fill="#EEF2FF" stroke="#6366F1" stroke-width="2"/>
+    <text x="180" y="210" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#1F2937">Parameter space</text>
+    <text x="180" y="240" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#374151">Θ = { θ }</text>
+
+    <rect x="470" y="150" width="280" height="130" rx="14" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+    <text x="610" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#1F2937">Statistical model</text>
+    <text x="610" y="225" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#374151">{ P<tspan baseline-shift="sub">θ</tspan> : θ ∈ Θ }</text>
+    <text x="610" y="255" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">family of candidate laws</text>
+
+    <rect x="890" y="170" width="220" height="90" rx="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+    <text x="1000" y="210" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#1F2937">One member</text>
+    <text x="1000" y="240" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#374151">P<tspan baseline-shift="sub">θ₀</tspan></text>
+
+    <line x1="290" y1="215" x2="470" y2="215" stroke="#374151" stroke-width="3"/>
+    <polygon points="470,215 454,206 454,224" fill="#374151"/>
+    <text x="380" y="198" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#374151">θ ↦ P<tspan baseline-shift="sub">θ</tspan></text>
+
+    <line x1="750" y1="215" x2="890" y2="215" stroke="#374151" stroke-width="3"/>
+    <polygon points="890,215 874,206 874,224" fill="#374151"/>
+
+    <text x="80" y="360" font-family="Inter, Arial, sans-serif" font-size="23" font-weight="700" fill="#111827">Examples</text>
+
+    <rect x="80" y="395" width="320" height="90" rx="12" fill="#F9FAFB" stroke="#D1D5DB"/>
+    <text x="100" y="430" font-family="Inter, Arial, sans-serif" font-size="20" fill="#1F2937">Bernoulli(p),   Θ = (0,1)</text>
+    <text x="100" y="460" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">parameter p determines success probability</text>
+
+    <rect x="440" y="395" width="320" height="90" rx="12" fill="#F9FAFB" stroke="#D1D5DB"/>
+    <text x="460" y="430" font-family="Inter, Arial, sans-serif" font-size="20" fill="#1F2937">Normal(μ,σ²),   Θ = ℝ × (0,∞)</text>
+    <text x="460" y="460" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">location and scale parameters</text>
+
+    <rect x="800" y="395" width="320" height="90" rx="12" fill="#F9FAFB" stroke="#D1D5DB"/>
+    <text x="820" y="430" font-family="Inter, Arial, sans-serif" font-size="20" fill="#1F2937">Poisson(λ),   Θ = (0,∞)</text>
+    <text x="820" y="460" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">mean equals variance</text>
+
+    <text x="80" y="575" font-family="Inter, Arial, sans-serif" font-size="20" fill="#111827">Key idea: inference tries to learn which θ generated the observed data.</text>
+
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <rect width="1200" height="720" fill="white"/>
+  <rect x="24" y="24" width="1152" height="672" rx="20" fill="white" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="60" y="82" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">Sample vector to statistic</text>
+  <text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="17" fill="#4B5563">A statistic is any measurable function of the sample only.</text>
+
+    <rect x="70" y="180" width="360" height="180" rx="16" fill="#EEF2FF" stroke="#6366F1" stroke-width="2"/>
+    <text x="250" y="225" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700" fill="#111827">Random sample</text>
+    <text x="250" y="270" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" fill="#374151">(X₁, X₂, …, Xₙ)</text>
+    <text x="250" y="310" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">lives on sample space</text>
+
+    <rect x="520" y="205" width="170" height="90" rx="16" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
+    <text x="605" y="260" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#111827">T(·)</text>
+
+    <rect x="800" y="180" width="320" height="180" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+    <text x="960" y="225" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700" fill="#111827">Statistic</text>
+    <text x="960" y="270" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" fill="#374151">T(X₁,…,Xₙ)</text>
+    <text x="960" y="310" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#4B5563">random before observing data</text>
+
+    <line x1="430" y1="250" x2="520" y2="250" stroke="#374151" stroke-width="3"/>
+    <polygon points="520,250 504,241 504,259" fill="#374151"/>
+    <line x1="690" y1="250" x2="800" y2="250" stroke="#374151" stroke-width="3"/>
+    <polygon points="800,250 784,241 784,259" fill="#374151"/>
+
+    <text x="80" y="450" font-family="Inter, Arial, sans-serif" font-size="23" font-weight="700" fill="#111827">Examples</text>
+    <text x="100" y="495" font-family="Inter, Arial, sans-serif" font-size="21" fill="#1F2937">• Sample mean: X̄ = (1/n) Σ Xᵢ</text>
+    <text x="100" y="530" font-family="Inter, Arial, sans-serif" font-size="21" fill="#1F2937">• Sample variance: S² = (1/(n−1)) Σ (Xᵢ−X̄)²</text>
+    <text x="100" y="565" font-family="Inter, Arial, sans-serif" font-size="21" fill="#1F2937">• Sample proportion: p̂ = (1/n) Σ I(Xᵢ=1)</text>
+    <text x="100" y="610" font-family="Inter, Arial, sans-serif" font-size="20" fill="#4B5563">After data x=(x₁,…,xₙ) are observed, T(x) is an estimate.</text>
+
+</svg>
