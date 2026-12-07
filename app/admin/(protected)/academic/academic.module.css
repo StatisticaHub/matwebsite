@@ -209,3 +209,57 @@
     justify-content: flex-start;
   }
 }
+
+
+/* MAT_ACADEMIC_LESSON_CARD_PRINT_CLEANUP */
+@media print {
+  /*
+   * Do not draw full rectangular borders around every scholarly
+   * section in print. When cards cross browser print fragments,
+   * their left/right borders appear as repeated vertical lines.
+   */
+  .lessonSectionStack {
+    gap: 0;
+  }
+
+  .lessonSectionCard {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    padding: 16px 0 18px;
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  .lessonSectionCard + .lessonSectionCard {
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .teachingGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .teachingCard {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    padding: 16px 0 18px;
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  .teachingCard + .teachingCard {
+    border-top: 1px solid #e2e8f0;
+  }
+
+  /*
+   * Previous / next lesson controls are web navigation, not
+   * academic document content.
+   */
+  .lessonPager {
+    display: none;
+  }
+}

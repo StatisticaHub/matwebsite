@@ -22548,3 +22548,79 @@ html {
 }
 
 /* ===== END ASK MAT ===== */
+
+
+/* MAT_ACADEMIC_LESSON_PRINT_CLEANUP */
+@media print {
+  /*
+   * Academic lesson pages should print as documents, not as the
+   * operational admin application shell.
+   */
+  body:has(.admin-app) {
+    background: #fff !important;
+  }
+
+  body:has(.admin-app) .admin-app {
+    display: block !important;
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+
+  body:has(.admin-app) .admin-sidebar {
+    display: none !important;
+  }
+
+  body:has(.admin-app) .admin-main {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body:has(.admin-app) .admin-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8mm 10mm 12mm !important;
+  }
+
+  /*
+   * A single admin-panel can contain the whole scholarly lesson.
+   * Allowing its border to fragment across printed pages produces
+   * long vertical rails down every page.
+   */
+  body:has(.admin-app) .admin-panel {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  body:has(.admin-app) .admin-detail-card {
+    padding: 0 !important;
+  }
+
+  /*
+   * Keep major headings attached to the content following them.
+   */
+  body:has(.admin-app) .admin-card-head,
+  body:has(.admin-app) .admin-page-head {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  /*
+   * Navigation belongs to the web application, not the lesson PDF.
+   */
+  body:has(.admin-app) .admin-sidebar,
+  body:has(.admin-app) .admin-secondary-button {
+    print-color-adjust: exact;
+  }
+
+  /*
+   * Course/back navigation at the top and previous/next controls
+   * are unnecessary in a printable scholarly lesson.
+   */
+  body:has(.admin-app) nav {
+    print-color-adjust: exact;
+  }
+}
