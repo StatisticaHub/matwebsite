@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">JSON encodes nested structure</text>
+
+<rect x="390" y="85" width="180" height="70" rx="14" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="480" y="128" text-anchor="middle" font-size="21">object</text>
+
+<line x1="480" y1="155" x2="260" y2="215" stroke="#334155" stroke-width="3"/>
+<line x1="480" y1="155" x2="480" y2="215" stroke="#334155" stroke-width="3"/>
+<line x1="480" y1="155" x2="700" y2="215" stroke="#334155" stroke-width="3"/>
+
+<rect x="150" y="215" width="220" height="80" rx="14" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="260" y="248" text-anchor="middle" font-size="18">"id": "A12"</text>
+
+<rect x="370" y="215" width="220" height="80" rx="14" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="480" y="248" text-anchor="middle" font-size="18">"active": true</text>
+
+<rect x="590" y="215" width="220" height="80" rx="14" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="700" y="248" text-anchor="middle" font-size="18">"scores": [...]</text>
+
+<text x="480" y="355" text-anchor="middle" font-size="17" fill="#475569">Objects map keys to values; arrays preserve ordered collections.</text>
+</g>
+</svg>

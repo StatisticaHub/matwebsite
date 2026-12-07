@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+<rect width="960" height="420" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="480" y="42" text-anchor="middle" font-size="28" font-weight="700">Object persistence lifecycle</text>
+
+<rect x="70" y="130" width="200" height="110" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="170" y="175" text-anchor="middle" font-size="21" font-weight="700">In-memory object</text>
+<text x="170" y="210" text-anchor="middle" font-size="17">runtime state</text>
+
+<path d="M280 185 H390" stroke="#334155" stroke-width="4"/>
+
+<rect x="400" y="110" width="200" height="150" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="500" y="155" text-anchor="middle" font-size="21" font-weight="700">Serialise</text>
+<text x="500" y="195" text-anchor="middle" font-size="17">encode representation</text>
+
+<path d="M610 185 H720" stroke="#334155" stroke-width="4"/>
+
+<rect x="730" y="130" width="160" height="110" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+<text x="810" y="175" text-anchor="middle" font-size="21" font-weight="700">Stored bytes</text>
+<text x="810" y="210" text-anchor="middle" font-size="17">file / database</text>
+
+<text x="480" y="330" text-anchor="middle" font-size="17" fill="#475569">Persistence format determines portability, safety and compatibility.</text>
+</g>
+</svg>
