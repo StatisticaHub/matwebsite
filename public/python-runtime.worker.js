@@ -29,6 +29,7 @@ async function executePython(code) {
 import sys
 import io
 import traceback
+import pyodide
 
 _mat_stdout = io.StringIO()
 _mat_stderr = io.StringIO()
