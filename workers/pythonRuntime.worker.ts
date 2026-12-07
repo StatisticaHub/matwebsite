@@ -1,6 +1,10 @@
 /// <reference lib="webworker" />
 
-import { loadPyodide, type PyodideInterface } from "pyodide";
+import {
+  loadPyodide,
+  version as pyodideVersion,
+  type PyodideInterface,
+} from "pyodide";
 
 type RunMessage = {
   type: "run";
@@ -28,7 +32,10 @@ let pyodidePromise: Promise<PyodideInterface> | null = null;
 
 function getPyodide() {
   if (!pyodidePromise) {
-    pyodidePromise = loadPyodide();
+    pyodidePromise = loadPyodide({
+      indexURL:
+        `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
+    });
   }
 
   return pyodidePromise;

@@ -239,6 +239,39 @@ export default function AcademicCodeConsole({
   useEffect(() => {
     if (allowPython) {
       createPythonWorker();
+
+      const timeout = window.setTimeout(() => {
+        setPythonState((current) => {
+          if (current !== "loading") {
+            return current;
+          }
+
+          setRuntimeError(
+            "Python runtime is taking too long to initialise. Check your connection and try Reset runtime.",
+          );
+
+          return "error";
+        });
+      }, 30000);
+
+      return () => {
+        window.clearTimeout(timeout);
+
+        pythonWorkerRef.current?.terminate();
+        pythonWorkerRef.current = null;
+
+        pendingPythonRef.current.forEach(
+          ({ reject }) => {
+            reject(
+              new Error(
+                "Python runtime was terminated.",
+              ),
+            );
+          },
+        );
+
+        pendingPythonRef.current.clear();
+      };
     }
 
     return () => {
