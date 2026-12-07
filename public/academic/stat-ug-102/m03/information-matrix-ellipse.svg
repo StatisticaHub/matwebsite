@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="700"
+     viewBox="0 0 1200 700"
+     role="img">
+  <title>The information matrix determines local uncertainty geometry</title>
+  <desc>Inverse information generates an approximate covariance ellipse.</desc>
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="60" y="62"
+        font-family="Inter,Arial,sans-serif"
+        font-size="30"
+        font-weight="700"
+        fill="#0f172a">The information matrix determines local uncertainty geometry</text>
+  <text x="60" y="96"
+        font-family="Inter,Arial,sans-serif"
+        font-size="17"
+        fill="#475569">Inverse information generates an approximate covariance ellipse.</text>
+<line x1="120" y1="575" x2="1080" y2="575" stroke="#334155" stroke-width="2"/><line x1="120" y1="575" x2="120" y2="150" stroke="#334155" stroke-width="2"/><text x="1080" y="615" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">θ₁</text><text x="100" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">θ₂</text><ellipse cx="600" cy="360" rx="300" ry="110" transform="rotate(-22 600 360)" fill="none" stroke="#94a3b8" stroke-width="3"/><ellipse cx="600" cy="360" rx="190" ry="70" transform="rotate(-22 600 360)" fill="none" stroke="#2563eb" stroke-width="4"/><circle cx="600" cy="360" r="8" fill="#fff" stroke="#dc2626" stroke-width="4"/><line x1="430" y1="450" x2="770" y2="275" stroke="#64748b" stroke-width="2" stroke-dasharray="7 7"/><line x1="550" y1="255" x2="650" y2="465" stroke="#64748b" stroke-width="2" stroke-dasharray="7 7"/><text x="780" y="265" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#475569">principal information directions</text><text x="620" y="340" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#dc2626">θ̂</text></svg>

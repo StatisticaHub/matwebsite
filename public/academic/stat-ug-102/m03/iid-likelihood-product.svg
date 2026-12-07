@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="700"
+     viewBox="0 0 1200 700"
+     role="img">
+  <title>Independent observations multiply their likelihood contributions</title>
+  <desc>For iid data, L(θ) = ∏ᵢ f(xᵢ; θ).</desc>
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="60" y="62"
+        font-family="Inter,Arial,sans-serif"
+        font-size="30"
+        font-weight="700"
+        fill="#0f172a">Independent observations multiply their likelihood contributions</text>
+  <text x="60" y="96"
+        font-family="Inter,Arial,sans-serif"
+        font-size="17"
+        fill="#475569">For iid data, L(θ) = ∏ᵢ f(xᵢ; θ).</text>
+<rect x="95" y="210" width="170" height="150" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="180" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">x1</text><text x="180" y="305" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a">f(x1; θ)</text><text x="290" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#64748b">×</text><rect x="320" y="210" width="170" height="150" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="405" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">x2</text><text x="405" y="305" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a">f(x2; θ)</text><text x="515" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#64748b">×</text><rect x="545" y="210" width="170" height="150" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="630" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">x3</text><text x="630" y="305" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a">f(x3; θ)</text><text x="740" y="295" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#64748b">×</text><rect x="770" y="210" width="170" height="150" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="855" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">x4</text><text x="855" y="305" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a">f(x4; θ)</text><line x1="470" y1="405" x2="730" y2="405" stroke="#2563eb" stroke-width="4"/><polygon points="730,405 718.9171812132264,411.79493397609855 718.9171812132264,398.20506602390145" fill="#2563eb"/><text x="600" y="390" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#2563eb">independence</text><rect x="835" y="400" width="300" height="140" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="985" y="445" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#15803d">Joint likelihood</text><text x="985" y="495" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">L(θ) = ∏ f(xᵢ; θ)</text></svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="700"
+     viewBox="0 0 1200 700"
+     role="img">
+  <title>Two equivalent views of Fisher information</title>
+  <desc>Under regularity: I(θ)=−E[ℓ″(θ)]=E[U(θ)²].</desc>
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="60" y="62"
+        font-family="Inter,Arial,sans-serif"
+        font-size="30"
+        font-weight="700"
+        fill="#0f172a">Two equivalent views of Fisher information</text>
+  <text x="60" y="96"
+        font-family="Inter,Arial,sans-serif"
+        font-size="17"
+        fill="#475569">Under regularity: I(θ)=−E[ℓ″(θ)]=E[U(θ)²].</text>
+<rect x="90" y="220" width="340" height="260" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="260" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#1d4ed8">Curvature view</text><text x="260" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">−Eθ[ℓ″(θ)]</text><text x="260" y="405" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="500" fill="#0f172a">expected sharpness</text><text x="600" y="360" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="700" fill="#64748b">=</text><rect x="770" y="220" width="340" height="260" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="940" y="270" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#15803d">Score-variance view</text><text x="940" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">Eθ[U(θ)²]</text><text x="940" y="405" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="500" fill="#0f172a">score variability</text></svg>

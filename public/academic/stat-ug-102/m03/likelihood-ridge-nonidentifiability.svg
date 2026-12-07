@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="700"
+     viewBox="0 0 1200 700"
+     role="img">
+  <title>Non-identifiability creates likelihood ridges</title>
+  <desc>If data depend only on θ₁+θ₂, many parameter pairs have identical likelihood.</desc>
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="60" y="62"
+        font-family="Inter,Arial,sans-serif"
+        font-size="30"
+        font-weight="700"
+        fill="#0f172a">Non-identifiability creates likelihood ridges</text>
+  <text x="60" y="96"
+        font-family="Inter,Arial,sans-serif"
+        font-size="17"
+        fill="#475569">If data depend only on θ₁+θ₂, many parameter pairs have identical likelihood.</text>
+<line x1="120" y1="575" x2="1080" y2="575" stroke="#334155" stroke-width="2"/><line x1="120" y1="575" x2="120" y2="150" stroke="#334155" stroke-width="2"/><text x="1080" y="615" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">θ₁</text><text x="100" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">θ₂</text><line x1="260" y1="400" x2="950" y2="50" stroke="#cbd5e1" stroke-width="3"/><line x1="260" y1="470" x2="950" y2="120" stroke="#94a3b8" stroke-width="3"/><line x1="260" y1="540" x2="950" y2="190" stroke="#2563eb" stroke-width="3"/><line x1="260" y1="610" x2="950" y2="260" stroke="#94a3b8" stroke-width="3"/><line x1="260" y1="680" x2="950" y2="330" stroke="#cbd5e1" stroke-width="3"/><text x="710" y="220" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#1d4ed8">ridge of equal likelihood</text><line x1="720" y1="235" x2="650" y2="300" stroke="#2563eb" stroke-width="3"/><polygon points="650,300 653.497797181657,287.47940037873616 662.7450377699857,297.437967166167" fill="#2563eb"/><text x="600" y="635" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#475569">θ₁ + θ₂ = constant</text></svg>
