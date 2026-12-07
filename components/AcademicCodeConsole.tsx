@@ -141,13 +141,7 @@ export default function AcademicCodeConsole({
     }
 
     const worker = new Worker(
-      new URL(
-        "../workers/pythonRuntime.worker.ts",
-        import.meta.url,
-      ),
-      {
-        type: "module",
-      },
+      "/python-runtime.worker.js",
     );
 
     worker.addEventListener(
@@ -205,6 +199,11 @@ export default function AcademicCodeConsole({
     });
 
     pythonWorkerRef.current = worker;
+
+    worker.postMessage({
+      type: "init",
+    });
+
     return worker;
   }, []);
 
