@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">GLRT: constrained fit versus unrestricted fit</title>
+<desc id="desc">The test measures how much maximised log-likelihood is lost when the null constraints are imposed.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">GLRT: constrained fit versus unrestricted fit</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">The test measures how much maximised log-likelihood is lost when the null constraints are imposed.</text>
+
+<circle cx="650" cy="350" r="240" fill="#eff6ff" stroke="#2563eb" stroke-width="4"/><circle cx="570" cy="370" r="115" fill="#ecfdf5" stroke="#059669" stroke-width="4"/><text x="650" y="115" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#2563eb" text-anchor="middle">full parameter space Θ</text><text x="505" y="360" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#059669" text-anchor="middle">null space</text><text x="505" y="390" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#059669" text-anchor="middle">Θ₀</text><circle cx="770" cy="280" r="12" fill="#dc2626" stroke="#dc2626" stroke-width="2"/><text x="795" y="274" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#dc2626" text-anchor="start">θ̂ unrestricted MLE</text><circle cx="590" cy="405" r="12" fill="#7c3aed" stroke="#7c3aed" stroke-width="2"/><text x="610" y="445" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#7c3aed" text-anchor="start">θ̃ constrained MLE</text><line x1="590" y1="405" x2="770" y2="280" stroke="#d97706" stroke-width="5" stroke-dasharray="12 8"/><text x="715" y="390" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#d97706" text-anchor="start">likelihood loss</text><text x="955" y="520" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700" fill="#0f172a" text-anchor="middle">W = 2[ℓ(θ̂) − ℓ(θ̃)]</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">Small Λ — equivalently large W = −2 log Λ — means the null fits substantially worse than the full model.</text>
+</svg>

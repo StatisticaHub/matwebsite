@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Profile likelihood follows the nuisance-optimised ridge</title>
+<desc id="desc">For each candidate ψ, the nuisance parameter λ is re-estimated at the value giving the highest likelihood.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Profile likelihood follows the nuisance-optimised ridge</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">For each candidate ψ, the nuisance parameter λ is re-estimated at the value giving the highest likelihood.</text>
+
+<text x="260" y="195" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">λ nuisance</text><line x1="260" y1="220" x2="260" y2="505" stroke="#0f172a" stroke-width="3"/><line x1="260" y1="505" x2="990" y2="505" stroke="#0f172a" stroke-width="3"/><text x="990" y="540" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="end">ψ target</text><ellipse cx="600" cy="355" rx="300" ry="115" fill="none" stroke="#2563eb" stroke-width="3"/><ellipse cx="600" cy="355" rx="220" ry="82" fill="none" stroke="#2563eb" stroke-width="3"/><ellipse cx="600" cy="355" rx="140" ry="50" fill="none" stroke="#2563eb" stroke-width="3"/><path d="M 330 430 C 440 390, 515 340, 600 310 C 690 285, 790 320, 900 395" fill="none" stroke="#dc2626" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><text x="790" y="290" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#dc2626" text-anchor="start">λ̂ψ</text><text x="600" y="580" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="middle">for each fixed ψ, maximise over λ</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">Profiling maximises over nuisance parameters; it does not integrate them out.</text>
+</svg>

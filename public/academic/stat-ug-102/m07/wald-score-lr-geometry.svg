@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Wald, score and likelihood-ratio tests inspect different likelihood geometry</title>
+<desc id="desc">Wald measures distance, score measures slope at the null, and LR measures loss in maximised likelihood.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Wald, score and likelihood-ratio tests inspect different likelihood geometry</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">Wald measures distance, score measures slope at the null, and LR measures loss in maximised likelihood.</text>
+
+<line x1="130" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="130" y1="500" x2="130" y2="185" stroke="#0f172a" stroke-width="3"/><path d="M 170 455 C 320 360, 430 230, 600 190 C 780 230, 900 360, 1040 455" fill="none" stroke="#2563eb" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="405" y1="500" x2="405" y2="340" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 7"/><line x1="600" y1="500" x2="600" y2="190" stroke="#059669" stroke-width="3" stroke-dasharray="8 7"/><text x="405" y="535" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#dc2626" text-anchor="middle">θ₀</text><text x="600" y="535" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#059669" text-anchor="middle">θ̂</text><line x1="420" y1="475" x2="580" y2="475" stroke="#7c3aed" stroke-width="4"/><polygon points="580,475 564,466 564,484" fill="#7c3aed"/><text x="500" y="465" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#7c3aed" text-anchor="middle">Wald distance</text><line x1="405" y1="340" x2="600" y2="190" stroke="#d97706" stroke-width="4" stroke-dasharray="10 7"/><text x="535" y="300" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#d97706" text-anchor="start">LR height loss</text><line x1="320" y1="390" x2="500" y2="300" stroke="#dc2626" stroke-width="4"/><text x="290" y="370" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#dc2626" text-anchor="end">Score slope</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">For a locally quadratic regular likelihood these three measurements become first-order asymptotically equivalent.</text>
+</svg>

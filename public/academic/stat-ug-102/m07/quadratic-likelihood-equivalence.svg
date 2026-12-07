@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Local quadratic likelihood geometry</title>
+<desc id="desc">Taylor expansion around the null makes distance, slope and likelihood loss encode the same first-order information.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Local quadratic likelihood geometry</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">Taylor expansion around the null makes distance, slope and likelihood loss encode the same first-order information.</text>
+
+<line x1="130" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="130" y1="500" x2="130" y2="185" stroke="#0f172a" stroke-width="3"/><path d="M 160 455 C 300 390, 410 255, 575 205 C 735 245, 860 370, 1040 465" fill="none" stroke="#2563eb" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M 220 470 C 340 370, 450 265, 575 215 C 710 265, 830 365, 965 455" fill="none" stroke="#dc2626" stroke-width="4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="575" y1="195" x2="575" y2="500" stroke="#64748b" stroke-width="2" stroke-dasharray="8 8"/><text x="575" y="535" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" fill="#64748b" text-anchor="middle">local neighbourhood</text><text x="835" y="235" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#2563eb" text-anchor="start">true ℓ(θ)</text><text x="835" y="280" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#dc2626" text-anchor="start">quadratic approximation</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">The equivalence is asymptotic: away from the local quadratic region the procedures can differ materially.</text>
+</svg>

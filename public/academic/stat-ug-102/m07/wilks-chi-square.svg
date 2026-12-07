@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Wilks theorem and the chi-square reference distribution</title>
+<desc id="desc">Under regular interior conditions, the GLRT statistic converges to χ² with degrees of freedom equal to dimension loss.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Wilks theorem and the chi-square reference distribution</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">Under regular interior conditions, the GLRT statistic converges to χ² with degrees of freedom equal to dimension loss.</text>
+
+<line x1="120" y1="505" x2="1080" y2="505" stroke="#0f172a" stroke-width="3"/><line x1="120" y1="505" x2="120" y2="185" stroke="#0f172a" stroke-width="3"/><path d="M 135 500 C 190 330, 285 205, 410 225 C 560 248, 650 365, 715 435 C 820 500, 940 505, 1060 505" fill="none" stroke="#2563eb" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="790" y1="205" x2="790" y2="505" stroke="#dc2626" stroke-width="3" stroke-dasharray="10 8"/><path d="M 790 505 C 835 485, 900 500, 1060 505 L 1060 505 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="2" opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/><text x="790" y="185" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="middle">χ²q critical value</text><text x="900" y="430" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#dc2626" text-anchor="middle">α tail</text><text x="485" y="555" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">W = −2 log Λ</text><text x="520" y="175" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#2563eb" text-anchor="middle">Wilks limit: W ⇒ χ²q</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">The approximation depends on identifiability, smoothness, nonsingular information and an interior null parameter.</text>
+</svg>

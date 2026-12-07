@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Uniform dominance is a statement about the whole power function</title>
+<desc id="desc">A UMP claim requires pointwise power dominance over every parameter value in the alternative.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Uniform dominance is a statement about the whole power function</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">A UMP claim requires pointwise power dominance over every parameter value in the alternative.</text>
+
+<line x1="130" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="130" y1="500" x2="130" y2="195" stroke="#0f172a" stroke-width="3"/><text x="1080" y="535" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" fill="#0f172a" text-anchor="end">θ</text><text x="110" y="195" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="end">power π(θ)</text><line x1="130" y1="430" x2="1080" y2="430" stroke="#64748b" stroke-width="2" stroke-dasharray="8 8"/><text x="150" y="420" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#64748b" text-anchor="start">α</text><path d="M 150 430 C 300 425, 420 390, 540 320 C 670 245, 810 185, 1040 150" fill="none" stroke="#2563eb" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M 150 430 C 300 430, 430 415, 560 365 C 710 305, 850 250, 1040 215" fill="none" stroke="#dc2626" stroke-width="4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><text x="940" y="145" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#2563eb" text-anchor="start">π₁(θ)</text><text x="940" y="225" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#dc2626" text-anchor="start">π₂(θ)</text><text x="600" y="565" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="middle">π₁(θ) ≥ π₂(θ) throughout the alternative</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">Crossing power curves imply that neither procedure uniformly dominates the other.</text>
+</svg>

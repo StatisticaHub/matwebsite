@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Why unrestricted UMP tests often fail for two-sided alternatives</title>
+<desc id="desc">Alternatives on opposite sides of θ₀ demand incompatible most-powerful rejection regions.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Why unrestricted UMP tests often fail for two-sided alternatives</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">Alternatives on opposite sides of θ₀ demand incompatible most-powerful rejection regions.</text>
+
+<line x1="120" y1="505" x2="1080" y2="505" stroke="#0f172a" stroke-width="3"/><path d="M 150 500 C 250 480, 315 355, 410 270 C 500 195, 590 195, 680 270 C 775 355, 840 480, 1040 500" fill="none" stroke="#2563eb" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="430" y1="220" x2="430" y2="505" stroke="#dc2626" stroke-width="3" stroke-dasharray="10 8"/><line x1="760" y1="220" x2="760" y2="505" stroke="#059669" stroke-width="3" stroke-dasharray="10 8"/><text x="310" y="555" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#dc2626" text-anchor="middle">lower-tail MP region</text><text x="890" y="555" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#059669" text-anchor="middle">upper-tail MP region</text><text x="600" y="175" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700" fill="#2563eb" text-anchor="middle">H₀</text><line x1="355" y1="265" x2="210" y2="330" stroke="#dc2626" stroke-width="4"/><polygon points="210,330 194,321 194,339" fill="#dc2626"/><text x="195" y="350" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#dc2626" text-anchor="middle">θ &lt; θ₀</text><line x1="845" y1="265" x2="990" y2="330" stroke="#059669" stroke-width="4"/><polygon points="990,330 974,321 974,339" fill="#059669"/><text x="1000" y="350" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#059669" text-anchor="middle">θ &gt; θ₀</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">A finite Type I error budget cannot simultaneously allocate the full α to both one-sided Neyman–Pearson optima.</text>
+</svg>

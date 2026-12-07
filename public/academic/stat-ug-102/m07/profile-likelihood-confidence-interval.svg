@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Profile likelihood confidence interval by inversion</title>
+<desc id="desc">Candidate values remain in the confidence set while their profile likelihood-ratio statistic stays below the χ² threshold.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Profile likelihood confidence interval by inversion</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">Candidate values remain in the confidence set while their profile likelihood-ratio statistic stays below the χ² threshold.</text>
+
+<line x1="130" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="130" y1="500" x2="130" y2="185" stroke="#0f172a" stroke-width="3"/><text x="1080" y="535" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" fill="#0f172a" text-anchor="end">ψ</text><text x="105" y="195" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" fill="#0f172a" text-anchor="end">W(ψ)</text><path d="M 180 210 C 320 330, 430 430, 600 470 C 770 430, 880 330, 1020 210" fill="none" stroke="#2563eb" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="130" y1="325" x2="1080" y2="325" stroke="#dc2626" stroke-width="3" stroke-dasharray="10 8"/><text x="1060" y="310" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="end">χ²₁,1−α</text><line x1="350" y1="325" x2="350" y2="500" stroke="#059669" stroke-width="3" stroke-dasharray="8 7"/><line x1="850" y1="325" x2="850" y2="500" stroke="#059669" stroke-width="3" stroke-dasharray="8 7"/><text x="350" y="535" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#059669" text-anchor="middle">lower endpoint</text><text x="850" y="535" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#059669" text-anchor="middle">upper endpoint</text><text x="600" y="565" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#0f172a" text-anchor="middle">profile-likelihood confidence interval</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">Unlike a symmetric Wald interval, profile-likelihood intervals can naturally be asymmetric.</text>
+</svg>

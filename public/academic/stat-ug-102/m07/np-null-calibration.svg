@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Null calibration of a most-powerful test</title>
+<desc id="desc">The likelihood ratio chooses which outcomes enter first; H₀ fixes how much probability may enter.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Null calibration of a most-powerful test</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">The likelihood ratio chooses which outcomes enter first; H₀ fixes how much probability may enter.</text>
+
+<line x1="120" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="120" y1="500" x2="120" y2="190" stroke="#0f172a" stroke-width="3"/><path d="M 135 495 C 260 480, 300 260, 470 235 C 650 210, 715 390, 790 470 C 880 510, 980 500, 1060 500" fill="none" stroke="#2563eb" stroke-width="5" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><line x1="820" y1="215" x2="820" y2="500" stroke="#dc2626" stroke-width="3" stroke-dasharray="10 8"/><text x="820" y="195" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="middle">critical value c</text><path d="M 820 500 L 820 442 C 870 470, 930 492, 1060 500 L 1060 500 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="2" opacity="0.9" stroke-linecap="round" stroke-linejoin="round"/><text x="935" y="420" font-family="Inter,Arial,sans-serif" font-size="40" font-weight="700" fill="#dc2626" text-anchor="middle">α</text><text x="540" y="560" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="#2563eb" text-anchor="middle">null distribution under H₀</text><text x="940" y="555" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#dc2626" text-anchor="middle">rejection region</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">Choose c so that P₀(T &gt; c) = α, using randomisation at the boundary when discreteness prevents exact equality.</text>
+</svg>

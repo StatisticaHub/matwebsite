@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Efficient information after nuisance adjustment</title>
+<desc id="desc">The Schur complement quantifies how estimating nuisance parameters reduces information about the target parameter.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Efficient information after nuisance adjustment</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">The Schur complement quantifies how estimating nuisance parameters reduces information about the target parameter.</text>
+
+<rect x="160" y="180" width="380" height="260" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="350" y="225" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#2563eb" text-anchor="middle">Fisher information</text><text x="350" y="285" font-family="Inter,Arial,sans-serif" font-size="31" font-weight="700" fill="#0f172a" text-anchor="middle">[ Iψψ   Iψλ ]</text><text x="350" y="335" font-family="Inter,Arial,sans-serif" font-size="31" font-weight="700" fill="#0f172a" text-anchor="middle">[ Iλψ   Iλλ ]</text><text x="350" y="395" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="500" fill="#64748b" text-anchor="middle">target + nuisance coupling</text><line x1="555" y1="310" x2="690" y2="310" stroke="#d97706" stroke-width="5"/><polygon points="690,310 674,301 674,319" fill="#d97706"/><rect x="705" y="180" width="335" height="260" rx="18" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="872" y="225" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#059669" text-anchor="middle">Efficient information</text><text x="872" y="290" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="middle">Iψ·λ</text><text x="872" y="335" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#0f172a" text-anchor="middle">= Iψψ − Iψλ Iλλ⁻¹ Iλψ</text><text x="872" y="395" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="500" fill="#64748b" text-anchor="middle">information remaining for ψ</text><text x="600" y="540" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">nuisance estimation subtracts information unless parameters are orthogonal</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">If Iψλ = 0, the parameters are locally orthogonal and first-order information about ψ is not reduced.</text>
+</svg>

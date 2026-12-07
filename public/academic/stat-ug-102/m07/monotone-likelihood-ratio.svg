@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img"
+aria-labelledby="title desc">
+<title id="title">Monotone likelihood ratio creates a common evidence ordering</title>
+<desc id="desc">For ordered parameter values, every likelihood ratio increases with the same statistic T.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+      fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Monotone likelihood ratio creates a common evidence ordering</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="400" fill="#64748b" text-anchor="start">For ordered parameter values, every likelihood ratio increases with the same statistic T.</text>
+
+<line x1="125" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="125" y1="500" x2="125" y2="195" stroke="#0f172a" stroke-width="3"/><text x="1080" y="530" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" fill="#0f172a" text-anchor="end">T(x)</text><text x="108" y="205" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="end">likelihood ratio</text><polyline points="160,455 300,430 440,390 580,335 720,270 860,205 1010,145" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="160,470 300,450 440,420 580,380 720,330 860,275 1010,215" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="160,485 300,470 440,452 580,425 720,390 860,350 1010,305" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><line x1="760" y1="195" x2="760" y2="500" stroke="#dc2626" stroke-width="3" stroke-dasharray="9 8"/><text x="760" y="178" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#dc2626" text-anchor="middle">common cutoff</text><text x="890" y="150" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="start">θ₃ &gt; θ₂ &gt; θ₁</text><text x="885" y="550" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#dc2626" text-anchor="middle">reject for large T</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="400" fill="#64748b" text-anchor="start">When all alternatives favour larger T, the same level-α upper-tail rule can be most powerful for every alternative.</text>
+</svg>
