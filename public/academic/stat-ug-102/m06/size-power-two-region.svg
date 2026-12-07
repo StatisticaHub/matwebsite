@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>A complete test requires both calibration and power</title>
+<desc>Null control answers one question; alternative performance answers another.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">A complete test requires both calibration and power</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Null control answers one question; alternative performance answers another.</text>
+<rect x="100" y="190" width="400" height="340" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="300" y="245" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#1d4ed8">Null region Θ₀</text><text x="300" y="330" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">Pθ(reject) ≤ α</text><text x="300" y="420" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">controls false rejection</text><rect x="700" y="190" width="400" height="340" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="900" y="245" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#15803d">Alternative region Θ₁</text><text x="900" y="330" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">π(θ)=Pθ(reject)</text><text x="900" y="420" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#0f172a">measures detection ability</text><text x="600" y="590" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#475569">good testing procedures need both properties</text></svg>

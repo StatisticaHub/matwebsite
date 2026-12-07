@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Power depends on effect size, sample size and noise</title>
+<desc>Standardised separation grows like √n(μ−μ₀)/σ.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Power depends on effect size, sample size and noise</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Standardised separation grows like √n(μ−μ₀)/σ.</text>
+<rect x="80" y="200" width="280" height="310" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="220" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Effect</text><text x="220" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">|μ−μ₀| ↑</text><text x="220" y="430" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">power ↑</text><rect x="460" y="200" width="280" height="310" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="600" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Sample size</text><text x="600" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">n ↑</text><text x="600" y="430" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">power ↑</text><rect x="840" y="200" width="280" height="310" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="980" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a">Noise</text><text x="980" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">σ ↑</text><text x="980" y="430" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="700" fill="#0f172a">power ↓</text><text x="600" y="585" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#475569">signal-to-noise separation drives detectability</text></svg>

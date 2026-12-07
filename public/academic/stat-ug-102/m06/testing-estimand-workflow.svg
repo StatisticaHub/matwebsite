@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Testing begins with the estimand, not with a formula</title>
+<desc>Scientific question → estimand → hypotheses → test.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Testing begins with the estimand, not with a formula</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Scientific question → estimand → hypotheses → test.</text>
+<rect x="45" y="245" width="170" height="180" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/><text x="130" y="335" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Scientific question</text><line x1="220" y1="335" x2="275" y2="335" stroke="#2563eb" stroke-width="3"/><polygon points="275,335 263.9171812132264,341.79493397609855 263.9171812132264,328.20506602390145" fill="#2563eb"/><rect x="285" y="245" width="170" height="180" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="370" y="335" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Estimand</text><line x1="460" y1="335" x2="515" y2="335" stroke="#2563eb" stroke-width="3"/><polygon points="515,335 503.9171812132264,341.79493397609855 503.9171812132264,328.20506602390145" fill="#2563eb"/><rect x="525" y="245" width="170" height="180" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="610" y="335" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#0f172a">H₀ and H₁</text><line x1="700" y1="335" x2="755" y2="335" stroke="#2563eb" stroke-width="3"/><polygon points="755,335 743.9171812132264,341.79493397609855 743.9171812132264,328.20506602390145" fill="#2563eb"/><rect x="765" y="245" width="170" height="180" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="850" y="335" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Sampling model</text><line x1="940" y1="335" x2="995" y2="335" stroke="#2563eb" stroke-width="3"/><polygon points="995,335 983.9171812132264,341.79493397609855 983.9171812132264,328.20506602390145" fill="#2563eb"/><rect x="1005" y="245" width="170" height="180" rx="14" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/><text x="1090" y="335" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Test</text></svg>

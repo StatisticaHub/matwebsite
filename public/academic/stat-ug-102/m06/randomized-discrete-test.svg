@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Randomisation can attain an exact significance level in discrete tests</title>
+<desc>Reject automatically above c and reject with probability γ when X=c.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Randomisation can attain an exact significance level in discrete tests</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">Reject automatically above c and reject with probability γ when X=c.</text>
+<rect x="80" y="220" width="280" height="240" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="220" y="275" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">X &lt; c</text><text x="220" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#15803d">do not reject</text><rect x="460" y="220" width="280" height="240" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="600" y="275" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">X = c</text><text x="600" y="345" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a">reject with</text><text x="600" y="395" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#c2410c">probability γ</text><rect x="840" y="220" width="280" height="240" rx="14" fill="#fee2e2" stroke="#fca5a5" stroke-width="2"/><text x="980" y="275" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a">X &gt; c</text><text x="980" y="355" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#dc2626">always reject</text><text x="600" y="550" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#475569">boundary randomisation fills the discrete probability gap</text></svg>

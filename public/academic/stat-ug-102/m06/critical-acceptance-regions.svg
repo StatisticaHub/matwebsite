@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Critical and acceptance regions partition the sample space</title>
+<desc>A non-randomised test rejects when the observed statistic enters the critical region.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Critical and acceptance regions partition the sample space</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">A non-randomised test rejects when the observed statistic enters the critical region.</text>
+<rect x="100" y="190" width="1000" height="350" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><rect x="130" y="230" width="650" height="270" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/><text x="455" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#15803d">Acceptance region A</text><text x="455" y="370" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="600" fill="#0f172a">fail to reject H₀</text><rect x="800" y="230" width="270" height="270" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/><text x="935" y="285" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#c2410c">Critical region R</text><text x="935" y="370" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#dc2626">reject H₀</text><text x="600" y="590" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#475569">A ∪ R = sample space   and   A ∩ R = ∅</text></svg>

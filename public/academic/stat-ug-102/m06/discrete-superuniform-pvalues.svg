@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ width="1200" height="700"
+ viewBox="0 0 1200 700" role="img">
+<title>Discrete exact p-values are typically super-uniform</title>
+<desc>The null CDF lies at or below the diagonal because attainable p-values occur in jumps.</desc>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="60" y="60"
+ font-family="Inter,Arial,sans-serif"
+ font-size="30" font-weight="700"
+ fill="#0f172a">Discrete exact p-values are typically super-uniform</text>
+<text x="60" y="94"
+ font-family="Inter,Arial,sans-serif"
+ font-size="17"
+ fill="#475569">The null CDF lies at or below the diagonal because attainable p-values occur in jumps.</text>
+<line x1="110" y1="580" x2="1100" y2="580" stroke="#334155" stroke-width="2"/><line x1="110" y1="580" x2="110" y2="150" stroke="#334155" stroke-width="2"/><text x="1100" y="620" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">u</text><text x="90" y="140" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="500" fill="#475569">P(p≤u)</text><line x1="150" y1="550" x2="1020" y2="180" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 7"/><path d="M 150.0 550.0 L 250.0 550.0 L 250.0 515.0 L 390.0 515.0 L 390.0 455.0 L 560.0 455.0 L 560.0 365.0 L 760.0 365.0 L 760.0 270.0 L 1020.0 270.0 L 1020.0 180.0" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="750" y="205" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="600" fill="#64748b">ideal Uniform diagonal</text><text x="700" y="430" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#1d4ed8">super-uniform CDF</text></svg>
