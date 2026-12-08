@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Continuous mapping theorem</title>
+<desc>A continuous transformation carries a limiting distribution through the map.</desc>
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="90" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Continuous mapping theorem</text>
+<text x="80" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">A continuous transformation carries a limiting distribution through the map.</text>
+<rect x="100" y="220" width="265" height="150" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="232" y="260" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#2563eb" text-anchor="middle">Known limit</text><text x="232" y="315" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">Xₙ ⇒ X</text><line x1="385" y1="295" x2="520" y2="295" stroke="#7c3aed" stroke-width="4"/><polygon points="520,295 502,285 502,305" fill="#7c3aed"/><rect x="540" y="195" width="285" height="200" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="682" y="240" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#7c3aed" text-anchor="middle">Continuous map</text><text x="682" y="300" font-family="Arial,sans-serif" font-size="42" font-weight="700" fill="#0f172a" text-anchor="middle">g(·)</text><text x="682" y="350" font-family="Arial,sans-serif" font-size="18" font-weight="500" fill="#64748b" text-anchor="middle">continuous at the limit</text><line x1="845" y1="295" x2="955" y2="295" stroke="#059669" stroke-width="4"/><polygon points="955,295 937,285 937,305" fill="#059669"/><rect x="975" y="220" width="140" height="150" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="1045" y="260" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#059669" text-anchor="middle">Result</text><text x="1045" y="310" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="middle">g(Xₙ)</text><text x="1045" y="345" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#0f172a" text-anchor="middle">⇒ g(X)</text>
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">Continuity must hold at values where the limiting variable places probability.</text>
+</svg>

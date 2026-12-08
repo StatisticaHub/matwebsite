@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Local alternatives and noncentral chi-square power</title>
+<desc>Root-n alternatives shift the regular likelihood-ratio limit to a noncentral chi-square law.</desc>
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="90" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Local alternatives and noncentral chi-square power</text>
+<text x="80" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">Root-n alternatives shift the regular likelihood-ratio limit to a noncentral chi-square law.</text>
+<line x1="120" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="120" y1="500" x2="120" y2="185" stroke="#0f172a" stroke-width="3"/><path d="M 145 500 C 245 445, 325 300, 435 240 C 555 180, 650 270, 725 395 C 810 490, 920 500, 1060 500" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M 145 500 C 300 495, 405 450, 520 350 C 640 245, 760 205, 880 245 C 970 285, 1025 390, 1060 500" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="790" y1="185" x2="790" y2="500" stroke="#059669" stroke-width="3" stroke-dasharray="9 8"/><text x="790" y="170" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#059669" text-anchor="middle">critical value</text><text x="420" y="210" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#2563eb" text-anchor="start">H₀: χ²q</text><text x="855" y="235" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#dc2626" text-anchor="start">H₁: χ²q(λ)</text>
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">The noncentrality parameter controls asymptotic power.</text>
+</svg>

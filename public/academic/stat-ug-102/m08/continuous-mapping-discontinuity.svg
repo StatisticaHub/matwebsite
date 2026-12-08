@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Failure at a discontinuity</title>
+<desc>Indicator functions demonstrate why continuity is required by the mapping theorem.</desc>
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="90" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Failure at a discontinuity</text>
+<text x="80" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">Indicator functions demonstrate why continuity is required by the mapping theorem.</text>
+<line x1="120" y1="490" x2="1080" y2="490" stroke="#0f172a" stroke-width="3"/><line x1="600" y1="190" x2="600" y2="490" stroke="#dc2626" stroke-width="3" stroke-dasharray="9 8"/><text x="600" y="175" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="middle">discontinuity at 0</text><path d="M 160 430 C 330 420, 470 390, 575 340" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M 625 240 C 760 215, 900 205, 1050 200" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="550" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#2563eb" text-anchor="middle">g(x)=0</text><text x="870" y="550" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#2563eb" text-anchor="middle">g(x)=1</text><text x="600" y="360" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#dc2626" text-anchor="middle">jump</text>
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">Xₙ →ₚ 0 does not force 1{Xₙ&gt;0} →ₚ 0.</text>
+</svg>

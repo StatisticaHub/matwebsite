@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Studentisation via Slutsky&#x27;s theorem</title>
+<desc>A consistent scale estimator can replace an unknown population scale.</desc>
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="90" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Studentisation via Slutsky&#x27;s theorem</text>
+<text x="80" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">A consistent scale estimator can replace an unknown population scale.</text>
+<rect x="95" y="185" width="275" height="150" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="232" y="225" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#2563eb" text-anchor="middle">Numerator</text><text x="232" y="275" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">√n(X̄−μ)</text><text x="232" y="315" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#64748b" text-anchor="middle">⇒ N(0,σ²)</text><rect x="95" y="395" width="275" height="135" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="232" y="435" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#059669" text-anchor="middle">Denominator</text><text x="232" y="480" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">S →ₚ σ</text><line x1="390" y1="355" x2="555" y2="355" stroke="#7c3aed" stroke-width="4"/><polygon points="555,355 537,345 537,365" fill="#7c3aed"/><rect x="575" y="225" width="455" height="250" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="802" y="270" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#7c3aed" text-anchor="middle">Studentised statistic</text><text x="802" y="335" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="middle">√n(X̄−μ) / S</text><text x="802" y="395" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#059669" text-anchor="middle">⇒ N(0,1)</text>
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">This is the first-order justification behind many large-sample standardised statistics.</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Second-order delta method</title>
+<desc>When the first derivative vanishes, quadratic terms determine the leading behaviour.</desc>
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="90" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Second-order delta method</text>
+<text x="80" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">When the first derivative vanishes, quadratic terms determine the leading behaviour.</text>
+<line x1="125" y1="500" x2="1080" y2="500" stroke="#0f172a" stroke-width="3"/><line x1="125" y1="500" x2="125" y2="190" stroke="#0f172a" stroke-width="3"/><path d="M 180 225 C 350 350, 480 455, 600 470 C 720 455, 850 350, 1020 225" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="600" y1="185" x2="600" y2="500" stroke="#dc2626" stroke-width="3" stroke-dasharray="9 8"/><text x="600" y="170" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="middle">θ=0</text><line x1="390" y1="375" x2="810" y2="375" stroke="#059669" stroke-width="3" stroke-dasharray="8 8"/><text x="810" y="360" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#059669" text-anchor="end">g′(0)=0</text><text x="600" y="555" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#0f172a" text-anchor="middle">first-order term vanishes</text>
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">The rate can change from √n to n and the limiting law need not be normal.</text>
+</svg>

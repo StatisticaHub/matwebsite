@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Multivariate delta-method covariance</title>
+<desc>The Jacobian propagates covariance through a smooth vector-valued transformation.</desc>
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="90" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Multivariate delta-method covariance</text>
+<text x="80" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">The Jacobian propagates covariance through a smooth vector-valued transformation.</text>
+<rect x="85" y="200" width="285" height="175" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="227" y="245" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#2563eb" text-anchor="middle">Estimator covariance</text><text x="227" y="305" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#0f172a" text-anchor="middle">Σ</text><line x1="390" y1="285" x2="515" y2="285" stroke="#7c3aed" stroke-width="4"/><polygon points="515,285 497,275 497,295" fill="#7c3aed"/><rect x="535" y="185" width="260" height="205" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="665" y="230" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#7c3aed" text-anchor="middle">Jacobian</text><text x="665" y="290" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#0f172a" text-anchor="middle">G(θ)</text><text x="665" y="340" font-family="Arial,sans-serif" font-size="22" font-weight="600" fill="#0f172a" text-anchor="middle">∂g/∂θᵀ</text><line x1="815" y1="285" x2="920" y2="285" stroke="#059669" stroke-width="4"/><polygon points="920,285 902,275 902,295" fill="#059669"/><rect x="940" y="200" width="175" height="175" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="1027" y="245" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#059669" text-anchor="middle">Transformed</text><text x="1027" y="305" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a" text-anchor="middle">GΣGᵀ</text>
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">For a scalar target this becomes the gradient quadratic form.</text>
+</svg>

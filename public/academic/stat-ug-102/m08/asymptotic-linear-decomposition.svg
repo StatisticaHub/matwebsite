@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Asymptotic linear representation</title>
+<desc>A root-n estimator separates into a linear stochastic term and a negligible remainder.</desc>
+<rect width="1200" height="700" fill="#f8fafc"/>
+<rect x="40" y="35" width="1120" height="630" rx="24"
+fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="90" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Asymptotic linear representation</text>
+<text x="80" y="126" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">A root-n estimator separates into a linear stochastic term and a negligible remainder.</text>
+<rect x="80" y="210" width="270" height="155" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="215" y="250" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#2563eb" text-anchor="middle">Estimator error</text><text x="215" y="300" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#0f172a" text-anchor="middle">θ̂ₙ − θ</text><line x1="370" y1="285" x2="500" y2="285" stroke="#7c3aed" stroke-width="4"/><polygon points="500,285 482,275 482,295" fill="#7c3aed"/><rect x="520" y="190" width="310" height="190" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="675" y="235" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#059669" text-anchor="middle">Linear contribution</text><text x="675" y="290" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">n⁻¹ Σ ψ(Xᵢ)</text><text x="675" y="335" font-family="Arial,sans-serif" font-size="18" font-weight="500" fill="#64748b" text-anchor="middle">drives first-order limit</text><line x1="850" y1="285" x2="950" y2="285" stroke="#d97706" stroke-width="4"/><polygon points="950,285 932,275 932,295" fill="#d97706"/><rect x="970" y="210" width="145" height="155" rx="16" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="1042" y="250" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#d97706" text-anchor="middle">Remainder</text><text x="1042" y="300" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">oₚ(n⁻¹ᐟ²)</text><text x="600" y="500" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#0f172a" text-anchor="middle">√n(θ̂ₙ−θ) = n⁻¹ᐟ²Σψ(Xᵢ) + oₚ(1)</text>
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">The CLT acts on the influence-function contribution.</text>
+</svg>
