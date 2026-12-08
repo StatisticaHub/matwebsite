@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Worked inferential synthesis for a treatment effect</title>
+<desc>A treatment-effect conclusion combines design, estimand, estimation, uncertainty, multiplicity and robustness checks.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+
+<rect x="40" y="35"
+      width="1120" height="630"
+      rx="24"
+      fill="#ffffff"
+      stroke="#e2e8f0"
+      stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Worked inferential synthesis for a treatment effect</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">A treatment-effect conclusion combines design, estimand, estimation, uncertainty, multiplicity and robustness checks.</text>
+
+<rect x="65" y="215" width="180" height="135" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="155" y="255" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#2563eb" text-anchor="middle">Randomised</text><text x="155" y="288" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#2563eb" text-anchor="middle">design</text><text x="155" y="325" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">A ⫫ potential outcomes</text><line x1="260" y1="282" x2="340" y2="282" stroke="#7c3aed" stroke-width="4"/><polygon points="340,282 322,272 322,292" fill="#7c3aed"/><rect x="355" y="215" width="180" height="135" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="445" y="255" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#7c3aed" text-anchor="middle">Target</text><text x="445" y="288" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="700" fill="#0f172a" text-anchor="middle">Δ</text><text x="445" y="325" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="500" fill="#64748b" text-anchor="middle">mean treatment effect</text><line x1="550" y1="282" x2="630" y2="282" stroke="#059669" stroke-width="4"/><polygon points="630,282 612,272 612,292" fill="#059669"/><rect x="645" y="215" width="180" height="135" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="735" y="255" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#059669" text-anchor="middle">Estimate</text><text x="735" y="288" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="700" fill="#0f172a" text-anchor="middle">Δ̂</text><text x="735" y="325" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="500" fill="#64748b" text-anchor="middle">+ standard error</text><line x1="840" y1="282" x2="920" y2="282" stroke="#d97706" stroke-width="4"/><polygon points="920,282 902,272 902,292" fill="#d97706"/><rect x="935" y="215" width="200" height="135" rx="16" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="1035" y="255" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#d97706" text-anchor="middle">Inference</text><text x="1035" y="288" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="middle">CI + tests</text><text x="1035" y="325" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="500" fill="#64748b" text-anchor="middle">multiplicity-aware</text><rect x="250" y="430" width="700" height="105" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/><text x="600" y="470" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">Diagnostics + missingness + sensitivity analysis</text><text x="600" y="510" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#dc2626" text-anchor="middle">→ defensible scientific conclusion</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">The final claim is supported by the whole inferential workflow, not by statistical significance alone.</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>Bonferroni correction from the union bound</title>
+<desc>Dividing the family-wise error budget across tests controls the probability of at least one false rejection.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+
+<rect x="40" y="35"
+      width="1120" height="630"
+      rx="24"
+      fill="#ffffff"
+      stroke="#e2e8f0"
+      stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">Bonferroni correction from the union bound</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">Dividing the family-wise error budget across tests controls the probability of at least one false rejection.</text>
+
+<circle cx="215" cy="300" r="70" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><text x="215" y="294" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#2563eb" text-anchor="middle">H1</text><text x="215" y="325" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">α/m</text><circle cx="410" cy="300" r="70" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><text x="410" y="294" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#2563eb" text-anchor="middle">H2</text><text x="410" y="325" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">α/m</text><circle cx="605" cy="300" r="70" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><text x="605" y="294" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#2563eb" text-anchor="middle">H3</text><text x="605" y="325" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">α/m</text><circle cx="800" cy="300" r="70" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><text x="800" y="294" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#2563eb" text-anchor="middle">H4</text><text x="800" y="325" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">α/m</text><circle cx="995" cy="300" r="70" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><text x="995" y="294" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#2563eb" text-anchor="middle">H5</text><text x="995" y="325" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">α/m</text><line x1="155" y1="420" x2="1055" y2="420" stroke="#dc2626" stroke-width="5"/><text x="605" y="460" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#dc2626" text-anchor="middle">Union of false-rejection events</text><text x="600" y="535" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="middle">P(∪ false rejections) ≤ Σ P(false rejection) ≤ α</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">Bonferroni strong control does not require independence among the tests.</text>
+</svg>

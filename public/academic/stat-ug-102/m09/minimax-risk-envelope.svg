@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>The minimax criterion</title>
+<desc>A minimax rule chooses the procedure whose maximum risk over the parameter space is smallest.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+
+<rect x="40" y="35"
+      width="1120" height="630"
+      rx="24"
+      fill="#ffffff"
+      stroke="#e2e8f0"
+      stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">The minimax criterion</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">A minimax rule chooses the procedure whose maximum risk over the parameter space is smallest.</text>
+
+<rect x="90" y="205" width="285" height="260" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="232" y="245" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#2563eb" text-anchor="middle">Rule δ₁</text><text x="232" y="300" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="500" fill="#64748b" text-anchor="middle">max risk</text><text x="232" y="350" font-family="Inter,Arial,sans-serif" font-size="46" font-weight="700" fill="#0f172a" text-anchor="middle">0.42</text><line x1="135" y1="390" x2="330" y2="390" stroke="#2563eb" stroke-width="8"/><text x="232" y="430" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">supθ R(θ,δ₁)</text><rect x="455" y="205" width="285" height="260" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="597" y="245" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#059669" text-anchor="middle">Rule δ*</text><text x="597" y="300" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="500" fill="#64748b" text-anchor="middle">max risk</text><text x="597" y="350" font-family="Inter,Arial,sans-serif" font-size="46" font-weight="700" fill="#0f172a" text-anchor="middle">0.31</text><line x1="500" y1="390" x2="695" y2="390" stroke="#059669" stroke-width="8"/><text x="597" y="430" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">minimum envelope</text><rect x="820" y="205" width="285" height="260" rx="16" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="962" y="245" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#d97706" text-anchor="middle">Rule δ₂</text><text x="962" y="300" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="500" fill="#64748b" text-anchor="middle">max risk</text><text x="962" y="350" font-family="Inter,Arial,sans-serif" font-size="46" font-weight="700" fill="#0f172a" text-anchor="middle">0.37</text><line x1="865" y1="390" x2="1060" y2="390" stroke="#d97706" stroke-width="8"/><text x="962" y="430" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#0f172a" text-anchor="middle">supθ R(θ,δ₂)</text><text x="600" y="545" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a" text-anchor="middle">δ* minimises the worst-case risk</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">Minimax analysis protects against the worst parameter configuration rather than averaging risk under a prior.</text>
+</svg>

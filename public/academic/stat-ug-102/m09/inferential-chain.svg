@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 1200 700" role="img">
+<title>The end-to-end inferential chain</title>
+<desc>A scientific conclusion is defensible only when question, estimand, design, model, estimator and uncertainty are coherently linked.</desc>
+
+<rect width="1200" height="700" fill="#f8fafc"/>
+
+<rect x="40" y="35"
+      width="1120" height="630"
+      rx="24"
+      fill="#ffffff"
+      stroke="#e2e8f0"
+      stroke-width="2"/>
+
+<text x="80" y="90" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#0f172a" text-anchor="start">The end-to-end inferential chain</text>
+<text x="80" y="126" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">A scientific conclusion is defensible only when question, estimand, design, model, estimator and uncertainty are coherently linked.</text>
+
+<rect x="65" y="260" width="135" height="110" rx="15" fill="#ffffff" stroke="#2563eb" stroke-width="3"/><text x="132.5" y="315" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#2563eb" text-anchor="middle">Question</text><line x1="208" y1="315" x2="250" y2="315" stroke="#64748b" stroke-width="3"/><polygon points="250,315 232,305 232,325" fill="#64748b"/><rect x="220" y="260" width="135" height="110" rx="15" fill="#ffffff" stroke="#7c3aed" stroke-width="3"/><text x="287.5" y="315" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#7c3aed" text-anchor="middle">Estimand</text><line x1="363" y1="315" x2="405" y2="315" stroke="#64748b" stroke-width="3"/><polygon points="405,315 387,305 387,325" fill="#64748b"/><rect x="375" y="260" width="135" height="110" rx="15" fill="#ffffff" stroke="#059669" stroke-width="3"/><text x="442.5" y="315" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#059669" text-anchor="middle">Design</text><line x1="518" y1="315" x2="560" y2="315" stroke="#64748b" stroke-width="3"/><polygon points="560,315 542,305 542,325" fill="#64748b"/><rect x="530" y="260" width="135" height="110" rx="15" fill="#ffffff" stroke="#d97706" stroke-width="3"/><text x="597.5" y="315" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#d97706" text-anchor="middle">Model</text><line x1="673" y1="315" x2="715" y2="315" stroke="#64748b" stroke-width="3"/><polygon points="715,315 697,305 697,325" fill="#64748b"/><rect x="685" y="260" width="135" height="110" rx="15" fill="#ffffff" stroke="#0891b2" stroke-width="3"/><text x="752.5" y="315" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#0891b2" text-anchor="middle">Estimator</text><line x1="828" y1="315" x2="870" y2="315" stroke="#64748b" stroke-width="3"/><polygon points="870,315 852,305 852,325" fill="#64748b"/><rect x="840" y="260" width="135" height="110" rx="15" fill="#ffffff" stroke="#dc2626" stroke-width="3"/><text x="907.5" y="315" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#dc2626" text-anchor="middle">Uncertainty</text><line x1="983" y1="315" x2="1025" y2="315" stroke="#64748b" stroke-width="3"/><polygon points="1025,315 1007,305 1007,325" fill="#64748b"/><rect x="995" y="260" width="135" height="110" rx="15" fill="#ffffff" stroke="#0f172a" stroke-width="3"/><text x="1062.5" y="315" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">Conclusion</text><text x="600" y="455" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="middle">Every arrow carries assumptions</text><text x="600" y="510" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="600" fill="#64748b" text-anchor="middle">A defensible result requires the whole chain—not one isolated calculation</text>
+
+<line x1="80" y1="610" x2="1120" y2="610" stroke="#e2e8f0" stroke-width="2"/>
+<text x="80" y="642" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="400" fill="#64748b" text-anchor="start">Statistical synthesis makes each inferential dependency explicit and auditable.</text>
+</svg>
