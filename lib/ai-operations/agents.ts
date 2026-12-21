@@ -17,6 +17,10 @@ import {
   createStudentSuccessReadTools,
 } from "@/lib/ai-operations/operational-tools";
 
+import {
+  createFinanceBiReadTools,
+} from "@/lib/ai-operations/finance-tools";
+
 function operationsModel() {
   return (
     process.env.OPENAI_MAT_OPERATIONS_MODEL?.trim() ||
@@ -34,6 +38,9 @@ type SpecialistTool =
     >[number]
   | ReturnType<
       typeof createStudentSuccessReadTools
+    >[number]
+  | ReturnType<
+      typeof createFinanceBiReadTools
     >[number];
 
 function createSpecialist(
@@ -139,6 +146,9 @@ export const matGrowthSeoAgent =
 export const matFinanceBiAgent =
   createSpecialist(
     MAT_AGENT_DEFINITIONS.financeBi,
+    createFinanceBiReadTools(
+      "finance-bi",
+    ),
   );
 
 export const matSecurityReliabilityAgent =
