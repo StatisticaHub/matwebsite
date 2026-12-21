@@ -110,22 +110,26 @@ function specialistsFor(
     return [];
   }
 
-  return specialists
-    .map((item) => {
-      if (
-        typeof item ===
-        "string"
-      ) {
-        return item;
-      }
+  return Array.from(
+    new Set(
+      specialists
+        .map((item) => {
+          if (
+            typeof item ===
+            "string"
+          ) {
+            return item;
+          }
 
-      return (
-        item.name ||
-        item.slug ||
-        ""
-      );
-    })
-    .filter(Boolean);
+          return (
+            item.name ||
+            item.slug ||
+            ""
+          );
+        })
+        .filter(Boolean),
+    ),
+  );
 }
 
 function outputFor(

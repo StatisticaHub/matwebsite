@@ -8,6 +8,10 @@ import {
   MAT_AGENT_DEFINITIONS,
 } from "@/lib/ai-operations/definitions";
 
+import {
+  createAcademicCourseReadTools,
+} from "@/lib/ai-operations/academic-tools";
+
 function operationsModel() {
   return (
     process.env.OPENAI_MAT_OPERATIONS_MODEL?.trim() ||
@@ -19,10 +23,15 @@ function operationsModel() {
 function createSpecialist(
   definition:
     (typeof MAT_AGENT_DEFINITIONS)[keyof typeof MAT_AGENT_DEFINITIONS],
+  tools:
+    ReturnType<
+      typeof createAcademicCourseReadTools
+    > = [],
 ) {
   return new Agent({
     name: definition.name,
     model: operationsModel(),
+    tools,
     instructions: `
 ${definition.instructions}
 
@@ -38,8 +47,11 @@ You must:
 - never pretend a real-world action occurred;
 - never claim production state changed unless tool evidence proves it;
 - never reveal secrets or credentials;
-- return useful findings to MAT Chief Operations.
+- return useful findings to MAT Chief Operations;
+- when the task depends on current MAT production state and an appropriate read tool is available, use the tool before concluding the data is unavailable;
+- treat tool output as observed evidence and distinguish it from inference.
 
+You may have explicitly granted read-only production tools.
 You currently have no production mutation tools.
 `.trim(),
   });
@@ -58,16 +70,25 @@ export const matDatabaseAgent =
 export const matCourseArchitectAgent =
   createSpecialist(
     MAT_AGENT_DEFINITIONS.courseArchitect,
+    createAcademicCourseReadTools(
+      "course-architect",
+    ),
   );
 
 export const matAssessmentAgent =
   createSpecialist(
     MAT_AGENT_DEFINITIONS.assessment,
+    createAcademicCourseReadTools(
+      "assessment",
+    ),
   );
 
 export const matAcademicQaAgent =
   createSpecialist(
     MAT_AGENT_DEFINITIONS.academicQa,
+    createAcademicCourseReadTools(
+      "academic-qa",
+    ),
   );
 
 export const matClassOperationsAgent =
@@ -151,7 +172,10 @@ The team can:
 - review,
 - design,
 - diagnose,
-- propose changes.
+- propose changes;
+- use explicitly granted read-only MAT production tools through the relevant specialist.
+
+When a task asks about current MAT data, delegate to the specialist that owns the relevant read tool instead of asking the administrator to paste data that the team can inspect itself.
 
 The team CANNOT yet:
 - modify production,
