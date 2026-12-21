@@ -21,6 +21,10 @@ import {
   createFinanceBiReadTools,
 } from "@/lib/ai-operations/finance-tools";
 
+import {
+  createSystemHealthReadTools,
+} from "@/lib/ai-operations/system-health-tools";
+
 function operationsModel() {
   return (
     process.env.OPENAI_MAT_OPERATIONS_MODEL?.trim() ||
@@ -41,6 +45,9 @@ type SpecialistTool =
     >[number]
   | ReturnType<
       typeof createFinanceBiReadTools
+    >[number]
+  | ReturnType<
+      typeof createSystemHealthReadTools
     >[number];
 
 function createSpecialist(
@@ -154,6 +161,9 @@ export const matFinanceBiAgent =
 export const matSecurityReliabilityAgent =
   createSpecialist(
     MAT_AGENT_DEFINITIONS.securityReliability,
+    createSystemHealthReadTools(
+      "security-reliability",
+    ),
   );
 
 export const matChiefOperationsAgent =

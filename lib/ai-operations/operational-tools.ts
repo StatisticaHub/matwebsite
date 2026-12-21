@@ -19,9 +19,6 @@ import {
 const HOUR =
   60 * 60 * 1000;
 
-const DAY =
-  24 * HOUR;
-
 function cleanText(
   value: string | null,
   max = 1600,
@@ -118,12 +115,6 @@ function createSessionOperationsSnapshotTool(
               HOUR,
         ).toISOString();
 
-      const pastLookbackIso =
-        new Date(
-          now.getTime() -
-            7 * DAY,
-        ).toISOString();
-
       const [
         upcomingResponse,
         pastPlannedResponse,
@@ -169,10 +160,6 @@ function createSessionOperationsSnapshotTool(
             .eq(
               "status",
               "planned",
-            )
-            .gte(
-              "scheduled_for",
-              pastLookbackIso,
             )
             .lt(
               "scheduled_for",
@@ -314,10 +301,10 @@ function createSessionOperationsSnapshotTool(
           upcomingPlanned:
             upcoming.length,
 
-          pastStillPlanned:
+          pastStillPlannedReturned:
             pastPlanned.length,
 
-          needsCloseOut:
+          needsCloseOutReturned:
             needsCloseOut.length,
 
           meetingReadinessIssues:
@@ -332,6 +319,17 @@ function createSessionOperationsSnapshotTool(
 
         upcomingSessions:
           upcoming,
+
+        pastPlannedScope: {
+          definition:
+            "All sessions currently returned with status planned and scheduled_for earlier than the snapshot time.",
+
+          rowLimit:
+            100,
+
+          caution:
+            "If the backlog exceeds 100 records, this result is truncated and must not be treated as a complete count.",
+        },
 
         pastStillPlanned:
           pastPlanned,
