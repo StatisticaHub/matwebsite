@@ -48,11 +48,26 @@ const TOOL_AGENT_MAP:
     "security-reliability",
 };
 
+type ManagedTaskSource =
+  | "manual"
+  | "schedule"
+  | "webhook"
+  | "agent"
+  | "system";
+
+type ManagedTaskMode =
+  | "advisory"
+  | "prepare"
+  | "execute";
+
 type ManagedTaskInput = {
   title: string;
   description: string;
   taskType?: string;
   requestedByEmail?: string | null;
+  source?: ManagedTaskSource;
+  mode?: ManagedTaskMode;
+  context?: Record<string, unknown>;
 };
 
 type AgentRow = {
@@ -367,6 +382,14 @@ export async function runManagedMatTask(
   const description =
     input.description.trim();
 
+  const source =
+    input.source ||
+    "manual";
+
+  const mode =
+    input.mode ||
+    "advisory";
+
   if (!title) {
     throw new Error(
       "MAT task title is required.",
@@ -396,8 +419,7 @@ export async function runManagedMatTask(
   } = await supabase
     .from("mat_ai_tasks")
     .insert({
-      source:
-        "manual",
+      source,
 
       task_type:
         input.taskType ||
@@ -424,8 +446,11 @@ export async function runManagedMatTask(
         null,
 
       context: {
-        mode:
-          "advisory",
+        ...(input.context || {}),
+
+        mode,
+
+        source,
       },
 
       started_at:
@@ -513,7 +538,14 @@ export async function runManagedMatTask(
           "manager_agents_as_tools",
 
         advisory_mode:
-          true,
+          mode ===
+          "advisory",
+
+        execution_mode:
+          mode,
+
+        task_source:
+          source,
       },
 
       started_at:

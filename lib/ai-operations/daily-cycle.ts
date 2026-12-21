@@ -1,0 +1,492 @@
+import "server-only";
+
+import {
+  createAdminClient,
+} from "@/lib/supabase/admin";
+
+import {
+  runManagedMatTask,
+} from "@/lib/ai-operations/control-plane";
+
+const SCHEDULE_NAME =
+  "Daily MAT Operations Cycle";
+
+const TASK_TYPE =
+  "scheduled_daily_operations";
+
+const TIMEZONE =
+  "Europe/London";
+
+const CRON_EXPRESSION =
+  "30 7 * * *";
+
+const DAILY_DESCRIPTION = `
+Run the scheduled daily MAT operational review.
+
+This run was initiated automatically by the MAT operations
+scheduler. No administrator manually requested this review.
+
+Use live MAT tools and coordinate the appropriate specialists.
+
+PRIORITY ORDER
+
+1. MAT Security & Reliability
+   - inspect current system health;
+   - prioritise failed checks and attention items;
+   - distinguish current runtime configuration from database-backed state.
+
+2. MAT Class Operations
+   - inspect all past sessions still marked planned;
+   - identify sessions needing manual close-out review;
+   - inspect upcoming sessions;
+   - inspect meeting readiness;
+   - inspect unresolved session/cancellation/reschedule requests.
+
+3. MAT Student Success
+   - inspect active students and engagements;
+   - identify engagement, attendance, progress or support concerns;
+   - distinguish missing evidence from confirmed negative outcomes.
+
+4. MAT Finance & Business Intelligence
+   - inspect current finance/business intelligence;
+   - preserve lead-cohort semantics;
+   - identify payment-state or reconciliation concerns;
+   - distinguish expected values from actual cash.
+
+5. MAT academic operations
+   - only consult Course Architect / Academic QA / Assessment
+     if there is a material academic issue requiring attention.
+
+OUTPUT
+
+Produce a concise daily operating report containing:
+
+- overall operational status;
+- critical failures;
+- urgent work for today;
+- student-success issues;
+- class/session issues;
+- finance issues;
+- system-health issues;
+- items requiring human review;
+- recommended next actions ranked by urgency.
+
+IMPORTANT SAFETY BOUNDARY
+
+This scheduled cycle is currently autonomous READ/ANALYSIS ONLY.
+
+Do not:
+- send communications;
+- modify or cancel sessions;
+- change finance records;
+- publish academic content;
+- alter security configuration;
+- deploy code;
+- run migrations;
+- perform automatic remediation.
+
+Never claim an action occurred unless a tool proves it occurred.
+`.trim();
+
+type ScheduleRow = {
+  id: string;
+  active: boolean;
+  last_run_at: string | null;
+};
+
+function londonDateKey(
+  date = new Date(),
+) {
+  const parts =
+    new Intl.DateTimeFormat(
+      "en-GB",
+      {
+        timeZone:
+          TIMEZONE,
+        year:
+          "numeric",
+        month:
+          "2-digit",
+        day:
+          "2-digit",
+      },
+    ).formatToParts(date);
+
+  const map =
+    Object.fromEntries(
+      parts.map(
+        (part) => [
+          part.type,
+          part.value,
+        ],
+      ),
+    );
+
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+async function loadChiefAgentId() {
+  const supabase =
+    createAdminClient();
+
+  const {
+    data,
+    error,
+  } = await supabase
+    .from(
+      "mat_ai_agents",
+    )
+    .select("id")
+    .eq(
+      "slug",
+      "chief-operations",
+    )
+    .eq(
+      "status",
+      "active",
+    )
+    .single();
+
+  if (error) {
+    throw new Error(
+      `Could not load MAT Chief Operations: ${error.message}`,
+    );
+  }
+
+  return data.id as string;
+}
+
+async function ensureSchedule():
+  Promise<ScheduleRow> {
+  const supabase =
+    createAdminClient();
+
+  const chiefId =
+    await loadChiefAgentId();
+
+  const {
+    data: existingRows,
+    error: existingError,
+  } = await supabase
+    .from(
+      "mat_ai_schedules",
+    )
+    .select(
+      "id,active,last_run_at",
+    )
+    .eq(
+      "agent_id",
+      chiefId,
+    )
+    .eq(
+      "name",
+      SCHEDULE_NAME,
+    )
+    .order(
+      "created_at",
+      {
+        ascending: true,
+      },
+    )
+    .limit(1);
+
+  if (existingError) {
+    throw new Error(
+      `Could not inspect MAT AI schedule: ${existingError.message}`,
+    );
+  }
+
+  const existing =
+    existingRows?.[0] as
+      | ScheduleRow
+      | undefined;
+
+  const taskTemplate = {
+    task_type:
+      TASK_TYPE,
+
+    title:
+      SCHEDULE_NAME,
+
+    description:
+      DAILY_DESCRIPTION,
+
+    schedule_authority:
+      "vercel_schedules",
+
+    schedule_timezone:
+      TIMEZONE,
+  };
+
+  if (existing) {
+    const {
+      error: updateError,
+    } = await supabase
+      .from(
+        "mat_ai_schedules",
+      )
+      .update({
+        description:
+          "Autonomous daily Chief Operations review of MAT production operations.",
+
+        cron_expression:
+          CRON_EXPRESSION,
+
+        timezone:
+          TIMEZONE,
+
+        task_template:
+          taskTemplate,
+
+        risk_level:
+          "low",
+
+        approval_policy:
+          "automatic",
+
+        updated_at:
+          new Date()
+            .toISOString(),
+      })
+      .eq(
+        "id",
+        existing.id,
+      );
+
+    if (updateError) {
+      throw new Error(
+        `Could not update MAT AI schedule metadata: ${updateError.message}`,
+      );
+    }
+
+    return existing;
+  }
+
+  const {
+    data: created,
+    error: createError,
+  } = await supabase
+    .from(
+      "mat_ai_schedules",
+    )
+    .insert({
+      agent_id:
+        chiefId,
+
+      name:
+        SCHEDULE_NAME,
+
+      description:
+        "Autonomous daily Chief Operations review of MAT production operations.",
+
+      cron_expression:
+        CRON_EXPRESSION,
+
+      timezone:
+        TIMEZONE,
+
+      task_template:
+        taskTemplate,
+
+      risk_level:
+        "low",
+
+      approval_policy:
+        "automatic",
+
+      active:
+        true,
+    })
+    .select(
+      "id,active,last_run_at",
+    )
+    .single();
+
+  if (createError) {
+    throw new Error(
+      `Could not create MAT AI schedule: ${createError.message}`,
+    );
+  }
+
+  return created as ScheduleRow;
+}
+
+async function existingDailyTask(
+  title: string,
+) {
+  const supabase =
+    createAdminClient();
+
+  const {
+    data,
+    error,
+  } = await supabase
+    .from(
+      "mat_ai_tasks",
+    )
+    .select(
+      "id,status,created_at",
+    )
+    .eq(
+      "task_type",
+      TASK_TYPE,
+    )
+    .eq(
+      "title",
+      title,
+    )
+    .in(
+      "status",
+      [
+        "in_progress",
+        "completed",
+      ],
+    )
+    .order(
+      "created_at",
+      {
+        ascending: false,
+      },
+    )
+    .limit(1);
+
+  if (error) {
+    throw new Error(
+      `Could not check existing MAT daily task: ${error.message}`,
+    );
+  }
+
+  return data?.[0] || null;
+}
+
+export async function runDailyMatOperationsCycle() {
+  const schedule =
+    await ensureSchedule();
+
+  if (!schedule.active) {
+    return {
+      ok:
+        true,
+
+      status:
+        "disabled",
+
+      scheduleId:
+        schedule.id,
+    };
+  }
+
+  const dateKey =
+    londonDateKey();
+
+  const title =
+    `Daily MAT Operations — ${dateKey}`;
+
+  const existing =
+    await existingDailyTask(
+      title,
+    );
+
+  if (existing) {
+    return {
+      ok:
+        true,
+
+      status:
+        "already_processed",
+
+      taskId:
+        existing.id,
+
+      taskStatus:
+        existing.status,
+
+      scheduleId:
+        schedule.id,
+
+      dateKey,
+    };
+  }
+
+  const result =
+    await runManagedMatTask({
+      title,
+
+      description:
+        DAILY_DESCRIPTION,
+
+      taskType:
+        TASK_TYPE,
+
+      requestedByEmail:
+        null,
+
+      source:
+        "schedule",
+
+      mode:
+        "advisory",
+
+      context: {
+        schedule_id:
+          schedule.id,
+
+        schedule_name:
+          SCHEDULE_NAME,
+
+        schedule_date_key:
+          dateKey,
+
+        schedule_timezone:
+          TIMEZONE,
+      },
+    });
+
+  const completedAt =
+    new Date()
+      .toISOString();
+
+  const supabase =
+    createAdminClient();
+
+  const {
+    error:
+      scheduleUpdateError,
+  } = await supabase
+    .from(
+      "mat_ai_schedules",
+    )
+    .update({
+      last_run_at:
+        completedAt,
+
+      updated_at:
+        completedAt,
+    })
+    .eq(
+      "id",
+      schedule.id,
+    );
+
+  if (scheduleUpdateError) {
+    throw new Error(
+      `Daily MAT task completed but schedule state could not be updated: ${scheduleUpdateError.message}`,
+    );
+  }
+
+  return {
+    ok:
+      true,
+
+    status:
+      "completed",
+
+    taskId:
+      result.taskId,
+
+    scheduleId:
+      schedule.id,
+
+    dateKey,
+  };
+}
