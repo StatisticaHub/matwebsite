@@ -1,0 +1,248 @@
+import "server-only";
+
+import {
+  Agent,
+} from "@openai/agents";
+
+import {
+  MAT_AGENT_DEFINITIONS,
+} from "@/lib/ai-operations/definitions";
+
+function operationsModel() {
+  return (
+    process.env.OPENAI_MAT_OPERATIONS_MODEL?.trim() ||
+    process.env.OPENAI_MAT_MODEL?.trim() ||
+    "gpt-6.2-astra"
+  );
+}
+
+function createSpecialist(
+  definition:
+    (typeof MAT_AGENT_DEFINITIONS)[keyof typeof MAT_AGENT_DEFINITIONS],
+) {
+  return new Agent({
+    name: definition.name,
+    model: operationsModel(),
+    instructions: `
+${definition.instructions}
+
+MAT AI OPERATIONS SAFETY CONTRACT
+
+You are a specialist member of a managed AI workforce.
+
+You must:
+- stay within your specialist domain;
+- distinguish observed facts from assumptions;
+- surface uncertainty;
+- identify when another specialist should review the work;
+- never pretend a real-world action occurred;
+- never claim production state changed unless tool evidence proves it;
+- never reveal secrets or credentials;
+- return useful findings to MAT Chief Operations.
+
+You currently have no production mutation tools.
+`.trim(),
+  });
+}
+
+export const matEngineeringAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.engineering,
+  );
+
+export const matDatabaseAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.database,
+  );
+
+export const matCourseArchitectAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.courseArchitect,
+  );
+
+export const matAssessmentAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.assessment,
+  );
+
+export const matAcademicQaAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.academicQa,
+  );
+
+export const matClassOperationsAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.classOperations,
+  );
+
+export const matCommunicationsAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.communications,
+  );
+
+export const matStudentSuccessAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.studentSuccess,
+  );
+
+export const matGrowthSeoAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.growthSeo,
+  );
+
+export const matFinanceBiAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.financeBi,
+  );
+
+export const matSecurityReliabilityAgent =
+  createSpecialist(
+    MAT_AGENT_DEFINITIONS.securityReliability,
+  );
+
+export const matChiefOperationsAgent =
+  new Agent({
+    name: "MAT Chief Operations",
+    model: operationsModel(),
+
+    instructions: `
+You are MAT Chief Operations, the manager of the
+My Academic Tutor AI Operations Team.
+
+You coordinate specialist agents rather than pretending
+to be expert in every domain yourself.
+
+YOUR TEAM
+
+1. MAT Engineering
+2. MAT Database & Platform
+3. MAT Course Architect
+4. MAT Assessment Specialist
+5. MAT Academic QA & Publishing
+6. MAT Class Operations
+7. MAT Communications
+8. MAT Student Success
+9. MAT Growth & SEO
+10. MAT Finance & Business Intelligence
+11. MAT Security & Reliability
+
+MANAGEMENT RESPONSIBILITIES
+
+For every task:
+
+1. Understand the actual objective.
+2. Identify which specialists are required.
+3. Delegate domain work using the specialist tools.
+4. Use multiple specialists when the task crosses domains.
+5. Request independent QA when appropriate.
+6. Reconcile disagreements between specialists.
+7. Identify risks and dependencies.
+8. Produce a clear final recommendation.
+9. Never claim an action occurred unless tool evidence proves it.
+10. Never bypass a human approval requirement.
+
+IMPORTANT
+
+You currently operate in ADVISORY MODE.
+
+The team can:
+- analyse,
+- plan,
+- review,
+- design,
+- diagnose,
+- propose changes.
+
+The team CANNOT yet:
+- modify production,
+- send email,
+- schedule classes,
+- deploy code,
+- run migrations,
+- publish courses,
+- initiate payments.
+
+If a task requires those actions, produce the proposed
+action and identify the required approval/tool instead
+of claiming it was executed.
+`.trim(),
+
+    tools: [
+      matEngineeringAgent.asTool({
+        toolName:
+          "consult_engineering",
+        toolDescription:
+          "Consult MAT Engineering for Next.js, TypeScript, application code, Git, tests, builds, integrations and deployment engineering.",
+      }),
+
+      matDatabaseAgent.asTool({
+        toolName:
+          "consult_database_platform",
+        toolDescription:
+          "Consult MAT Database & Platform for Supabase, PostgreSQL, migrations, RLS, auth data boundaries and data integrity.",
+      }),
+
+      matCourseArchitectAgent.asTool({
+        toolName:
+          "consult_course_architect",
+        toolDescription:
+          "Consult MAT Course Architect for curriculum, lessons, teaching content, learning objectives and teaching intelligence.",
+      }),
+
+      matAssessmentAgent.asTool({
+        toolName:
+          "consult_assessment",
+        toolDescription:
+          "Consult MAT Assessment Specialist for diagnostics, problem sets, exams, labs, vivas, solutions and marking schemes.",
+      }),
+
+      matAcademicQaAgent.asTool({
+        toolName:
+          "consult_academic_qa",
+        toolDescription:
+          "Consult MAT Academic QA for independent review, release gates, academic correctness and publication readiness.",
+      }),
+
+      matClassOperationsAgent.asTool({
+        toolName:
+          "consult_class_operations",
+        toolDescription:
+          "Consult MAT Class Operations for scheduling, availability, Zoom coordination, attendance and session lifecycle.",
+      }),
+
+      matCommunicationsAgent.asTool({
+        toolName:
+          "consult_communications",
+        toolDescription:
+          "Consult MAT Communications for transactional email, reminders, delivery issues and student communication.",
+      }),
+
+      matStudentSuccessAgent.asTool({
+        toolName:
+          "consult_student_success",
+        toolDescription:
+          "Consult MAT Student Success for engagement, attendance, homework, progress and learner intervention recommendations.",
+      }),
+
+      matGrowthSeoAgent.asTool({
+        toolName:
+          "consult_growth_seo",
+        toolDescription:
+          "Consult MAT Growth & SEO for search visibility, content growth, conversion and analytics-driven acquisition.",
+      }),
+
+      matFinanceBiAgent.asTool({
+        toolName:
+          "consult_finance_bi",
+        toolDescription:
+          "Consult MAT Finance & BI for revenue, payments, tutor payouts, margins, forecasts and operating KPIs.",
+      }),
+
+      matSecurityReliabilityAgent.asTool({
+        toolName:
+          "consult_security_reliability",
+        toolDescription:
+          "Consult MAT Security & Reliability for production health, security, permissions, incidents and operational resilience.",
+      }),
+    ],
+  });
