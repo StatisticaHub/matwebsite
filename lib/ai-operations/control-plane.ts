@@ -373,6 +373,368 @@ async function persistConsultation(
   };
 }
 
+type PreparedMatActionInput = {
+  agentSlug: string;
+  taskType: string;
+  title: string;
+  description: string;
+
+  priority?:
+    | "low"
+    | "normal"
+    | "high"
+    | "urgent";
+
+  riskLevel?:
+    | "low"
+    | "medium"
+    | "high"
+    | "critical";
+
+  parentTaskId?:
+    | string
+    | null;
+
+  context?:
+    Record<
+      string,
+      unknown
+    >;
+
+  result:
+    Record<
+      string,
+      unknown
+    >;
+};
+
+export async function recordPreparedMatAction(
+  input: PreparedMatActionInput,
+) {
+  const title =
+    input.title.trim();
+
+  const description =
+    input.description.trim();
+
+  if (!title) {
+    throw new Error(
+      "Prepared MAT action title is required.",
+    );
+  }
+
+  if (!description) {
+    throw new Error(
+      "Prepared MAT action description is required.",
+    );
+  }
+
+  const supabase =
+    createAdminClient();
+
+  const agent =
+    await getAgentBySlug(
+      input.agentSlug,
+    );
+
+  const now =
+    isoNow();
+
+  const {
+    data: task,
+    error: taskError,
+  } = await supabase
+    .from(
+      "mat_ai_tasks",
+    )
+    .insert({
+      parent_task_id:
+        input.parentTaskId ||
+        null,
+
+      source:
+        "agent",
+
+      task_type:
+        input.taskType,
+
+      title,
+
+      description,
+
+      status:
+        "completed",
+
+      priority:
+        input.priority ||
+        "normal",
+
+      risk_level:
+        input.riskLevel ||
+        "low",
+
+      approval_required:
+        false,
+
+      requested_by_email:
+        null,
+
+      context: {
+        ...(input.context ||
+          {}),
+
+        mode:
+          "prepare",
+
+        source:
+          "agent",
+
+        prepared_by_agent:
+          input.agentSlug,
+
+        external_action_executed:
+          false,
+      },
+
+      result:
+        input.result,
+
+      started_at:
+        now,
+
+      completed_at:
+        now,
+    })
+    .select(
+      "id",
+    )
+    .single();
+
+  if (
+    taskError ||
+    !task
+  ) {
+    throw new Error(
+      `Could not create prepared MAT action: ${
+        taskError?.message ||
+        "unknown task error"
+      }`,
+    );
+  }
+
+  const {
+    data: assignment,
+    error:
+      assignmentError,
+  } = await supabase
+    .from(
+      "mat_ai_task_assignments",
+    )
+    .insert({
+      task_id:
+        task.id,
+
+      agent_id:
+        agent.id,
+
+      assignment_role:
+        "primary",
+
+      status:
+        "completed",
+
+      instructions:
+        trimSummary(
+          description,
+        ),
+
+      result:
+        input.result,
+    })
+    .select(
+      "id",
+    )
+    .single();
+
+  if (
+    assignmentError ||
+    !assignment
+  ) {
+    await supabase
+      .from(
+        "mat_ai_tasks",
+      )
+      .update({
+        status:
+          "failed",
+
+        error:
+          assignmentError
+            ?.message ||
+          "Could not create prepared-action assignment.",
+      })
+      .eq(
+        "id",
+        task.id,
+      );
+
+    throw new Error(
+      `Could not assign prepared MAT action: ${
+        assignmentError
+          ?.message ||
+        "unknown assignment error"
+      }`,
+    );
+  }
+
+  const outputSummary =
+    trimSummary(
+      JSON.stringify(
+        input.result,
+      ),
+    );
+
+  const {
+    data: run,
+    error: runError,
+  } = await supabase
+    .from(
+      "mat_ai_runs",
+    )
+    .insert({
+      task_id:
+        task.id,
+
+      assignment_id:
+        assignment.id,
+
+      agent_id:
+        agent.id,
+
+      status:
+        "completed",
+
+      attempt:
+        1,
+
+      model:
+        process.env
+          .OPENAI_MAT_OPERATIONS_MODEL ||
+        process.env
+          .OPENAI_MAT_MODEL ||
+        null,
+
+      input_summary:
+        trimSummary(
+          description,
+        ),
+
+      output_summary:
+        outputSummary,
+
+      metadata: {
+        orchestration_mode:
+          "prepared_action",
+
+        advisory_mode:
+          false,
+
+        execution_mode:
+          "prepare",
+
+        task_source:
+          "agent",
+
+        external_action_executed:
+          false,
+      },
+
+      started_at:
+        now,
+
+      finished_at:
+        now,
+    })
+    .select(
+      "id",
+    )
+    .single();
+
+  if (
+    runError ||
+    !run
+  ) {
+    await supabase
+      .from(
+        "mat_ai_tasks",
+      )
+      .update({
+        status:
+          "failed",
+
+        error:
+          runError?.message ||
+          "Could not create prepared-action run.",
+      })
+      .eq(
+        "id",
+        task.id,
+      );
+
+    throw new Error(
+      `Could not record prepared MAT action run: ${
+        runError?.message ||
+        "unknown run error"
+      }`,
+    );
+  }
+
+  await recordEvent({
+    runId:
+      run.id,
+
+    taskId:
+      task.id,
+
+    agentId:
+      agent.id,
+
+    eventType:
+      "prepared_action_created",
+
+    message:
+      `${agent.name} created an internal prepared action.`,
+
+    data: {
+      task_type:
+        input.taskType,
+
+      execution_mode:
+        "prepare",
+
+      external_action_executed:
+        false,
+    },
+  });
+
+  return {
+    taskId:
+      task.id,
+
+    assignmentId:
+      assignment.id,
+
+    runId:
+      run.id,
+
+    agentId:
+      agent.id,
+
+    agentSlug:
+      agent.slug,
+  };
+}
+
 export async function runManagedMatTask(
   input: ManagedTaskInput,
 ) {

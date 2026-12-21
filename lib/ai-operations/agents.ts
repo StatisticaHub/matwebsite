@@ -25,6 +25,10 @@ import {
   createSystemHealthReadTools,
 } from "@/lib/ai-operations/system-health-tools";
 
+import {
+  createStudentSuccessPrepareTools,
+} from "@/lib/ai-operations/student-success-tools";
+
 function operationsModel() {
   return (
     process.env.OPENAI_MAT_OPERATIONS_MODEL?.trim() ||
@@ -48,6 +52,9 @@ type SpecialistTool =
     >[number]
   | ReturnType<
       typeof createSystemHealthReadTools
+    >[number]
+  | ReturnType<
+      typeof createStudentSuccessPrepareTools
     >[number];
 
 function createSpecialist(
@@ -80,7 +87,11 @@ You must:
 - treat tool output as observed evidence and distinguish it from inference.
 
 You may have explicitly granted read-only production tools.
-You currently have no production mutation tools.
+Your attached tools define your authority.
+Read tools inspect production state.
+Prepare tools may persist internal proposals inside the MAT AI control plane.
+A prepared proposal is NOT an executed external action.
+Never send communication or change operational business records unless an attached execute tool explicitly permits that action.
 `.trim(),
   });
 }
@@ -140,6 +151,10 @@ export const matStudentSuccessAgent =
         "student-success",
       ),
       ...createClassOperationsReadTools(
+        "student-success",
+      ),
+
+      ...createStudentSuccessPrepareTools(
         "student-success",
       ),
     ],
