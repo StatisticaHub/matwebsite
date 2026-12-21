@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Props = {
   openSessionRequests: number;
@@ -21,7 +21,12 @@ export default function AdminSidebarNav({
   openGeneralSupport,
 }: Props) {
   const pathname = usePathname();
+  const [clientPathname, setClientPathname] = useState("");
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setClientPathname(pathname);
+  }, [pathname]);
 
   const groups: Array<{
     label: string;
@@ -92,6 +97,10 @@ export default function AdminSidebarNav({
           label: "AI tutor",
         },
         {
+          href: "/admin/ai-operations",
+          label: "AI operations",
+        },
+        {
           href: "/admin/academic-publishing",
           label: "Publishing",
         },
@@ -135,11 +144,18 @@ export default function AdminSidebarNav({
   ];
 
   function isActive(href: string) {
-    if (href === "/admin") {
-      return pathname === "/admin";
+    if (!clientPathname) {
+      return false;
     }
 
-    return pathname === href || pathname.startsWith(`${href}/`);
+    if (href === "/admin") {
+      return clientPathname === "/admin";
+    }
+
+    return (
+      clientPathname === href ||
+      clientPathname.startsWith(`${href}/`)
+    );
   }
 
   return (
