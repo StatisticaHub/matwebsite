@@ -12,6 +12,11 @@ import {
   createAcademicCourseReadTools,
 } from "@/lib/ai-operations/academic-tools";
 
+import {
+  createClassOperationsReadTools,
+  createStudentSuccessReadTools,
+} from "@/lib/ai-operations/operational-tools";
+
 function operationsModel() {
   return (
     process.env.OPENAI_MAT_OPERATIONS_MODEL?.trim() ||
@@ -20,13 +25,22 @@ function operationsModel() {
   );
 }
 
+type SpecialistTool =
+  | ReturnType<
+      typeof createAcademicCourseReadTools
+    >[number]
+  | ReturnType<
+      typeof createClassOperationsReadTools
+    >[number]
+  | ReturnType<
+      typeof createStudentSuccessReadTools
+    >[number];
+
 function createSpecialist(
   definition:
     (typeof MAT_AGENT_DEFINITIONS)[keyof typeof MAT_AGENT_DEFINITIONS],
   tools:
-    ReturnType<
-      typeof createAcademicCourseReadTools
-    > = [],
+    SpecialistTool[] = [],
 ) {
   return new Agent({
     name: definition.name,
@@ -94,6 +108,9 @@ export const matAcademicQaAgent =
 export const matClassOperationsAgent =
   createSpecialist(
     MAT_AGENT_DEFINITIONS.classOperations,
+    createClassOperationsReadTools(
+      "class-operations",
+    ),
   );
 
 export const matCommunicationsAgent =
@@ -104,6 +121,14 @@ export const matCommunicationsAgent =
 export const matStudentSuccessAgent =
   createSpecialist(
     MAT_AGENT_DEFINITIONS.studentSuccess,
+    [
+      ...createStudentSuccessReadTools(
+        "student-success",
+      ),
+      ...createClassOperationsReadTools(
+        "student-success",
+      ),
+    ],
   );
 
 export const matGrowthSeoAgent =
