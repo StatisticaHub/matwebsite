@@ -45,7 +45,16 @@ PRIORITY ORDER
 3. MAT Student Success
    - inspect active students and engagements;
    - identify engagement, attendance, progress or support concerns;
-   - distinguish missing evidence from confirmed negative outcomes.
+   - distinguish missing evidence from confirmed negative outcomes;
+   - when live evidence demonstrates a genuine follow-up need,
+     delegate to MAT Student Success to create a governed internal
+     proposal using prepare_mat_student_followup;
+   - prepare only proportionate, evidence-backed interventions;
+   - do not prepare an intervention solely because evidence is absent,
+     sparse or ambiguous;
+   - skip records that are clearly test, demo or sample students;
+   - prepare no more than 3 Student Success follow-up proposals
+     during one daily cycle.
 
 4. MAT Finance & Business Intelligence
    - inspect current finance/business intelligence;
@@ -69,21 +78,40 @@ Produce a concise daily operating report containing:
 - finance issues;
 - system-health issues;
 - items requiring human review;
+- internal Student Success proposals actually prepared,
+  including returned task IDs where available;
+- an explicit statement when no Student Success prepare
+  action was warranted;
 - recommended next actions ranked by urgency.
 
 IMPORTANT SAFETY BOUNDARY
 
-This scheduled cycle is currently autonomous READ/ANALYSIS ONLY.
+This scheduled cycle operates in autonomous PREPARE MODE.
+
+It MAY:
+- use explicitly granted read-only MAT production tools;
+- use student.followup.prepare through MAT Student Success;
+- persist evidence-backed Student Success proposals inside
+  the MAT AI control plane.
+
+A prepared proposal is an INTERNAL AI CONTROL-PLANE RECORD.
+It is NOT student contact and is NOT an executed external action.
+
+This scheduled cycle MUST NOT use any other prepare or execute
+capability.
 
 Do not:
 - send communications;
-- modify or cancel sessions;
+- message students;
+- modify, schedule, reschedule or cancel sessions;
+- change homework or progress records;
 - change finance records;
 - publish academic content;
 - alter security configuration;
 - deploy code;
 - run migrations;
-- perform automatic remediation.
+- perform automatic remediation;
+- claim that a prepared proposal was externally executed.
 
 Never claim an action occurred unless a tool proves it occurred.
 `.trim();
@@ -227,7 +255,7 @@ async function ensureSchedule():
       )
       .update({
         description:
-          "Autonomous daily Chief Operations review of MAT production operations.",
+          "Autonomous daily Chief Operations review with governed internal Student Success preparation.",
 
         cron_expression:
           CRON_EXPRESSION,
@@ -277,7 +305,7 @@ async function ensureSchedule():
         SCHEDULE_NAME,
 
       description:
-        "Autonomous daily Chief Operations review of MAT production operations.",
+        "Autonomous daily Chief Operations review with governed internal Student Success preparation.",
 
       cron_expression:
         CRON_EXPRESSION,
@@ -425,7 +453,7 @@ export async function runDailyMatOperationsCycle() {
         "schedule",
 
       mode:
-        "advisory",
+        "prepare",
 
       context: {
         schedule_id:

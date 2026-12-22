@@ -940,6 +940,8 @@ export async function runManagedMatTask(
 
     data: {
       title,
+      mode,
+      source,
     },
   });
 
@@ -947,6 +949,10 @@ export async function runManagedMatTask(
     const operationsResult =
       await runMatOperationsTask(
         description,
+        {
+          mode,
+          source,
+        },
       );
 
     const specialists = [];
@@ -997,7 +1003,14 @@ export async function runManagedMatTask(
             "manager_agents_as_tools",
 
           advisory_mode:
-            true,
+            mode ===
+            "advisory",
+
+          execution_mode:
+            mode,
+
+          task_source:
+            source,
 
           specialist_count:
             specialists.length,
