@@ -12,6 +12,10 @@ import {
   syncDailyWorkCandidates,
 } from "@/lib/ai-operations/work-discovery";
 
+import {
+  planAndAssignMatBacklog,
+} from "@/lib/ai-operations/work-planning";
+
 const SCHEDULE_NAME =
   "Daily MAT Operations Cycle";
 
@@ -477,6 +481,9 @@ export async function runDailyMatOperationsCycle() {
           schedule.id,
       });
 
+    const planning =
+      await planAndAssignMatBacklog();
+
     return {
       ok:
         true,
@@ -496,6 +503,8 @@ export async function runDailyMatOperationsCycle() {
       dateKey,
 
       discovery,
+
+      planning,
     };
   }
 
@@ -543,6 +552,9 @@ export async function runDailyMatOperationsCycle() {
       scheduleId:
         schedule.id,
     });
+
+  const planning =
+    await planAndAssignMatBacklog();
 
   const completedAt =
     new Date()
@@ -592,5 +604,7 @@ export async function runDailyMatOperationsCycle() {
     dateKey,
 
     discovery,
+
+    planning,
   };
 }
