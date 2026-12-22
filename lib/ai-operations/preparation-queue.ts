@@ -29,6 +29,12 @@ export type MatPreparationQueueItem = {
   domain:
     string;
 
+  riskLevel:
+    "low"
+    | "medium"
+    | "high"
+    | "critical";
+
   assignedAgentSlug:
     string;
 
@@ -176,6 +182,9 @@ export function buildMatPreparationQueueFromReadiness(
 
       domain:
         item.domain,
+
+      riskLevel:
+        item.workRisk,
 
       assignedAgentSlug:
         item.assignedAgentSlug,
