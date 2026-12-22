@@ -5,5 +5,13 @@
       "path": "/api/cron/reminders",
       "schedule": "5 * * * *"
     }
-  ]
+  ],
+  "schedules": {
+    "mat-ai-daily-operations": {
+      "schedule": "30 7 * * *",
+      "timezone": "Europe/London",
+      "path": "/api/cron/ai-operations",
+      "requestMethod": "GET"
+    }
+  }
 }

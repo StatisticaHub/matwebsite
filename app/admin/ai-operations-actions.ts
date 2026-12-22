@@ -1,0 +1,107 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { getAdminSession } from "@/lib/admin-auth";
+import { runManagedMatTask } from "@/lib/ai-operations/control-plane";
+
+function clean(
+  formData: FormData,
+  key: string,
+  max: number,
+) {
+  return String(formData.get(key) || "")
+    .trim()
+    .slice(0, max);
+}
+
+async function requireAdmin() {
+  const session =
+    await getAdminSession();
+
+  if (!session) {
+    redirect("/admin/login");
+  }
+
+  return session;
+}
+
+export async function submitMatAiCommand(
+  formData: FormData,
+) {
+  const session =
+    await requireAdmin();
+
+  const command =
+    clean(
+      formData,
+      "command",
+      20_000,
+    );
+
+  const suppliedTitle =
+    clean(
+      formData,
+      "title",
+      180,
+    );
+
+  if (!command) {
+    redirect(
+      "/admin/ai-operations?error=" +
+        encodeURIComponent(
+          "Enter a task for MAT Chief Operations.",
+        ),
+    );
+  }
+
+  const title =
+    suppliedTitle ||
+    command
+      .replace(/\s+/g, " ")
+      .slice(0, 120);
+
+  try {
+    const result =
+      await runManagedMatTask({
+        title,
+        description:
+          command,
+        taskType:
+          "admin_command",
+        requestedByEmail:
+          session.user.email?.trim() ||
+          null,
+      });
+
+    revalidatePath(
+      "/admin/ai-operations",
+    );
+
+    redirect(
+      `/admin/ai-operations?submitted=${encodeURIComponent(
+        result.taskId,
+      )}`,
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "MAT AI Operations task failed.";
+
+    revalidatePath(
+      "/admin/ai-operations",
+    );
+
+    redirect(
+      "/admin/ai-operations?error=" +
+        encodeURIComponent(
+          message.slice(
+            0,
+            500,
+          ),
+        ),
+    );
+  }
+}
