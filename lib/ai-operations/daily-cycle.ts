@@ -16,6 +16,10 @@ import {
   planAndAssignMatBacklog,
 } from "@/lib/ai-operations/work-planning";
 
+import {
+  evaluateAssignedMatBacklogReadiness,
+} from "@/lib/ai-operations/execution-readiness";
+
 const SCHEDULE_NAME =
   "Daily MAT Operations Cycle";
 
@@ -484,6 +488,9 @@ export async function runDailyMatOperationsCycle() {
     const planning =
       await planAndAssignMatBacklog();
 
+    const readiness =
+      await evaluateAssignedMatBacklogReadiness();
+
     return {
       ok:
         true,
@@ -505,6 +512,8 @@ export async function runDailyMatOperationsCycle() {
       discovery,
 
       planning,
+
+      readiness,
     };
   }
 
@@ -556,6 +565,9 @@ export async function runDailyMatOperationsCycle() {
   const planning =
     await planAndAssignMatBacklog();
 
+  const readiness =
+    await evaluateAssignedMatBacklogReadiness();
+
   const completedAt =
     new Date()
       .toISOString();
@@ -606,5 +618,7 @@ export async function runDailyMatOperationsCycle() {
     discovery,
 
     planning,
+
+    readiness,
   };
 }
