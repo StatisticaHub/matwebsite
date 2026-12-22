@@ -3,6 +3,7 @@ import {
 } from "@/lib/supabase/admin";
 
 import {
+  decideMatAiPreparationApproval,
   submitMatAiCommand,
 } from "@/app/admin/ai-operations-actions";
 
@@ -1302,6 +1303,91 @@ export default async function AiOperationsPage({
                   >
                     pending
                   </span>
+
+
+                  {approval.action_key ===
+                  "work.prepare" ? (
+                    <form
+                      action={
+                        decideMatAiPreparationApproval
+                      }
+                      className={
+                        styles.approvalForm
+                      }
+                    >
+                      <input
+                        name="approvalId"
+                        type="hidden"
+                        value={
+                          approval.id
+                        }
+                      />
+
+                      <label
+                        className={
+                          styles.approvalNote
+                        }
+                      >
+                        <span>
+                          Decision note
+                        </span>
+
+                        <textarea
+                          maxLength={
+                            2000
+                          }
+                          name="decisionNote"
+                          placeholder="Why are you approving or rejecting this internal preparation?"
+                          required
+                          rows={
+                            3
+                          }
+                        />
+                      </label>
+
+                      <div
+                        className={
+                          styles.approvalActions
+                        }
+                      >
+                        <button
+                          className={
+                            styles.approveButton
+                          }
+                          name="decision"
+                          type="submit"
+                          value="approved"
+                        >
+                          Approve
+                        </button>
+
+                        <button
+                          className={
+                            styles.rejectButton
+                          }
+                          name="decision"
+                          type="submit"
+                          value="rejected"
+                        >
+                          Reject
+                        </button>
+                      </div>
+
+                      <p
+                        className={
+                          styles.approvalBoundary
+                        }
+                      >
+                        Records the human
+                        decision only. It
+                        does not run the
+                        specialist, change
+                        the work item, or
+                        execute an external
+                        action.
+                      </p>
+                    </form>
+                  ) : null}
                 </article>
               ),
             )}
