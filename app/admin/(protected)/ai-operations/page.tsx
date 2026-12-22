@@ -6,6 +6,10 @@ import {
   submitMatAiCommand,
 } from "@/app/admin/ai-operations-actions";
 
+import {
+  loadMatWorkBacklog,
+} from "@/lib/ai-operations/work-engine";
+
 import styles from "./ai-operations.module.css";
 
 export const metadata = {
@@ -73,6 +77,28 @@ type ScheduleRow = {
   timezone: string;
   active: boolean;
   next_run_at: string | null;
+};
+
+type WorkBacklogRow = {
+  id: string;
+  title: string;
+  description: string;
+  domain: string;
+  status: string;
+  priority: string;
+  priority_score: number;
+  risk_level: string;
+  approval_required: boolean;
+  discovered_at: string;
+  next_review_at: string | null;
+  assigned_agent:
+    | {
+        id: string;
+        slug: string;
+        name: string;
+        department: string;
+      }
+    | null;
 };
 
 const activeTaskStatuses =
@@ -460,6 +486,12 @@ export default async function AiOperationsPage({
     (schedulesResponse.data ||
       []) as ScheduleRow[];
 
+  const backlog =
+    await loadMatWorkBacklog(
+      50,
+    ) as unknown as
+      WorkBacklogRow[];
+
   const activeAgents =
     agents.filter(
       (agent) =>
@@ -805,6 +837,197 @@ export default async function AiOperationsPage({
             Failed or blocked
           </small>
         </div>
+      </section>
+
+      <section
+        className={`admin-panel ${styles.backlogPanel}`}
+      >
+        <div
+          className={
+            styles.sectionHead
+          }
+        >
+          <div>
+            <span
+              className={
+                styles.kicker
+              }
+            >
+              Autonomous backlog
+            </span>
+
+            <h2>
+              Company work
+            </h2>
+
+            <p>
+              Persistent issues and
+              improvements discovered
+              by MAT. These remain
+              here until they are
+              resolved, cancelled or
+              moved into monitoring.
+            </p>
+          </div>
+
+          <span
+            className={
+              styles.countBadge
+            }
+          >
+            {backlog.length}
+          </span>
+        </div>
+
+        {backlog.length ? (
+          <div
+            className={
+              styles.backlogList
+            }
+          >
+            {backlog
+              .slice(
+                0,
+                10,
+              )
+              .map(
+                (item) => (
+                  <article
+                    className={
+                      styles.backlogItem
+                    }
+                    key={
+                      item.id
+                    }
+                  >
+                    <div
+                      className={
+                        styles.backlogMain
+                      }
+                    >
+                      <div
+                        className={
+                          styles.backlogTitleRow
+                        }
+                      >
+                        <strong>
+                          {
+                            item.title
+                          }
+                        </strong>
+
+                        <span
+                          className={
+                            styles.priorityScore
+                          }
+                        >
+                          {
+                            item.priority_score
+                          }
+                        </span>
+                      </div>
+
+                      <p>
+                        {
+                          item.description
+                        }
+                      </p>
+
+                      <div
+                        className={
+                          styles.backlogMeta
+                        }
+                      >
+                        <span>
+                          {item.domain
+                            .replaceAll(
+                              "_",
+                              " ",
+                            )}
+                        </span>
+
+                        <span>
+                          {item.priority}
+                        </span>
+
+                        <span>
+                          {
+                            item.risk_level
+                          }{" "}
+                          risk
+                        </span>
+
+                        <span>
+                          discovered{" "}
+                          {formatDate(
+                            item.discovered_at,
+                          )}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      className={
+                        styles.backlogState
+                      }
+                    >
+                      <span
+                        className={
+                          styles.pill
+                        }
+                      >
+                        {statusLabel(
+                          item.status,
+                        )}
+                      </span>
+
+                      {item.assigned_agent ? (
+                        <small>
+                          {
+                            item
+                              .assigned_agent
+                              .name
+                          }
+                        </small>
+                      ) : (
+                        <small>
+                          Unassigned
+                        </small>
+                      )}
+
+                      {item.approval_required ? (
+                        <small
+                          className={
+                            styles.humanReview
+                          }
+                        >
+                          Human review
+                        </small>
+                      ) : null}
+                    </div>
+                  </article>
+                ),
+              )}
+          </div>
+        ) : (
+          <div
+            className={
+              styles.clearState
+            }
+          >
+            <strong>
+              Backlog is clear
+            </strong>
+
+            <span>
+              The next daily Chief
+              Operations review will
+              add durable,
+              evidence-backed work
+              here when needed.
+            </span>
+          </div>
+        )}
       </section>
 
       <div

@@ -8,6 +8,10 @@ import {
   runManagedMatTask,
 } from "@/lib/ai-operations/control-plane";
 
+import {
+  syncDailyWorkCandidates,
+} from "@/lib/ai-operations/work-discovery";
+
 const SCHEDULE_NAME =
   "Daily MAT Operations Cycle";
 
@@ -83,6 +87,52 @@ Produce a concise daily operating report containing:
 - an explicit statement when no Student Success prepare
   action was warranted;
 - recommended next actions ranked by urgency.
+
+PERSISTENT WORK DISCOVERY
+
+At the very end of the report, always emit exactly one
+machine-readable work-candidate block using these literal markers:
+
+MAT_WORK_CANDIDATES_JSON_START
+[
+  {
+    "dedupe_key": "stable-lowercase-key",
+    "title": "Short durable work-item title",
+    "description": "What is unresolved and why it matters.",
+    "domain": "operations",
+    "priority": "normal",
+    "priority_score": 50,
+    "risk_level": "low",
+    "evidence": [
+      "Observed fact from a MAT production read tool."
+    ],
+    "recommended_next_step": "Specific next review or action.",
+    "requires_human_review": true
+  }
+]
+MAT_WORK_CANDIDATES_JSON_END
+
+Rules for this block:
+
+- include only unresolved, evidence-backed work that should survive
+  beyond this single daily report;
+- do not turn ordinary healthy observations into work items;
+- do not create speculative problems;
+- use a stable dedupe_key for the same underlying issue across days;
+- dedupe_key must use only lowercase letters, numbers, colon,
+  full-stop, underscore, slash or hyphen;
+- use at most 8 candidates;
+- priority_score must be 0-100;
+- domain must be one of:
+  operations, student_success, teaching, academics, growth,
+  finance, engineering, platform, reliability, communications,
+  cross_functional;
+- priority must be low, normal, high or urgent;
+- risk_level must be low, medium, high or critical;
+- if there is no durable unresolved work, emit an empty array
+  between the markers;
+- this block describes internal backlog candidates only;
+- it does not authorise execution of any action.
 
 IMPORTANT SAFETY BOUNDARY
 
@@ -416,6 +466,17 @@ export async function runDailyMatOperationsCycle() {
     );
 
   if (existing) {
+    const discovery =
+      await syncDailyWorkCandidates({
+        taskId:
+          existing.id,
+
+        dateKey,
+
+        scheduleId:
+          schedule.id,
+      });
+
     return {
       ok:
         true,
@@ -433,6 +494,8 @@ export async function runDailyMatOperationsCycle() {
         schedule.id,
 
       dateKey,
+
+      discovery,
     };
   }
 
@@ -468,6 +531,17 @@ export async function runDailyMatOperationsCycle() {
         schedule_timezone:
           TIMEZONE,
       },
+    });
+
+  const discovery =
+    await syncDailyWorkCandidates({
+      taskId:
+        result.taskId,
+
+      dateKey,
+
+      scheduleId:
+        schedule.id,
     });
 
   const completedAt =
@@ -516,5 +590,7 @@ export async function runDailyMatOperationsCycle() {
       schedule.id,
 
     dateKey,
+
+    discovery,
   };
 }
