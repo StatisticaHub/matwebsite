@@ -9,8 +9,7 @@ import {
 import styles from "./ai-operations.module.css";
 
 export const metadata = {
-  title:
-    "AI Operations · MAT Admin",
+  title: "AI Team · MAT Admin",
 };
 
 export const dynamic =
@@ -76,6 +75,20 @@ type ScheduleRow = {
   next_run_at: string | null;
 };
 
+const activeTaskStatuses =
+  new Set([
+    "queued",
+    "planning",
+    "assigned",
+    "in_progress",
+  ]);
+
+const problemTaskStatuses =
+  new Set([
+    "blocked",
+    "failed",
+  ]);
+
 function formatDate(
   value: string | null,
 ) {
@@ -94,6 +107,45 @@ function formatDate(
   ).format(
     new Date(value),
   );
+}
+
+function ukDateKey(
+  value: Date | string,
+) {
+  const date =
+    typeof value === "string"
+      ? new Date(value)
+      : value;
+
+  const parts =
+    new Intl.DateTimeFormat(
+      "en-CA",
+      {
+        timeZone:
+          "Europe/London",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      },
+    ).formatToParts(date);
+
+  const map =
+    Object.fromEntries(
+      parts
+        .filter(
+          (part) =>
+            part.type !==
+            "literal",
+        )
+        .map(
+          (part) => [
+            part.type,
+            part.value,
+          ],
+        ),
+    );
+
+  return `${map.year}-${map.month}-${map.day}`;
 }
 
 function specialistsFor(
@@ -146,6 +198,124 @@ function outputFor(
   }
 
   return output;
+}
+
+function stripMarkdown(
+  value: string,
+) {
+  return value
+    .replace(
+      /`([^`]+)`/g,
+      "$1",
+    )
+    .replace(
+      /\*\*([^*]+)\*\*/g,
+      "$1",
+    )
+    .replace(
+      /^#+\s+/,
+      "",
+    )
+    .trim();
+}
+
+function overallFor(
+  output: string | null,
+) {
+  if (!output) {
+    return null;
+  }
+
+  const line =
+    output
+      .split("\n")
+      .map(
+        (item) =>
+          item.trim(),
+      )
+      .find(
+        (item) =>
+          item
+            .toLowerCase()
+            .includes(
+              "overall status",
+            ),
+      );
+
+  return line
+    ? stripMarkdown(line)
+    : null;
+}
+
+function actionsFor(
+  output: string | null,
+) {
+  if (!output) {
+    return [];
+  }
+
+  return output
+    .split("\n")
+    .map(
+      (line) =>
+        line.trim(),
+    )
+    .filter(
+      (line) =>
+        /^\d+\.\s+/.test(
+          line,
+        ),
+    )
+    .slice(0, 4)
+    .map(
+      (line) =>
+        stripMarkdown(
+          line.replace(
+            /^\d+\.\s+/,
+            "",
+          ),
+        ),
+    );
+}
+
+function isValidationTask(
+  task: TaskRow,
+) {
+  const value =
+    `${task.task_type} ${task.title}`.toLowerCase();
+
+  return (
+    value.includes(
+      "controlled_",
+    ) ||
+    value.includes(
+      "validation",
+    ) ||
+    value.includes(
+      "retest",
+    ) ||
+    value.includes(
+      "concurrency",
+    ) ||
+    value.includes(
+      "test student",
+    )
+  );
+}
+
+function statusLabel(
+  status: string,
+) {
+  return status
+    .replaceAll(
+      "_",
+      " ",
+    )
+    .replace(
+      /\b\w/g,
+      (letter) =>
+        letter.toUpperCase(),
+    );
 }
 
 export default async function AiOperationsPage({
@@ -202,7 +372,7 @@ export default async function AiOperationsPage({
           ascending: false,
         },
       )
-      .limit(12),
+      .limit(30),
 
     supabase
       .from("mat_ai_approvals")
@@ -270,7 +440,7 @@ export default async function AiOperationsPage({
 
   if (firstError) {
     throw new Error(
-      `Could not load MAT AI Operations: ${firstError.message}`,
+      `Could not load MAT AI Team: ${firstError.message}`,
     );
   }
 
@@ -297,16 +467,87 @@ export default async function AiOperationsPage({
         "active",
     ).length;
 
-  const recentRunning =
+  const activeTasks =
+    tasks.filter(
+      (task) =>
+        activeTaskStatuses.has(
+          task.status,
+        ),
+    );
+
+  const problemTasks =
+    tasks.filter(
+      (task) =>
+        problemTaskStatuses.has(
+          task.status,
+        ),
+    );
+
+  const today =
+    ukDateKey(
+      new Date(),
+    );
+
+  const completedToday =
     tasks.filter(
       (task) =>
         task.status ===
-          "in_progress" ||
-        task.status ===
-          "planning" ||
-        task.status ===
-          "assigned",
-    ).length;
+          "completed" &&
+        Boolean(
+          task.completed_at,
+        ) &&
+        ukDateKey(
+          task.completed_at as string,
+        ) === today,
+    );
+
+  const latestDaily =
+    tasks.find(
+      (task) =>
+        task.task_type ===
+        "scheduled_daily_operations",
+    ) || null;
+
+  const dailyOutput =
+    latestDaily
+      ? outputFor(
+          latestDaily,
+        )
+      : null;
+
+  const dailyOverall =
+    overallFor(
+      dailyOutput,
+    );
+
+  const dailyActions =
+    actionsFor(
+      dailyOutput,
+    );
+
+  const recentCompleted =
+    tasks
+      .filter(
+        (task) =>
+          task.status ===
+            "completed" &&
+          !isValidationTask(
+            task,
+          ),
+      )
+      .slice(0, 6);
+
+  const manager =
+    agents.find(
+      (agent) =>
+        agent.is_manager,
+    );
+
+  const specialists =
+    agents.filter(
+      (agent) =>
+        !agent.is_manager,
+    );
 
   return (
     <div
@@ -321,21 +562,20 @@ export default async function AiOperationsPage({
           }
         >
           <span className="admin-eyebrow">
-            MAT AI workforce
+            Autonomous workforce
           </span>
 
           <h1>
-            AI operations
+            AI Team
           </h1>
 
           <p>
-            Command centre for
-            MAT Chief Operations
-            and the specialist AI
-            team. Review work,
-            delegation, approvals
-            and scheduled operations
-            from one place.
+            Give MAT a goal, see
+            what the team is doing,
+            review important
+            findings and step in
+            only when a human
+            decision is needed.
           </p>
         </div>
 
@@ -350,7 +590,8 @@ export default async function AiOperationsPage({
             }
           />
 
-          Advisory mode
+          Command mode:
+          Advisory
         </div>
       </header>
 
@@ -358,9 +599,8 @@ export default async function AiOperationsPage({
         <div
           className={`${styles.notice} ${styles.success}`}
         >
-          MAT Chief Operations
-          completed task{" "}
-          {params.submitted}.
+          Task completed and
+          recorded by the AI Team.
         </div>
       ) : null}
 
@@ -371,105 +611,6 @@ export default async function AiOperationsPage({
           {params.error}
         </div>
       ) : null}
-
-      <section
-        className={
-          styles.metrics
-        }
-      >
-        <article
-          className={
-            styles.metric
-          }
-        >
-          <span>
-            Active agents
-          </span>
-
-          <strong>
-            {activeAgents}
-          </strong>
-
-          <small>
-            {agents.length} registered
-          </small>
-        </article>
-
-        <article
-          className={
-            styles.metric
-          }
-        >
-          <span>
-            Total tasks
-          </span>
-
-          <strong>
-            {taskCountResponse.count ||
-              0}
-          </strong>
-
-          <small>
-            {recentRunning} active in
-            recent queue
-          </small>
-        </article>
-
-        <article
-          className={
-            styles.metric
-          }
-        >
-          <span>
-            Agent runs
-          </span>
-
-          <strong>
-            {runCountResponse.count ||
-              0}
-          </strong>
-
-          <small>
-            Manager + specialists
-          </small>
-        </article>
-
-        <article
-          className={
-            styles.metric
-          }
-        >
-          <span>
-            Approvals
-          </span>
-
-          <strong>
-            {approvals.length}
-          </strong>
-
-          <small>
-            Pending human decisions
-          </small>
-        </article>
-
-        <article
-          className={
-            styles.metric
-          }
-        >
-          <span>
-            Schedules
-          </span>
-
-          <strong>
-            {schedules.length}
-          </strong>
-
-          <small>
-            Active autonomous jobs
-          </small>
-        </article>
-      </section>
 
       <section
         className={`admin-panel ${styles.commandPanel}`}
@@ -489,16 +630,26 @@ export default async function AiOperationsPage({
             </span>
 
             <h2>
-              Give the AI team a task
+              Tell MAT what to do
             </h2>
+
+            <p>
+              Describe the outcome
+              you want. Chief
+              Operations will choose
+              the relevant
+              specialists and return
+              a coordinated result.
+            </p>
           </div>
 
           <span
             className={
-              styles.pill
+              styles.commandMode
             }
           >
-            No production write tools
+            No external production
+            actions
           </span>
         </div>
 
@@ -511,28 +662,35 @@ export default async function AiOperationsPage({
           }
         >
           <label>
-            Task title
+            <span>
+              Task title
+              <small>
+                optional
+              </small>
+            </span>
+
             <input
               className={
                 styles.input
               }
               name="title"
-              type="text"
-              maxLength={180}
-              placeholder="Optional — generated from the command if blank"
+              placeholder="e.g. Review student retention risks"
             />
           </label>
 
           <label>
-            Command
+            <span>
+              What would you like
+              MAT to do?
+            </span>
+
             <textarea
               className={
                 styles.textarea
               }
               name="command"
-              maxLength={20_000}
               required
-              placeholder="Example: Review the current MAT course publishing workflow. Ask Engineering, Database and Academic QA to identify risks, then give me a prioritised improvement plan."
+              placeholder="Example: Review the current tutoring operation. Identify the most important issues for today, ask the appropriate specialists to investigate, and give me a prioritised action plan."
             />
           </label>
 
@@ -542,228 +700,599 @@ export default async function AiOperationsPage({
             }
           >
             <p>
-              Chief Operations can
-              delegate to any
-              specialist, compare
-              their findings and
-              persist the complete
-              audit trail. It cannot
-              currently deploy,
-              publish, send, schedule
-              or make financial
-              changes.
+              The task and complete
+              specialist audit trail
+              remain recorded in the
+              AI control plane.
             </p>
 
             <button
               className="admin-primary-button"
               type="submit"
             >
-              Run AI team
+              Assign to AI Team
             </button>
           </div>
         </form>
       </section>
 
-      <div
+      <section
         className={
-          styles.layout
+          styles.metrics
         }
+        aria-label="AI Team status"
       >
         <div
           className={
-            styles.panel
+            styles.metric
           }
         >
-          <section
-            className="admin-panel"
-          >
-            <div
-              className={
-                styles.sectionHead
-              }
-            >
-              <div>
-                <span
-                  className={
-                    styles.kicker
-                  }
-                >
-                  Operations log
-                </span>
+          <span>
+            Working now
+          </span>
 
-                <h2>
-                  Recent tasks
-                </h2>
+          <strong>
+            {
+              activeTasks.length
+            }
+          </strong>
 
-                <p>
-                  Latest manager and
-                  specialist work
-                  recorded in the
-                  control plane.
-                </p>
-              </div>
-            </div>
-
-            <div
-              className={
-                styles.tasks
-              }
-            >
-              {tasks.length ? (
-                tasks.map(
-                  (task) => {
-                    const specialists =
-                      specialistsFor(
-                        task,
-                      );
-
-                    const output =
-                      outputFor(
-                        task,
-                      );
-
-                    return (
-                      <article
-                        className={
-                          styles.task
-                        }
-                        key={
-                          task.id
-                        }
-                      >
-                        <div
-                          className={
-                            styles.taskHead
-                          }
-                        >
-                          <div>
-                            <h3
-                              className={
-                                styles.taskTitle
-                              }
-                            >
-                              {
-                                task.title
-                              }
-                            </h3>
-
-                            <p
-                              className={
-                                styles.taskSub
-                              }
-                            >
-                              {
-                                task.task_type
-                              }{" "}
-                              ·{" "}
-                              {
-                                task.risk_level
-                              }{" "}
-                              risk ·{" "}
-                              {formatDate(
-                                task.created_at,
-                              )}
-                            </p>
-                          </div>
-
-                          <span
-                            className={`${styles.pill} ${styles.taskStatus}`}
-                          >
-                            {
-                              task.status
-                            }
-                          </span>
-                        </div>
-
-                        <div
-                          className={
-                            styles.taskBody
-                          }
-                        >
-                          {specialists.length ? (
-                            <div
-                              className={
-                                styles.specialists
-                              }
-                            >
-                              {specialists.map(
-                                (
-                                  specialist,
-                                ) => (
-                                  <span
-                                    className={
-                                      styles.pill
-                                    }
-                                    key={
-                                      specialist
-                                    }
-                                  >
-                                    {
-                                      specialist
-                                    }
-                                  </span>
-                                ),
-                              )}
-                            </div>
-                          ) : null}
-
-                          {task.error ? (
-                            <p
-                              className={
-                                styles.taskError
-                              }
-                            >
-                              {
-                                task.error
-                              }
-                            </p>
-                          ) : output ? (
-                            <p
-                              className={
-                                styles.output
-                              }
-                            >
-                              {output.length >
-                              4000
-                                ? `${output.slice(
-                                    0,
-                                    4000,
-                                  )}\n\n[output truncated in dashboard]`
-                                : output}
-                            </p>
-                          ) : (
-                            <p
-                              className={
-                                styles.output
-                              }
-                            >
-                              No final
-                              output
-                              recorded yet.
-                            </p>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  },
-                )
-              ) : (
-                <div
-                  className={
-                    styles.empty
-                  }
-                >
-                  No AI tasks have
-                  been recorded yet.
-                </div>
-              )}
-            </div>
-          </section>
+          <small>
+            Active AI work
+          </small>
         </div>
 
-        <aside
+        <div
+          className={`${styles.metric} ${
+            approvals.length
+              ? styles.metricAttention
+              : ""
+          }`}
+        >
+          <span>
+            Needs decision
+          </span>
+
+          <strong>
+            {
+              approvals.length
+            }
+          </strong>
+
+          <small>
+            Human approvals
+          </small>
+        </div>
+
+        <div
           className={
-            styles.sideStack
+            styles.metric
+          }
+        >
+          <span>
+            Completed today
+          </span>
+
+          <strong>
+            {
+              completedToday.length
+            }
+          </strong>
+
+          <small>
+            Recorded tasks
+          </small>
+        </div>
+
+        <div
+          className={`${styles.metric} ${
+            problemTasks.length
+              ? styles.metricProblem
+              : ""
+          }`}
+        >
+          <span>
+            Problems
+          </span>
+
+          <strong>
+            {
+              problemTasks.length
+            }
+          </strong>
+
+          <small>
+            Failed or blocked
+          </small>
+        </div>
+      </section>
+
+      <div
+        className={
+          styles.ownerGrid
+        }
+      >
+        <section
+          className={`admin-panel ${styles.briefPanel}`}
+        >
+          <div
+            className={
+              styles.sectionHead
+            }
+          >
+            <div>
+              <span
+                className={
+                  styles.kicker
+                }
+              >
+                Today&apos;s brief
+              </span>
+
+              <h2>
+                Chief Operations
+                review
+              </h2>
+            </div>
+
+            {latestDaily ? (
+              <span
+                className={`${styles.pill} ${styles.complete}`}
+              >
+                completed
+              </span>
+            ) : null}
+          </div>
+
+          {latestDaily ? (
+            <>
+              <div
+                className={
+                  styles.briefSummary
+                }
+              >
+                <span>
+                  {formatDate(
+                    latestDaily.completed_at ||
+                      latestDaily.created_at,
+                  )}
+                </span>
+
+                <strong>
+                  {dailyOverall ||
+                    "Daily operating review completed."}
+                </strong>
+              </div>
+
+              {dailyActions.length ? (
+                <div
+                  className={
+                    styles.actionList
+                  }
+                >
+                  {dailyActions.map(
+                    (
+                      action,
+                      index,
+                    ) => (
+                      <div
+                        className={
+                          styles.actionItem
+                        }
+                        key={`${index}-${action}`}
+                      >
+                        <span>
+                          {index + 1}
+                        </span>
+
+                        <p>
+                          {action}
+                        </p>
+                      </div>
+                    ),
+                  )}
+                </div>
+              ) : null}
+
+              {dailyOutput ? (
+                <details
+                  className={
+                    styles.reportDetails
+                  }
+                >
+                  <summary>
+                    View full daily
+                    report
+                  </summary>
+
+                  <pre>
+                    {dailyOutput}
+                  </pre>
+                </details>
+              ) : null}
+            </>
+          ) : (
+            <div
+              className={
+                styles.empty
+              }
+            >
+              No scheduled daily
+              operating review has
+              been recorded yet.
+            </div>
+          )}
+        </section>
+
+        <section
+          className={`admin-panel ${styles.workPanel}`}
+        >
+          <div
+            className={
+              styles.sectionHead
+            }
+          >
+            <div>
+              <span
+                className={
+                  styles.kicker
+                }
+              >
+                Active work
+              </span>
+
+              <h2>
+                Working now
+              </h2>
+            </div>
+
+            <span
+              className={
+                styles.countBadge
+              }
+            >
+              {
+                activeTasks.length
+              }
+            </span>
+          </div>
+
+          {activeTasks.length ? (
+            <div
+              className={
+                styles.compactTasks
+              }
+            >
+              {activeTasks.map(
+                (task) => (
+                  <article
+                    className={
+                      styles.compactTask
+                    }
+                    key={
+                      task.id
+                    }
+                  >
+                    <strong>
+                      {
+                        task.title
+                      }
+                    </strong>
+
+                    <span>
+                      {statusLabel(
+                        task.status,
+                      )}
+                      {" · "}
+                      {formatDate(
+                        task.started_at ||
+                          task.created_at,
+                      )}
+                    </span>
+                  </article>
+                ),
+              )}
+            </div>
+          ) : (
+            <div
+              className={
+                styles.clearState
+              }
+            >
+              <strong>
+                No active work
+              </strong>
+
+              <span>
+                The AI Team is not
+                currently processing
+                a task.
+              </span>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {approvals.length ? (
+        <section
+          className={`admin-panel ${styles.decisionPanel}`}
+        >
+          <div
+            className={
+              styles.sectionHead
+            }
+          >
+            <div>
+              <span
+                className={
+                  styles.kicker
+                }
+              >
+                Your decision
+              </span>
+
+              <h2>
+                Human approval
+                required
+              </h2>
+            </div>
+          </div>
+
+          <div
+            className={
+              styles.queueList
+            }
+          >
+            {approvals.map(
+              (approval) => (
+                <article
+                  className={
+                    styles.decision
+                  }
+                  key={
+                    approval.id
+                  }
+                >
+                  <div>
+                    <strong>
+                      {
+                        approval.summary
+                      }
+                    </strong>
+
+                    <span>
+                      {
+                        approval.action_key
+                      }
+                      {" · "}
+                      {
+                        approval.risk_level
+                      }{" "}
+                      risk
+                    </span>
+                  </div>
+
+                  <span
+                    className={
+                      styles.pill
+                    }
+                  >
+                    pending
+                  </span>
+                </article>
+              ),
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      <section
+        className={`admin-panel ${styles.completedPanel}`}
+      >
+        <div
+          className={
+            styles.sectionHead
+          }
+        >
+          <div>
+            <span
+              className={
+                styles.kicker
+              }
+            >
+              Recent work
+            </span>
+
+            <h2>
+              Recently completed
+            </h2>
+
+            <p>
+              Validation and
+              development test tasks
+              are hidden from this
+              everyday view.
+            </p>
+          </div>
+        </div>
+
+        {recentCompleted.length ? (
+          <div
+            className={
+              styles.completedList
+            }
+          >
+            {recentCompleted.map(
+              (task) => {
+                const specialists =
+                  specialistsFor(
+                    task,
+                  );
+
+                const output =
+                  outputFor(
+                    task,
+                  );
+
+                return (
+                  <article
+                    className={
+                      styles.completedTask
+                    }
+                    key={
+                      task.id
+                    }
+                  >
+                    <div
+                      className={
+                        styles.completedHead
+                      }
+                    >
+                      <div>
+                        <strong>
+                          {
+                            task.title
+                          }
+                        </strong>
+
+                        <span>
+                          {
+                            task.task_type
+                          }
+                          {" · "}
+                          {formatDate(
+                            task.completed_at ||
+                              task.created_at,
+                          )}
+                        </span>
+                      </div>
+
+                      <span
+                        className={`${styles.pill} ${styles.complete}`}
+                      >
+                        completed
+                      </span>
+                    </div>
+
+                    {specialists.length ? (
+                      <div
+                        className={
+                          styles.specialists
+                        }
+                      >
+                        {specialists.map(
+                          (
+                            specialist,
+                          ) => (
+                            <span
+                              className={
+                                styles.pill
+                              }
+                              key={
+                                specialist
+                              }
+                            >
+                              {
+                                specialist
+                              }
+                            </span>
+                          ),
+                        )}
+                      </div>
+                    ) : null}
+
+                    {task.error ? (
+                      <p
+                        className={
+                          styles.taskError
+                        }
+                      >
+                        {
+                          task.error
+                        }
+                      </p>
+                    ) : null}
+
+                    {output ? (
+                      <details
+                        className={
+                          styles.taskDetails
+                        }
+                      >
+                        <summary>
+                          View result
+                        </summary>
+
+                        <pre>
+                          {output}
+                        </pre>
+                      </details>
+                    ) : (
+                      <span
+                        className={
+                          styles.noOutput
+                        }
+                      >
+                        No final output
+                        recorded.
+                      </span>
+                    )}
+                  </article>
+                );
+              },
+            )}
+          </div>
+        ) : (
+          <div
+            className={
+              styles.empty
+            }
+          >
+            No completed operational
+            tasks to show yet.
+          </div>
+        )}
+      </section>
+
+      <details
+        className={
+          styles.advanced
+        }
+      >
+        <summary>
+          <div>
+            <span
+              className={
+                styles.kicker
+              }
+            >
+              Advanced
+            </span>
+
+            <strong>
+              Team, automation and
+              control-plane details
+            </strong>
+          </div>
+
+          <span>
+            {activeAgents} agents ·{" "}
+            {
+              taskCountResponse.count ||
+              0
+            }{" "}
+            tasks ·{" "}
+            {
+              runCountResponse.count ||
+              0
+            }{" "}
+            runs
+          </span>
+        </summary>
+
+        <div
+          className={
+            styles.advancedBody
           }
         >
           <section
@@ -789,12 +1318,46 @@ export default async function AiOperationsPage({
               </div>
             </div>
 
+            {manager ? (
+              <article
+                className={
+                  styles.managerCard
+                }
+              >
+                <div>
+                  <span>
+                    Manager
+                  </span>
+
+                  <strong>
+                    {
+                      manager.name
+                    }
+                  </strong>
+
+                  <small>
+                    {
+                      manager.department
+                    }
+                  </small>
+                </div>
+
+                <span
+                  className={`${styles.pill} ${styles.active}`}
+                >
+                  {
+                    manager.status
+                  }
+                </span>
+              </article>
+            ) : null}
+
             <div
               className={
                 styles.agents
               }
             >
-              {agents.map(
+              {specialists.map(
                 (agent) => (
                   <article
                     className={
@@ -804,66 +1367,24 @@ export default async function AiOperationsPage({
                       agent.id
                     }
                   >
-                    <div
-                      className={
-                        styles.agentTop
+                    <strong>
+                      {
+                        agent.name
                       }
-                    >
-                      <div>
-                        <p
-                          className={
-                            styles.agentName
-                          }
-                        >
-                          {
-                            agent.name
-                          }
-                        </p>
+                    </strong>
 
-                        <p
-                          className={
-                            styles.agentDepartment
-                          }
-                        >
-                          {
-                            agent.department
-                          }
-                        </p>
-                      </div>
-                    </div>
-
-                    <div
-                      className={
-                        styles.agentMeta
+                    <span>
+                      {
+                        agent.department
                       }
-                    >
-                      <span
-                        className={`${styles.pill} ${agent.status === "active" ? styles.active : ""}`}
-                      >
-                        {
-                          agent.status
-                        }
-                      </span>
+                    </span>
 
-                      <span
-                        className={
-                          styles.pill
-                        }
-                      >
-                        {
-                          agent.risk_ceiling
-                        }{" "}
-                        ceiling
-                      </span>
-
-                      {agent.is_manager ? (
-                        <span
-                          className={`${styles.pill} ${styles.manager}`}
-                        >
-                          manager
-                        </span>
-                      ) : null}
-                    </div>
+                    <small>
+                      {
+                        agent.risk_ceiling
+                      }{" "}
+                      risk ceiling
+                    </small>
                   </article>
                 ),
               )}
@@ -884,95 +1405,24 @@ export default async function AiOperationsPage({
                     styles.kicker
                   }
                 >
-                  Human control
+                  Automation
                 </span>
 
                 <h2>
-                  Pending approvals
+                  Scheduled work
                 </h2>
               </div>
             </div>
 
-            <div
-              className={
-                styles.queueList
-              }
-            >
-              {approvals.length ? (
-                approvals.map(
-                  (approval) => (
-                    <div
-                      className={
-                        styles.queueItem
-                      }
-                      key={
-                        approval.id
-                      }
-                    >
-                      <strong>
-                        {
-                          approval.summary
-                        }
-                      </strong>
-
-                      <span>
-                        {
-                          approval.action_key
-                        }{" "}
-                        ·{" "}
-                        {
-                          approval.risk_level
-                        }{" "}
-                        risk
-                      </span>
-                    </div>
-                  ),
-                )
-              ) : (
-                <div
-                  className={
-                    styles.empty
-                  }
-                >
-                  No approvals
-                  pending.
-                </div>
-              )}
-            </div>
-          </section>
-
-          <section
-            className="admin-panel"
-          >
-            <div
-              className={
-                styles.sectionHead
-              }
-            >
-              <div>
-                <span
-                  className={
-                    styles.kicker
-                  }
-                >
-                  Autonomous work
-                </span>
-
-                <h2>
-                  Schedules
-                </h2>
-              </div>
-            </div>
-
-            <div
-              className={
-                styles.queueList
-              }
-            >
-              {schedules.length ? (
-                schedules.map(
+            {schedules.length ? (
+              <div
+                className={
+                  styles.queueList
+                }
+              >
+                {schedules.map(
                   (schedule) => (
-                    <div
+                    <article
                       className={
                         styles.queueItem
                       }
@@ -987,30 +1437,35 @@ export default async function AiOperationsPage({
                       </strong>
 
                       <span>
+                        {schedule.description ||
+                          "Autonomous MAT operation"}
+                      </span>
+
+                      <small>
                         Next:{" "}
                         {formatDate(
                           schedule.next_run_at,
-                        )}{" "}
-                        ·{" "}
+                        )}
+                        {" · "}
                         {
                           schedule.timezone
                         }
-                      </span>
-                    </div>
+                      </small>
+                    </article>
                   ),
-                )
-              ) : (
-                <div
-                  className={
-                    styles.empty
-                  }
-                >
-                  No autonomous
-                  schedules enabled
-                  yet.
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            ) : (
+              <div
+                className={
+                  styles.empty
+                }
+              >
+                No autonomous
+                schedules are
+                enabled.
+              </div>
+            )}
           </section>
 
           <section
@@ -1027,11 +1482,12 @@ export default async function AiOperationsPage({
                     styles.kicker
                   }
                 >
-                  Safety boundary
+                  Governance
                 </span>
 
                 <h2>
-                  Phase 1 controls
+                  Current safety
+                  boundary
                 </h2>
               </div>
             </div>
@@ -1042,10 +1498,11 @@ export default async function AiOperationsPage({
               }
             >
               {[
-                "Production write tools are disabled.",
-                "High-risk permissions remain approval-gated.",
+                "Manual AI Team commands currently run in advisory mode.",
+                "Production write tools remain disabled for normal commands.",
+                "High-risk permissions remain human approval-gated.",
                 "Every managed task is recorded in the control plane.",
-                "Specialist delegation is auditable.",
+                "Specialist delegation and agent runs remain auditable.",
                 "Browser roles cannot access AI control-plane tables.",
               ].map(
                 (item) => (
@@ -1073,8 +1530,114 @@ export default async function AiOperationsPage({
               )}
             </div>
           </section>
-        </aside>
-      </div>
+
+          <section
+            className="admin-panel"
+          >
+            <div
+              className={
+                styles.sectionHead
+              }
+            >
+              <div>
+                <span
+                  className={
+                    styles.kicker
+                  }
+                >
+                  Audit
+                </span>
+
+                <h2>
+                  Raw task history
+                </h2>
+
+                <p>
+                  Includes validation,
+                  testing and control
+                  plane work hidden
+                  from the everyday
+                  view.
+                </p>
+              </div>
+            </div>
+
+            <div
+              className={
+                styles.auditList
+              }
+            >
+              {tasks.map(
+                (task) => (
+                  <details
+                    className={
+                      styles.auditTask
+                    }
+                    key={
+                      task.id
+                    }
+                  >
+                    <summary>
+                      <div>
+                        <strong>
+                          {
+                            task.title
+                          }
+                        </strong>
+
+                        <span>
+                          {
+                            task.task_type
+                          }
+                          {" · "}
+                          {formatDate(
+                            task.created_at,
+                          )}
+                        </span>
+                      </div>
+
+                      <span
+                        className={
+                          styles.pill
+                        }
+                      >
+                        {statusLabel(
+                          task.status,
+                        )}
+                      </span>
+                    </summary>
+
+                    <div
+                      className={
+                        styles.auditBody
+                      }
+                    >
+                      {task.error ? (
+                        <p
+                          className={
+                            styles.taskError
+                          }
+                        >
+                          {
+                            task.error
+                          }
+                        </p>
+                      ) : (
+                        <pre>
+                          {outputFor(
+                            task,
+                          ) ||
+                            "No final output recorded."}
+                        </pre>
+                      )}
+                    </div>
+                  </details>
+                ),
+              )}
+            </div>
+          </section>
+        </div>
+      </details>
     </div>
   );
 }
