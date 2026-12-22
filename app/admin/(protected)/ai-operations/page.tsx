@@ -4,6 +4,7 @@ import {
 
 import {
   decideMatAiPreparationApproval,
+  runApprovedMatAiPreparation,
   submitMatAiCommand,
 } from "@/app/admin/ai-operations-actions";
 
@@ -71,6 +72,29 @@ type ApprovalRow = {
   created_at: string;
 };
 
+type PreparationApprovalRow = {
+  id: string;
+  task_id: string;
+  action_key: string;
+  summary: string;
+  risk_level: string;
+  status: string;
+
+  decided_by_email:
+    string | null;
+
+  decision_note:
+    string | null;
+
+  decided_at:
+    string | null;
+
+  proposed_action:
+    unknown;
+
+  created_at: string;
+};
+
 type ScheduleRow = {
   id: string;
   name: string;
@@ -115,6 +139,54 @@ const problemTaskStatuses =
     "blocked",
     "failed",
   ]);
+
+function asRecord(
+  value: unknown,
+): Record<string, unknown> {
+  if (
+    !value ||
+    typeof value !==
+      "object" ||
+    Array.isArray(
+      value,
+    )
+  ) {
+    return {};
+  }
+
+  return value as
+    Record<string, unknown>;
+}
+
+function isSupportedSessionReadPreparation(
+  approval:
+    PreparationApprovalRow,
+) {
+  if (
+    approval.action_key !==
+    "work.prepare"
+  ) {
+    return false;
+  }
+
+  const proposed =
+    asRecord(
+      approval.proposed_action,
+    );
+
+  return (
+    proposed.action_type ===
+      "internal_work_preparation" &&
+    proposed.assigned_agent_slug ===
+      "class-operations" &&
+    proposed.required_tool ===
+      "session.read" &&
+    proposed.required_access ===
+      "read" &&
+    proposed.preparation_kind ===
+      "investigation"
+  );
+}
 
 function formatDate(
   value: string | null,
@@ -360,6 +432,7 @@ export default async function AiOperationsPage({
     agentsResponse,
     tasksResponse,
     approvalsResponse,
+    preparationApprovalsResponse,
     schedulesResponse,
     taskCountResponse,
     runCountResponse,
@@ -419,6 +492,23 @@ export default async function AiOperationsPage({
       .limit(10),
 
     supabase
+      .from("mat_ai_approvals")
+      .select(
+        "id,task_id,action_key,summary,risk_level,status,decided_by_email,decision_note,decided_at,proposed_action,created_at",
+      )
+      .eq(
+        "action_key",
+        "work.prepare",
+      )
+      .order(
+        "created_at",
+        {
+          ascending: false,
+        },
+      )
+      .limit(20),
+
+    supabase
       .from("mat_ai_schedules")
       .select(
         "id,name,description,timezone,active,next_run_at",
@@ -461,6 +551,7 @@ export default async function AiOperationsPage({
     agentsResponse.error ||
     tasksResponse.error ||
     approvalsResponse.error ||
+    preparationApprovalsResponse.error ||
     schedulesResponse.error ||
     taskCountResponse.error ||
     runCountResponse.error;
@@ -482,6 +573,21 @@ export default async function AiOperationsPage({
   const approvals =
     (approvalsResponse.data ||
       []) as ApprovalRow[];
+
+  const preparationApprovals =
+    (preparationApprovalsResponse.data ||
+      []) as unknown as
+      PreparationApprovalRow[];
+
+  const tasksById =
+    new Map(
+      tasks.map(
+        (task) => [
+          task.id,
+          task,
+        ],
+      ),
+    );
 
   const schedules =
     (schedulesResponse.data ||
@@ -1237,7 +1343,7 @@ export default async function AiOperationsPage({
         </section>
       </div>
 
-      {approvals.length ? (
+      {preparationApprovals.length ? (
         <section
           className={`admin-panel ${styles.decisionPanel}`}
         >
@@ -1252,12 +1358,11 @@ export default async function AiOperationsPage({
                   styles.kicker
                 }
               >
-                Your decision
+                Human control
               </span>
 
               <h2>
-                Human approval
-                required
+                Approval & preparation
               </h2>
             </div>
           </div>
@@ -1267,129 +1372,341 @@ export default async function AiOperationsPage({
               styles.queueList
             }
           >
-            {approvals.map(
-              (approval) => (
-                <article
-                  className={
-                    styles.decision
-                  }
-                  key={
-                    approval.id
-                  }
-                >
-                  <div>
-                    <strong>
-                      {
-                        approval.summary
-                      }
-                    </strong>
+            {preparationApprovals.map(
+              (approval) => {
+                const approvalTask =
+                  tasksById.get(
+                    approval.task_id,
+                  );
 
-                    <span>
-                      {
-                        approval.action_key
-                      }
-                      {" · "}
-                      {
-                        approval.risk_level
-                      }{" "}
-                      risk
-                    </span>
-                  </div>
+                const supported =
+                  isSupportedSessionReadPreparation(
+                    approval,
+                  );
 
-                  <span
+                const canRun =
+                  approval.status ===
+                    "approved" &&
+                  supported &&
+                  approvalTask?.status ===
+                    "waiting_approval";
+
+                const completed =
+                  approval.status ===
+                    "approved" &&
+                  supported &&
+                  approvalTask?.status ===
+                    "completed";
+
+                return (
+                  <article
                     className={
-                      styles.pill
+                      styles.decision
+                    }
+                    key={
+                      approval.id
                     }
                   >
-                    pending
-                  </span>
+                    <div>
+                      <strong>
+                        {
+                          approval.summary
+                        }
+                      </strong>
 
+                      <span>
+                        {
+                          approval.action_key
+                        }
+                        {" · "}
+                        {
+                          approval.risk_level
+                        }{" "}
+                        risk
+                      </span>
+                    </div>
 
-                  {approval.action_key ===
-                  "work.prepare" ? (
-                    <form
-                      action={
-                        decideMatAiPreparationApproval
-                      }
+                    <span
                       className={
-                        styles.approvalForm
+                        styles.pill
                       }
                     >
-                      <input
-                        name="approvalId"
-                        type="hidden"
-                        value={
-                          approval.id
-                        }
-                      />
+                      {
+                        approval.status
+                      }
+                    </span>
 
-                      <label
+                    {approval.status ===
+                      "pending" ? (
+                      <form
+                        action={
+                          decideMatAiPreparationApproval
+                        }
                         className={
-                          styles.approvalNote
+                          styles.approvalForm
+                        }
+                      >
+                        <input
+                          name="approvalId"
+                          type="hidden"
+                          value={
+                            approval.id
+                          }
+                        />
+
+                        <label
+                          className={
+                            styles.approvalNote
+                          }
+                        >
+                          <span>
+                            Decision note
+                          </span>
+
+                          <textarea
+                            maxLength={
+                              2000
+                            }
+                            name="decisionNote"
+                            placeholder="Why are you approving or rejecting this internal preparation?"
+                            required
+                            rows={
+                              3
+                            }
+                          />
+                        </label>
+
+                        <div
+                          className={
+                            styles.approvalActions
+                          }
+                        >
+                          <button
+                            className={
+                              styles.approveButton
+                            }
+                            name="decision"
+                            type="submit"
+                            value="approved"
+                          >
+                            Approve
+                          </button>
+
+                          <button
+                            className={
+                              styles.rejectButton
+                            }
+                            name="decision"
+                            type="submit"
+                            value="rejected"
+                          >
+                            Reject
+                          </button>
+                        </div>
+
+                        <p
+                          className={
+                            styles.approvalBoundary
+                          }
+                        >
+                          Records the
+                          human decision
+                          only. Approval
+                          does not run the
+                          specialist.
+                        </p>
+                      </form>
+                    ) : null}
+
+                    {canRun ? (
+                      <form
+                        action={
+                          runApprovedMatAiPreparation
+                        }
+                        className={
+                          styles.executionForm
+                        }
+                      >
+                        <input
+                          name="approvalId"
+                          type="hidden"
+                          value={
+                            approval.id
+                          }
+                        />
+
+                        <div>
+                          <strong>
+                            Approved internal
+                            preparation
+                          </strong>
+
+                          <p>
+                            Class Operations may
+                            now perform the
+                            approved read-only
+                            session investigation.
+                            This is a separate
+                            manual action.
+                          </p>
+                        </div>
+
+                        <button
+                          className={
+                            styles.runPreparationButton
+                          }
+                          type="submit"
+                        >
+                          Run approved preparation
+                        </button>
+
+                        <p
+                          className={
+                            styles.approvalBoundary
+                          }
+                        >
+                          Does not transition the
+                          parent work item to
+                          executing and does not
+                          permit external or
+                          business mutation.
+                        </p>
+                      </form>
+                    ) : null}
+
+                    {completed ? (
+                      <div
+                        className={
+                          styles.preparationState
+                        }
+                      >
+                        <strong>
+                          Preparation completed
+                        </strong>
+
+                        <p>
+                          The approved internal
+                          investigation has an
+                          audited completed queue
+                          task. Parent work
+                          execution remains
+                          separate.
+                        </p>
+                      </div>
+                    ) : null}
+
+                    {approval.status ===
+                      "approved" &&
+                    !supported ? (
+                      <div
+                        className={
+                          styles.preparationState
+                        }
+                      >
+                        <strong>
+                          Approved — runner not
+                          enabled
+                        </strong>
+
+                        <p>
+                          This capability has no
+                          Phase 6F execution
+                          primitive yet. It
+                          remains non-executable.
+                        </p>
+                      </div>
+                    ) : null}
+
+                    {approval.status ===
+                      "approved" &&
+                    supported &&
+                    !canRun &&
+                    !completed ? (
+                      <div
+                        className={
+                          styles.preparationState
+                        }
+                      >
+                        <strong>
+                          Approved — not runnable
+                        </strong>
+
+                        <p>
+                          The linked preparation
+                          task is not in the
+                          waiting state required
+                          by the Phase 6F runner.
+                        </p>
+                      </div>
+                    ) : null}
+
+                    {approval.status ===
+                      "rejected" ? (
+                      <div
+                        className={
+                          styles.preparationState
+                        }
+                      >
+                        <strong>
+                          Preparation rejected
+                        </strong>
+
+                        <p>
+                          No specialist
+                          preparation is
+                          authorised for this
+                          decision.
+                        </p>
+                      </div>
+                    ) : null}
+
+                    {approval.status !==
+                      "pending" ? (
+                      <div
+                        className={
+                          styles.decisionHistory
                         }
                       >
                         <span>
-                          Decision note
+                          Decision
                         </span>
 
-                        <textarea
-                          maxLength={
-                            2000
+                        <strong>
+                          {
+                            approval.status
                           }
-                          name="decisionNote"
-                          placeholder="Why are you approving or rejecting this internal preparation?"
-                          required
-                          rows={
-                            3
-                          }
-                        />
-                      </label>
+                        </strong>
 
-                      <div
-                        className={
-                          styles.approvalActions
-                        }
-                      >
-                        <button
-                          className={
-                            styles.approveButton
-                          }
-                          name="decision"
-                          type="submit"
-                          value="approved"
-                        >
-                          Approve
-                        </button>
+                        {approval.decided_by_email ? (
+                          <small>
+                            {
+                              approval.decided_by_email
+                            }
+                          </small>
+                        ) : null}
 
-                        <button
-                          className={
-                            styles.rejectButton
-                          }
-                          name="decision"
-                          type="submit"
-                          value="rejected"
-                        >
-                          Reject
-                        </button>
+                        {approval.decided_at ? (
+                          <small>
+                            {
+                              formatDate(
+                                approval.decided_at,
+                              )
+                            }
+                          </small>
+                        ) : null}
+
+                        {approval.decision_note ? (
+                          <p>
+                            {
+                              approval.decision_note
+                            }
+                          </p>
+                        ) : null}
                       </div>
-
-                      <p
-                        className={
-                          styles.approvalBoundary
-                        }
-                      >
-                        Records the human
-                        decision only. It
-                        does not run the
-                        specialist, change
-                        the work item, or
-                        execute an external
-                        action.
-                      </p>
-                    </form>
-                  ) : null}
-                </article>
-              ),
+                    ) : null}
+                  </article>
+                );
+              },
             )}
           </div>
         </section>

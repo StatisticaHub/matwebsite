@@ -10,6 +10,10 @@ import {
   type MatPreparationApprovalDecision,
 } from "@/lib/ai-operations/approval-decisions";
 
+import {
+  executeApprovedSessionReadPreparation,
+} from "@/lib/ai-operations/approved-preparation-execution";
+
 function clean(
   formData: FormData,
   key: string,
@@ -230,6 +234,94 @@ export async function decideMatAiPreparationApproval(
       "&approval_id=" +
       encodeURIComponent(
         result.approvalId,
+      ),
+  );
+}
+
+export async function runApprovedMatAiPreparation(
+  formData: FormData,
+) {
+  const session =
+    await requireAdmin();
+
+  const approvalId =
+    clean(
+      formData,
+      "approvalId",
+      100,
+    );
+
+  const adminEmail =
+    session.user.email?.trim() ||
+    "";
+
+  if (!approvalId) {
+    redirect(
+      "/admin/ai-operations?error=" +
+        encodeURIComponent(
+          "Missing approved preparation ID.",
+        ),
+    );
+  }
+
+  if (!adminEmail) {
+    redirect(
+      "/admin/ai-operations?error=" +
+        encodeURIComponent(
+          "Your admin session does not contain an email address.",
+        ),
+    );
+  }
+
+  let result;
+
+  try {
+    result =
+      await executeApprovedSessionReadPreparation({
+        approvalId,
+
+        executedByEmail:
+          adminEmail,
+      });
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Could not run approved MAT preparation.";
+
+    revalidatePath(
+      "/admin/ai-operations",
+    );
+
+    redirect(
+      "/admin/ai-operations?error=" +
+        encodeURIComponent(
+          message.slice(
+            0,
+            500,
+          ),
+        ),
+    );
+  }
+
+  revalidatePath(
+    "/admin/ai-operations",
+  );
+
+  redirect(
+    "/admin/ai-operations?preparation_run=" +
+      encodeURIComponent(
+        result.status,
+      ) +
+      "&approval_id=" +
+      encodeURIComponent(
+        result.approvalId,
+      ) +
+      "&duplicate=" +
+      encodeURIComponent(
+        String(
+          result.duplicate,
+        ),
       ),
   );
 }

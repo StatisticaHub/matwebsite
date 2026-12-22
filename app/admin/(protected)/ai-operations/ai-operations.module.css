@@ -894,3 +894,87 @@
   font-size: 11px;
   line-height: 1.45;
 }
+
+/* Phase 6F-D · manual approved preparation execution */
+
+.approvalForm {
+  flex: 1 0 100%;
+}
+
+.executionForm,
+.preparationState,
+.decisionHistory {
+  flex: 1 0 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.executionForm {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  background: #eff6ff;
+}
+
+.executionForm strong,
+.preparationState strong,
+.decisionHistory strong {
+  display: block;
+}
+
+.executionForm p,
+.preparationState p,
+.decisionHistory p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.runPreparationButton {
+  min-height: 38px;
+  border: 1px solid #93c5fd;
+  border-radius: 9px;
+  padding: 8px 12px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.runPreparationButton:hover {
+  background: #bfdbfe;
+}
+
+.preparationState {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #475569;
+}
+
+.decisionHistory {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+}
+
+.decisionHistory > span {
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.decisionHistory small {
+  font-size: 10px;
+}
