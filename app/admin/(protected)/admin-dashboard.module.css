@@ -2455,3 +2455,434 @@
     display: grid;
   }
 }
+/* ============================================================
+   MAT OWNER DASHBOARD · VISUAL INTELLIGENCE V1
+   ============================================================ */
+
+.shell :global(.admin-visual-intelligence) {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.shell :global(.admin-visual-section-head) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.shell :global(.admin-visual-section-head h2) {
+  margin: 4px 0 5px;
+  color: var(--admin-text);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.shell :global(.admin-visual-section-head p) {
+  max-width: 650px;
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: var(--mat-font-small);
+  line-height: 1.5;
+}
+
+.shell :global(.admin-visual-grid) {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.shell :global(.admin-visual-card) {
+  min-width: 0;
+  padding: 20px;
+}
+
+.shell :global(.admin-visual-card-head) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.shell :global(.admin-visual-card-head > div > span) {
+  display: block;
+  color: #758399;
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shell :global(.admin-visual-card-head h3),
+.shell :global(.admin-business-strip h3) {
+  margin: 5px 0 0;
+  color: var(--admin-text);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.shell :global(.admin-visual-card-head > a),
+.shell :global(.admin-business-strip-head > a) {
+  color: var(--admin-accent);
+  font-size: var(--mat-font-small);
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shell :global(.admin-owner-funnel) {
+  display: grid;
+  gap: 12px;
+}
+
+.shell :global(.admin-owner-funnel-label) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 5px;
+}
+
+.shell :global(.admin-owner-funnel-label span) {
+  color: #526178;
+  font-size: var(--mat-font-small);
+  font-weight: 700;
+}
+
+.shell :global(.admin-owner-funnel-label strong) {
+  color: var(--admin-text);
+  font-size: 14px;
+}
+
+.shell :global(.admin-owner-funnel-track) {
+  height: 10px;
+  overflow: hidden;
+  background: #edf1f6;
+  border-radius: 99px;
+}
+
+.shell :global(.admin-owner-funnel-track i) {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  background: #315faa;
+  border-radius: inherit;
+}
+
+.shell :global(.admin-session-chart) {
+  display: grid;
+  grid-template-columns:
+    repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 180px;
+  align-items: end;
+}
+
+.shell :global(.admin-session-chart-column) {
+  display: grid;
+  grid-template-rows:
+    auto 120px auto;
+  gap: 7px;
+  min-width: 0;
+  text-align: center;
+}
+
+.shell :global(.admin-session-chart-value) {
+  color: var(--admin-text);
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+}
+
+.shell :global(.admin-session-chart-track) {
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  width: 100%;
+  background: #f1f4f8;
+  border-radius: 7px;
+}
+
+.shell :global(.admin-session-chart-track i) {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  background: #4c6ea8;
+  border-radius: 7px 7px 0 0;
+}
+
+.shell :global(.admin-session-chart-column small) {
+  color: #6f7e92;
+  font-size: var(--mat-font-small);
+  line-height: 1.2;
+}
+
+.shell :global(.admin-ai-status-grid) {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.shell :global(.admin-ai-status-grid > div) {
+  min-width: 0;
+  padding: 14px;
+  background: #f7f9fc;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+}
+
+.shell :global(.admin-ai-status-grid strong) {
+  display: block;
+  color: var(--admin-text);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.shell :global(.admin-ai-status-grid span) {
+  display: block;
+  margin-top: 6px;
+  color: var(--admin-muted);
+  font-size: var(--mat-font-small);
+}
+
+.shell :global(.admin-ai-status-grid .is-working) {
+  background: #f1f6ff;
+  border-color: #d7e3f7;
+}
+
+.shell :global(.admin-ai-status-grid .is-complete) {
+  background: var(--admin-success-soft);
+  border-color: #cae9dc;
+}
+
+.shell :global(.admin-ai-status-grid .is-waiting) {
+  background: var(--admin-warning-soft);
+  border-color: #ead8a7;
+}
+
+.shell :global(.admin-ai-status-grid .is-problem) {
+  background: var(--admin-danger-soft);
+  border-color: #edcccc;
+}
+
+.shell :global(.admin-attention-card.has-attention) {
+  border-color: #dfc983;
+  background:
+    linear-gradient(
+      180deg,
+      #fffef9,
+      #fffaf0
+    );
+}
+
+.shell :global(.admin-attention-total) {
+  min-width: 35px;
+  padding: 7px 10px;
+  color: #7c5715;
+  background: #f7e7b6;
+  border-radius: 99px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.shell :global(.admin-attention-list) {
+  display: grid;
+}
+
+.shell :global(.admin-attention-list > a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  color: inherit;
+  border-top: 1px solid #ece7d8;
+  text-decoration: none;
+}
+
+.shell :global(.admin-attention-list > a span) {
+  color: #59687b;
+  font-size: var(--mat-font-small);
+}
+
+.shell :global(.admin-attention-list > a strong) {
+  color: var(--admin-text);
+  font-size: 14px;
+}
+
+.shell :global(.admin-visual-clear) {
+  padding: 13px 14px;
+  color: var(--admin-success);
+  background: var(--admin-success-soft);
+  border-radius: 9px;
+  font-size: var(--mat-font-small);
+  font-weight: 700;
+}
+
+.shell :global(.admin-visual-footnote) {
+  margin-top: 15px;
+  color: #8591a2;
+  font-size: var(--mat-font-small);
+  line-height: 1.45;
+}
+
+.shell :global(.admin-business-strip) {
+  padding: 20px;
+}
+
+.shell :global(.admin-business-strip-head) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 17px;
+}
+
+.shell :global(.admin-business-strip-grid) {
+  display: grid;
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.shell :global(.admin-business-strip-grid > div) {
+  min-width: 0;
+  padding: 13px 14px;
+  background: #f8fafc;
+  border: 1px solid #e8edf3;
+  border-radius: 9px;
+}
+
+.shell :global(.admin-business-strip-grid span) {
+  display: block;
+  color: #718096;
+  font-size: var(--mat-font-small);
+  font-weight: 750;
+}
+
+.shell :global(.admin-business-strip-grid strong) {
+  display: block;
+  margin-top: 7px;
+  color: var(--admin-text);
+  font-size: 18px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.shell :global(.admin-business-strip-grid small) {
+  display: block;
+  margin-top: 5px;
+  color: #8a96a6;
+  font-size: var(--mat-font-small);
+}
+
+.shell :global(.admin-visual-data-warning) {
+  margin-top: 13px;
+  padding: 10px 12px;
+  color: #875b12;
+  background: var(--admin-warning-soft);
+  border-radius: 8px;
+  font-size: var(--mat-font-small);
+}
+
+@media (max-width: 1100px) {
+  .shell :global(.admin-business-strip-grid) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .shell :global(.admin-visual-grid) {
+    grid-template-columns: 1fr;
+  }
+
+  .shell :global(.admin-business-strip-grid) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .shell :global(.admin-visual-section-head),
+  .shell :global(.admin-business-strip-head) {
+    display: grid;
+  }
+
+  .shell :global(.admin-session-chart) {
+    gap: 5px;
+  }
+
+  .shell :global(.admin-session-chart-column) {
+    grid-template-rows:
+      auto 90px auto;
+  }
+
+  .shell :global(.admin-business-strip-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   MAT OWNER DASHBOARD · SIMPLIFICATION V1
+   ============================================================ */
+
+.shell :global(.admin-command-metrics-primary) {
+  grid-template-columns:
+    repeat(4, minmax(150px, 1fr));
+}
+
+.shell :global(.admin-command-grid.is-single) {
+  grid-template-columns: 1fr;
+}
+
+.shell :global(.admin-owner-section-head p) {
+  margin: 5px 0 0;
+  color: var(--admin-muted);
+  font-size: var(--mat-font-small);
+  line-height: 1.5;
+}
+
+.shell :global(.admin-visual-empty) {
+  display: grid;
+  place-content: center;
+  min-height: 168px;
+  padding: 24px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #dce3ec;
+  border-radius: 10px;
+}
+
+.shell :global(.admin-visual-empty strong) {
+  color: var(--admin-text);
+  font-size: 14px;
+}
+
+.shell :global(.admin-visual-empty span) {
+  max-width: 340px;
+  margin-top: 6px;
+  color: var(--admin-muted);
+  font-size: var(--mat-font-small);
+  line-height: 1.5;
+}
+
+.shell :global(.admin-business-empty) {
+  min-height: 95px;
+}
+
+@media (max-width: 900px) {
+  .shell :global(.admin-command-metrics-primary) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .shell :global(.admin-command-metrics-primary) {
+    grid-template-columns: 1fr;
+  }
+}
