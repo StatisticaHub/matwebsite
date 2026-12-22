@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Academic Courses",
   description:
-    "Explore published My Academic Tutor university-level courses across statistics, medical statistics, mathematics, bioinformatics and data science.",
+    "Explore published My Academic Tutor university-level courses across statistics, biostatistics, mathematics, bioinformatics and supporting computational skills.",
 };
 
 
@@ -48,7 +48,7 @@ const families: CourseFamily[] = [
   },
   {
     key: "medical-statistics",
-    title: "Medical Statistics",
+    title: "Biostatistics",
     description:
       "Biostatistics, clinical trials, epidemiology, survival analysis and health-data methods.",
     prefixes: ["MEDSTAT-"],
@@ -69,7 +69,7 @@ const families: CourseFamily[] = [
   },
   {
     key: "data-science",
-    title: "Data Science",
+    title: "Computational skills",
     description:
       "Programming, data analysis, modelling, machine learning and reproducible computational workflows.",
     prefixes: ["DS-", "DATA-"],
@@ -167,8 +167,7 @@ export default async function CoursesPage() {
           </div>
 
           <h1>
-            University-level learning,
-            built course by course.
+            Explore academic courses.
           </h1>
 
           <p className="page-lead">
@@ -214,21 +213,11 @@ export default async function CoursesPage() {
               </div>
 
               <h2>
-                Learn through a complete
-                academic pathway.
+                Available courses
               </h2>
 
               <p>
-                Only courses that have
-                completed MAT&apos;s
-                review and publication
-                lifecycle appear here.
-                Public pages show the
-                academic course overview;
-                enrolled MAT students
-                access the full learning
-                experience through the
-                Student Portal.
+                Browse course overviews below. Enrolled students access full lessons in the learning workspace.
               </p>
             </div>
           </div>

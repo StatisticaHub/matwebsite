@@ -1,135 +1,19 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
-const navigation = [
-  { href: "/courses", label: "Courses" },
-  { href: "/learn", label: "Learning Hub" },
-  { href: "/subjects", label: "Subjects" },
-  { href: "/tutoring", label: "Tutoring" },
-  { href: "/about", label: "About" },
-];
-
-export default function Header() {
-  const pathname = usePathname();
-
-  const internalArea =
-    pathname === "/admin" ||
-    pathname.startsWith("/admin/") ||
-    pathname === "/portal" ||
-    pathname.startsWith("/portal/") ||
-    pathname === "/tutor" ||
-    pathname.startsWith("/tutor/");
-
-  if (internalArea) {
-    return null;
-  }
-
-  return (
-    <header className="mat-public-header">
-      <div className="shell mat-public-header-inner">
-        <Link
-          href="/"
-          className="mat-public-brand"
-          aria-label="My Academic Tutor home"
-        >
-          <img
-            src="/logo.png"
-            alt="My Academic Tutor"
-            className="mat-public-brand-logo"
-          />
-
-          <span className="mat-public-brand-copy">
-            <strong>My Academic Tutor</strong>
-            <small>Learn with understanding.</small>
-          </span>
-        </Link>
-
-        <nav
-          className="mat-public-nav"
-          aria-label="Main navigation"
-        >
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="mat-public-actions">
-          <Link
-            href="/portal/login"
-            className="mat-public-portal-link"
-          >
-            Student portal
-          </Link>
-
-          <Link
-            href="/tutor/login"
-            className="mat-public-portal-link"
-          >
-            Tutor portal
-          </Link>
-
-          <Link
-            href="/find-a-tutor"
-            className="mat-public-request"
-          >
-            Request tutoring
-          </Link>
-        </div>
-
-        <details className="mat-mobile-menu">
-          <summary>
-            <span>Menu</span>
-            <span className="mat-mobile-menu-icon">
-              <i />
-              <i />
-              <i />
-            </span>
-          </summary>
-
-          <div className="mat-mobile-menu-panel">
-            <nav aria-label="Mobile navigation">
-              {navigation.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="mat-mobile-menu-divider" />
-
-            <span className="mat-mobile-menu-label">
-              Existing students & tutors
-            </span>
-
-            <Link
-              href="/portal/login"
-              className="mat-mobile-portal"
-            >
-              Student portal
-              <span>→</span>
-            </Link>
-
-            <Link
-              href="/tutor/login"
-              className="mat-mobile-portal"
-            >
-              Tutor portal
-              <span>→</span>
-            </Link>
-
-            <Link
-              href="/find-a-tutor"
-              className="button button-primary"
-            >
-              Request tutoring
-            </Link>
-          </div>
-        </details>
-      </div>
-    </header>
-  );
+const navigation = [{href:"/subjects",label:"Subjects"},{href:"/tutoring",label:"Tutoring"},{href:"/courses",label:"Courses"},{href:"/pricing",label:"Pricing"},{href:"/about",label:"About"}];
+function HeaderContent({pathname}:{pathname:string}) {
+  const [open,setOpen] = useState(false);
+  return <header className="mat2-header"><div className="mat2-shell mat2-header-inner">
+    <Link href="/" className="mat2-brand" aria-label="My Academic Tutor home"><img src="/logo.png" alt="" width={42} height={42}/><span>My Academic Tutor<small>Learn with understanding.</small></span></Link>
+    <button type="button" className="mat2-menu-toggle" aria-expanded={open} aria-controls="mat2-nav" onClick={()=>setOpen(!open)}>{open?"Close":"Menu"}</button>
+    <nav id="mat2-nav" aria-label="Main navigation" className={`mat2-nav${open?" mat2-nav-open":""}`}>
+      {navigation.map(item=><Link key={item.href} href={item.href} aria-current={pathname===item.href||pathname.startsWith(item.href+"/")?"page":undefined} onClick={()=>setOpen(false)}>{item.label}</Link>)}
+      <details className="mat2-login"><summary>Login <span aria-hidden="true">⌄</span></summary><div><Link href="/portal/login">Student login</Link><Link href="/tutor/login">Tutor login</Link></div></details>
+      <Link href="/find-a-tutor" className="mat2-primary mat2-header-cta" onClick={()=>setOpen(false)}>Request tutoring</Link>
+    </nav>
+  </div></header>;
 }
+export default function Header(){const pathname=usePathname();if(["/admin","/portal","/tutor","/intake","/feedback","/tutor-reference","/email-preferences"].some(p=>pathname===p||pathname.startsWith(p+"/")))return null;return <HeaderContent key={pathname} pathname={pathname}/>;}

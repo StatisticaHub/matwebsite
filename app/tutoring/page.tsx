@@ -1,3 +1,4 @@
+import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -12,7 +13,7 @@ const siteUrl =
 export const metadata: Metadata = {
   title: "Personalised Online Tutoring",
   description:
-    "Specialist one-to-one tutoring for university study, exams, statistics, coding, data analysis and research methods.",
+    "Specialist one-to-one tutoring in quantitative and life sciences, from university study to research-level learning.",
   alternates: {
     canonical: `${siteUrl}/tutoring`,
   },
@@ -33,14 +34,11 @@ export default function Page() {
             </span>
 
             <h1>
-              Understand difficult material with specialist teaching built
-              around what you are studying.
+              Specialist tutoring for your academic goals.
             </h1>
 
             <p>
-              Bring the topic, method, software problem or course material that
-              is not clicking. MAT arranges focused one-to-one teaching around
-              your academic level, current goal and learning needs.
+              Bring a difficult concept, module or research method. We match you with a tutor who can help you understand it and practise independently.
             </p>
 
             <div className="button-row">
@@ -61,7 +59,7 @@ export default function Page() {
             </div>
 
             <div className="tutoring-v3-hero-facts">
-              <span>From £20/hour</span>
+              <span>From {tutoringStartingPrice}/hour</span>
               <span>Online 1:1 teaching</span>
               <span>University to research level</span>
             </div>
@@ -338,7 +336,7 @@ export default function Page() {
             </h2>
 
             <p>
-              Tutoring starts from £20 an hour. We confirm the proposed tutor,
+              Tutoring starts from {tutoringStartingPrice} an hour. We confirm the proposed tutor,
               format and exact rate before you decide whether to book.
             </p>
           </div>

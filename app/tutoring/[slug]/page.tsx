@@ -1,3 +1,4 @@
+import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -403,7 +404,7 @@ export default async function Page({
           <div className="section-copy-block">
             <div className="eyebrow">REQUEST TUTORING</div>
             <h2>Tell us what you are studying and what you want to improve.</h2>
-            <p>Send us the course, topic and any useful deadline or assessment context. We'll match you with a suitable tutor. Tutoring starts from £20 an hour, with the exact rate confirmed before you book.</p>
+            <p>Send us the course, topic and any useful deadline or assessment context. We'll match you with a suitable tutor. Tutoring starts from {tutoringStartingPrice} an hour, with the exact rate confirmed before you book.</p>
             <p className="service-integrity-note">We can explain the method, discuss your reasoning and help you practise. We will not complete assessed work for you.</p>
           </div>
           <div className="card form-card">

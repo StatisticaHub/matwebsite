@@ -482,6 +482,13 @@ export default async function TutorStudentWeeklyWorkspace({
       </header>
 
 
+      <nav className="mat-tutor-student-nav" aria-label="Student learning space">
+        <a href="#student-learning-plan">Weekly learning plan</a>
+        <a href="#student-support">Support & history</a>
+        <Link href={`/tutor/materials?engagement=${encodeURIComponent(engagement.id)}`}>Learning materials</Link>
+        <Link href={`/tutor/progress/${engagement.id}`}>Progress reports</Link>
+      </nav>
+      <div id="student-support" className="mat-tutor-anchor" />
       <TutorStudentSupportRequests
         engagementId={engagement.id}
       />
@@ -516,7 +523,7 @@ export default async function TutorStudentWeeklyWorkspace({
       </details>
 
 
-      <details className="tutor-panel tutor-week-create">
+      <details id="student-learning-plan" className="tutor-panel tutor-week-create mat-tutor-anchor">
 
         <summary>
           <strong>

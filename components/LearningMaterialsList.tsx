@@ -1,3 +1,4 @@
+import MatLibraryFilter from "./MatLibraryFilter";
 import styles from "./LearningMaterials.module.css";
 import {
   DEFAULT_TIME_ZONE,
@@ -160,6 +161,7 @@ export default function LearningMaterialsList({
   emptyText,
   limit,
   timeZone,
+  searchable = false,
 }: {
   materials:
     LearningMaterialListItem[];
@@ -175,6 +177,7 @@ export default function LearningMaterialsList({
   limit?: number;
 
   timeZone?: string | null;
+  searchable?: boolean;
 }) {
   const viewerTimeZone =
     normalizeTimeZone(
@@ -226,14 +229,7 @@ export default function LearningMaterialsList({
     );
   }
 
-  return (
-    <div
-      className={
-        styles.materialList
-      }
-    >
-      {visible.map(
-        (material) => {
+  const rows = visible.map((material) => {
           const uploadedByStudent =
             material.uploaded_by_role ===
             "student";
@@ -243,7 +239,7 @@ export default function LearningMaterialsList({
               material.size_bytes,
             );
 
-          return (
+          const content = (
             <article
               key={
                 material.id
@@ -385,8 +381,11 @@ export default function LearningMaterialsList({
               </a>
             </article>
           );
-        },
-      )}
-    </div>
-  );
+          const category = categoryLabels[material.category || ""] || "Learning material";
+          return { id: material.id, category, searchText: [material.title, material.original_filename, material.description, category].filter(Boolean).join(" ").toLocaleLowerCase(), content };
+  });
+  // Send only already-rendered rows and their displayed search fields to the filter.
+  // The original list limit and server-side authorization remain unchanged.
+  if (searchable) return <MatLibraryFilter rows={rows} listClassName={styles.materialList} />;
+  return <div className={styles.materialList}>{rows.map(row => row.content)}</div>;
 }

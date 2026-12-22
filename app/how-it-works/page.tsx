@@ -1,3 +1,4 @@
+import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -62,7 +63,7 @@ export default function Page() {
           <div className="trust-row">
             <span>No public profile searching</span>
             <span>Matched to the academic need</span>
-            <span>From £20/hour</span>
+            <span>From {tutoringStartingPrice}/hour</span>
             <span>No obligation to proceed</span>
           </div>
 

@@ -3,11 +3,11 @@
 import TurnstileWidget, { resetTurnstile } from "@/components/TurnstileWidget";
 
 import { FormEvent, useMemo, useState } from "react";
-import { sendGAEvent } from "@next/third-parties/google";
 import {
   countries,
   levels,
   subjects,
+  coreSubjects,
   supportTypes,
 } from "@/lib/tutoring-data";
 
@@ -132,7 +132,16 @@ export default function TutoringLeadForm({
 
     payload.source = "website";
     payload.landingPage = window.location.href;
-    payload.referrer = document.referrer || "";
+    // Never store private MAT links in acquisition attribution.
+    let referrer = "";
+    try {
+      if (document.referrer) {
+        const ref = new URL(document.referrer);
+        const privatePath = /^\/(admin|tutor|portal|intake|feedback|tutor-reference|email-preferences)(\/|$)/.test(ref.pathname);
+        referrer = privatePath ? ref.origin : ref.origin + ref.pathname;
+      }
+    } catch { /* An invalid referrer is not needed to submit an enquiry. */ }
+    payload.referrer = referrer;
 
     payload.utmSource = params.get("utm_source") || "";
     payload.utmMedium = params.get("utm_medium") || "";
@@ -143,7 +152,7 @@ export default function TutoringLeadForm({
     payload.referralCode =
       params.get("ref") || "";
     payload.source = defaultSource || "website";
-    payload.currency = defaultCurrency || "GBP";
+    payload.currency = payload.country === "United States" ? "USD" : payload.country === "Canada" ? "CAD" : payload.country ? "GBP" : defaultCurrency;
 
     try {
       const response = await fetch("/api/tutoring-lead", {
@@ -168,32 +177,6 @@ export default function TutoringLeadForm({
       if (!response.ok) {
         throw new Error(
           data.error || "Could not submit your tutoring request."
-        );
-      }
-
-      try {
-        sendGAEvent("event", "generate_lead", {
-          lead_source:
-            params.get("utm_source") ||
-            document.referrer ||
-            "website",
-
-          subject:
-            String(payload.subject || ""),
-
-          academic_level:
-            String(payload.level || ""),
-
-          support_type:
-            String(payload.supportType || ""),
-
-          landing_page:
-            window.location.pathname,
-        });
-      } catch (analyticsError) {
-        console.warn(
-          "Analytics event could not be sent:",
-          analyticsError
         );
       }
 
@@ -327,11 +310,16 @@ export default function TutoringLeadForm({
                 <option value="" disabled>
                   Choose a subject
                 </option>
-                {subjects.map((subject) => (
-                  <option key={subject.slug} value={subject.name}>
-                    {subject.name}
-                  </option>
-                ))}
+                <optgroup label="MAT specialisms">
+                  {coreSubjects.map((subject) => (
+                    <option key={subject.slug} value={subject.name}>{subject.name}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="Other and existing learning areas">
+                  {subjects.filter(subject => !coreSubjects.some(core => core.slug === subject.slug)).map((subject) => (
+                    <option key={subject.slug} value={subject.name}>{subject.name}</option>
+                  ))}
+                </optgroup>
                 <option value="Other">Other</option>
               </select>
             </label>

@@ -1,0 +1,117 @@
+/* MAT learning workspace — scoped to the authenticated student page. */
+.student-portal-shell.mat-lms {
+  --lms-ink: #142e32;
+  --lms-teal: #12695e;
+  --lms-muted: #506763;
+  --lms-line: #dce5de;
+  --lms-bg: #f6f8f4;
+  --portal-navy: var(--lms-ink);
+  --portal-muted: var(--lms-muted);
+  --portal-border: var(--lms-line);
+  font-family: var(--mat-font-sans), system-ui, sans-serif;
+  background: var(--lms-bg) !important;
+  color: var(--lms-ink);
+  overflow-x: clip;
+}
+.student-portal-shell.mat-lms > .portal-topbar {
+  background: #142e32 !important;
+  border-color: #294746 !important;
+  overflow-y: auto;
+  gap: 18px !important;
+}
+.mat-lms .portal-brand { border-color: #365250; }
+.student-portal-shell.mat-lms .portal-brand span { color: #b3cdc4 !important; }
+.mat-lms .mat-lms-nav-label {
+  color: #b3cdc4;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 750;
+  font-size: .67rem;
+  padding: 12px 12px 4px;
+}
+.mat-lms .mat-lms-nav-number { color: #b3cdc4; font-size: .68rem; margin-right: 10px; }
+.student-portal-shell.mat-lms .portal-upgrade-nav a.is-active {
+  background: #d9eee4 !important;
+  color: #153e36 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.mat-lms .portal-upgrade-nav a.is-active .mat-lms-nav-number { color: #356e61; }
+.student-portal-shell.mat-lms .portal-page {
+  background: var(--lms-bg);
+  padding: clamp(20px,3vw,42px) !important;
+}
+.student-portal-shell.mat-lms .portal-kicker { color: var(--lms-teal) !important; }
+.student-portal-shell.mat-lms .portal-view-dashboard > section:first-of-type,.student-portal-shell.mat-lms .portal-view-courses > section:first-of-type { background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 0 24px !important; }
+.mat-lms .portal-simple-welcome { align-items: center; }
+.mat-lms .portal-simple-welcome h1,.mat-lms .portal-courses-hero h1 { font-family: var(--mat-font-serif), Georgia, serif; color: var(--lms-ink); font-size: clamp(2rem,4vw,3rem); }
+.mat-lms .portal-simple-section { padding: 24px 0 12px; }
+.mat-lms .portal-simple-section-head h2 { font-family: var(--mat-font-serif), Georgia, serif; font-size: clamp(1.45rem,2.4vw,1.85rem); }
+.mat-lms .portal-simple-upcoming { padding-top: 0; }
+.mat-lms .portal-simple-upcoming-grid article { border-color: var(--lms-line); padding: 20px; }
+.mat-lms .portal-simple-upcoming-grid article:first-child { background: #e4efe8; border-color: #c5dbcf; }
+.mat-lms .portal-simple-upcoming-grid strong { color: var(--lms-ink); font-size: 1.05rem; }
+.mat-lms .portal-home-course-card,.mat-lms .portal-simple-tutoring-card,.mat-lms .portal-course-library-card,.mat-lms .portal-simple-empty { border-color: var(--lms-line); border-radius: 12px; box-shadow: none; }
+.mat-lms .portal-home-course-card:hover { border-color: #7cb6a5; box-shadow: 0 8px 24px #153e3610; }
+.mat-lms .portal-simple-course-code,.mat-lms .portal-simple-section-link,.mat-lms .portal-simple-card-actions a,.mat-lms .portal-simple-upcoming-grid a,.mat-lms .portal-course-module-code { color: var(--lms-teal); }
+.mat-lms .portal-simple-card-actions { flex-wrap: wrap; gap: 10px 16px; }
+.mat-lms .portal-simple-tutoring-icon { background: #e4efe8; color: var(--lms-teal); }
+.mat-lms .mat-lms-progress-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-size: .78rem; color: var(--lms-muted); margin-top: 16px; }
+.mat-lms .mat-lms-progress { display: block; width: 100%; height: 7px; margin: 8px 0 14px; border: 0; border-radius: 99px; appearance: none; accent-color: var(--lms-teal); background: #e4ebe5; overflow: hidden; }
+.mat-lms .mat-lms-progress::-webkit-progress-bar { background: #e4ebe5; border-radius: 99px; }
+.mat-lms .mat-lms-progress::-webkit-progress-value { background: var(--lms-teal); border-radius: 99px; }
+.mat-lms .mat-lms-progress::-moz-progress-bar { background: var(--lms-teal); border-radius: 99px; }
+.mat-lms .mat-lms-context { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; background: #fff; border: 1px solid var(--lms-line); border-radius: 12px; margin-bottom: 24px; }
+.mat-lms .mat-lms-context strong { display: block; margin-top: 4px; }
+.mat-lms .mat-lms-space-picker { max-width: 100%; }
+.mat-lms .mat-lms-space-picker summary { cursor: pointer; color: var(--lms-teal); font-weight: 700; padding: 8px; }
+.mat-lms .mat-lms-space-picker a { display: block; padding: 10px; color: var(--lms-ink); font-size: .85rem; overflow-wrap: anywhere; }
+.mat-lms .mat-lms-space-picker a[aria-current] { background: #e4efe8; border-radius: 6px; }
+.mat-lms .mat-lms-reader-grid { display: grid; grid-template-columns: minmax(190px,240px) minmax(0,1fr); gap: 22px; align-items: start; }
+.mat-lms .mat-lms-outline { background: #fff; border: 1px solid var(--lms-line); border-radius: 12px; padding: 16px; min-width: 0; }
+.mat-lms .mat-lms-outline h2 { font-size: 1rem; line-height: 1.4; margin: 16px 0; color: var(--lms-ink); }
+.mat-lms .mat-lms-outline summary { cursor: pointer; padding: 12px 0; font-size: .82rem; font-weight: 700; color: var(--lms-ink); border-top: 1px solid var(--lms-line); }
+.mat-lms .mat-lms-outline a { display: flex; align-items: baseline; gap: 8px; padding: 9px 7px; font-size: .8rem; line-height: 1.45; color: var(--lms-teal); text-decoration: none; overflow-wrap: anywhere; }
+.mat-lms .mat-lms-outline a[aria-current] { background: #e4efe8; color: #153e36; border-radius: 6px; font-weight: 750; }
+.mat-lms .portal-lesson-reader { width: 100%; min-width: 0; margin: 0; }
+.mat-lms .portal-lesson-reader-header { border-color: var(--lms-line); }
+.mat-lms .portal-lesson-reader-header h1 { font-family: var(--mat-font-serif),Georgia,serif; color: var(--lms-ink); }
+.mat-lms a:focus-visible,.mat-lms button:focus-visible,.mat-lms summary:focus-visible { outline: 3px solid #27947f; outline-offset: 3px; }
+.mat-lms .mat-lms-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media(max-width:1150px) { .mat-lms .mat-lms-reader-grid { grid-template-columns: 1fr; } }
+@media(max-width:900px) {
+  .student-portal-shell.mat-lms > .portal-topbar { overflow: visible; }
+  .mat-lms .mat-lms-nav-label,.mat-lms .mat-lms-nav-number { display: none; }
+  .student-portal-shell.mat-lms .portal-upgrade-nav { flex-wrap: wrap; overflow-x: visible; }
+  .mat-lms .portal-simple-welcome { align-items: flex-start; }
+  .mat-lms .portal-simple-section-head { align-items: flex-start; flex-wrap: wrap; }
+}
+@media(prefers-reduced-motion:reduce) { .mat-lms .portal-home-course-card { transition: none; } .mat-lms .portal-home-course-card:hover { transform: none; } }
+
+/* Phase 6 — navigation and academic reading refinements. */
+.mat-lms .mat-student-skip { position:fixed; top:8px; left:12px; transform:translateY(-200%); z-index:100; padding:10px; background:#fff; color:#142e32; border-radius:8px; }
+.mat-lms .mat-student-skip:focus { transform:none; }
+.mat-lms .mat-lesson-contents { padding:12px 16px; border:1px solid var(--lms-line); background:#fff; border-radius:10px; margin:14px 0 8px; }
+.mat-lms .mat-lesson-contents summary { font-size:.86rem; font-weight:700; color:var(--lms-teal); cursor:pointer; }
+.mat-lms .mat-lesson-contents nav { display:grid; gap:4px; margin:12px 0 0; }
+.mat-lms .mat-lesson-contents a { padding:7px 4px; color:var(--lms-ink); font-size:.84rem; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+.mat-lms .mat-lesson-contents a span { color:var(--lms-muted); margin-right:5px; }
+.mat-lms .portal-lesson-content-section { scroll-margin-top:28px; }
+.mat-lms .portal-lesson-content-section:target { border-top:2px solid #12695e; }
+.mat-lms .portal-lesson-reader-body { background:#fff; border:1px solid var(--lms-line); border-radius:12px; padding:clamp(14px,3vw,36px); box-sizing:border-box; }
+.mat-lms .portal-lesson-content-section > h2 { color:var(--lms-ink); }
+.mat-lms .portal-lesson-content-section:first-child { padding-top:6px; }
+.mat-lms .portal-lesson-reader .portal-lesson-back { color:var(--lms-teal); }
+.mat-lms .portal-lesson-navigation { margin-top:18px; }
+@media(max-width:620px) {
+ .mat-lms .portal-lesson-reader-body { padding:16px 12px; }
+ .mat-lms .portal-lesson-navigation { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between; }
+ .mat-lms .portal-lesson-completion { flex:1 0 100%; order:3; }
+ .mat-lms .portal-lesson-completion button { width:100%; min-height:44px; }
+}
+.mat-lms .mat-lesson-outline-toggle { display:none; }
+@media(max-width:1150px) {
+ .mat-lms .mat-lesson-outline-toggle { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; padding:8px 0; min-height:44px; background:transparent; border:0; color:var(--lms-teal); cursor:pointer; font:inherit; font-weight:700; }
+ .mat-lms .mat-lesson-outline-content:not(.is-expanded) { display:none; }
+ .mat-lms .mat-lms-outline { padding:8px 16px; }
+}

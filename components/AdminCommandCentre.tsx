@@ -2,27 +2,14 @@ import Link from "next/link";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
-function formatDateTime(
-  value: string | null | undefined,
-) {
-  if (!value) {
-    return "Not scheduled";
-  }
-
-  return new Intl.DateTimeFormat(
-    "en-GB",
-    {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Europe/London",
-    },
-  ).format(new Date(value));
-}
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
+import { formatDateTimeInTimeZone } from "@/lib/time-zone";
 
 export default async function AdminCommandCentre() {
   const supabase =
     createAdminClient();
 
+  const timeZone = await getAdminTimeZone();
   const now = new Date();
 
   const nowIso =
@@ -211,10 +198,7 @@ export default async function AdminCommandCentre() {
       : onboardingResult.count ||
         0;
 
-  const reviewCount =
-    openSupport +
-    applicationCount +
-    onboardingCount;
+  const hasErrors = [newLeadsResult, activeStudentsResult, sessionsResult, supportResult, applicationsResult, onboardingResult].some(result => Boolean(result.error));
 
   const showSessions =
     upcomingSessions.length > 0;
@@ -223,15 +207,14 @@ export default async function AdminCommandCentre() {
     applicationCount > 0 ||
     onboardingCount > 0;
 
-  const showDetail =
-    showSessions ||
-    showRecruitment;
+
 
   return (
     <section
       className="admin-command-centre"
       aria-label="Today at MAT"
     >
+      {hasErrors && <p role="status" className="mat-admin-data-warning">Some live information could not be loaded. Check the relevant workspace before making decisions.</p>}
       <div className="admin-command-metrics admin-command-metrics-primary">
         <Link
           href="/admin/leads?status=new"
@@ -242,7 +225,7 @@ export default async function AdminCommandCentre() {
           }
         >
           <span>New enquiries</span>
-          <strong>{newLeads}</strong>
+          <strong>{newLeadsResult.error ? "—" : newLeads}</strong>
           <small>
             Awaiting first review
           </small>
@@ -257,7 +240,7 @@ export default async function AdminCommandCentre() {
           </span>
 
           <strong>
-            {activeStudents}
+            {activeStudentsResult.error ? "—" : activeStudents}
           </strong>
 
           <small>
@@ -274,7 +257,7 @@ export default async function AdminCommandCentre() {
           </span>
 
           <strong>
-            {upcomingSessionCount}
+            {sessionsResult.error ? "—" : upcomingSessionCount}
           </strong>
 
           <small>
@@ -285,26 +268,32 @@ export default async function AdminCommandCentre() {
         <Link
           href="/admin/requests"
           className={
-            reviewCount > 0
+            openSupport > 0
               ? "admin-command-metric is-attention"
               : "admin-command-metric"
           }
         >
           <span>
-            Open queues
+            Open support requests
           </span>
 
           <strong>
-            {reviewCount}
+            {supportResult.error ? "—" : openSupport}
           </strong>
 
           <small>
-            Student & tutor review
+            Student requests
           </small>
         </Link>
       </div>
 
-      {showDetail && (
+      <div className="mat-admin-attention-links">
+        <Link href="/admin/tutor-applications">Tutor applications <strong>{applicationsResult.error ? "—" : applicationCount}</strong></Link>
+        <Link href="/admin/tutors">Tutor onboarding <strong>{onboardingResult.error ? "—" : onboardingCount}</strong></Link>
+        <Link href="/admin/finance">Review finance <span aria-hidden="true">→</span></Link>
+      </div>
+      {!showSessions && !sessionsResult.error && <p className="admin-command-empty">No planned sessions in the next 7 days.</p>}
+      {(showSessions || showRecruitment) && (
         <div
           className={`admin-command-grid ${
             showSessions !==
@@ -331,6 +320,7 @@ export default async function AdminCommandCentre() {
                 </Link>
               </div>
 
+              <p className="mat-admin-timezone">Time zone: {timeZone}</p>
               <div className="admin-command-list">
                 {upcomingSessions.map(
                   (session) => {
@@ -364,8 +354,8 @@ export default async function AdminCommandCentre() {
                       >
                         <div className="admin-command-date">
                           <strong>
-                            {formatDateTime(
-                              session.scheduled_for,
+                            {formatDateTimeInTimeZone(
+                              session.scheduled_for, timeZone
                             )}
                           </strong>
 

@@ -1,0 +1,20 @@
+/* Shared lightweight controls for authenticated MAT workspaces. */
+.mat-workspace-menu-toggle { display:none; }
+.mat-library-filter { min-width:0; color:#142e32; }
+.mat-library-controls { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:12px; padding:14px; background:#f6f8f4; border:1px solid #dce5de; border-radius:12px; }
+.mat-library-controls label { display:grid; gap:6px; min-width:0; font-weight:650; font-size:.8rem; color:#405c55; }
+.mat-library-controls input,.mat-library-controls select { display:block; width:100%; min-width:0; box-sizing:border-box; min-height:42px; padding:9px 10px; background:#fff; border:1px solid #b8cbc2; color:#142e32; border-radius:7px; font:inherit; font-weight:400; }
+.mat-library-results { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; color:#506763; font-size:.8rem; }
+.mat-library-results button { color:#12695e; background:transparent; border:0; padding:8px; text-decoration:underline; cursor:pointer; font:inherit; }
+.mat-library-item { display:contents; }
+.mat-library-empty { padding:24px 14px; text-align:center; background:#f6f8f4; border:1px dashed #b8cbc2; border-radius:10px; color:#506763; }
+.mat-library-filter :is(input,select,button):focus-visible,.mat-workspace-menu-toggle:focus-visible { outline:3px solid #27947f; outline-offset:2px; }
+@media(max-width:900px) {
+ .mat-workspace-menu-toggle { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; box-sizing:border-box; min-height:44px; padding:9px 12px; border:1px solid #557571; border-radius:8px; background:#244448; color:#fff; font:inherit; font-size:.85rem; font-weight:650; cursor:pointer; }
+ .student-portal-shell.mat-lms .portal-upgrade-nav.mat-workspace-menu:not(.is-expanded),.tutor-app.mat-tutor-lms > .tutor-sidebar .tutor-sidebar-nav.mat-workspace-menu:not(.is-expanded) { display:none!important; }
+ .student-portal-shell.mat-lms .portal-upgrade-nav.mat-workspace-menu.is-expanded,.tutor-app.mat-tutor-lms > .tutor-sidebar .tutor-sidebar-nav.mat-workspace-menu.is-expanded { display:grid!important; grid-template-columns:minmax(0,1fr); gap:4px!important; max-height: min(48vh, 340px); overflow:auto!important; overscroll-behavior:contain; margin:0!important; padding:4px!important; width:100%!important; box-sizing:border-box; }
+ .student-portal-shell.mat-lms .mat-workspace-menu.is-expanded .mat-lms-nav-label,.tutor-app.mat-tutor-lms .mat-workspace-menu.is-expanded .tutor-nav-label { display:block!important; padding:6px 10px; margin:0; }
+ .tutor-app.mat-tutor-lms .mat-workspace-menu.is-expanded .mat-tutor-nav-group { display:grid; min-width:0; gap:3px; }
+ .student-portal-shell.mat-lms .mat-workspace-menu.is-expanded a,.tutor-app.mat-tutor-lms > .tutor-sidebar .mat-workspace-menu.is-expanded a { min-height:44px!important; min-width:0!important; white-space:normal!important; font-size:.86rem!important; align-items:center; }
+}
+@media(max-width:520px) { .mat-library-controls { grid-template-columns:minmax(0,1fr); gap:10px; } }

@@ -9,8 +9,8 @@ export default function Page() {
       <section className="page-hero compact-hero">
         <div className="shell narrow">
           <div className="eyebrow">CONTACT</div>
-          <h1>Need tutoring or want to ask us something?</h1>
-          <p className="page-lead">If you're looking for tutoring, tell us what you're studying and where you're stuck. For anything else, contact the team directly.</p>
+          <h1>Contact the MAT team.</h1>
+          <p className="page-lead">Choose the right route for your enquiry.</p>
         </div>
       </section>
       <section className="section">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./mat-tutor.css";
 import { redirect } from "next/navigation";
 
 import TutorSidebarNav from "@/components/TutorSidebarNav";
@@ -43,7 +44,8 @@ export default async function TutorProtectedLayout({
   }
 
   return (
-    <div className="tutor-app">
+    <div className="tutor-app mat-tutor-lms">
+      <a className="mat-tutor-skip" href="#mat-tutor-content">Skip to teaching workspace</a>
       <aside className="tutor-sidebar">
         <div className="tutor-sidebar-brand">
           <Link
@@ -75,7 +77,7 @@ export default async function TutorProtectedLayout({
         />
       </aside>
 
-      <main className="tutor-main">
+      <main className="tutor-main" id="mat-tutor-content">
         {children}
       </main>
     </div>

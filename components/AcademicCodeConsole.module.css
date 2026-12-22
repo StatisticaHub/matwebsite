@@ -240,3 +240,18 @@
     min-height: 240px;
   }
 }
+
+/* Keep optional coding exercises visible without loading their runtimes. */
+.deferred {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.deferred > div { flex: 1 1 16rem; min-width: 0; }
+.deferred h3 { margin: .35rem 0; color: #142e32; font-size: 1.1rem; }
+.deferred p { margin: .35rem 0; color: #506763; line-height: 1.5; overflow-wrap: anywhere; }
+.deferred .runButton { background: #12695e; color: #fff; }
+.deferredStatus { padding: 1rem; color: #506763; }

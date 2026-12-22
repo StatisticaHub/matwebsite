@@ -1,3 +1,4 @@
+import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -45,22 +46,18 @@ export default async function Page({
           <div className="eyebrow">REQUEST TUTORING</div>
 
           <h1>
-            Tell us what you’re studying and where you’re stuck.
+            Request one-to-one tutoring.
           </h1>
 
           <p className="page-lead">
-            Tell us the subject, level and problem you want help with. We’ll
-            review the request, match it to a suitable tutor and confirm the
-            price before you decide.
+            Share your subject, learning goals and availability. We will confirm a suitable tutor and fee before you book.
           </p>
 
           <div className="tutoring-price-note">
             <span>ONE-TO-ONE TUTORING FROM</span>
-            <strong>£20 an hour</strong>
+            <strong>{tutoringStartingPrice} an hour</strong>
             <p>
-              The exact rate depends on your subject, course level and any specialist
-              requirements. Tell us what you need help with and we’ll confirm
-              the price before you book.{" "}
+              Guide rates depend on academic level and specialist expertise.{" "}
               <Link href="/pricing">
                 See how pricing works.
               </Link>
@@ -97,12 +94,10 @@ export default async function Page({
             <div className="form-intro">
               <div className="eyebrow">WHAT DO YOU NEED HELP WITH?</div>
 
-              <h2>Start with the course, topic or problem.</h2>
+              <h2>Your learning requirements</h2>
 
               <p>
-                You do not need to choose from a tutor directory. Tell us what
-                you’re working on, what is difficult and what you want to achieve,
-                and we’ll take it from there.
+                Provide enough detail for us to identify the right academic support.
               </p>
 
               <div

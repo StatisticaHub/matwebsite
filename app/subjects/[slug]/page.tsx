@@ -16,6 +16,7 @@ import { subjectConversionFaqs } from "@/lib/seo-conversion";
 // MAT_SUBJECT_COURSE_PREFIXES
 const subjectCoursePrefixes: Record<string, string[]> = {
   statistics: ["STAT-", "MEDSTAT-"],
+  biostatistics: ["MEDSTAT-"],
   mathematics: ["MATH-"],
   bioinformatics: ["BIOINF-"],
   "data-science": ["DS-", "DATA-"],

@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url("/"), changeFrequency: "weekly", priority: 1 },
     { url: url("/find-a-tutor"), changeFrequency: "weekly", priority: 0.95 },
     { url: url("/pricing"), changeFrequency: "monthly", priority: 0.8 },
+    { url: url("/courses"), changeFrequency: "weekly", priority: 0.9 },
     { url: url("/subjects"), changeFrequency: "weekly", priority: 0.9 },
     { url: url("/tutoring"), changeFrequency: "weekly", priority: 0.9 },
     { url: url("/learn"), changeFrequency: "weekly", priority: 0.85 },

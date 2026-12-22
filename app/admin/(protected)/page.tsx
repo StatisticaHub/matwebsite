@@ -1,116 +1,41 @@
 import Link from "next/link";
-
 import AdminCommandCentre from "@/components/AdminCommandCentre";
-import AdminVisualIntelligence from "@/components/AdminVisualIntelligence";
 
-export const metadata = {
-  title: "MAT Admin",
-};
-
+export const metadata = { title: "MAT Admin · Overview" };
 export const dynamic = "force-dynamic";
+
+const workspaces = [
+  { number: "01", title: "Students", description: "Enquiries, enrolments, tutor assignments and support.", href: "/admin/students", links: [["Enquiries", "/admin/leads"], ["Student support", "/admin/requests"]] },
+  { number: "02", title: "Tutors", description: "Tutor profiles, recruitment and training.", href: "/admin/tutors", links: [["Applications", "/admin/tutor-applications"], ["Training", "/admin/tutor-academy"]] },
+  { number: "03", title: "Sessions", description: "Schedule lessons, manage attendance and review teaching records.", href: "/admin/sessions", links: [["Session management", "/admin/sessions"], ["Progress reports", "/admin/progress"]] },
+  { number: "04", title: "Academics", description: "Courses, teaching content, assessments and publication.", href: "/admin/academic", links: [["Courses", "/admin/academic-courses"], ["Assessments", "/admin/question-bank"]] },
+  { number: "05", title: "Finance & reporting", description: "Review recorded payments, outstanding balances and tutor payouts.", href: "/admin/finance", links: [["Payment records", "/admin/finance"], ["Business reports", "/admin/business-intelligence"]] },
+];
 
 export default function AdminDashboard() {
   return (
-    <div className="admin-page admin-owner-home">
-      <header className="admin-page-head admin-owner-head">
+    <div className="admin-page mat-admin-home">
+      <header className="admin-page-head mat-admin-home-head">
         <div>
-          <span className="admin-eyebrow">
-            Owner dashboard
-          </span>
-
-          <h1>MAT today</h1>
-
-          <p>
-            See what needs attention, understand how the
-            business is performing and monitor what the
-            AI Team is doing.
-          </p>
+          <span className="admin-eyebrow">Management workspace</span>
+          <h1>MAT overview</h1>
+          <p>Manage your students, teaching and business in one place.</p>
         </div>
-
-        <div className="admin-owner-head-actions">
-          <Link
-            className="admin-primary-button"
-            href="/admin/ai-operations"
-          >
-            Open AI Team
-          </Link>
-
-          <Link
-            className="admin-secondary-button"
-            href="/admin/leads"
-          >
-            Lead inbox
-          </Link>
+        <div className="mat-admin-head-actions">
+          <Link className="admin-primary-button" href="/admin/leads">Review enquiries</Link>
+          <Link className="admin-secondary-button" href="/admin/sessions">Manage sessions</Link>
         </div>
       </header>
-
       <AdminCommandCentre />
-
-      <AdminVisualIntelligence />
-
-      <section className="admin-owner-workflow admin-panel">
-        <div className="admin-owner-section-head">
-          <div>
-            <span className="admin-eyebrow">
-              How MAT works
-            </span>
-
-            <h2>
-              Student journey
-            </h2>
-
-            <p>
-              The core path from finding MAT to long-term
-              tutoring success.
-            </p>
-          </div>
-
-          <Link href="/admin/business-intelligence">
-            View performance →
-          </Link>
-        </div>
-
-        <div
-          className="admin-owner-journey"
-          aria-label="MAT student journey"
-        >
-          <Link href="/admin/content-growth">
-            <span>1</span>
-            <strong>Attract</strong>
-            <small>Content & growth</small>
-          </Link>
-
-          <i aria-hidden="true">→</i>
-
-          <Link href="/admin/leads">
-            <span>2</span>
-            <strong>Enquire</strong>
-            <small>Lead & follow-up</small>
-          </Link>
-
-          <i aria-hidden="true">→</i>
-
-          <Link href="/admin/matching">
-            <span>3</span>
-            <strong>Match</strong>
-            <small>Student & tutor</small>
-          </Link>
-
-          <i aria-hidden="true">→</i>
-
-          <Link href="/admin/sessions">
-            <span>4</span>
-            <strong>Teach</strong>
-            <small>Sessions & progress</small>
-          </Link>
-
-          <i aria-hidden="true">→</i>
-
-          <Link href="/admin/retention">
-            <span>5</span>
-            <strong>Retain</strong>
-            <small>Progress & success</small>
-          </Link>
+      <section aria-labelledby="mat-admin-areas">
+        <div className="mat-admin-section-heading"><div><span className="admin-eyebrow">Your workspace</span><h2 id="mat-admin-areas">Manage MAT</h2></div></div>
+        <div className="mat-admin-area-grid">
+          {workspaces.map(area => <article className="mat-admin-area" key={area.href}>
+            <span className="mat-admin-area-number">{area.number}</span>
+            <h3><Link href={area.href}>{area.title} <span aria-hidden="true">↗</span></Link></h3>
+            <p>{area.description}</p>
+            <div className="mat-admin-area-links">{area.links.map(([label, href]) => <Link key={label} href={href}>{label} <span aria-hidden="true">→</span></Link>)}</div>
+          </article>)}
         </div>
       </section>
     </div>

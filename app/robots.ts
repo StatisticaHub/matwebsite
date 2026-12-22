@@ -5,7 +5,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/api/", "/portal/", "/intake/", "/tutor/"],
+      disallow: [
+        ...["admin", "api", "portal", "intake", "tutor", "feedback", "tutor-reference", "email-preferences"].flatMap((area) => [`/${area}$`, `/${area}/`]),
+      ],
     },
     sitemap: "https://www.myacademictutor.com/sitemap.xml",
   };

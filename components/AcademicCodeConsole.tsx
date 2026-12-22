@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { WebR } from "webr";
+import type { WebR } from "webr";
 import styles from "./AcademicCodeConsole.module.css";
 
 type Language = "python" | "r";
@@ -19,7 +19,7 @@ type RuntimeState =
   | "running"
   | "error";
 
-type Props = {
+export type AcademicCodeConsoleProps = {
   title?: string;
   instructions?: string;
   defaultLanguage?: Language;
@@ -64,7 +64,7 @@ export default function AcademicCodeConsole({
   rStarterCode = DEFAULT_R,
   allowPython = true,
   allowR = true,
-}: Props) {
+}: AcademicCodeConsoleProps) {
   const availableLanguages = useMemo(() => {
     const values: Language[] = [];
 
@@ -219,7 +219,8 @@ export default function AcademicCodeConsole({
       setRState("loading");
 
       rInitPromiseRef.current = (async () => {
-        const webR = new WebR();
+        const { WebR: WebRRuntime } = await import("webr");
+        const webR = new WebRRuntime();
         await webR.init();
 
         webRRef.current = webR;

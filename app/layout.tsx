@@ -1,13 +1,12 @@
-import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { Manrope, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import "./mat2.css";
+import "./mat-quality.css";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AskMatWidget from "@/components/AskMatWidget";
-import { subjects } from "@/lib/tutoring-data";
+import { coreSubjects } from "@/lib/tutoring-data";
 
 
 const matSans = Manrope({
@@ -32,12 +31,12 @@ export const metadata: Metadata = {
   applicationName: "My Academic Tutor",
 
   title: {
-    default: "My Academic Tutor | Online Learning, Courses & Personalised Tutoring",
+    default: "My Academic Tutor | Quantitative & Life Sciences",
     template: "%s | My Academic Tutor",
   },
 
   description:
-    "Online learning, free educational resources and personalised one-to-one tutoring for university, Master's, postgraduate and research-level adult learners across Mathematics, Statistics, Science, Data Science, Computer Science, Bioinformatics and Research Methods.",
+    "Specialist tutoring and structured learning in statistics, mathematics, biostatistics, bioinformatics and biotechnology for university, postgraduate and research-level adult learners.",
 
   creator: "My Academic Tutor",
   publisher: "My Academic Tutor",
@@ -61,14 +60,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_GB",
     siteName: "My Academic Tutor",
-    title: "My Academic Tutor | Online Learning, Courses & Personalised Tutoring",
+    title: "My Academic Tutor | Quantitative & Life Sciences",
     description:
       "Personalised online tutoring for adult learners, designed to build understanding, confidence and independent problem-solving from undergraduate to postgraduate and research-level study.",
   },
 
   twitter: {
     card: "summary",
-    title: "My Academic Tutor | Online Learning, Courses & Personalised Tutoring",
+    title: "My Academic Tutor | Quantitative & Life Sciences",
     description:
       "One-to-one online tutoring for adult learners from undergraduate to research-level study.",
   },
@@ -85,7 +84,7 @@ const organisationSchema = {
   description:
     "Online learning, educational resources and personalised one-to-one tutoring for university, postgraduate and research-level adult learners.",
   areaServed: "Worldwide",
-  knowsAbout: subjects.map((subject) => subject.name),
+  knowsAbout: coreSubjects.map((subject) => subject.name),
 };
 
 const websiteSchema = {
@@ -133,14 +132,9 @@ export default function RootLayout({
 
         <Footer />
 
-        <AskMatWidget />
       </body>
 
-      {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? (
-        <GoogleAnalytics
-          gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
-        />
-      ) : null}
+      {/* Browser analytics intentionally paused: tokenised private routes share this layout. */}
     </html>
   );
 }

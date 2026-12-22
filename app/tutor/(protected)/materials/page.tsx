@@ -316,6 +316,7 @@ export default async function TutorMaterialsPage({
                     </div>
 
                     <LearningMaterialsList
+                      searchable
                       materials={
                         tutorMaterials
                       }
@@ -347,6 +348,7 @@ export default async function TutorMaterialsPage({
                     </div>
 
                     <LearningMaterialsList
+                      searchable
                       materials={
                         studentUploads
                       }

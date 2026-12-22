@@ -1,4 +1,6 @@
+import MatWorkspaceNav, { MatLessonOutline } from "@/components/MatWorkspaceNav";
 import { redirect } from "next/navigation";
+import "../mat-lms.css";
 import type { Metadata } from "next";
 import { getStudentSession } from "@/lib/student-auth";
 
@@ -43,7 +45,7 @@ import {
 } from "@/lib/delivery-data";
 
 import AcademicMarkdown from "@/components/AcademicMarkdown";
-import AcademicCodeConsole from "@/components/AcademicCodeConsole";
+import AcademicCodeConsole from "@/components/AcademicCodeConsoleDeferred";
 
 import {
   isNewProgressReport,
@@ -1508,7 +1510,8 @@ const openHomework =
      ========================================================================== */
 
   return (
-    <div className="student-portal-shell">
+    <div className="student-portal-shell mat-lms">
+      <a className="mat-student-skip" href="#overview">Skip to learning workspace</a>
 
       {/* ====================================================================
           TOP BAR
@@ -1525,55 +1528,39 @@ const openHomework =
           </strong>
 
           <span>
-            Learning portal
+            Learning workspace
           </span>
         </a>
 
 
-        <nav
-          className="portal-upgrade-nav"
-          aria-label="Student portal"
-        >
-          <a
-            href={portalHref("dashboard")}
-            className={portalView === "dashboard" ? "is-active" : undefined}
-          >
-            Home
-          </a>
-
-          <a
-            href={portalHref("courses")}
-            className={portalView === "courses" ? "is-active" : undefined}
-          >
-            My Courses
-          </a>
-
-          <a
-            href={portalHref("calendar")}
-            className={portalView === "calendar" ? "is-active" : undefined}
-          >
-            Sessions
-          </a>
-
-          <a
-            href={portalHref("assignments")}
-            className={portalView === "assignments" ? "is-active" : undefined}
-          >
-            Assignments
-          </a>
-
-          <a
-            href={portalHref("help")}
-            className={portalView === "help" ? "is-active" : undefined}
-          >
-            Help
-          </a>
-        </nav>
-
+        <MatWorkspaceNav className="portal-upgrade-nav mat-lms-nav" label="Student workspace">
+          <span className="mat-lms-nav-label">Learning</span>
+          {([
+            ["dashboard", "Overview", "01"],
+            ["courses", "My learning", "02"],
+            ["calendar", "Sessions", "03"],
+            ["assignments", "Assignments", "04"],
+            ["resources", "Library", "05"],
+            ["lessons", "Lesson history", "06"],
+            ["progress", "Progress", "07"],
+          ] as const).map(([view, label, number]) => (
+            <a key={view} href={portalHref(view)}
+              aria-current={portalView === view ? "page" : undefined}
+              className={portalView === view ? "is-active" : undefined}>
+              <span className="mat-lms-nav-number" aria-hidden="true">{number}</span>
+              {label}
+            </a>
+          ))}
+          <span className="mat-lms-nav-label">Account</span>
+          <a href="/portal/payments">My payments</a>
+          <span className="mat-lms-nav-label">Support</span>
+          <a href={portalHref("help")} aria-current={portalView === "help" ? "page" : undefined}
+             className={portalView === "help" ? "is-active" : undefined}>Get help</a>
+        </MatWorkspaceNav>
 
         <div className="portal-topbar-meta">
           <span>
-            Private learning record
+            Signed in as
           </span>
 
           <strong>
@@ -1596,6 +1583,29 @@ const openHomework =
         id="overview"
       >
 
+        {portalView !== "dashboard" && portalView !== "courses" && (
+          <div className="mat-lms-context">
+            <div>
+              <span className="portal-kicker">Your tutoring workspace</span>
+              <strong>{portalTutoringSpaces.find((space) => space.id === engagement?.id)?.subject || "Tutoring"}</strong>
+            </div>
+            {portalTutoringSpaces.length > 0 && (
+              <details className="mat-lms-space-picker">
+                <summary>Switch tutoring space</summary>
+                <div>
+                  {portalTutoringSpaces.map((space) => (
+                    <a key={space.id}
+                      aria-current={space.id === engagement?.id ? "true" : undefined}
+                      href={`/portal/${encodeURIComponent(token)}?view=${portalView}&course=${encodeURIComponent(space.id)}`}>
+                      {space.subject} · {space.tutorName || "Tutor being arranged"}
+                    </a>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+
         {portalView === "dashboard" && (
           <>
             <section className="portal-simple-welcome">
@@ -1606,7 +1616,7 @@ const openHomework =
 
                 <StudentWelcomeGreeting
                   name={student.name}
-                  animate
+                  animate={false}
                 />
 
                 <p>
@@ -1622,6 +1632,51 @@ const openHomework =
               </div>
             </section>
 
+
+            <section className="portal-simple-section portal-simple-upcoming">
+              <div className="portal-simple-section-head">
+                <div>
+                  <span className="portal-kicker">
+                    Upcoming
+                  </span>
+
+                  <h2>
+                    What’s next in tutoring
+                  </h2>
+                </div>
+              </div>
+
+              <div className="portal-simple-upcoming-grid">
+                <article>
+                  <span>Next session · selected space</span>
+
+                  <strong>
+                    {nextSession
+                      ? portalDateTime(
+                          nextSession.scheduled_for,
+                        )
+                      : "No session booked"}
+                  </strong>
+
+                  <a href={portalHref("calendar")}>
+                    View sessions →
+                  </a>
+                </article>
+
+                <article>
+                  <span>Assignment · selected space</span>
+
+                  <strong>
+                    {openHomework[0]?.title ||
+                      "Nothing due right now"}
+                  </strong>
+
+                  <a href={portalHref("assignments")}>
+                    View assignments →
+                  </a>
+                </article>
+              </div>
+            </section>
 
             {continueCourse && continueLesson && (
               <section className="portal-simple-continue">
@@ -1708,10 +1763,13 @@ const openHomework =
                             moduleIds.has(item.module_id),
                         );
 
+                      const done = lessons.filter((lesson) => completedMatLessonIds.has(lesson.id)).length;
+                      const percent = lessons.length ? Math.round(100 * done / lessons.length) : 0;
+
                       return (
                         <a
                           key={enrollment.id}
-                          href={portalHref("courses")}
+                          href={`${portalHref("courses")}#course-${course.id}`}
                           className="portal-home-course-card"
                         >
                           <span className="portal-simple-course-code">
@@ -1727,9 +1785,9 @@ const openHomework =
                             {lessons.length} lessons
                           </p>
 
-                          <strong>
-                            Open course →
-                          </strong>
+                          <div className="mat-lms-progress-caption"><span>{done} of {lessons.length} lessons complete</span><strong>{percent}%</strong></div>
+                          <progress className="mat-lms-progress" value={done} max={Math.max(1, lessons.length)} aria-label={`${course.title} completion`} />
+                          <strong>Open course →</strong>
                         </a>
                       );
                     },
@@ -1818,6 +1876,8 @@ const openHomework =
                         >
                           Assignments
                         </a>
+                        <a href={`/portal/${encodeURIComponent(token)}?view=resources&course=${encodeURIComponent(course.id)}`}>Library</a>
+                        <a href={`/portal/${encodeURIComponent(token)}?view=progress&course=${encodeURIComponent(course.id)}`}>Progress</a>
                       </div>
                     </article>
                   ))}
@@ -1836,50 +1896,7 @@ const openHomework =
             </section>
 
 
-            <section className="portal-simple-section portal-simple-upcoming">
-              <div className="portal-simple-section-head">
-                <div>
-                  <span className="portal-kicker">
-                    Upcoming
-                  </span>
 
-                  <h2>
-                    What’s next
-                  </h2>
-                </div>
-              </div>
-
-              <div className="portal-simple-upcoming-grid">
-                <article>
-                  <span>Next session</span>
-
-                  <strong>
-                    {nextSession
-                      ? portalDateTime(
-                          nextSession.scheduled_for,
-                        )
-                      : "No session booked"}
-                  </strong>
-
-                  <a href={portalHref("calendar")}>
-                    View sessions →
-                  </a>
-                </article>
-
-                <article>
-                  <span>Assignment</span>
-
-                  <strong>
-                    {openHomework[0]?.title ||
-                      "Nothing due right now"}
-                  </strong>
-
-                  <a href={portalHref("assignments")}>
-                    View assignments →
-                  </a>
-                </article>
-              </div>
-            </section>
           </>
         )}
 
@@ -1887,6 +1904,24 @@ const openHomework =
         {portalView === "courses" && (
           <section className="portal-courses-view">
             {selectedAcademicLesson ? (
+              <div className="mat-lms-reader-grid">
+                <MatLessonOutline>
+                  <a href={portalHref("courses")}>← My learning</a>
+                  <h2>{selectedAcademicCourse?.title || "Course outline"}</h2>
+                  {selectedAcademicCourse && matCourseModules.filter((module) => module.course_id === selectedAcademicCourse.id).map((module) => (
+                    <details key={module.id} open={module.id === selectedAcademicModule?.id}>
+                      <summary>{module.module_key} · {module.title}</summary>
+                      {selectedCourseLessons.filter((lesson) => lesson.module_id === module.id).map((lesson) => (
+                        <a key={lesson.id} aria-current={lesson.id === selectedAcademicLesson?.id ? "page" : undefined}
+                           href={`${portalHref("courses")}&lesson=${encodeURIComponent(lesson.id)}`}>
+                          <span aria-hidden="true">{completedMatLessonIds.has(lesson.id) ? "✓" : lesson.lesson_number}</span>
+                          {lesson.title}
+                          {completedMatLessonIds.has(lesson.id) && <span className="mat-lms-sr-only">Completed</span>}
+                        </a>
+                      ))}
+                    </details>
+                  ))}
+                </MatLessonOutline>
               <div className="portal-lesson-reader">
                 <a
                   className="portal-lesson-back"
@@ -1905,12 +1940,23 @@ const openHomework =
                   </h1>
                 </header>
 
+                {selectedAcademicLessonSections.filter(section => section.title).length > 1 && (
+                  <details className="mat-lesson-contents">
+                    <summary>In this lesson</summary>
+                    <nav aria-label="Lesson sections">
+                      {selectedAcademicLessonSections.map((section, index) => section.title ? (
+                        <a key={section.id} href={`#mat-lesson-section-${index + 1}`}><span aria-hidden="true">{index + 1}.</span> {section.title}</a>
+                      ) : null)}
+                    </nav>
+                  </details>
+                )}
                 <div className="portal-lesson-reader-body">
                   {selectedAcademicLessonSections.length ? (
                     selectedAcademicLessonSections.map(
-                      (section) => (
+                      (section, index) => (
                         <section
                           key={section.id}
+                          id={`mat-lesson-section-${index + 1}`}
                           className="portal-lesson-content-section"
                         >
                           {section.title && (
@@ -2075,6 +2121,7 @@ const openHomework =
                   </div>
                 </nav>
               </div>
+              </div>
             ) : (
               <>
                 <header className="portal-courses-hero">
@@ -2083,7 +2130,7 @@ const openHomework =
                   </span>
 
                   <h1>
-                    Your learning library
+                    My learning
                   </h1>
 
                   <p>
@@ -2130,6 +2177,7 @@ const openHomework =
                         className="portal-course-library-card"
                         id={`course-${course.id}`}
                         key={enrollment.id}
+                        open={matCourseEnrollments.length === 1}
                       >
                     <summary className="portal-course-library-summary">
 
@@ -2158,7 +2206,7 @@ const openHomework =
                               </>
                             )}
                           </p>
-                        
+                          <progress className="mat-lms-progress" value={lessons.filter((lesson) => completedMatLessonIds.has(lesson.id)).length} max={Math.max(1, lessons.length)} aria-label={`${course.title} completion`} />
                     </summary>
 
 
@@ -2220,8 +2268,9 @@ const openHomework =
                                           </strong>
 
                                           <i aria-hidden="true">
-                                            →
+                                            {completedMatLessonIds.has(lesson.id) ? "✓" : "→"}
                                           </i>
+                                          {completedMatLessonIds.has(lesson.id) && <span className="mat-lms-sr-only">Completed</span>}
                                         </a>
                                       ),
                                     )}
@@ -4336,6 +4385,7 @@ const openHomework =
 
 
                       <LearningMaterialsList
+                        searchable
                         materials={
                           generalLearningMaterials
                         }

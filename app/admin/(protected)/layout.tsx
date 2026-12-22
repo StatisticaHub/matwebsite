@@ -5,6 +5,7 @@ import AdminSidebarNav from "@/components/AdminSidebarNav";
 import { getAdminSession } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import styles from "./admin-dashboard.module.css";
+import "./mat-admin.css";
 
 export const metadata = {
   robots: {
@@ -64,7 +65,8 @@ export default async function ProtectedAdminLayout({
   );
 
   return (
-    <div className={`${styles.shell} admin-app`}>
+    <div className={`${styles.shell} admin-app mat-admin-workspace`}>
+      <a className="mat-admin-skip" href="#mat-admin-content">Skip to administration</a>
       <aside className="admin-sidebar">
         <div className="admin-sidebar-header">
           <Link href="/admin" className="admin-brand">
@@ -72,7 +74,7 @@ export default async function ProtectedAdminLayout({
           </Link>
 
           <span className="admin-brand-subtitle">
-            Owner command centre
+            Management workspace
           </span>
         </div>
 
@@ -99,7 +101,7 @@ export default async function ProtectedAdminLayout({
         </div>
       </aside>
 
-      <main className="admin-main">
+      <main className="admin-main" id="mat-admin-content">
         {children}
       </main>
     </div>

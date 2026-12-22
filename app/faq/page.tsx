@@ -1,3 +1,4 @@
+import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -24,7 +25,7 @@ const faqs = [
   ],
   [
     "How much does tutoring cost?",
-    "One-to-one tutoring starts from £20 an hour. The exact rate depends on the subject, academic level and specialist requirements, and is confirmed before you decide whether to book.",
+    `One-to-one tutoring starts from ${tutoringStartingPrice} an hour. The exact rate depends on the subject, academic level and specialist requirements, and is confirmed before you decide whether to book.`,
   ],
   [
     "Can I book only one session?",

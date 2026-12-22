@@ -1,3 +1,4 @@
+import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 
 export type MarketSlug = "uk" | "us" | "ca";
@@ -42,7 +43,7 @@ export const marketPages: Record<MarketSlug, MarketPage> = {
       "Get focused help with difficult quantitative modules, statistics, software, research methods, exam preparation and dissertation methodology.",
     audienceLabel:
       "For adult learners aged 18+ studying at undergraduate, postgraduate or research level.",
-    priceTitle: "Tutoring from £20 an hour",
+    priceTitle: `Tutoring from ${tutoringStartingPrice} an hour`,
     priceCopy:
       "Your exact rate depends on the subject, academic level and specialist support required. We confirm the price before you decide whether to book.",
     timingTitle: "Built around UK study schedules",
