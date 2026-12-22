@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import {
+  usePathname,
+} from "next/navigation";
+import {
+  useState,
+} from "react";
 
 type Props = {
   openSessionRequests: number;
@@ -13,76 +17,121 @@ type NavItem = {
   href: string;
   label: string;
   badge?: number;
+  exact?: boolean;
   external?: boolean;
 };
+
+type NavGroup = {
+  label: string;
+  items: NavItem[];
+};
+
+function isActive(
+  pathname: string,
+  item: NavItem,
+) {
+  if (item.external) {
+    return false;
+  }
+
+  if (item.exact) {
+    return pathname === item.href;
+  }
+
+  return (
+    pathname === item.href ||
+    pathname.startsWith(
+      `${item.href}/`,
+    )
+  );
+}
 
 export default function AdminSidebarNav({
   openSessionRequests,
   openGeneralSupport,
 }: Props) {
-  const pathname = usePathname();
-  const [clientPathname, setClientPathname] = useState("");
-  const [open, setOpen] = useState(false);
+  const pathname =
+    usePathname();
 
-  useEffect(() => {
-    setClientPathname(pathname);
-  }, [pathname]);
+  const [
+    open,
+    setOpen,
+  ] = useState(false);
 
-  const groups: Array<{
-    label: string;
-    items: NavItem[];
-  }> = [
+  const groups: NavGroup[] = [
     {
-      label: "CRM",
+      label: "Overview",
       items: [
-        { href: "/admin", label: "Lead inbox" },
-        { href: "/admin/follow-ups", label: "Follow-ups" },
-        { href: "/admin/matching", label: "Tutor matching" },
+        {
+          href: "/admin",
+          label: "Home",
+          exact: true,
+        },
+        {
+          href: "/admin/ai-operations",
+          label: "AI Team",
+        },
       ],
     },
+
+    {
+      label: "People",
+      items: [
+        {
+          href: "/admin/leads",
+          label: "Leads",
+        },
+        {
+          href: "/admin/students",
+          label: "Students",
+        },
+        {
+          href: "/admin/tutors",
+          label: "Tutors",
+        },
+      ],
+    },
+
     {
       label: "Teaching",
       items: [
-        { href: "/admin/students", label: "Students" },
-        { href: "/admin/onboarding", label: "Student onboarding" },
-        { href: "/admin/student-access", label: "Student access" },
         {
           href: "/admin/sessions",
           label: "Sessions",
-          badge: openSessionRequests,
+          badge:
+            openSessionRequests,
         },
-        { href: "/admin/progress", label: "Progress" },
-        { href: "/admin/retention", label: "Retention" },
-      ],
-    },
-    {
-      label: "Tutors",
-      items: [
-        { href: "/admin/tutors", label: "Tutor records" },
         {
-          href: "/admin/tutor-applications",
-          label: "Tutor applications",
+          href: "/admin/matching",
+          label: "Matching",
+        },
+        {
+          href: "/admin/progress",
+          label: "Progress",
+        },
+        {
+          href: "/admin/retention",
+          label: "Retention",
+        },
+        {
+          href: "/admin/requests",
+          label: "Requests",
+          badge:
+            openGeneralSupport,
         },
       ],
     },
+
     {
-      label: "Academic",
+      label: "Academics",
       items: [
         {
           href: "/admin/academic",
           label: "Overview",
         },
         {
-          href: "/admin/academic-knowledge",
-          label: "Knowledge engine",
-        },
-        {
           href: "/admin/academic-courses",
           label: "Courses",
-        },
-        {
-          href: "/admin/teaching-intelligence",
-          label: "Teaching intelligence",
         },
         {
           href: "/admin/question-bank",
@@ -96,67 +145,59 @@ export default function AdminSidebarNav({
           href: "/admin/ai-tutor",
           label: "AI tutor",
         },
-        {
-          href: "/admin/ai-operations",
-          label: "AI operations",
-        },
-        {
-          href: "/admin/academic-publishing",
-          label: "Publishing",
-        },
       ],
     },
-    {
-      label: "Operations",
-      items: [
-        {
-          href: "/admin/portals",
-          label: "Student portals",
-          badge: openGeneralSupport,
-        },
-        { href: "/admin/notifications", label: "Notifications" },
-        { href: "/admin/testimonials", label: "Testimonials" },
-        { href: "/admin/nurture", label: "Lead nurture" },
-      ],
-    },
+
     {
       label: "Growth",
       items: [
-        { href: "/admin/content-growth", label: "Content growth" },
-        { href: "/admin/analytics", label: "Analytics" },
         {
-          href: "/admin/business-intelligence",
-          label: "Business intelligence",
+          href: "/admin/content-growth",
+          label: "Content & SEO",
+        },
+        {
+          href: "/admin/analytics",
+          label: "Analytics",
+        },
+        {
+          href: "/admin/nurture",
+          label: "Lead nurture",
+        },
+        {
+          href: "/admin/testimonials",
+          label: "Testimonials",
         },
       ],
     },
+
+    {
+      label: "Business",
+      items: [
+        {
+          href: "/admin/business-intelligence",
+          label: "Performance",
+        },
+      ],
+    },
+
     {
       label: "System",
       items: [
-        { href: "/admin/system-health", label: "System health" },
         {
-          href: "/",
-          label: "View website ↗",
-          external: true,
+          href: "/admin/system-health",
+          label: "System health",
+        },
+        {
+          href: "/admin/notifications",
+          label: "Notifications",
+        },
+        {
+          href: "/admin/settings",
+          label: "Settings",
         },
       ],
     },
   ];
-
-  function isActive(href: string) {
-    if (!clientPathname) {
-      return false;
-    }
-
-    if (href === "/admin") {
-      return clientPathname === "/admin";
-    }
-
-    return (
-      clientPathname === href ||
-      clientPathname.startsWith(`${href}/`)
-    );
-  }
 
   return (
     <>
@@ -165,59 +206,93 @@ export default function AdminSidebarNav({
         className="admin-nav-toggle"
         aria-expanded={open}
         aria-controls="admin-navigation"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() =>
+          setOpen(
+            (value) => !value,
+          )
+        }
       >
-        <span>Navigation</span>
-        <span aria-hidden="true">{open ? "×" : "☰"}</span>
+        Menu
       </button>
 
       <nav
         id="admin-navigation"
-        className={`admin-nav ${open ? "is-open" : ""}`}
+        className={`admin-nav ${
+          open
+            ? "is-open"
+            : ""
+        }`}
         aria-label="Admin navigation"
       >
-        {groups.map((group) => (
-          <div className="admin-nav-group" key={group.label}>
-            <div className="admin-nav-group-title">
-              {group.label}
+        {groups.map(
+          (group) => (
+            <div
+              className="admin-nav-group"
+              key={group.label}
+            >
+              <div className="admin-nav-group-title">
+                {group.label}
+              </div>
+
+              <div className="admin-nav-group-links">
+                {group.items.map(
+                  (item) => {
+                    const active =
+                      isActive(
+                        pathname,
+                        item,
+                      );
+
+                    return (
+                      <Link
+                        key={
+                          item.href
+                        }
+                        href={
+                          item.href
+                        }
+                        target={
+                          item.external
+                            ? "_blank"
+                            : undefined
+                        }
+                        rel={
+                          item.external
+                            ? "noreferrer"
+                            : undefined
+                        }
+                        className={`admin-nav-link ${
+                          active
+                            ? "is-active"
+                            : ""
+                        }`}
+                        onClick={() =>
+                          setOpen(
+                            false,
+                          )
+                        }
+                      >
+                        <span>
+                          {
+                            item.label
+                          }
+                        </span>
+
+                        {!!item.badge && (
+                          <strong className="admin-nav-badge">
+                            {
+                              item.badge
+                            }
+                          </strong>
+                        )}
+                      </Link>
+                    );
+                  },
+                )}
+              </div>
             </div>
-
-            <div className="admin-nav-group-links">
-              {group.items.map((item) => {
-                const active =
-                  !item.external && isActive(item.href);
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={
-                      item.external
-                        ? "noreferrer"
-                        : undefined
-                    }
-                    aria-current={
-                      active ? "page" : undefined
-                    }
-                    className={`admin-nav-link ${
-                      active ? "is-active" : ""
-                    }`}
-                    onClick={() => setOpen(false)}
-                  >
-                    <span>{item.label}</span>
-
-                    {Boolean(item.badge) && (
-                      <strong className="admin-nav-badge">
-                        {item.badge}
-                      </strong>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+          ),
+        )}
       </nav>
     </>
   );

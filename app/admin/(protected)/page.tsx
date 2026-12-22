@@ -1,381 +1,226 @@
 import Link from "next/link";
+
 import AdminCommandCentre from "@/components/AdminCommandCentre";
-import AdminStudentHealth from "@/components/AdminStudentHealth";
-import AdminTutorHealth from "@/components/AdminTutorHealth";
-import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  leadStatusLabels,
-  leadStatuses,
-  type LeadStatus,
-  type TutoringLead,
-} from "@/lib/admin-data";
 
 export const metadata = {
-  title: "Lead inbox",
+  title: "MAT Admin",
 };
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{
-  status?: string;
-  q?: string;
-}>;
+const areas = [
+  {
+    href: "/admin/ai-operations",
+    number: "01",
+    title: "AI Team",
+    copy: "See what the Chief and specialist agents are working on.",
+  },
+  {
+    href: "/admin/leads",
+    number: "02",
+    title: "People",
+    copy: "Leads, students and tutors across the MAT journey.",
+  },
+  {
+    href: "/admin/sessions",
+    number: "03",
+    title: "Teaching",
+    copy: "Sessions, matching, progress, requests and retention.",
+  },
+  {
+    href: "/admin/academic",
+    number: "04",
+    title: "Academics",
+    copy: "Courses, assessments, tutor development and AI teaching.",
+  },
+  {
+    href: "/admin/content-growth",
+    number: "05",
+    title: "Growth",
+    copy: "Content, acquisition, nurture and conversion performance.",
+  },
+  {
+    href: "/admin/business-intelligence",
+    number: "06",
+    title: "Business",
+    copy: "Revenue, teaching value, payouts and business performance.",
+  },
+  {
+    href: "/admin/system-health",
+    number: "07",
+    title: "System",
+    copy: "Health, notifications, settings and operational reliability.",
+  },
+];
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
-export default async function AdminDashboard({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const params = await searchParams;
-
-  const requestedStatus = leadStatuses.includes(
-    params.status as LeadStatus
-  )
-    ? (params.status as LeadStatus)
-    : null;
-
-  const search = (params.q || "").trim();
-
-  const supabase = createAdminClient();
-
-  let query = supabase
-    .from("tutoring_leads")
-    .select("*")
-    .order(
-      "created_at",
-      {
-        ascending: false,
-      }
-    )
-    .limit(100);
-
-  if (requestedStatus) {
-    query =
-      query.eq(
-        "status",
-        requestedStatus
-      );
-  }
-
-  if (search) {
-    const escaped =
-      search.replaceAll(
-        ",",
-        " "
-      );
-
-    query =
-      query.or(
-        `name.ilike.%${escaped}%,email.ilike.%${escaped}%,subject.ilike.%${escaped}%,reference.ilike.%${escaped}%`
-      );
-  }
-
-  const {
-    data,
-    error,
-  } = await query;
-
-  if (error) {
-    throw new Error(
-      error.message
-    );
-  }
-
-  const leads =
-    (data ||
-      []) as TutoringLead[];
-
+export default function AdminDashboard() {
   return (
-    <div className="admin-page">
-
-      <header className="admin-page-head">
+    <div className="admin-page admin-owner-home">
+      <header className="admin-page-head admin-owner-head">
         <div>
           <span className="admin-eyebrow">
-            Tutoring operations
+            Owner dashboard
           </span>
 
-          <h1>
-            Operations overview
-          </h1>
+          <h1>MAT today</h1>
 
           <p>
-            See what needs attention across enquiries,
-            tutoring delivery, student requests and tutor
-            recruitment, then work through the lead pipeline
-            below.
+            Understand the business quickly, see what needs
+            attention and let the AI Team coordinate the
+            underlying work.
           </p>
+        </div>
+
+        <div className="admin-owner-head-actions">
+          <Link
+            className="admin-primary-button"
+            href="/admin/ai-operations"
+          >
+            Open AI Team
+          </Link>
+
+          <Link
+            className="admin-secondary-button"
+            href="/admin/leads"
+          >
+            Lead inbox
+          </Link>
         </div>
       </header>
 
-      <AdminCommandCentre />
+      <section
+        className="admin-owner-map"
+        aria-label="MAT operating areas"
+      >
+        <div className="admin-owner-map-intro">
+          <span>How MAT operates</span>
 
-      <AdminStudentHealth />
+          <strong>
+            One business, seven connected operating areas
+          </strong>
 
-      <AdminTutorHealth />
+          <p>
+            Start from the outcome you care about. The detailed
+            tools stay underneath each area rather than filling
+            your sidebar.
+          </p>
+        </div>
 
-
-      
-
-
-      
-
-
-      
-
-
-      {/* ================================================================
-          LEAD INBOX
-         ================================================================ */}
-
-      <section className="admin-panel">
-
-        <div className="admin-toolbar">
-
-          <form
-            className="admin-search"
-            action="/admin"
-          >
-            <input
-              name="q"
-              defaultValue={
-                search
-              }
-              placeholder="Search name, email, subject or reference"
-            />
-
-            {requestedStatus && (
-              <input
-                type="hidden"
-                name="status"
-                value={
-                  requestedStatus
-                }
-              />
-            )}
-
-            <button type="submit">
-              Search
-            </button>
-          </form>
-
-
-          <nav
-            className="admin-filter-row"
-            aria-label="Lead filters"
-          >
-
+        <div className="admin-owner-map-flow">
+          {areas.map((area) => (
             <Link
-              className={
-                !requestedStatus
-                  ? "active"
-                  : ""
-              }
-              href="/admin"
+              key={area.title}
+              href={area.href}
+              className="admin-owner-area"
             >
-              All
+              <span>{area.number}</span>
+              <strong>{area.title}</strong>
+              <small>{area.copy}</small>
             </Link>
-
-
-            {leadStatuses
-              .slice(
-                0,
-                6
-              )
-              .map(
-                (status) => (
-                  <Link
-                    key={
-                      status
-                    }
-                    className={
-                      requestedStatus ===
-                      status
-                        ? "active"
-                        : ""
-                    }
-                    href={`/admin?status=${status}`}
-                  >
-                    {
-                      leadStatusLabels[
-                        status
-                      ]
-                    }
-                  </Link>
-                )
-              )}
-
-          </nav>
-
+          ))}
         </div>
-
-
-        <div className="admin-table-wrap">
-
-          <table className="admin-table">
-
-            <thead>
-              <tr>
-                <th>
-                  Student
-                </th>
-
-                <th>
-                  Request
-                </th>
-
-                <th>
-                  Status
-                </th>
-
-                <th>
-                  Timing
-                </th>
-
-                <th>
-                  Received
-                </th>
-
-                <th />
-              </tr>
-            </thead>
-
-
-            <tbody>
-
-              {leads.map(
-                (lead) => (
-                  <tr
-                    key={
-                      lead.id
-                    }
-                  >
-
-                    <td>
-                      <strong>
-                        {
-                          lead.name
-                        }
-                      </strong>
-
-                      <span>
-                        {
-                          lead.email
-                        }
-                      </span>
-
-                      <small>
-                        {
-                          lead.reference
-                        }
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <strong>
-                        {
-                          lead.subject
-                        }
-                      </strong>
-
-                      <span>
-                        {
-                          lead.level
-                        }
-                      </span>
-
-                      <small>
-                        {lead.topic ||
-                          lead.support_type}
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <span
-                        className={`admin-status status-${lead.status}`}
-                      >
-                        {
-                          leadStatusLabels[
-                            lead.status
-                          ]
-                        }
-                      </span>
-                    </td>
-
-
-                    <td>
-                      <span>
-                        {lead.urgency ||
-                          "Flexible"}
-                      </span>
-
-                      <small>
-                        {lead.availability ||
-                          "No preference"}
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <span>
-                        {formatDate(
-                          lead.created_at
-                        )}
-                      </span>
-
-                      <small>
-                        {
-                          lead.country
-                        }
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <Link
-                        className="admin-row-link"
-                        href={`/admin/leads/${lead.id}`}
-                      >
-                        Open →
-                      </Link>
-                    </td>
-
-                  </tr>
-                )
-              )}
-
-
-              {!leads.length && (
-                <tr>
-                  <td
-                    colSpan={
-                      6
-                    }
-                  >
-                    <div className="admin-empty">
-                      No leads match
-                      this view.
-                    </div>
-                  </td>
-                </tr>
-              )}
-
-            </tbody>
-
-          </table>
-
-        </div>
-
       </section>
 
+      <AdminCommandCentre />
+
+      <section className="admin-owner-workflow admin-panel">
+        <div className="admin-owner-section-head">
+          <div>
+            <span className="admin-eyebrow">
+              Business journey
+            </span>
+
+            <h2>
+              From attention to successful tutoring
+            </h2>
+          </div>
+
+          <Link href="/admin/business-intelligence">
+            View business performance →
+          </Link>
+        </div>
+
+        <div
+          className="admin-owner-journey"
+          aria-label="MAT student journey"
+        >
+          <Link href="/admin/content-growth">
+            <span>1</span>
+            <strong>Attract</strong>
+            <small>Content & growth</small>
+          </Link>
+
+          <i aria-hidden="true">→</i>
+
+          <Link href="/admin/leads">
+            <span>2</span>
+            <strong>Enquire</strong>
+            <small>Lead & follow-up</small>
+          </Link>
+
+          <i aria-hidden="true">→</i>
+
+          <Link href="/admin/matching">
+            <span>3</span>
+            <strong>Match</strong>
+            <small>Student & tutor</small>
+          </Link>
+
+          <i aria-hidden="true">→</i>
+
+          <Link href="/admin/sessions">
+            <span>4</span>
+            <strong>Teach</strong>
+            <small>Sessions & progress</small>
+          </Link>
+
+          <i aria-hidden="true">→</i>
+
+          <Link href="/admin/retention">
+            <span>5</span>
+            <strong>Retain</strong>
+            <small>Progress & success</small>
+          </Link>
+        </div>
+      </section>
+
+      <section className="admin-owner-shortcuts">
+        <Link href="/admin/students">
+          <span>People</span>
+          <strong>Students</strong>
+          <small>Profiles, tutoring and progress</small>
+        </Link>
+
+        <Link href="/admin/tutors">
+          <span>People</span>
+          <strong>Tutors</strong>
+          <small>Records, applications and onboarding</small>
+        </Link>
+
+        <Link href="/admin/academic-courses">
+          <span>Academics</span>
+          <strong>Courses</strong>
+          <small>Curriculum, lessons and review</small>
+        </Link>
+
+        <Link href="/admin/analytics">
+          <span>Growth</span>
+          <strong>Analytics</strong>
+          <small>Acquisition and conversion signals</small>
+        </Link>
+
+        <Link href="/admin/business-intelligence">
+          <span>Business</span>
+          <strong>Performance</strong>
+          <small>Revenue and delivery economics</small>
+        </Link>
+
+        <Link href="/admin/system-health">
+          <span>System</span>
+          <strong>Health</strong>
+          <small>Operational checks and reliability</small>
+        </Link>
+      </section>
     </div>
   );
 }

@@ -2021,3 +2021,437 @@
 .shell :global(.admin-onboarding-step.is-pending) {
   opacity: .65;
 }
+
+
+/* ============================================================
+   MAT OWNER DASHBOARD · INFORMATION ARCHITECTURE V1
+   ============================================================ */
+
+.shell :global(.admin-owner-head) {
+  align-items: center;
+}
+
+.shell :global(.admin-owner-head-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.shell :global(.admin-owner-map) {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 0.72fr)
+    minmax(0, 2.28fr);
+  gap: 18px;
+  align-items: stretch;
+
+  margin-bottom: 20px;
+  padding: 19px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #102744 0%,
+      #17365d 100%
+    );
+
+  border-radius: 15px;
+}
+
+.shell :global(.admin-owner-map-intro) {
+  min-width: 0;
+  padding: 7px 5px;
+}
+
+.shell :global(.admin-owner-map-intro > span) {
+  display: block;
+
+  color: #9bb1cc;
+
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.shell :global(.admin-owner-map-intro > strong) {
+  display: block;
+
+  margin-top: 9px;
+
+  color: #ffffff;
+
+  font-size: 20px;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+
+.shell :global(.admin-owner-map-intro > p) {
+  margin: 9px 0 0;
+
+  color: #aabbd0;
+
+  font-size: var(--mat-font-small);
+  line-height: 1.55;
+}
+
+.shell :global(.admin-owner-map-flow) {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.shell :global(.admin-owner-area) {
+  min-width: 0;
+  padding: 13px;
+
+  color: #ffffff;
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.065
+    );
+
+  border:
+    1px solid
+    rgba(
+      255,
+      255,
+      255,
+      0.09
+    );
+  border-radius: 10px;
+
+  text-decoration: none;
+
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.shell :global(.admin-owner-area:hover) {
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.11
+    );
+
+  border-color:
+    rgba(
+      255,
+      255,
+      255,
+      0.18
+    );
+
+  transform: translateY(-1px);
+}
+
+.shell :global(.admin-owner-area > span) {
+  display: block;
+
+  margin-bottom: 17px;
+
+  color: #829bb9;
+
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+}
+
+.shell :global(.admin-owner-area > strong) {
+  display: block;
+
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 760;
+}
+
+.shell :global(.admin-owner-area > small) {
+  display: block;
+
+  margin-top: 5px;
+
+  color: #a8bad0;
+
+  font-size: var(--mat-font-small);
+  line-height: 1.4;
+}
+
+.shell :global(.admin-owner-workflow) {
+  margin-top: 20px;
+  padding: 21px;
+}
+
+.shell :global(.admin-owner-section-head) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.shell :global(.admin-owner-section-head h2) {
+  margin: 4px 0 0;
+
+  color: var(--admin-text);
+
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.shell :global(.admin-owner-section-head > a) {
+  color: var(--admin-accent);
+
+  font-size: var(--mat-font-small);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.shell :global(.admin-owner-journey) {
+  display: grid;
+  grid-template-columns:
+    minmax(120px, 1fr)
+    auto
+    minmax(120px, 1fr)
+    auto
+    minmax(120px, 1fr)
+    auto
+    minmax(120px, 1fr)
+    auto
+    minmax(120px, 1fr);
+
+  gap: 10px;
+  align-items: center;
+}
+
+.shell :global(.admin-owner-journey > a) {
+  min-width: 0;
+  padding: 14px;
+
+  color: inherit;
+  background: #f9fbfd;
+
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+
+  text-decoration: none;
+}
+
+.shell :global(.admin-owner-journey > a:hover) {
+  background: #ffffff;
+  border-color: #b9c8dd;
+}
+
+.shell :global(.admin-owner-journey > a > span) {
+  display: block;
+
+  color: #73839a;
+
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+}
+
+.shell :global(.admin-owner-journey > a > strong) {
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--admin-text);
+
+  font-size: 14px;
+}
+
+.shell :global(.admin-owner-journey > a > small) {
+  display: block;
+
+  margin-top: 3px;
+
+  color: var(--admin-muted);
+
+  font-size: var(--mat-font-small);
+}
+
+.shell :global(.admin-owner-journey > i) {
+  color: #9aa7b8;
+
+  font-style: normal;
+  font-size: 17px;
+}
+
+.shell :global(.admin-owner-shortcuts) {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 11px;
+  margin-top: 20px;
+}
+
+.shell :global(.admin-owner-shortcuts > a) {
+  min-width: 0;
+  padding: 16px;
+
+  color: inherit;
+  background: #ffffff;
+
+  border: 1px solid var(--admin-border);
+  border-radius: 11px;
+
+  text-decoration: none;
+}
+
+.shell :global(.admin-owner-shortcuts > a:hover) {
+  border-color: #bdcbe0;
+  background: #fbfcfe;
+}
+
+.shell :global(.admin-owner-shortcuts span) {
+  display: block;
+
+  color: #77869a;
+
+  font-size: var(--mat-font-small);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.shell :global(.admin-owner-shortcuts strong) {
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--admin-text);
+
+  font-size: 15px;
+}
+
+.shell :global(.admin-owner-shortcuts small) {
+  display: block;
+
+  margin-top: 4px;
+
+  color: var(--admin-muted);
+
+  font-size: var(--mat-font-small);
+  line-height: 1.4;
+}
+
+.shell :global(.admin-settings-panel) {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 0.75fr)
+    minmax(320px, 1.25fr);
+
+  gap: 30px;
+  align-items: start;
+
+  padding: 23px;
+}
+
+.shell :global(.admin-settings-panel h2) {
+  margin: 5px 0 7px;
+
+  color: var(--admin-text);
+
+  font-size: 21px;
+}
+
+.shell :global(.admin-settings-panel p) {
+  margin: 0;
+
+  color: var(--admin-muted);
+
+  font-size: var(--mat-font-small);
+  line-height: 1.55;
+}
+
+.shell :global(.admin-sidebar-site-link) {
+  display: block;
+
+  padding: 6px 1px;
+
+  color: #aabbd0;
+
+  font-size: var(--mat-font-small);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.shell :global(.admin-sidebar-site-link:hover) {
+  color: #ffffff;
+}
+
+@media (max-width: 1220px) {
+  .shell :global(.admin-owner-map) {
+    grid-template-columns: 1fr;
+  }
+
+  .shell :global(.admin-owner-map-flow) {
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+  }
+
+  .shell :global(.admin-owner-journey) {
+    grid-template-columns:
+      repeat(5, minmax(120px, 1fr));
+  }
+
+  .shell :global(.admin-owner-journey > i) {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell :global(.admin-owner-map-flow) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .shell :global(.admin-owner-journey) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .shell :global(.admin-owner-shortcuts) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .shell :global(.admin-settings-panel) {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .shell :global(.admin-owner-head) {
+    display: grid;
+  }
+
+  .shell :global(.admin-owner-head-actions) {
+    width: 100%;
+  }
+
+  .shell :global(.admin-owner-head-actions > a) {
+    flex: 1;
+  }
+
+  .shell :global(.admin-owner-map-flow),
+  .shell :global(.admin-owner-journey),
+  .shell :global(.admin-owner-shortcuts) {
+    grid-template-columns: 1fr;
+  }
+
+  .shell :global(.admin-owner-section-head) {
+    display: grid;
+  }
+}
