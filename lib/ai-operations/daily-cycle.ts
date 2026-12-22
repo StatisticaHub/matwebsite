@@ -20,6 +20,10 @@ import {
   evaluateAssignedMatBacklogReadiness,
 } from "@/lib/ai-operations/execution-readiness";
 
+import {
+  buildMatPreparationQueueFromReadiness,
+} from "@/lib/ai-operations/preparation-queue";
+
 const SCHEDULE_NAME =
   "Daily MAT Operations Cycle";
 
@@ -491,6 +495,11 @@ export async function runDailyMatOperationsCycle() {
     const readiness =
       await evaluateAssignedMatBacklogReadiness();
 
+    const preparationQueue =
+      buildMatPreparationQueueFromReadiness(
+        readiness,
+      );
+
     return {
       ok:
         true,
@@ -514,6 +523,8 @@ export async function runDailyMatOperationsCycle() {
       planning,
 
       readiness,
+
+      preparationQueue,
     };
   }
 
@@ -568,6 +579,11 @@ export async function runDailyMatOperationsCycle() {
   const readiness =
     await evaluateAssignedMatBacklogReadiness();
 
+  const preparationQueue =
+    buildMatPreparationQueueFromReadiness(
+      readiness,
+    );
+
   const completedAt =
     new Date()
       .toISOString();
@@ -620,5 +636,7 @@ export async function runDailyMatOperationsCycle() {
     planning,
 
     readiness,
+
+    preparationQueue,
   };
 }
