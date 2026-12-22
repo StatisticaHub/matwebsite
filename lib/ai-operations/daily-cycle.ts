@@ -24,6 +24,10 @@ import {
   buildMatPreparationQueueFromReadiness,
 } from "@/lib/ai-operations/preparation-queue";
 
+import {
+  persistMatPreparationQueuePreview,
+} from "@/lib/ai-operations/preparation-queue-persistence";
+
 const SCHEDULE_NAME =
   "Daily MAT Operations Cycle";
 
@@ -500,6 +504,18 @@ export async function runDailyMatOperationsCycle() {
         readiness,
       );
 
+    const preparationPersistence =
+      await persistMatPreparationQueuePreview({
+        ...preparationQueue,
+
+        items:
+          preparationQueue.items.filter(
+            (item) =>
+              item.queueState ===
+              "awaiting_human_review",
+          ),
+      });
+
     return {
       ok:
         true,
@@ -525,6 +541,8 @@ export async function runDailyMatOperationsCycle() {
       readiness,
 
       preparationQueue,
+
+      preparationPersistence,
     };
   }
 
@@ -584,6 +602,18 @@ export async function runDailyMatOperationsCycle() {
       readiness,
     );
 
+  const preparationPersistence =
+    await persistMatPreparationQueuePreview({
+      ...preparationQueue,
+
+      items:
+        preparationQueue.items.filter(
+          (item) =>
+            item.queueState ===
+            "awaiting_human_review",
+        ),
+    });
+
   const completedAt =
     new Date()
       .toISOString();
@@ -638,5 +668,7 @@ export async function runDailyMatOperationsCycle() {
     readiness,
 
     preparationQueue,
+
+    preparationPersistence,
   };
 }
