@@ -520,12 +520,18 @@ function createPrepareStudentFollowupTool(
           },
         });
 
+      const duplicateDuringInsert =
+        "duplicate" in
+          prepared &&
+        prepared.duplicate ===
+          true;
+
       return {
         prepared:
           true,
 
         duplicate:
-          false,
+          duplicateDuringInsert,
 
         taskId:
           prepared.taskId,
@@ -555,7 +561,9 @@ function createPrepareStudentFollowupTool(
           false,
 
         note:
-          "Internal Student Success follow-up proposal prepared in the MAT AI control plane. Nothing was sent or changed outside the AI control plane.",
+          duplicateDuringInsert
+            ? "A concurrent equivalent Student Success follow-up proposal already won the database dedupe race. The existing internal proposal was returned and no duplicate was created."
+            : "Internal Student Success follow-up proposal prepared in the MAT AI control plane. Nothing was sent or changed outside the AI control plane.",
       };
     },
   });

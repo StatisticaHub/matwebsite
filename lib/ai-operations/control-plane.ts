@@ -514,6 +514,99 @@ export async function recordPreparedMatAction(
     taskError ||
     !task
   ) {
+    const dedupeKey =
+      typeof input.context
+        ?.dedupe_key ===
+      "string"
+        ? input.context
+            .dedupe_key
+            .trim()
+        : "";
+
+    /*
+     * PostgreSQL unique_violation.
+     *
+     * The database unique index is the final concurrency
+     * guard. If another worker won the race, recover the
+     * existing active prepared action rather than creating
+     * or reporting a second proposal.
+     */
+    if (
+      taskError?.code ===
+        "23505" &&
+      dedupeKey
+    ) {
+      const {
+        data: existing,
+        error:
+          existingError,
+      } = await supabase
+        .from(
+          "mat_ai_tasks",
+        )
+        .select(
+          "id,status,created_at",
+        )
+        .eq(
+          "task_type",
+          input.taskType,
+        )
+        .contains(
+          "context",
+          {
+            dedupe_key:
+              dedupeKey,
+          },
+        )
+        .in(
+          "status",
+          [
+            "in_progress",
+            "completed",
+          ],
+        )
+        .order(
+          "created_at",
+          {
+            ascending:
+              false,
+          },
+        )
+        .limit(1)
+        .maybeSingle();
+
+      if (existingError) {
+        throw new Error(
+          `Prepared MAT action dedupe conflict occurred, but the existing action could not be loaded: ${existingError.message}`,
+        );
+      }
+
+      if (existing) {
+        return {
+          taskId:
+            existing.id,
+
+          assignmentId:
+            null,
+
+          runId:
+            null,
+
+          agentId:
+            agent.id,
+
+          agentSlug:
+            agent.slug,
+
+          duplicate:
+            true,
+
+          status:
+            existing.status,
+        };
+      }
+    }
+
     throw new Error(
       `Could not create prepared MAT action: ${
         taskError?.message ||
@@ -732,6 +825,12 @@ export async function recordPreparedMatAction(
 
     agentSlug:
       agent.slug,
+
+    duplicate:
+      false,
+
+    status:
+      "completed",
   };
 }
 
