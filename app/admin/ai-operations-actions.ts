@@ -5,6 +5,10 @@ import { redirect } from "next/navigation";
 
 import { getAdminSession } from "@/lib/admin-auth";
 import { runManagedMatTask } from "@/lib/ai-operations/control-plane";
+import {
+  decideMatWorkPreparationApproval,
+  type MatPreparationApprovalDecision,
+} from "@/lib/ai-operations/approval-decisions";
 
 function clean(
   formData: FormData,
@@ -104,4 +108,128 @@ export async function submitMatAiCommand(
         ),
     );
   }
+}
+
+
+export async function decideMatAiPreparationApproval(
+  formData: FormData,
+) {
+  const session =
+    await requireAdmin();
+
+  const approvalId =
+    clean(
+      formData,
+      "approvalId",
+      100,
+    );
+
+  const decisionRaw =
+    clean(
+      formData,
+      "decision",
+      20,
+    );
+
+  const decisionNote =
+    clean(
+      formData,
+      "decisionNote",
+      2_000,
+    );
+
+  const adminEmail =
+    session.user.email?.trim() ||
+    "";
+
+  if (!approvalId) {
+    redirect(
+      "/admin/ai-operations?approval_error=" +
+        encodeURIComponent(
+          "Missing approval ID.",
+        ),
+    );
+  }
+
+  if (
+    decisionRaw !== "approved" &&
+    decisionRaw !== "rejected"
+  ) {
+    redirect(
+      "/admin/ai-operations?approval_error=" +
+        encodeURIComponent(
+          "Choose Approve or Reject.",
+        ),
+    );
+  }
+
+  if (!decisionNote) {
+    redirect(
+      "/admin/ai-operations?approval_error=" +
+        encodeURIComponent(
+          "Add a decision note before continuing.",
+        ),
+    );
+  }
+
+  if (!adminEmail) {
+    redirect(
+      "/admin/ai-operations?approval_error=" +
+        encodeURIComponent(
+          "Your admin session does not contain an email address.",
+        ),
+    );
+  }
+
+  let result;
+
+  try {
+    result =
+      await decideMatWorkPreparationApproval({
+        approvalId,
+
+        decision:
+          decisionRaw as
+            MatPreparationApprovalDecision,
+
+        decidedByEmail:
+          adminEmail,
+
+        decisionNote,
+      });
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Could not record MAT approval decision.";
+
+    revalidatePath(
+      "/admin/ai-operations",
+    );
+
+    redirect(
+      "/admin/ai-operations?approval_error=" +
+        encodeURIComponent(
+          message.slice(
+            0,
+            500,
+          ),
+        ),
+    );
+  }
+
+  revalidatePath(
+    "/admin/ai-operations",
+  );
+
+  redirect(
+    "/admin/ai-operations?approval_decision=" +
+      encodeURIComponent(
+        result.decision,
+      ) +
+      "&approval_id=" +
+      encodeURIComponent(
+        result.approvalId,
+      ),
+  );
 }
