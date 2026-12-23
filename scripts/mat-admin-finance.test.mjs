@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { adminFinanceView, adminFinanceHref } from '../lib/admin-finance-view.ts';
+import { financeTotals, sessionValue } from '../lib/session-finance.ts';
+const engagement = '4d533adc-f3ea-4049-aaad-3634519625a5';
+const tutor = 'cdad6fde-4ba0-499e-b0ee-9d4c864a7564';
+test('default student ledger', () => assert.deepEqual(adminFinanceView({}), {side:'student',currency:null,engagement:null,tutor:null,invalid:false,page:1,status:'all'}));
+test('valid scope and normalized currency', () => { const v=adminFinanceView({engagement,currency:'gbp',page:'2',status:'paid'}); assert.equal(v.engagement,engagement); assert.equal(v.currency,'GBP'); assert.equal(v.page,2); assert.equal(v.status,'paid'); });
+test('malformed filters are invalid', () => { for(const p of [{currency:'£'},{engagement:'invalid'},{side:'tutor',tutor:'invalid'}]) assert.equal(adminFinanceView(p).invalid,true); });
+test('pagination retains scope and status', () => { const v=adminFinanceView({side:'tutor',tutor,currency:'INR',status:'unpaid'}); const p=new URL(adminFinanceHref(v,3),'https://example.test').searchParams; assert.equal(p.get('tutor'),tutor); assert.equal(p.get('page'),'3'); assert.equal(p.get('currency'),'INR'); assert.equal(p.get('status'),'unpaid'); });
+test('changing side discards incompatible scope', () => { const v=adminFinanceView({engagement}); const p=new URL(adminFinanceHref(v,1,'all','tutor'),'https://example.test').searchParams; assert.equal(p.get('engagement'),null); assert.equal(p.get('side'),'tutor'); });
+test('valid zero rate and duration-based estimate', () => { assert.equal(sessionValue(0,90),0); assert.equal(sessionValue(20,90),30); assert.equal(sessionValue(null,90),null); });
+test('currency-separated totals and actual versus estimated values', () => { const rows=[{currency:'GBP',payment_status:'paid',amount_paid:25,student_rate:20,duration_minutes:90},{currency:'GBP',payment_status:'unpaid',student_rate:20,duration_minutes:90},{currency:'INR',payment_status:'paid',amount_paid:1200},{currency:'GBP',payment_status:'waived',student_rate:20,duration_minutes:90},{currency:'GBP',payment_status:'untracked'},{currency:null,payment_status:'paid',amount_paid:30}]; assert.deepEqual(financeTotals(rows,'student'),{currencies:[['GBP',{recorded:25,outstanding:30}],['INR',{recorded:1200,outstanding:0}]],review:2}); });
+test('tutor payout totals ignore student charges', () => { const rows=[{currency:'GBP',payment_status:'paid',amount_paid:80,tutor_payout_status:'paid',tutor_payout_amount:25},{currency:'GBP',tutor_payout_status:'unpaid',tutor_rate:12,duration_minutes:90},{currency:'GBP',tutor_payout_status:'not_applicable',tutor_rate:12,duration_minutes:90}]; assert.deepEqual(financeTotals(rows,'tutor'),{currencies:[['GBP',{recorded:25,outstanding:18}]],review:0}); });

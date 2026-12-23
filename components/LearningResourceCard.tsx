@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Resource } from "@/lib/resources";
 
-export default function LearningResourceCard({ resource }: { resource: Resource }) {
+export type ResourceCardData = Pick<Resource, "slug" | "title" | "description" | "category" | "readTime" | "level">;
+
+export default function LearningResourceCard({ resource }: { resource: ResourceCardData }) {
   return (
     <Link href={`/learn/${resource.slug}`} className="card resource-card learning-resource-card">
       <div className="learning-resource-meta">
@@ -12,7 +14,7 @@ export default function LearningResourceCard({ resource }: { resource: Resource 
       <p>{resource.description}</p>
       <div className="learning-resource-footer">
         <span>{resource.level}</span>
-        <strong className="text-link">Read guide</strong>
+        <strong className="text-link">Read guide <span aria-hidden="true">→</span></strong>
       </div>
     </Link>
   );

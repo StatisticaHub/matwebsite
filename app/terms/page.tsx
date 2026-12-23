@@ -23,7 +23,7 @@ export default function TermsPage() {
           </p>
 
           <p>
-            <strong>Last updated:</strong> 24 November 2026
+            <strong>Last updated:</strong> 23 December 2026
           </p>
         </div>
       </section>
@@ -291,7 +291,7 @@ export default function TermsPage() {
             <p>
               A tutoring session will not be recorded by MAT simply because it
               takes place online. Where recording is proposed, the relevant
-              arrangements should be made clear beforehand.
+              arrangements should be made clear beforehand. Access to recordings is subject to a documented release decision and relevant account permissions. Under-18 recording access is not currently available.
             </p>
           </section>
 
@@ -335,7 +335,7 @@ export default function TermsPage() {
               MAT currently accepts personalised tutoring arrangements only
               where the student is aged 18 or over. Public educational
               resources may cover school-level topics, but this does not mean
-              that under-18 tutoring is currently available. See our{" "}
+              that under-18 tutoring is currently available. Parent expressions of interest, when available, do not create a tutoring agreement, a child account or a payment obligation. See our{" "}
               <Link href="/safeguarding">Safeguarding and Age Eligibility policy</Link>.
             </p>
           </section>

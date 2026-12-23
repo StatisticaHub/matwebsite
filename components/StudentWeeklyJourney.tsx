@@ -1,3 +1,5 @@
+import { getAuthenticatedPortalStudent } from "@/lib/student-portal-auth";
+import { isVerifiedAdult } from "@/lib/safeguarding-access";
 import LearningMaterialUploadForm from "@/components/LearningMaterialUploadForm";
 
 import StudentWeeklyHomework from "@/components/StudentWeeklyHomework";
@@ -290,7 +292,8 @@ export default async function StudentWeeklyJourney({
       (session) => session.id,
     );
 
-  if (sessionIds.length) {
+  const recordingAuth = await getAuthenticatedPortalStudent(token);
+  if (sessionIds.length && recordingAuth && await isVerifiedAdult(supabase, recordingAuth.student.id)) {
     const {
       data: recordingRows,
       error: recordingError,
@@ -308,6 +311,7 @@ export default async function StudentWeeklyJourney({
           "student_visible",
           true,
         )
+        .eq("release_student_id", recordingAuth.student.id)
         .eq(
           "status",
           "completed",

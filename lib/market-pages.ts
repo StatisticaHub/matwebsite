@@ -36,7 +36,7 @@ export const marketPages: Record<MarketSlug, MarketPage> = {
     eyebrow: "UK ONLINE TUTORING",
     metaTitle: "Online Tutoring for UK University Students",
     metaDescription:
-      "One-to-one online tutoring for UK university, postgraduate and adult learners across statistics, mathematics, data analysis, econometrics, research methods and quantitative subjects.",
+      "One-to-one online tutoring for UK university, postgraduate and adult learners across statistics, mathematics, data science, biostatistics, bioinformatics and biotechnology.",
     headline:
       "One-to-one online tutoring for UK university and postgraduate study.",
     lead:
@@ -72,9 +72,9 @@ export const marketPages: Record<MarketSlug, MarketPage> = {
     currency: "USD",
     flag: "🇺🇸",
     eyebrow: "US ONLINE TUTORING",
-    metaTitle: "Online Statistics & University Tutoring for US Students",
+    metaTitle: "Specialist Online Tutoring for US University Students",
     metaDescription:
-      "One-to-one online tutoring for US college, university and graduate students in statistics, data analysis, econometrics, research methods, R, SPSS, Stata and quantitative subjects.",
+      "One-to-one online tutoring for US college, university and graduate students in statistics, mathematics, data science, biostatistics, bioinformatics and biotechnology.",
     headline:
       "Specialist online tutoring for US college, university and graduate students.",
     lead:
@@ -110,9 +110,9 @@ export const marketPages: Record<MarketSlug, MarketPage> = {
     currency: "CAD",
     flag: "🇨🇦",
     eyebrow: "CANADA ONLINE TUTORING",
-    metaTitle: "Online Statistics & University Tutoring for Canadian Students",
+    metaTitle: "Specialist Online Tutoring for Canadian Students",
     metaDescription:
-      "One-to-one online tutoring for Canadian university, college and postgraduate students in statistics, data analysis, econometrics, research methods and quantitative subjects.",
+      "One-to-one online tutoring for Canadian university, college and postgraduate students in statistics, mathematics, data science, biostatistics, bioinformatics and biotechnology.",
     headline:
       "One-to-one online tutoring for Canadian university and college students.",
     lead:

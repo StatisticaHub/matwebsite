@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { currentMonthRange, masteryLabel, progressDeliverySummary, topicMastery, type ProgressPlanItem, type ProgressReport } from "@/lib/progress";
+import { currentMonthRange, masteryLabel, progressDeliverySummary, reportPeriodLabel, topicMastery, type ProgressPlanItem, type ProgressReport } from "@/lib/progress";
 import { progressStatusLabels, progressStatuses } from "@/lib/delivery-data";
 import { generateTutorProgressReport, updateTutorTopicProgress } from "@/app/tutor/progress-actions";
 export const dynamic = "force-dynamic";
@@ -17,9 +17,49 @@ export default async function TutorStudentProgressPage({ params }: { params: Par
   ]);
   if (error || !engagement) notFound();
   const topics = (plan || []) as ProgressPlanItem[]; const history = (reports || []) as ProgressReport[]; const month = currentMonthRange(); const student = (engagement as any).students;
-  return <div className="tutor-page"><div className="tutor-breadcrumb"><Link href="/tutor/progress">← Progress</Link><span>{student?.name || "Student"}</span></div><header className="tutor-page-head"><div><span className="tutor-eyebrow">{engagement.subject}</span><h1>{student?.name || "Student"}</h1><p>{engagement.current_focus || engagement.title}</p></div></header>
-    <div className="tutor-grid-2 align-start"><section className="tutor-panel"><div className="tutor-panel-head"><h2>Topic mastery</h2><span>{topics.length} topics</span></div><div className="progress-topic-editor-list">{topics.map((topic) => { const mastery = topicMastery(topic); return <form action={updateTutorTopicProgress} className="progress-topic-editor" key={topic.id}><input type="hidden" name="itemId" value={topic.id}/><input type="hidden" name="engagementId" value={engagementId}/><div className="progress-topic-editor-head"><div><strong>{topic.topic}</strong><small>{topic.objective || `${topic.priority} priority`}</small></div><span>{mastery}% · {masteryLabel(mastery)}</span></div><div className="progress-mini-bar"><i style={{ width: `${mastery}%` }}/></div><div className="tutor-form-grid"><label><span>Status</span><select name="progressStatus" defaultValue={topic.progress_status}>{progressStatuses.map((status) => <option key={status} value={status}>{progressStatusLabels[status]}</option>)}</select></label><label><span>Mastery %</span><input name="masteryPercent" type="number" min="0" max="100" defaultValue={topic.mastery_percent ?? mastery}/></label></div><label><span>Strength / evidence</span><textarea name="strengthNote" defaultValue={topic.strength_note || ""}/></label><label><span>Next step</span><textarea name="nextStep" defaultValue={topic.next_step || ""}/></label><button className="tutor-secondary-button" type="submit">Save topic assessment</button></form>;})}{!topics.length && <div className="tutor-empty">The tutoring team has not added learning-plan topics yet.</div>}</div></section>
-      <aside className="tutor-stack"><section className="tutor-panel"><div className="tutor-panel-head"><h2>Monthly report</h2><span>Student-facing</span></div><form action={generateTutorProgressReport} className="tutor-form"><input type="hidden" name="engagementId" value={engagementId}/><div className="tutor-form-grid"><label><span>Period start</span><input name="periodStart" type="date" defaultValue={month.start} required/></label><label><span>Period end</span><input name="periodEnd" type="date" defaultValue={month.end} required/></label></div><label><span>Title</span><input name="title" defaultValue={`${engagement.subject} progress report`}/></label><label><span>Summary</span><textarea name="summary" placeholder="Overall learning progress this month…"/></label><label><span>Strengths</span><textarea name="strengths"/></label><label><span>Areas to develop</span><textarea name="areasForImprovement"/></label><label><span>Next focus</span><textarea name="nextFocus" defaultValue={engagement.current_focus || ""}/></label><label><span>Tutor comment</span><textarea name="tutorComment"/></label><label className="tutor-check-single"><input type="checkbox" name="studentVisible" defaultChecked/><span>Publish to student portal</span></label><label className="tutor-check-single"><input type="checkbox" name="emailStudent"/><span>Email student when published</span></label><button className="tutor-primary-button" type="submit">Generate report</button></form></section></aside></div>
-    <section className="tutor-panel"><div className="tutor-panel-head"><h2>Report history</h2><span>{history.length}</span></div><div className="progress-report-history">{history.map((report) => <article key={report.id}><div><strong>{report.title}</strong><small>{report.period_start} → {report.period_end}</small><small className="progress-delivery-summary">{progressDeliverySummary(report)}</small></div><span>{report.overall_score == null ? "—" : `${report.overall_score}%`}</span><Link href={`/tutor/progress/report/${report.id}`}>Open report →</Link></article>)}{!history.length && <div className="tutor-empty">No reports yet.</div>}</div></section>
+  return <div className="tutor-page mat-progress-desk">
+    <div className="tutor-breadcrumb"><Link href="/tutor/progress">← Progress</Link></div>
+    <header className="tutor-page-head mat-progress-head"><div><h1>{student?.name || "Student"}</h1><p>{engagement.subject} · {engagement.title || engagement.current_focus}</p></div><Link className="tutor-secondary-button" href={`/tutor/students/${engagementId}`}>Student workspace</Link></header>
+    <details className="mat-progress-disclosure" id="new-report">
+      <summary>Create progress report <span>Choose a reporting period</span></summary>
+      <form action={generateTutorProgressReport} className="tutor-form mat-progress-form">
+        <input type="hidden" name="engagementId" value={engagementId}/>
+        <div className="tutor-form-grid"><label><span>Period start</span><input name="periodStart" type="date" defaultValue={month.start} required/></label><label><span>Period end</span><input name="periodEnd" type="date" defaultValue={month.end} required/></label></div>
+        <p className="mat-progress-note">Saving a report for an existing reporting period updates that report.</p>
+        <label><span>Title</span><input name="title" defaultValue={`${engagement.subject} progress report`}/></label>
+        <label><span>Learning summary</span><textarea name="summary" rows={4} placeholder="What has the student learned during this period?"/></label>
+        <div className="tutor-form-grid"><label><span>Strengths</span><textarea name="strengths" rows={3}/></label><label><span>Areas to develop</span><textarea name="areasForImprovement" rows={3}/></label></div>
+        <label><span>Next learning focus</span><textarea name="nextFocus" rows={2} defaultValue={engagement.current_focus || ""}/><small>Also updates the student's current learning focus when saved.</small></label>
+        <details className="mat-progress-extra"><summary>Additional tutor comment (optional)</summary><label><span>Tutor comment</span><textarea name="tutorComment" rows={3}/></label></details>
+        <div className="mat-progress-publish"><label className="tutor-check-single"><input type="checkbox" name="studentVisible" defaultChecked/><span>Publish to student portal</span></label><label className="tutor-check-single"><input type="checkbox" name="emailStudent"/><span>Email student when published</span></label></div>
+        <button className="tutor-primary-button" type="submit">Save report</button>
+      </form>
+    </details>
+    <section className="mat-progress-section"><h2>Report history <small>{history.length}</small></h2>
+      <div className="mat-progress-history">{history.map(report => <article key={report.id}>
+        <div><strong>{report.title}</strong><small>{reportPeriodLabel(report.period_start, report.period_end)}</small><small>{progressDeliverySummary(report)}</small></div>
+        {report.overall_score != null && <span className="mat-progress-score">{Math.round(report.overall_score)}%</span>}
+        <Link href={`/tutor/progress/report/${report.id}`}>View report →</Link>
+      </article>)}</div>
+      {!history.length && <p className="mat-progress-empty">No progress reports yet.</p>}
+    </section>
+    <details className="mat-progress-disclosure"><summary>Topic assessments <span>{topics.length} learning-plan topics</span></summary>
+      <div className="mat-progress-topics">
+        {topics.map(topic => {
+          const mastery = topicMastery(topic);
+          return <details className="mat-progress-topic" key={topic.id}><summary><span><strong>{topic.topic}</strong><small>{topic.last_assessed_at ? `${mastery}% · ${masteryLabel(mastery)}` : "Not yet assessed"}</small></span></summary>
+            <form action={updateTutorTopicProgress} className="tutor-form mat-progress-form">
+              <input type="hidden" name="itemId" value={topic.id}/><input type="hidden" name="engagementId" value={engagementId}/>
+              {topic.objective && <p className="mat-progress-note">{topic.objective}</p>}
+              <div className="tutor-form-grid"><label><span>Status</span><select name="progressStatus" defaultValue={topic.progress_status}>{progressStatuses.map(status => <option key={status} value={status}>{progressStatusLabels[status]}</option>)}</select></label><label><span>Mastery %</span><input name="masteryPercent" type="number" min="0" max="100" defaultValue={topic.mastery_percent ?? mastery}/></label></div>
+              <label><span>Evidence of understanding</span><textarea name="strengthNote" rows={3} defaultValue={topic.strength_note || ""}/></label>
+              <label><span>Next step</span><textarea name="nextStep" rows={3} defaultValue={topic.next_step || ""}/></label>
+              <button className="tutor-secondary-button" type="submit">Save assessment</button>
+            </form>
+          </details>;
+        })}
+        {!topics.length && <p className="mat-progress-note">No learning-plan topics have been added. You can still create a progress report.</p>}
+      </div>
+    </details>
   </div>;
 }

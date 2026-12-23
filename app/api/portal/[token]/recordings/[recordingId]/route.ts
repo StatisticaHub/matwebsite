@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { hasRecordingRelease } from "@/lib/recording-release";
+import { isVerifiedAdult } from "@/lib/safeguarding-access";
+import { safeZoomRecordingUrl } from "@/lib/private-recording-url";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthenticatedPortalStudent } from "@/lib/student-portal-auth";
@@ -75,7 +78,7 @@ export async function GET(
   } = await admin
     .from("session_recordings")
     .select(
-      "id,session_id,file_type,play_url,play_passcode,status,student_visible"
+      "id,session_id,file_type,play_url,play_passcode,status,student_visible,release_student_id,release_reviewed_by,release_reviewed_at"
     )
     .eq("id", recordingId)
     .eq("student_visible", true)
@@ -144,12 +147,12 @@ export async function GET(
     );
   }
 
-  let playUrl: URL;
+  if (!hasRecordingRelease(recording, "student", portalAuth.student.id) || !await isVerifiedAdult(admin, portalAuth.student.id)) {
+    return NextResponse.json({ error: "Recording unavailable pending safeguarding review." }, { status: 404, headers: privateHeaders() });
+  }
 
-  try {
-    playUrl =
-      new URL(recording.play_url);
-  } catch {
+  const playUrl = safeZoomRecordingUrl(recording.play_url);
+  if (!playUrl) {
     return NextResponse.json(
       { error: "Recording link is unavailable." },
       {

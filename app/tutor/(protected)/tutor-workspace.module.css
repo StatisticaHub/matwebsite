@@ -1,11 +1,11 @@
 .shell {
-  --tutor-nav: #0b1d33;
-  --tutor-nav-soft: #102842;
-  --tutor-blue: #245bb9;
-  --tutor-text: #18304d;
-  --tutor-muted: #718096;
-  --tutor-border: #dfe6ef;
-  --tutor-bg: #f5f7fa;
+  --tutor-nav: #0d201d;
+  --tutor-nav-soft: #122b27;
+  --tutor-blue: #156b5c;
+  --tutor-text: #15342e;
+  --tutor-muted: #63867c;
+  --tutor-border: #dbe8e5;
+  --tutor-bg: #f4f8f7;
 
   min-height: 100vh;
 }
@@ -50,8 +50,8 @@
   background:
     linear-gradient(
       180deg,
-      #091a2d 0%,
-      #0c2038 100%
+      #0c1c19 0%,
+      #0e2320 100%
     );
 }
 
@@ -86,7 +86,7 @@
 }
 
 .shell :global(.tutor-brand span) {
-  color: #9fb0c5;
+  color: #89b8ab;
 
   font-size: 14px;
   font-weight: 600;
@@ -97,7 +97,7 @@
 
   margin-top: 5px;
 
-  color: #7088a3;
+  color: #5c9082;
 
   font-size: var(--mat-font-small);
   font-weight: 700;
@@ -138,7 +138,7 @@
   padding:
     0 10px;
 
-  color: #617b98;
+  color: #538275;
 
   font-size: var(--mat-font-micro);
   font-weight: 850;
@@ -165,7 +165,7 @@
   padding:
     8px 10px;
 
-  color: #bdcbdb;
+  color: #b4cfc8;
   background: transparent;
 
   border-radius: 8px;
@@ -191,14 +191,14 @@
   color: #fff;
 
   background:
-    rgba(91,139,212,.17);
+    rgba(40,154,135,.17);
 }
 
 .shell :global(.tutor-nav-links a.is-active i) {
   width: 5px;
   height: 5px;
 
-  background: #7da8ef;
+  background: #24bba2;
 
   border-radius: 50%;
 }
@@ -236,7 +236,7 @@
 .shell :global(.tutor-account-copy span) {
   display: block;
 
-  color: #e6edf6;
+  color: #e5eeec;
 
   font-size: var(--mat-font-small);
   font-weight: 780;
@@ -251,7 +251,7 @@
 
   margin-top: 3px;
 
-  color: #8196ad;
+  color: #6a9e90;
 
   font-size: var(--mat-font-small);
 
@@ -272,7 +272,7 @@
   padding:
     9px 10px;
 
-  color: #dbe6f3;
+  color: #dae8e5;
   background:
     rgba(255,255,255,.05);
 
@@ -386,7 +386,7 @@
 
   box-shadow:
     0 7px 22px
-    rgba(22,48,77,.035);
+    rgba(21,52,47,.035);
 }
 
 .shell :global(.tutor-panel) {
@@ -485,7 +485,7 @@
 
   box-shadow:
     0 7px 22px
-    rgba(22,48,77,.03);
+    rgba(21,52,47,.03);
 
   transition:
     transform .15s ease,
@@ -498,16 +498,16 @@
     translateY(-2px);
 
   border-color:
-    #bfd0e8;
+    #bbd4cf;
 
   box-shadow:
     0 10px 30px
-    rgba(22,48,77,.075);
+    rgba(21,52,47,.075);
 }
 
 .shell :global(.tutor-command-grid > a > span) {
   color:
-    #7189a6;
+    #5b9183;
 
   font-size: var(--mat-font-micro);
   font-weight: 850;
@@ -520,7 +520,7 @@
     7px;
 
   color:
-    #233c59;
+    #1a4139;
 
   font-size: 14px;
 }
@@ -530,7 +530,7 @@
     7px 0 14px;
 
   color:
-    #738095;
+    #65867c;
 
   font-size: var(--mat-font-small);
   line-height: 1.55;
@@ -574,7 +574,7 @@
     13px 14px;
 
   background:
-    #f6f8fb;
+    #f5f9f8;
 
   border-radius:
     10px;
@@ -582,7 +582,7 @@
 
 .shell :global(.tutor-student-focus > span) {
   color:
-    #8492a4;
+    #74988e;
 
   font-size: var(--mat-font-micro);
   font-weight: 850;
@@ -597,7 +597,7 @@
     4px;
 
   color:
-    #304861;
+    #264d44;
 
   font-size: var(--mat-font-compact);
 }
@@ -607,7 +607,7 @@
     6px 0 0;
 
   color:
-    #718095;
+    #64867c;
 
   font-size: var(--mat-font-small);
   line-height: 1.5;
@@ -635,13 +635,13 @@
     9px 12px;
 
   color:
-    #375674;
+    #2c5c50;
   background:
-    #f1f4f7;
+    #eff5f3;
 
   border:
     1px solid
-    #e1e7ee;
+    #dde9e6;
 
   border-radius: 8px;
 
@@ -658,9 +658,9 @@
     7px 10px;
 
   color:
-    #365e8d;
+    #276659;
   background:
-    #edf4fc;
+    #eef4f3;
 
   border-radius:
     999px;
@@ -699,7 +699,7 @@
   margin: 0;
 
   color:
-    #7a8798;
+    #6d8c83;
 
   font-size: var(--mat-font-small);
   line-height: 1.5;
@@ -724,13 +724,13 @@
     10px 12px;
 
   color:
-    #455c76;
+    #396257;
   background:
-    #f5f7fa;
+    #f4f8f7;
 
   border:
     1px solid
-    #e3e8ee;
+    #deeae7;
 
   border-radius:
     9px;
@@ -751,12 +751,12 @@
 
 .shell :global(.tutor-material-student-tabs a.is-active) {
   color:
-    #1f4f91;
+    #135a4e;
   background:
-    #edf4ff;
+    #eff5f4;
 
   border-color:
-    #cbdcf4;
+    #ccdedb;
 }
 
 .shell :global(.tutor-material-workspace-head) {
@@ -785,7 +785,7 @@
   margin: 0;
 
   color:
-    #758398;
+    #66897f;
 
   font-size: var(--mat-font-small);
 }
@@ -934,7 +934,7 @@
       8px 10px;
 
     color:
-      #dce7f4;
+      #dce8e6;
     background:
       rgba(255,255,255,.06);
 
@@ -1083,13 +1083,13 @@
 }
 
 .shell :global(.tutor-week-create > summary strong) {
-  color: #245a9a;
+  color: #176457;
 
   font-size: var(--mat-font-compact);
 }
 
 .shell :global(.tutor-week-create > summary span) {
-  color: #8190a1;
+  color: #72968b;
 
   font-size: var(--mat-font-small);
 }
@@ -1099,7 +1099,7 @@
 
   padding-bottom: 15px;
 
-  border-bottom: 1px solid #e4eaf0;
+  border-bottom: 1px solid #e1ece9;
 }
 
 
@@ -1114,7 +1114,7 @@
 
   border:
     1px solid
-    #dce4ed;
+    #d8e6e3;
 
   border-radius: 17px;
 
@@ -1122,7 +1122,7 @@
 
   box-shadow:
     0 9px 28px
-    rgba(30, 57, 88, .045);
+    rgba(21, 62, 54, .045);
 }
 
 .shell :global(.tutor-week-head) {
@@ -1137,19 +1137,19 @@
   background:
     linear-gradient(
       135deg,
-      #f8fafd 0%,
+      #f8fafa 0%,
       #ffffff 100%
     );
 
   border-bottom:
     1px solid
-    #e3e9f0;
+    #dfebe8;
 }
 
 .shell :global(.tutor-week-head h2) {
   margin: 5px 0 5px;
 
-  color: #183754;
+  color: #183b35;
 
   font-size: 22px;
 }
@@ -1159,7 +1159,7 @@
 
   margin: 0;
 
-  color: #6d7e91;
+  color: #628379;
 
   font-size: var(--mat-font-small);
   line-height: 1.55;
@@ -1194,8 +1194,8 @@
 }
 
 .shell :global(.tutor-week-status.is-published) {
-  color: #255e9b;
-  background: #eaf3ff;
+  color: #19685a;
+  background: #edf3f2;
 }
 
 .shell :global(.tutor-week-status.is-completed) {
@@ -1214,7 +1214,7 @@
 
   border-bottom:
     1px solid
-    #e7ecf1;
+    #e4eeeb;
 }
 
 .shell :global(.tutor-week-objectives ol) {
@@ -1250,8 +1250,8 @@
     10px 12px
     10px 41px;
 
-  color: #53677e;
-  background: #f6f8fb;
+  color: #476c62;
+  background: #f5f9f8;
 
   border-radius: 9px;
 
@@ -1279,8 +1279,8 @@
   width: 20px;
   height: 20px;
 
-  color: #3b6391;
-  background: #e4ecf6;
+  color: #2c6b5e;
+  background: #e3edeb;
 
   border-radius: 50%;
 
@@ -1302,7 +1302,7 @@
 
   border-bottom:
     1px solid
-    #e7ecf1;
+    #e4eeeb;
 }
 
 .shell :global(.tutor-week-summary p) {
@@ -1311,7 +1311,7 @@
   margin:
     7px 0 0;
 
-  color: #63768b;
+  color: #587b71;
 
   font-size: var(--mat-font-small);
   line-height: 1.6;
@@ -1327,11 +1327,11 @@
     21px 24px;
 
   background:
-    #fbfcfe;
+    #fbfcfc;
 
   border-bottom:
     1px solid
-    #e4eaf0;
+    #e1ece9;
 }
 
 .shell :global(.tutor-week-materials details) {
@@ -1342,7 +1342,7 @@
 .shell :global(.tutor-week-session-materials details > summary) {
   width: max-content;
 
-  color: #275f9d;
+  color: #1a695c;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -1377,7 +1377,7 @@
 
   border:
     1px solid
-    #dde5ee;
+    #dae7e4;
 
   border-radius: 12px;
 
@@ -1395,11 +1395,11 @@
     16px 8px;
 
   background:
-    #f3f6fa;
+    #f2f7f6;
 
   border-right:
     1px solid
-    #e1e7ee;
+    #dde9e6;
 }
 
 .shell :global(.tutor-week-session-number span) {
@@ -1413,7 +1413,7 @@
 }
 
 .shell :global(.tutor-week-session-number strong) {
-  color: #315e8e;
+  color: #236659;
 
   font-size: 20px;
 }
@@ -1443,7 +1443,7 @@
   margin:
     3px 0 0;
 
-  color: #203f5e;
+  color: #17443b;
 
   font-size: 14px;
 }
@@ -1454,8 +1454,8 @@
   padding:
     5px 8px;
 
-  color: #65798e;
-  background: #f1f4f7;
+  color: #5a7e74;
+  background: #eff5f3;
 
   border-radius: 999px;
 
@@ -1476,7 +1476,7 @@
   padding:
     10px 11px;
 
-  background: #f7f9fb;
+  background: #f6f9f9;
 
   border-radius: 8px;
 }
@@ -1484,7 +1484,7 @@
 .shell :global(.tutor-week-session-note strong) {
   display: block;
 
-  color: #748397;
+  color: #66897f;
 
   font-size: var(--mat-font-micro);
   font-weight: 850;
@@ -1497,7 +1497,7 @@
   margin:
     5px 0 0;
 
-  color: #586b81;
+  color: #4d7066;
 
   font-size: var(--mat-font-small);
   line-height: 1.5;
@@ -1515,7 +1515,7 @@
 
   border-top:
     1px solid
-    #e5eaf0;
+    #e1ece9;
 }
 
 .shell :global(.tutor-week-session-materials > strong) {
@@ -1523,7 +1523,7 @@
 
   margin-bottom: 7px;
 
-  color: #566b83;
+  color: #4a7166;
 
   font-size: var(--mat-font-small);
 }
@@ -1544,7 +1544,7 @@
 }
 
 .shell :global(.tutor-week-session-actions a) {
-  color: #245c9a;
+  color: #186659;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -1587,7 +1587,7 @@
 
   padding: 12px;
 
-  background: #f6f8fa;
+  background: #f5f9f8;
 
   border-radius: 10px;
 }
@@ -1601,7 +1601,7 @@
 }
 
 .shell :global(.tutor-week-assign label > span) {
-  color: #687b90;
+  color: #5d8076;
 
   font-size: var(--mat-font-micro);
   font-weight: 800;
@@ -1615,12 +1615,12 @@
   padding:
     9px 10px;
 
-  color: #334f6f;
+  color: #27554a;
   background: #fff;
 
   border:
     1px solid
-    #d3dde7;
+    #cee0db;
 
   border-radius: 8px;
 
@@ -1642,11 +1642,11 @@
   padding:
     16px 24px;
 
-  background: #fafbfd;
+  background: #f9fbfb;
 
   border-top:
     1px solid
-    #e4eaf0;
+    #e1ece9;
 }
 
 .shell :global(.tutor-week-footer > details) {
@@ -1656,7 +1656,7 @@
 .shell :global(.tutor-week-footer > details > summary) {
   width: max-content;
 
-  color: #566e87;
+  color: #4a7468;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -1684,12 +1684,12 @@
   padding:
     8px 10px;
 
-  color: #65788d;
+  color: #5a7d73;
   background: #ffffff;
 
   border:
     1px solid
-    #d8e0e8;
+    #d2e3de;
 
   border-radius: 7px;
 
@@ -1720,7 +1720,7 @@
 
 .shell :global(.tutor-week-card .tutor-form label > span),
 .shell :global(.tutor-week-create .tutor-form label > span) {
-  color: #60748a;
+  color: #54796f;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -1744,12 +1744,12 @@
   padding:
     10px 11px;
 
-  color: #29445f;
+  color: #204940;
   background: #fff;
 
   border:
     1px solid
-    #d4dee8;
+    #cfe0dc;
 
   border-radius: 8px;
 
@@ -1815,7 +1815,7 @@
     border-right: 0;
     border-bottom:
       1px solid
-      #e1e7ee;
+      #dde9e6;
   }
 
   .shell :global(.tutor-week-session-number strong) {
@@ -1843,18 +1843,18 @@
   padding:
     12px 13px;
 
-  background: #f7f9fc;
+  background: #f6f9f9;
 
   border:
     1px solid
-    #e0e7ef;
+    #dce9e6;
 
   border-radius: 10px;
 }
 
 
 .shell :global(.tutor-week-create-session > summary) {
-  color: #255d9c;
+  color: #18675a;
 
   font-size: var(--mat-font-small);
   font-weight: 850;
@@ -1877,7 +1877,7 @@
 
   border-bottom:
     1px solid
-    #e1e7ee;
+    #dde9e6;
 }
 
 
@@ -1899,7 +1899,7 @@
 
 
 .shell :global(.tutor-week-notify-toggle span) {
-  color: #65798f !important;
+  color: #597e74 !important;
 
   font-size: var(--mat-font-small) !important;
 }
@@ -1940,13 +1940,13 @@
   background:
     linear-gradient(
       135deg,
-      #f8fafd 0%,
+      #f8fafa 0%,
       #ffffff 100%
     );
 
   border-bottom:
     1px solid
-    #e2e8ef;
+    #deeae7;
 }
 
 
@@ -1967,8 +1967,8 @@
 
   flex: 0 0 auto;
 
-  color: #285f98;
-  background: #e6eef8;
+  color: #1b685b;
+  background: #e6efed;
 
   border-radius: 12px;
 
@@ -1981,7 +1981,7 @@
   margin:
     3px 0 2px;
 
-  color: #1e3d5b;
+  color: #164239;
 
   font-size: 18px;
 }
@@ -1990,7 +1990,7 @@
 .shell :global(.tutor-student-identity p) {
   margin: 0;
 
-  color: #778698;
+  color: #6a8b81;
 
   font-size: var(--mat-font-small);
 }
@@ -2004,7 +2004,7 @@
 .shell :global(.tutor-student-group-meta strong) {
   display: block;
 
-  color: #5a6f86;
+  color: #4e746a;
 
   font-size: var(--mat-font-small);
 }
@@ -2015,7 +2015,7 @@
 
   margin-top: 4px;
 
-  color: #2d649d;
+  color: #1f6d5f;
 
   font-size: var(--mat-font-micro);
 }
@@ -2045,11 +2045,11 @@
 
   padding: 15px;
 
-  background: #fbfcfe;
+  background: #fbfcfc;
 
   border:
     1px solid
-    #e0e7ef;
+    #dce9e6;
 
   border-radius: 12px;
 }
@@ -2068,7 +2068,7 @@
   margin:
     3px 0 2px;
 
-  color: #23425f;
+  color: #1a473e;
 
   font-size: 14px;
 }
@@ -2077,7 +2077,7 @@
 .shell :global(.tutor-student-course-top p) {
   margin: 0;
 
-  color: #7c8998;
+  color: #708e85;
 
   font-size: var(--mat-font-micro);
 }
@@ -2126,7 +2126,7 @@
   margin:
     3px 0 0;
 
-  color: #53687e;
+  color: #486d63;
 
   font-size: var(--mat-font-small);
   line-height: 1.4;
@@ -2138,7 +2138,7 @@
 
   padding: 9px 10px;
 
-  background: #f2f5f8;
+  background: #f1f6f4;
 
   border-radius: 8px;
 }
@@ -2158,7 +2158,7 @@
   margin:
     4px 0 0;
 
-  color: #586d83;
+  color: #4d7268;
 
   font-size: var(--mat-font-micro);
   line-height: 1.45;
@@ -2190,7 +2190,7 @@
   padding:
     6px 4px;
 
-  color: #607a94;
+  color: #538074;
 
   font-size: var(--mat-font-micro);
   font-weight: 750;
@@ -2238,11 +2238,11 @@
 
   padding: 15px;
 
-  background: #fbfcfe;
+  background: #fbfcfc;
 
   border:
     1px solid
-    #dfe7ef;
+    #dce9e6;
 
   border-radius: 12px;
 }
@@ -2263,7 +2263,7 @@
   margin:
     3px 0;
 
-  color: #294761;
+  color: #204c42;
 
   font-size: 14px;
 }
@@ -2272,7 +2272,7 @@
 .shell :global(.tutor-week-homework-head p) {
   margin: 0;
 
-  color: #758699;
+  color: #678c81;
 
   font-size: var(--mat-font-micro);
   line-height: 1.45;
@@ -2280,7 +2280,7 @@
 
 
 .shell :global(.tutor-week-homework-head > strong) {
-  color: #63778c;
+  color: #587c72;
 
   font-size: var(--mat-font-micro);
 }
@@ -2291,18 +2291,18 @@
 
   padding: 10px 11px;
 
-  background: #f3f7fb;
+  background: #f3f7f7;
 
   border:
     1px dashed
-    #cad8e7;
+    #c6dbd6;
 
   border-radius: 9px;
 }
 
 
 .shell :global(.tutor-week-homework-create > summary) {
-  color: #2a659e;
+  color: #1d6e60;
 
   font-size: var(--mat-font-micro);
   font-weight: 850;
@@ -2330,7 +2330,7 @@
 
   border:
     1px solid
-    #e0e7ee;
+    #dce9e6;
 
   border-radius: 9px;
 }
@@ -2349,7 +2349,7 @@
   margin:
     4px 0 2px;
 
-  color: #29445f;
+  color: #204940;
 
   font-size: var(--mat-font-small);
 }
@@ -2366,7 +2366,7 @@
   margin:
     8px 0 0;
 
-  color: #607287;
+  color: #55776d;
 
   font-size: var(--mat-font-micro);
   line-height: 1.5;
@@ -2379,8 +2379,8 @@
   padding:
     4px 6px;
 
-  color: #30679e;
-  background: #e9f1fa;
+  color: #227062;
+  background: #eaf2f0;
 
   border-radius: 999px;
 
@@ -2397,7 +2397,7 @@
   margin:
     5px 0;
 
-  color: #5f7690;
+  color: #527c70;
 }
 
 
@@ -2448,7 +2448,7 @@
 
 
 .shell :global(.tutor-week-submission a) {
-  color: #2b659b;
+  color: #1e6e60;
 
   font-size: var(--mat-font-micro);
   font-weight: 750;
@@ -2460,14 +2460,14 @@
 
   padding: 9px 10px;
 
-  background: #f7f8fa;
+  background: #f5f9f8;
 
   border-radius: 8px;
 }
 
 
 .shell :global(.tutor-week-feedback-preview strong) {
-  color: #738395;
+  color: #67887e;
 
   font-size: var(--mat-font-micro);
 }
@@ -2477,7 +2477,7 @@
   margin:
     4px 0 0;
 
-  color: #596d83;
+  color: #4e7268;
 
   font-size: var(--mat-font-micro);
 }
@@ -2490,12 +2490,12 @@
 
   border-top:
     1px solid
-    #e5eaf0;
+    #e1ece9;
 }
 
 
 .shell :global(.tutor-week-homework-review > summary) {
-  color: #607b96;
+  color: #538175;
 
   font-size: var(--mat-font-micro);
   font-weight: 800;
@@ -2524,11 +2524,11 @@
 
   padding: 11px;
 
-  background: #edf5ff;
+  background: #f0f5f4;
 
   border:
     1px solid
-    #cadef3;
+    #cedfdc;
 
   border-radius: 9px;
 }
@@ -2544,7 +2544,7 @@
 .shell :global(.tutor-week-zoom-toggle strong) {
   display: block;
 
-  color: #295e94;
+  color: #1c675a;
 
   font-size: var(--mat-font-small);
 }
@@ -2555,7 +2555,7 @@
 
   margin-top: 3px;
 
-  color: #678099;
+  color: #5a867a;
 
   font-size: var(--mat-font-micro);
   line-height: 1.4;
@@ -2565,18 +2565,18 @@
 .shell :global(.tutor-week-manual-meeting) {
   padding: 9px 10px;
 
-  background: #f7f8fa;
+  background: #f5f9f8;
 
   border:
     1px solid
-    #e1e6eb;
+    #dce8e5;
 
   border-radius: 8px;
 }
 
 
 .shell :global(.tutor-week-manual-meeting > summary) {
-  color: #718195;
+  color: #64867c;
 
   font-size: var(--mat-font-micro);
   font-weight: 750;

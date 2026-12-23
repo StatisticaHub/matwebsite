@@ -67,3 +67,237 @@
 }
 @media(max-width:520px) { .mat-admin-area-grid { grid-template-columns:1fr; } .mat-admin-head-actions > a { flex:1 1 auto; text-align:center; } }
 @media(prefers-reduced-motion:reduce) { .mat-admin-workspace *, .mat-admin-workspace *::before,.mat-admin-workspace *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
+
+/* Administration directory: compact records and consistent action colours. */
+.mat-admin-workspace .admin-search button { background:#0c5b50; color:white; }
+.mat-admin-workspace .admin-search input,.mat-admin-workspace .admin-action-card input,.mat-admin-workspace .admin-action-card select,.mat-admin-workspace .admin-action-card textarea { border-color:#829c90; color:#102f36; min-width:0; }
+.mat-admin-workspace .admin-action-card label>span,.mat-admin-workspace .admin-help { color:#425b5b; }
+.mat-admin-workspace .admin-row-link,.mat-admin-workspace .admin-card-head>a { color:#0c5b50; }
+.mat-admin-workspace .admin-table th { color:#425b5b; background:#edf3ed; }
+.mat-admin-workspace .admin-table td>strong { color:#102f36; }
+.mat-admin-workspace .admin-table td>span,.mat-admin-workspace .admin-table td>small { color:#425b5b; }
+.mat-admin-workspace .admin-filter-row a.active,.mat-admin-workspace .admin-filter-row a:hover { background:#e4efe8; color:#0c5b50; }
+.mat-admin-workspace :is(input,select,textarea):focus-visible { outline:2px solid #0c5b50; outline-offset:2px; }
+.mat-admin-workspace .mat-admin-attention-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); }
+.mat-admin-quick-links { margin-top:20px; }
+.mat-admin-quick-links h2 { font-size:1.3rem; margin:0 0 12px; }
+.mat-admin-quick-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:10px; }
+.mat-admin-quick-row a { display:flex; justify-content:space-between; align-items:center; padding:15px; color:#0c5b50; background:white; border:1px solid #bdcec6; border-radius:10px; font-weight:700; }
+.mat-admin-quick-row a:hover { background:#edf3ed; }
+.mat-admin-directory { max-width:1250px; }
+.mat-admin-add { margin-bottom:18px; }
+.mat-admin-add summary { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; color:#0c5b50; font-weight:750; list-style:none; }
+.mat-admin-add summary::-webkit-details-marker { display:none; }
+.mat-admin-add summary small { font-weight:500; color:#425b5b; }
+.mat-admin-add[open] summary { border-bottom:1px solid #bdcec6; padding-bottom:14px; }
+.mat-admin-add>form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.mat-admin-add>form>button { grid-column:1/-1; justify-self:start; }
+.mat-admin-add>form textarea { min-height:76px; }
+.mat-admin-student-row { padding:20px; border-bottom:1px solid #dce5de; }
+.mat-admin-student-row:last-child { border-bottom:0; }
+.mat-admin-student-head,.mat-admin-student-identity,.mat-admin-student-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.mat-admin-student-head { justify-content:space-between; align-items:flex-start; }
+.mat-admin-student-identity { flex:1 1 260px; min-width:0; flex-wrap:nowrap; }
+.mat-admin-student-identity>div { min-width:0; overflow-wrap:anywhere; }
+.mat-admin-student-identity h2 { margin:0 0 4px; font-size:1.25rem; }
+.mat-admin-student-identity h2 a { color:#102f36; }
+.mat-admin-student-identity p { margin:3px 0; font-size:.83rem; color:#425b5b; }
+.mat-admin-initials { flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#e4efe8; color:#0c5b50; font-weight:750; }
+.mat-admin-student-actions { justify-content:flex-start; }
+.mat-admin-state { display:inline-block; border-radius:6px; padding:4px 8px; font-size:.73rem; font-weight:650; text-transform:capitalize; color:#425b5b; background:#edf3ed; }
+.mat-admin-state[data-state="active"] { color:#0c5b50; background:#d9eee4; }
+.mat-admin-state[data-state="paused"] { color:#714710; background:#fff1d6; }
+.mat-admin-engagement-list { display:grid; gap:5px; margin:14px 0 0 54px; }
+.mat-admin-engagement-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; color:#0c5b50; padding:11px 12px; background:#f6f8f4; border:1px solid #dce5de; border-radius:8px; }
+.mat-admin-engagement-row:hover { border-color:#829c90; background:#edf3ed; }
+.mat-admin-engagement-row strong,.mat-admin-engagement-row small { display:block; overflow-wrap:anywhere; }
+.mat-admin-engagement-row strong { color:#102f36; font-size:.87rem; }
+.mat-admin-engagement-row small,.mat-admin-list-scope { color:#425b5b; font-size:.78rem; margin:3px 0 0; }
+@media(max-width:650px) { .mat-admin-add>form { grid-template-columns:minmax(0,1fr); } .mat-admin-directory .admin-search { flex-wrap:wrap; } .mat-admin-directory .admin-search input { flex:1 1 100%; max-width:none; } .mat-admin-engagement-list { margin-left:0; } .mat-admin-student-row { padding:14px; } }
+
+/* Student-specific admin workspace: session-first and scoped to the detail page. */
+.mat-admin-student-workspace .admin-course-workspaces { margin-bottom:0; }
+.mat-admin-student-workspace .admin-course-switcher > a { background:#f6f8f4; border-color:#dce5de; align-items:flex-start; flex-wrap:wrap; gap:6px; }
+.mat-admin-student-workspace .admin-course-switcher > a > div { min-width:0; overflow-wrap:anywhere; }
+.mat-admin-student-workspace .admin-course-switcher > a:hover { border-color:#87b7a8; }
+.mat-admin-student-workspace .admin-course-switcher > a.is-active { background:#e4efe8; border-color:#87b7a8; box-shadow:inset 3px 0 0 #12695e; }
+.mat-admin-student-workspace .admin-course-switcher strong { color:#102f36; }
+.mat-admin-student-workspace .admin-course-switcher span,.mat-admin-student-workspace .admin-course-switcher small { color:#506763; }
+.mat-admin-student-tabs { display:flex; flex-wrap:wrap; gap:4px 18px; border-bottom:1px solid #c5d6cb; margin:4px 0 18px; }
+.mat-admin-student-tabs a { color:#506763; font-size:.9rem; font-weight:650; text-decoration:none; padding:12px 3px; border-bottom:3px solid transparent; }
+.mat-admin-student-tabs a:hover,.mat-admin-student-tabs a.is-active { color:#12695e; }
+.mat-admin-student-tabs a.is-active { border-bottom-color:#12695e; }
+.mat-admin-course-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.mat-admin-course-facts > div { display:grid; gap:4px; padding:12px; background:#f6f8f4; border:1px solid #dce5de; border-radius:8px; }
+.mat-admin-course-facts span { color:#506763; font-size:.78rem; }
+.mat-admin-course-facts strong { color:#102f36; font-size:.92rem; overflow-wrap:anywhere; }
+.mat-admin-student-workspace .admin-row-link,.mat-admin-student-workspace .admin-disclosure summary,.mat-admin-student-workspace .admin-resource-list a { color:#12695e; }
+.mat-admin-student-workspace .admin-inline-form button { background:#e4efe8; color:#14554d; }
+.mat-admin-student-workspace .admin-inline-form button:hover { background:#d4e8dc; }
+.mat-admin-student-workspace .admin-summary-grid strong,.mat-admin-student-workspace .admin-finance-strip strong,.mat-admin-student-workspace .admin-session-date strong,.mat-admin-student-workspace .admin-session-copy > strong { color:#102f36; }
+.mat-admin-student-workspace .admin-session-copy small,.mat-admin-student-workspace .admin-learning-goal p { color:#506763; }
+.mat-admin-student-workspace .admin-disclosure { border-color:#dce5de; }
+.mat-admin-session-group { margin-top:20px; }
+.mat-admin-session-group h3 { display:flex; align-items:center; gap:8px; color:#102f36; font-size:1rem; margin:0 0 8px; }
+.mat-admin-session-group h3 span,.mat-admin-learning-plan summary span { font-size:.78rem; font-weight:500; color:#506763; }
+.mat-admin-student-workspace .admin-session-list article.mat-admin-session-record { display:block; padding:14px 0; border-top:1px solid #dce5de; }
+.mat-admin-session-row { display:grid; grid-template-columns:minmax(110px,160px) minmax(0,1fr) auto; gap:12px; align-items:start; }
+.mat-admin-session-row > div { min-width:0; overflow-wrap:anywhere; }
+.mat-admin-session-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.mat-admin-session-actions .admin-row-link { font-size:.82rem; }
+.mat-admin-session-edit { margin-top:10px; padding-top:8px; }
+.mat-admin-session-edit summary { font-size:.8rem; }
+.mat-admin-session-edit .admin-inline-form { margin-top:8px; flex-wrap:wrap; }
+.mat-admin-session-notes { white-space:pre-wrap; overflow-wrap:anywhere; color:#425b5b; font-size:.88rem; }
+.mat-admin-learning-plan > summary { color:#102f36; font-weight:700; cursor:pointer; }
+.mat-admin-learning-plan > summary span { margin-left:8px; }
+.mat-admin-learning-plan[open] > summary { margin-bottom:12px; }
+@media(max-width:760px) { .mat-admin-course-facts { grid-template-columns:1fr; } .mat-admin-session-row { grid-template-columns:1fr; gap:7px; } .mat-admin-student-tabs { gap:0 12px; } .mat-admin-student-tabs a { font-size:.82rem; } }
+.mat-admin-optional-fields { padding-top:10px; }
+.mat-admin-finance-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.mat-admin-finance-heading h2 { color:#102f36; margin:0; font-size:1.2rem; }
+.mat-admin-student-workspace .admin-student-activity { margin:0; }
+.mat-admin-student-workspace .admin-student-activity-metrics > div { background:#f6f8f4; border-color:#dce5de; }
+.mat-admin-student-workspace .admin-student-activity-metrics span,.mat-admin-student-workspace .admin-student-activity-copy > p,.mat-admin-student-workspace .admin-student-activity-top span { color:#506763; }
+.mat-admin-student-workspace .admin-student-activity-metrics strong,.mat-admin-student-workspace .admin-student-activity-copy > strong { color:#102f36; }
+.mat-admin-student-workspace .admin-student-activity-row.activity-session .admin-student-activity-marker span,.mat-admin-student-workspace .admin-student-activity-row.activity-communication .admin-student-activity-marker span { background:#12695e; }
+.mat-admin-student-workspace .admin-student-activity-action a { color:#12695e; }
+.mat-admin-student-workspace .admin-student-activity-status.status-planned,.mat-admin-student-workspace .admin-student-activity-status.status-new,.mat-admin-student-workspace .admin-student-activity-status.status-in_progress,.mat-admin-student-workspace .admin-student-activity-status.status-submitted { background:#e4efe8; color:#14554d; }
+
+/* Tutor administration: directory, teaching profile and access. */
+.mat-admin-tutor-workspace { max-width:1120px; }
+.mat-admin-tutor-filter { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin:12px 0 18px; }
+.mat-admin-tutor-filter label { display:grid; gap:5px; flex:0 1 180px; min-width:0; color:#425b5b; font-size:.82rem; }
+.mat-admin-tutor-filter label:first-child { flex:1 1 260px; }
+.mat-admin-tutor-filter input,.mat-admin-tutor-filter select,.mat-admin-tutor-workspace .admin-tutor-edit-form :is(input:not([type=checkbox]),select,textarea) { border:1px solid #829c90; border-radius:8px; padding:10px 12px; color:#102f36; background:#fff; min-width:0; width:100%; }
+.mat-admin-tutor-filter .admin-row-link { align-self:center; }
+.mat-admin-tutors .admin-tutor-main strong a { color:#102f36; text-decoration:none; }
+.mat-admin-tutors .admin-tutor-main strong a:hover { color:#12695e; text-decoration:underline; }
+.mat-admin-tutors .admin-tutor-list > article { border-color:#dce5de; }
+.mat-admin-tutors .verified-badge { color:#14554d; background:#e4efe8; border-color:#c5d6cb; }
+.mat-admin-state[data-state="pending"] { background:#fff1d6; color:#714710; }
+.mat-admin-tutors .admin-link-button { color:#12695e; }
+.mat-admin-tutor-links { margin-top:18px; }
+.mat-admin-tutor-workspace .admin-tutor-edit-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.mat-admin-tutor-workspace .admin-tutor-edit-form > :is(details,div,button),.mat-admin-tutor-workspace .admin-tutor-edit-form > label:has(textarea),.mat-admin-tutor-workspace .admin-tutor-edit-form > label.admin-check { grid-column:1/-1; }
+.mat-admin-tutor-workspace .admin-tutor-edit-form > button { justify-self:start; }
+.mat-admin-tutor-preferences { border:1px solid #c5d6cb; background:#f6f8f4; border-radius:8px; padding:14px; }
+.mat-admin-tutor-preferences summary,.mat-admin-tutor-delete summary { cursor:pointer; font-weight:700; color:#12695e; }
+.mat-admin-tutor-preferences[open] > :not(summary) { margin-top:14px; }
+.mat-admin-tutor-workspace .admin-match-fieldset,.mat-admin-tutors .admin-match-fieldset { border-color:#c5d6cb; }
+.mat-admin-tutor-workspace input[type=checkbox],.mat-admin-tutors input[type=checkbox] { accent-color:#12695e; }
+.mat-admin-tutor-access { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+.mat-admin-tutor-access > * { min-width:0; }
+.mat-admin-tutor-delete { grid-column:1/-1; }
+.mat-admin-tutor-delete summary { color:#823535; }
+.mat-admin-tutor-delete[open] summary { margin-bottom:14px; }
+.mat-admin-tutor-workspace .admin-tutor-record-summary dd { color:#102f36; overflow-wrap:anywhere; }
+.mat-admin-tutor-workspace .admin-tutor-edit-form label > span { color:#425b5b; }
+@media(max-width:760px) { .mat-admin-tutor-workspace .admin-tutor-edit-form,.mat-admin-tutor-access { grid-template-columns:1fr; } .mat-admin-tutor-filter label { flex:1 1 160px; } }
+
+/* Phase 21D — teaching operations */
+.mat-admin-sessions .mat-admin-student-tabs small { color:#506763; font-size:.76rem; }
+.mat-admin-sessions .mat-admin-session-create { margin-bottom:16px; }
+.mat-admin-sessions .mat-admin-session-create > summary { display:flex; gap:12px; align-items:center; flex-wrap:wrap; cursor:pointer; color:#102f36; list-style:none; }
+.mat-admin-sessions .mat-admin-session-create > summary::-webkit-details-marker { display:none; }
+.mat-admin-sessions .mat-admin-session-create > summary span { color:#506763; font-size:.8rem; margin-left:auto; }
+.mat-admin-sessions .mat-admin-session-create > summary::after { content:"+"; color:#0c5b50; margin-left:auto; font-size:1.15rem; }
+.mat-admin-sessions .mat-admin-session-create[open] > summary::after { content:"−"; }
+.mat-admin-sessions .mat-admin-session-create[open] > summary { margin-bottom:14px; }
+.mat-admin-sessions .admin-session-queue strong,.mat-admin-sessions .admin-hours-list strong { color:#102f36; }
+.mat-admin-sessions .admin-session-queue span,.mat-admin-sessions .admin-hours-list span { color:#425b5b; }
+.mat-admin-sessions .admin-session-queue b,.mat-admin-sessions .admin-disclosure summary,.mat-admin-sessions .admin-details-list a { color:#0c5b50; }
+.mat-admin-sessions .admin-session-queue > a:hover { background:#f1f6f1; }
+.mat-admin-sessions .admin-session-queue > a > div { min-width:0; overflow-wrap:anywhere; }
+.mat-admin-sessions .admin-session-dashboard-grid { grid-template-columns:1fr; }
+.mat-admin-sessions .admin-compact-form :is(input,select,textarea) { accent-color:#0c5b50; border-color:#829c90; }
+.mat-admin-sessions .admin-contact-button { background:#0c5b50; color:#fff; }
+.mat-admin-session-filter { display:flex; flex-wrap:wrap; align-items:end; gap:12px; padding:12px 18px; }
+.mat-admin-session-filter label { display:grid; gap:5px; color:#425b5b; font-size:.82rem; min-width:0; }
+.mat-admin-session-filter label:first-of-type { flex:1 1 240px; }
+.mat-admin-session-filter :is(input,select) { min-width:0; padding:9px; border:1px solid #829c90; border-radius:7px; color:#102f36; background:#fff; font:inherit; }
+.mat-admin-session-filter .admin-row-link { align-self:center; }
+@media(max-width:650px) { .mat-admin-sessions .mat-admin-session-create > summary span { margin-left:0; } .mat-admin-session-filter label { width:100%; } }
+
+.mat-admin-recording-list > div { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 0; border-top:1px solid #dce5de; }
+.mat-admin-recording-list > div > div { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.mat-admin-recording-list strong { color:#102f36; font-size:.88rem; }
+.mat-admin-recording-list small { color:#425b5b; font-size:.78rem; }
+
+/* Phase 21D follow-up — daily teaching before the review backlog. */
+.mat-admin-sessions .mat-admin-schedule-form:not([open]) { padding:14px 20px; margin-bottom:12px; background:#e4efe8; border-color:#c5d6cb; }
+.mat-admin-sessions .mat-admin-schedule-form > summary strong { color:#0c5b50; }
+.mat-admin-sessions .mat-admin-session-review:not([open]) { padding:14px 20px; }
+.mat-admin-sessions .mat-admin-session-review > summary span { color:#714710; }
+.mat-admin-sessions :is(.mat-admin-schedule-form,.mat-admin-session-review):not([open]) > :not(summary) { display:none; }
+.mat-admin-sessions .admin-session-dashboard-grid { gap:12px; margin-bottom:12px; }
+.mat-admin-sessions .admin-session-dashboard-grid .admin-card-head { margin-bottom:10px; }
+.mat-admin-sessions .admin-session-dashboard-grid .admin-detail-card { padding:18px 20px; }
+.mat-admin-sessions .admin-session-dashboard-grid .admin-session-queue > a { padding:12px 0; }
+@media(max-width:650px) {
+  .mat-admin-sessions :is(.mat-admin-schedule-form,.mat-admin-session-review):not([open]),.mat-admin-sessions .admin-session-dashboard-grid .admin-detail-card { padding:14px; }
+}
+
+/* Phase 21E — enquiries and onboarding */
+.mat-admin-enquiries,.mat-admin-enquiry-detail,.mat-admin-onboarding { max-width:1180px; }
+.mat-admin-enquiry-list article { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto; gap:18px; padding:16px 0; align-items:start; border-top:1px solid #dce5de; }
+.mat-admin-enquiry-list article > div { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.mat-admin-enquiry-list strong,.mat-admin-enquiry-list a:not(.admin-row-link) { color:#102f36; }
+.mat-admin-enquiry-list small,.mat-admin-enquiry-request span { color:#425b5b; font-size:.82rem; }
+.mat-admin-enquiry-list .mat-admin-enquiry-actions { justify-items:end; gap:10px; }
+.mat-admin-enquiry-disclosure > summary,.mat-admin-onboarding-review > summary { cursor:pointer; color:#0c5b50; font-weight:700; overflow-wrap:anywhere; }
+.mat-admin-enquiry-disclosure:not([open]) > :not(summary),.mat-admin-onboarding-review:not([open]) > :not(summary) { display:none; }
+.mat-admin-enquiry-disclosure[open] > summary,.mat-admin-onboarding-review[open] > summary { margin-bottom:14px; }
+.mat-admin-enquiry-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:start; gap:16px; }
+.mat-admin-enquiry-layout > * { display:grid; gap:14px; min-width:0; }
+.mat-admin-enquiry-detail .admin-contact-button { background:#0c5b50; color:#fff; }
+.mat-admin-enquiry-detail .admin-contact-button.secondary { background:#e4efe8; color:#0c5b50; border-color:#c5d6cb; }
+.mat-admin-enquiry-detail .admin-smart-match-link,.mat-admin-enquiry-detail .admin-text-button,.mat-admin-onboarding .admin-onboarding-links a { color:#0c5b50; }
+.mat-admin-enquiry-detail :is(input,select,textarea),.mat-admin-onboarding :is(input,select,textarea) { accent-color:#0c5b50; border-color:#829c90; }
+.mat-admin-onboarding .admin-onboarding-list article { padding:18px; border-color:#c5d6cb; }
+.mat-admin-onboarding .admin-onboarding-list article.is-focus { border-color:#0c5b50; }
+.mat-admin-onboarding .admin-readiness-grid > div { background:#f6f8f4; border-color:#dce5de; }
+.mat-admin-onboarding .admin-readiness-grid > div.is-done { background:#e4efe8; border-color:#c5d6cb; }
+.mat-admin-onboarding .admin-readiness-grid > div.is-done > span { background:#0c5b50; color:#fff; }
+.mat-admin-onboarding .admin-readiness-grid strong { color:#102f36; }
+.mat-admin-onboarding .admin-readiness-grid small { color:#425b5b; }
+.mat-admin-onboarding .admin-onboarding-review { display:block; padding:12px 0; border-top:1px solid #dce5de; }
+.mat-admin-onboarding .admin-onboarding-review-form button { background:#0c5b50; color:#fff; }
+.mat-admin-onboarding .admin-onboarding-links { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+.mat-admin-onboarding .admin-intake-review summary { color:#0c5b50; }
+@media(max-width:760px) { .mat-admin-enquiry-layout,.mat-admin-enquiry-list article { grid-template-columns:1fr; gap:10px; } .mat-admin-enquiry-list .mat-admin-enquiry-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; } }
+
+/* Phase 21H — simple settings and access navigation. */
+.mat-admin-settings { max-width:960px; }
+.mat-admin-settings h2 { color:#102f36; font-size:1.15rem; margin:0 0 8px; }
+.mat-admin-settings-timezone { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,280px); align-items:start; gap:24px; }
+.mat-admin-settings-timezone p,.mat-admin-settings-note { color:#425b5b; font-size:.85rem; line-height:1.6; margin:0; }
+.mat-admin-settings .admin-timezone-control { display:grid; gap:7px; min-width:0; }
+.mat-admin-settings .admin-timezone-control label,.mat-admin-settings .admin-timezone-control small { color:#425b5b; font-size:.8rem; }
+.mat-admin-settings .admin-timezone-control select { width:100%; min-width:0; border:1px solid #829c90; border-radius:8px; color:#102f36; background:#fff; padding:9px; font:inherit; }
+.mat-admin-settings-group { margin-top:14px; }
+.mat-admin-settings-link { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 4px; border-top:1px solid #dce5de; text-decoration:none; color:#0c5b50; }
+.mat-admin-settings-link:hover { background:#f0f5f0; }
+.mat-admin-settings-link > div { display:grid; gap:4px; min-width:0; }
+.mat-admin-settings-link strong { color:#102f36; font-size:.9rem; }
+.mat-admin-settings-link div span { color:#425b5b; font-size:.82rem; }
+.mat-admin-settings-note { margin-top:16px; }
+@media(max-width:650px) { .mat-admin-settings-timezone { grid-template-columns:1fr; gap:14px; } }
+
+/* Phase 22C: compact access to secondary and historical tools. */
+.mat-admin-other-tools > summary { cursor:pointer; color:#102f36; font-weight:650; padding:4px 0; line-height:1.6; }
+.mat-admin-other-tools > summary > span { float:right; color:#425b5b; font-size:.78rem; font-weight:500; }
+.mat-admin-other-tools[open] > summary { margin-bottom:14px; }
+.mat-admin-other-tools > p { margin-bottom:12px; }
+.mat-admin-other-tools > summary:focus-visible { outline:2px solid #0c5b50; outline-offset:4px; }
+
+/* Phase 22D: optional health checks and report scope */
+.mat-health-summary { cursor: pointer; color: #102f36; padding: .45rem 0; }
+.mat-health-summary span { float: right; color: #425b5b; font-size: .85rem; font-weight: 500; }
+.mat-report-scope { border-color: #bdcec6; background: #f6f8f4; }
+.mat-report-scope a { color: #0c5b50; text-decoration: underline; }
+.bi-page .bi-range-tabs a.active { background: #0c5b50; border-color: #0c5b50; color: white; }
+.bi-page .bi-funnel-track { background: #e4efe8; }
+.bi-page .bi-funnel-track i { background: #0c5b50; }
+.bi-page .bi-insights p { background: #f6f8f4; border-color: #dce5de; color: #425b5b; }
+.bi-page .bi-insights strong { color: #102f36; }

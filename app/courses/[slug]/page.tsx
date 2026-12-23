@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import { courseArea, courseLevel } from "@/lib/public-course-catalogue";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -63,58 +65,7 @@ type Outcome = {
 };
 
 
-function familyName(
-  code: string,
-) {
-  if (
-    code.startsWith("MEDSTAT-")
-  ) {
-    return "Medical Statistics";
-  }
-
-  if (
-    code.startsWith("STAT-")
-  ) {
-    return "Statistics";
-  }
-
-  if (
-    code.startsWith("MATH-")
-  ) {
-    return "Mathematics";
-  }
-
-  if (
-    code.startsWith("BIOINF-")
-  ) {
-    return "Bioinformatics";
-  }
-
-  if (
-    code.startsWith("DS-") ||
-    code.startsWith("DATA-")
-  ) {
-    return "Data Science";
-  }
-
-  return "Academic course";
-}
-
-
-function levelLabel(
-  level:
-    | "undergraduate"
-    | "postgraduate",
-) {
-  return level === "undergraduate"
-    ? "Undergraduate"
-    : "Postgraduate";
-}
-
-
-async function loadCourse(
-  slug: string,
-) {
+const loadCourse = cache(async (slug: string) => {
   const supabase =
     createAdminClient();
 
@@ -149,12 +100,8 @@ async function loadCourse(
     )
     .maybeSingle();
 
-  if (
-    courseError ||
-    !course
-  ) {
-    return null;
-  }
+  if (courseError) throw new Error("Unable to load the course.");
+  if (!course) return null;
 
   const typedCourse =
     course as Course;
@@ -284,7 +231,7 @@ async function loadCourse(
       (outcomesResult.data ||
         []) as Outcome[],
   };
-}
+});
 
 
 export async function generateMetadata(
@@ -308,7 +255,7 @@ export async function generateMetadata(
 
   return {
     title:
-      `${result.course.title} | MAT Courses`,
+      result.course.title,
 
     description:
       result.course.description ||
@@ -340,402 +287,36 @@ export default async function CoursePage(
     outcomes,
   } = result;
 
-  return (
-    <>
-      <section className="page-hero courses-detail-hero">
-        <div className="shell narrow">
-          <div className="courses-detail-breadcrumb">
-            <Link href="/courses">
-              Courses
-            </Link>
+  const area = courseArea(course.code);
+  const level = courseLevel(course.academic_level);
+  const enquiry = new URLSearchParams({
+    topic: course.title.slice(0, 240),
+    ...(area.key !== "computing" && area.key !== "other" ? { subject: area.label } : {}),
+    ...(course.academic_level === "undergraduate" ? { level: "Undergraduate" } : {}),
+  });
+  const enquiryHref = `/find-a-tutor?${enquiry.toString()}`;
 
-            <span>
-              /
-            </span>
-
-            <span>
-              {familyName(
-                course.code,
-              )}
-            </span>
-          </div>
-
-          <div className="eyebrow">
-            COURSE OVERVIEW · {course.code}
-          </div>
-
-          <h1>
-            {course.title}
-          </h1>
-
-          <p className="page-lead">
-            {course.description}
-          </p>
-
-          <div className="courses-detail-meta">
-            <span>
-              {levelLabel(
-                course.academic_level,
-              )}
-            </span>
-
-            <span>
-              {modules.length}{" "}
-              {modules.length === 1
-                ? "module"
-                : "modules"}
-            </span>
-
-            <span>
-              {lessons.length}{" "}
-              published{" "}
-              {lessons.length === 1
-                ? "lesson"
-                : "lessons"}
-            </span>
-          </div>
-
-          <div className="button-row">
-            <Link
-              href="/portal/login"
-              className="button button-primary button-large"
-            >
-              Student portal
-            </Link>
-
-            <Link
-              href="/find-a-tutor"
-              className="button button-secondary button-large"
-            >
-              Enquire about this course
-            </Link>
-          </div>
-        </div>
-      </section>
-
-
-      <section className="section courses-access-section">
-        <div className="shell narrow">
-          <div className="courses-access-notice">
-            <div>
-              <div className="eyebrow">
-                COURSE ACCESS
-              </div>
-
-              <h2>
-                This page is the public course overview.
-              </h2>
-
-              <p>
-                The curriculum structure, learning outcomes and lesson
-                pathway are shown publicly so you can understand what the
-                course covers. Full lesson learning, assigned work,
-                progress tracking and course continuation are available
-                to enrolled MAT students through the Student Portal.
-              </p>
-            </div>
-
-            <div className="courses-access-actions">
-              <Link
-                href="/portal/login"
-                className="button button-primary"
-              >
-                Student portal
-              </Link>
-
-              <Link
-                href="/find-a-tutor"
-                className="button button-secondary"
-              >
-                Enquire about enrolment
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {outcomes.length > 0 ? (
-        <section className="section">
-          <div className="shell narrow">
-            <div className="eyebrow">
-              LEARNING OUTCOMES
-            </div>
-
-            <h2>
-              What you will develop
-              through this course.
-            </h2>
-
-            <div className="courses-outcome-list">
-              {outcomes.map(
-                (
-                  outcome,
-                  index,
-                ) => (
-                  <div
-                    key={
-                      outcome.id
-                    }
-                    className="courses-outcome"
-                  >
-                    <span>
-                      {String(
-                        index + 1,
-                      ).padStart(
-                        2,
-                        "0",
-                      )}
-                    </span>
-
-                    <p>
-                      {
-                        outcome.outcome
-                      }
-                    </p>
-                  </div>
-                ),
-              )}
-            </div>
-          </div>
+  return <div className="mat-courses-page">
+    <section className="mat-course-hero"><div className="shell">
+      <nav className="mat-course-breadcrumb" aria-label="Breadcrumb"><Link href="/courses">Courses</Link><span aria-hidden="true">/</span><span>{area.label}</span></nav>
+      <div className="mat-course-detail-top">
+        <div><p className="mat-course-kicker">{course.code} · {level}</p><h1>{course.title}</h1>{course.description && <p className="mat-course-lead">{course.description}</p>}</div>
+        <aside className="mat-course-at-glance" aria-label="Course at a glance"><h2>At a glance</h2><dl><div><dt>Level</dt><dd>{level}</dd></div><div><dt>Published modules</dt><dd>{modules.length}</dd></div><div><dt>Published lessons</dt><dd>{lessons.length}</dd></div></dl><Link className="button button-primary" href={enquiryHref}>Enquire about enrolment</Link><Link className="mat-course-text-link" href="/portal/login">Already enrolled? Sign in</Link></aside>
+      </div>
+    </div></section>
+    <section className="mat-course-section"><div className="shell mat-course-detail-grid">
+      <div className="mat-course-detail-content">
+        {outcomes.length > 0 && <section id="outcomes"><h2>Learning outcomes</h2><ul className="mat-course-outcomes">{outcomes.map((outcome) => <li key={outcome.id}>{outcome.outcome}</li>)}</ul></section>}
+        <section id="curriculum"><h2>Curriculum</h2><p>Expand a module to see its published lessons.</p>
+          {modules.length ? <div className="mat-course-modules">{modules.map((module, index) => {
+            const moduleLessons = lessons.filter((lesson) => lesson.module_id === module.id);
+            return <details key={module.id} open={index === 0 || undefined}><summary><span className="mat-course-module-number">{String(index + 1).padStart(2, "0")}</span><span className="mat-course-module-title"><strong>{module.title}</strong><small>{moduleLessons.length} {moduleLessons.length === 1 ? "lesson" : "lessons"}</small></span><span className="mat-course-chevron" aria-hidden="true" /></summary>
+              <div className="mat-course-module-body">{module.description && <p>{module.description}</p>}{moduleLessons.length ? <ol>{moduleLessons.map((lesson, lessonIndex) => <li key={lesson.id}><span className="mat-course-lesson-number">{lesson.lesson_number ?? lessonIndex + 1}</span><div><strong>{lesson.title}</strong>{lesson.summary && <p>{lesson.summary}</p>}</div>{lesson.estimated_minutes != null && lesson.estimated_minutes > 0 && <small>{lesson.estimated_minutes} min</small>}</li>)}</ol> : <p>No lessons published for this module yet.</p>}</div>
+            </details>;
+          })}</div> : <p>No modules published yet.</p>}
         </section>
-      ) : null}
-
-
-      <section className="section section-soft">
-        <div className="shell">
-          <div className="section-head">
-            <div>
-              <div className="eyebrow">
-                COURSE STRUCTURE
-              </div>
-
-              <h2>
-                Modules and lessons
-              </h2>
-
-              <p>
-                This public overview shows
-                the published academic
-                structure and lesson
-                pathway. Lesson learning
-                itself is delivered through
-                the MAT Student Portal.
-              </p>
-            </div>
-          </div>
-
-
-          <div className="courses-module-list">
-            {modules.map(
-              (
-                module,
-                moduleIndex,
-              ) => {
-                const moduleLessons =
-                  lessons.filter(
-                    (lesson) =>
-                      lesson.module_id ===
-                      module.id,
-                  );
-
-                return (
-                  <article
-                    key={
-                      module.id
-                    }
-                    className="courses-module"
-                  >
-                    <div className="courses-module-head">
-                      <span>
-                        Module{" "}
-                        {
-                          moduleIndex +
-                          1
-                        }
-                      </span>
-
-                      <div>
-                        <h3>
-                          {
-                            module.title
-                          }
-                        </h3>
-
-                        {module.description ? (
-                          <p>
-                            {
-                              module.description
-                            }
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    {moduleLessons.length >
-                    0 ? (
-                      <ol className="courses-lesson-list">
-                        {moduleLessons.map(
-                          (
-                            lesson,
-                            lessonIndex,
-                          ) => (
-                            <li
-                              key={
-                                lesson.id
-                              }
-                            >
-                              <span>
-                                {lesson.lesson_number ??
-                                  lessonIndex +
-                                    1}
-                              </span>
-
-                              <div>
-                                <strong>
-                                  {
-                                    lesson.title
-                                  }
-                                </strong>
-
-                                {lesson.summary ? (
-                                  <p>
-                                    {
-                                      lesson.summary
-                                    }
-                                  </p>
-                                ) : null}
-                              </div>
-
-                              {lesson.estimated_minutes ? (
-                                <small>
-                                  {
-                                    lesson.estimated_minutes
-                                  }{" "}
-                                  min
-                                </small>
-                              ) : null}
-                            </li>
-                          ),
-                        )}
-                      </ol>
-                    ) : null}
-                  </article>
-                );
-              },
-            )}
-          </div>
-        </div>
-      </section>
-
-
-      <section className="section">
-        <div className="shell courses-detail-information">
-          <div>
-            <div className="eyebrow">
-              COURSE INFORMATION
-            </div>
-
-            <h2>
-              Before you begin
-            </h2>
-          </div>
-
-          <div className="courses-detail-info-grid">
-            <article>
-              <span>
-                Designed for
-              </span>
-
-              <p>
-                {course.audience_note ||
-                  `${levelLabel(
-                    course.academic_level,
-                  )} learners.`}
-              </p>
-            </article>
-
-            <article>
-              <span>
-                Prerequisites
-              </span>
-
-              <p>
-                {course.prerequisites_note ||
-                  "Course-specific prerequisites are provided during enrolment."}
-              </p>
-            </article>
-
-            <article>
-              <span>
-                Course depth
-              </span>
-
-              <p>
-                MAT full courses contain
-                at least{" "}
-                {
-                  course.minimum_lessons
-                }{" "}
-                substantial lessons,
-                with a target structure
-                of{" "}
-                {
-                  course.target_min_lessons
-                }
-                –
-                {
-                  course.target_max_lessons
-                }{" "}
-                lessons.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-
-      <section className="section section-soft">
-        <div className="shell courses-public-choice">
-          <div>
-            <div className="eyebrow">
-              PERSONAL SUPPORT
-            </div>
-
-            <h2>
-              Learn through MAT with or
-              without specialist tutoring.
-            </h2>
-
-            <p>
-              Enrolled students follow the
-              course through the Student
-              Portal. One-to-one tutoring
-              can be added alongside the
-              same academic pathway so
-              teaching, sessions and
-              assigned lessons remain
-              aligned.
-            </p>
-          </div>
-
-          <div className="courses-public-choice-actions">
-            <Link
-              href="/portal/login"
-              className="button button-primary"
-            >
-              Student portal
-            </Link>
-
-            <Link
-              href="/find-a-tutor"
-              className="button button-secondary"
-            >
-              Enquire about enrolment
-            </Link>
-          </div>
-        </div>
-      </section>
-    </>
-  );
+      </div>
+      <aside className="mat-course-before"><h2>Before you begin</h2><h3>Who it is for</h3><p>{course.audience_note || `${level} learners.`}</p><h3>Prerequisites</h3><p>{course.prerequisites_note || "Ask about the recommended background before enrolling."}</p><h3>Course access</h3><p>Full lessons and progress tracking are available to enrolled students in the learning workspace.</p></aside>
+    </div></section>
+  </div>;
 }

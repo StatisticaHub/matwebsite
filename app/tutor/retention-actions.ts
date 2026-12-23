@@ -15,13 +15,35 @@ async function tutorContext() {
   return { session, supabase: createAdminClient() };
 }
 
+// A stored case is a snapshot, not proof of current course ownership.
+async function ownedRetentionCase(supabase: ReturnType<typeof createAdminClient>, tutorId: string, caseId: string) {
+  const { data: row, error } = await supabase
+    .from("retention_cases")
+    .select("id,tutor_id,engagement_id,student_id")
+    .eq("id", caseId)
+    .eq("tutor_id", tutorId)
+    .maybeSingle();
+  if (error || !row || row.tutor_id !== tutorId || !row.engagement_id || !row.student_id) {
+    throw new Error("You do not have access to this retention case.");
+  }
+  const { data: engagement, error: engagementError } = await supabase
+    .from("tutoring_engagements")
+    .select("id,tutor_id,student_id")
+    .eq("id", row.engagement_id)
+    .eq("tutor_id", tutorId)
+    .eq("student_id", row.student_id)
+    .maybeSingle();
+  if (engagementError || !engagement || engagement.tutor_id !== tutorId || engagement.id !== row.engagement_id || engagement.student_id !== row.student_id) {
+    throw new Error("You do not have access to this retention case.");
+  }
+  return row;
+}
+
 export async function reviewTutorRetentionCase(formData: FormData) {
   const { session, supabase } = await tutorContext();
   const caseId = text(formData, "caseId", 100);
   if (!caseId) return;
-  const { data: row, error: rowError } = await supabase.from("retention_cases").select("id,tutor_id").eq("id", caseId).single();
-  if (rowError || !row) throw new Error(rowError?.message || "Retention case not found.");
-  if (row.tutor_id !== session.tutor.id) throw new Error("You do not have access to this retention case.");
+  await ownedRetentionCase(supabase, session.tutor.id, caseId);
 
   const { error } = await supabase.from("retention_cases").update({
     tutor_note: text(formData, "tutorNote", 5000) || null,
@@ -49,20 +71,7 @@ export async function logTutorRetentionOutreach(formData: FormData) {
    * Never trust student/engagement IDs submitted by the browser.
    * Derive them from the retention case after verifying ownership.
    */
-  const { data: row, error: rowError } = await supabase
-    .from("retention_cases")
-    .select("id,tutor_id,engagement_id,student_id")
-    .eq("id", caseId)
-    .eq("tutor_id", session.tutor.id)
-    .maybeSingle();
-
-  if (rowError || !row) {
-    throw new Error("You do not have access to this retention case.");
-  }
-
-  if (!row.engagement_id || !row.student_id) {
-    throw new Error("Retention case is missing its student relationship.");
-  }
+  const row = await ownedRetentionCase(supabase, session.tutor.id, caseId);
 
   const now = new Date().toISOString();
 

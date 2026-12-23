@@ -1,5 +1,7 @@
 "use server";
 
+import { requireVerifiedAdult, requireAdultEngagement } from "@/lib/safeguarding-access";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-auth";
@@ -104,7 +106,7 @@ export async function convertLeadToStudent(formData: FormData) {
   const { error: engagementError } = await supabase.from("tutoring_engagements").insert({
     student_id: student.id,
     source_lead_id: lead.id,
-    tutor_id: lead.assigned_tutor_id,
+    tutor_id: null,
     subject: lead.subject,
     title,
     module: nullableText(formData, "module", 500) || lead.topic || null,
@@ -183,7 +185,7 @@ export async function createStudentEngagement(formData: FormData) {
   const duration = nullableNumber(formData, "sessionDuration");
   const { error: engagementError } = await supabase.from("tutoring_engagements").insert({
     student_id: student.id,
-    tutor_id: nullableText(formData, "tutorId", 100),
+    tutor_id: null,
     subject,
     title: nullableText(formData, "engagementTitle", 500) || `${subject} tutoring`,
     module: nullableText(formData, "module", 500),
@@ -215,6 +217,9 @@ export async function updateEngagement(formData: FormData) {
   const studentId = text(formData, "studentId", 100);
   const status = text(formData, "status", 50) as EngagementStatus;
   if (!engagementId || !studentId || !engagementStatuses.includes(status)) return;
+
+  const tutorId = nullableText(formData, "tutorId", 100);
+  if (tutorId) await requireAdultEngagement(supabase, engagementId);
 
   const duration = nullableNumber(formData, "sessionDuration");
   const { error } = await supabase
@@ -359,6 +364,8 @@ export async function addTutoringSession(formData: FormData) {
       "tutorRate"
     );
 
+  if (status === "planned") await requireAdultEngagement(supabase, engagementId);
+
   const { data: created, error } = await supabase.from("tutoring_sessions").insert({
     engagement_id: engagementId,
     tutor_id: nullableText(formData, "tutorId", 100),
@@ -427,7 +434,7 @@ export async function updateTutoringSessionStatus(formData: FormData) {
   } = await supabase
     .from("tutoring_sessions")
     .select(
-      "payment_status,tutor_payout_status,tutor_rate"
+      "payment_status,tutor_payout_status,tutor_rate,engagement_id"
     )
     .eq("id", sessionId)
     .single();
@@ -441,6 +448,8 @@ export async function updateTutoringSessionStatus(formData: FormData) {
         "Session finance state could not be loaded."
     );
   }
+
+  if (status === "planned") await requireAdultEngagement(supabase, currentFinance.engagement_id);
 
   const update: Record<
     string,
@@ -681,6 +690,7 @@ export async function addCourseToExistingStudent(
    * it must be a real active tutor.
    */
   if (tutorId) {
+    await requireVerifiedAdult(supabase, student.id);
     const {
       data: tutor,
       error:

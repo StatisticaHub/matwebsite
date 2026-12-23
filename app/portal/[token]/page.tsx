@@ -1,4 +1,6 @@
-import MatWorkspaceNav, { MatLessonOutline } from "@/components/MatWorkspaceNav";
+import { isVerifiedAdult } from "@/lib/safeguarding-access";
+import { MatLessonOutline } from "@/components/MatWorkspaceNav";
+import MatStudentNavigation from "@/components/MatStudentNavigation";
 import { redirect } from "next/navigation";
 import "../mat-lms.css";
 import type { Metadata } from "next";
@@ -80,6 +82,8 @@ type SearchParams = Promise<{
   course?: string;
   view?: string;
   lesson?: string;
+  academicCourse?: string;
+  plans?: string;
 }>;
 
 
@@ -307,6 +311,7 @@ export default async function StudentPortalPage({
      ------------------------------------------------------------------------ */
 
   if (!context) {
+    if (await getStudentSession()) redirect("/portal/open");
     redirect("/portal/login?expired=1");
   }
 
@@ -380,22 +385,6 @@ export default async function StudentPortalPage({
   let learningMaterials:
     LearningMaterialListItem[] =
       [];
-
-  /*
-   * Account-based portal sessions use a short-lived compatibility token.
-   * If it expires or is replaced, recover through the authenticated
-   * student account instead of showing a broken-link page.
-   */
-  if (!context) {
-    const studentSession = await getStudentSession();
-
-    if (studentSession) {
-      redirect("/portal/open");
-    }
-
-    redirect("/portal/login?expired=1");
-  }
-
 
   /*
    * MAT academic courses belong to the learner, not to a tutoring
@@ -950,60 +939,27 @@ export default async function StudentPortalPage({
   }
 
 
-  const continueEnrollment =
-    matCourseEnrollments.find(
-      (item) =>
-        ![
-          "completed",
-          "paused",
-        ].includes(
-          item.status,
-        ),
-    ) || null;
+  // Resume only unfinished lessons in an active/assigned enrolment.
+  // All candidates are drawn from the existing learner-scoped course data.
+  function resumeForCourse(courseId: string) {
+    const enrollment = matCourseEnrollments.find(item => item.course_id === courseId && ["active", "assigned"].includes(item.status));
+    if (!enrollment) return null;
+    const unfinished = orderedLessonsForCourse(courseId).filter(lesson => !completedMatLessonIds.has(lesson.id));
+    return unfinished.find(lesson => lesson.id === enrollment.current_lesson_id) || unfinished[0] || null;
+  }
 
-
-  const continueCourse =
-    continueEnrollment
-      ? matAcademicCourses.find(
-          (course) =>
-            course.id ===
-            continueEnrollment.course_id,
-        ) || null
-      : null;
-
-
-  const continueCourseLessons =
-    continueCourse
-      ? orderedLessonsForCourse(
-          continueCourse.id,
-        )
-      : [];
-
-
-  const continueLesson =
-    continueEnrollment?.current_lesson_id
-      ? continueCourseLessons.find(
-          (lesson) =>
-            lesson.id ===
-            continueEnrollment.current_lesson_id,
-        ) ||
-        continueCourseLessons.find(
-          (lesson) =>
-            !completedMatLessonIds.has(
-              lesson.id,
-            ),
-        ) ||
-        continueCourseLessons[0] ||
-        null
-      : continueCourseLessons.find(
-          (lesson) =>
-            !completedMatLessonIds.has(
-              lesson.id,
-            ),
-        ) ||
-        continueCourseLessons[0] ||
-        null;
-
+  const resumeCandidates = matAcademicCourses.flatMap(course => {
+    const lesson = resumeForCourse(course.id);
+    return lesson ? [{ course, lesson }] : [];
+  });
+  // Prefer a course already in progress over a newly assigned one.
+  const resume = resumeCandidates.find(item => orderedLessonsForCourse(item.course.id).some(lesson => completedMatLessonIds.has(lesson.id))) || resumeCandidates[0];
+  const continueCourse = resume?.course;
+  const continueLesson = resume?.lesson;
+  const continueLessons = continueCourse ? orderedLessonsForCourse(continueCourse.id) : [];
+  const continueDone = continueLessons.filter(lesson => completedMatLessonIds.has(lesson.id)).length;
+  const courseOutlineHref = (courseId: string) => `${portalHref("courses")}&academicCourse=${encodeURIComponent(courseId)}#course-${encodeURIComponent(courseId)}`;
+  const lessonHref = (lessonId: string) => `${portalHref("courses")}&lesson=${encodeURIComponent(lessonId)}`;
 
   const selectedAcademicModule =
     selectedAcademicLesson
@@ -1239,7 +1195,7 @@ export default async function StudentPortalPage({
   const completedSessionIds =
     completedSessions.map((item) => item.id);
 
-  if (completedSessionIds.length) {
+  if (completedSessionIds.length && await isVerifiedAdult(createAdminClient(), student.id)) {
     const { data: recordingRows, error: recordingError } =
       await createAdminClient()
         .from("session_recordings")
@@ -1248,6 +1204,7 @@ export default async function StudentPortalPage({
         )
         .in("session_id", completedSessionIds)
         .eq("student_visible", true)
+        .eq("release_student_id", student.id)
         .eq("status", "completed")
         .in("file_type", [
           "MP4",
@@ -1290,16 +1247,16 @@ export default async function StudentPortalPage({
       );
     }
   }
-const openHomework =
-    homework.filter(
-      (item) =>
-        ![
-          "completed",
-          "skipped",
-        ].includes(
-          item.status
-        )
-    );
+  // Prioritise work awaiting submission, then show other unfinished work.
+  // Sort a copy: existing homework records and status values are unchanged.
+  const orderedHomework = [...homework].sort((a, b) => {
+    const rank = (status: string) => status === "assigned" ? 0 : status === "reviewed" ? 1 : status === "submitted" ? 2 : 3;
+    return rank(a.status) - rank(b.status) ||
+      (a.due_date || "9999-12-31").localeCompare(b.due_date || "9999-12-31");
+  });
+  const nextAssignment = orderedHomework.find(item => item.status === "assigned");
+  const unfinishedCount = orderedHomework.filter(item => !["completed", "skipped"].includes(item.status)).length;
+  const selectedSpaceName = engagement?.subject || "Tutoring";
 
 
   const averageProgress =
@@ -1533,30 +1490,7 @@ const openHomework =
         </a>
 
 
-        <MatWorkspaceNav className="portal-upgrade-nav mat-lms-nav" label="Student workspace">
-          <span className="mat-lms-nav-label">Learning</span>
-          {([
-            ["dashboard", "Overview", "01"],
-            ["courses", "My learning", "02"],
-            ["calendar", "Sessions", "03"],
-            ["assignments", "Assignments", "04"],
-            ["resources", "Library", "05"],
-            ["lessons", "Lesson history", "06"],
-            ["progress", "Progress", "07"],
-          ] as const).map(([view, label, number]) => (
-            <a key={view} href={portalHref(view)}
-              aria-current={portalView === view ? "page" : undefined}
-              className={portalView === view ? "is-active" : undefined}>
-              <span className="mat-lms-nav-number" aria-hidden="true">{number}</span>
-              {label}
-            </a>
-          ))}
-          <span className="mat-lms-nav-label">Account</span>
-          <a href="/portal/payments">My payments</a>
-          <span className="mat-lms-nav-label">Support</span>
-          <a href={portalHref("help")} aria-current={portalView === "help" ? "page" : undefined}
-             className={portalView === "help" ? "is-active" : undefined}>Get help</a>
-        </MatWorkspaceNav>
+        <MatStudentNavigation token={token} courseId={engagement?.id} active={portalView} />
 
         <div className="portal-topbar-meta">
           <span>
@@ -1583,15 +1517,15 @@ const openHomework =
         id="overview"
       >
 
-        {portalView !== "dashboard" && portalView !== "courses" && (
+        {portalView !== "courses" && engagement && (
           <div className="mat-lms-context">
             <div>
-              <span className="portal-kicker">Your tutoring workspace</span>
-              <strong>{portalTutoringSpaces.find((space) => space.id === engagement?.id)?.subject || "Tutoring"}</strong>
+              <span className="portal-kicker">Selected tutoring subject</span>
+              <strong>{selectedSpaceName}</strong>
             </div>
-            {portalTutoringSpaces.length > 0 && (
+            {portalTutoringSpaces.length > 1 && (
               <details className="mat-lms-space-picker">
-                <summary>Switch tutoring space</summary>
+                <summary>Switch subject</summary>
                 <div>
                   {portalTutoringSpaces.map((space) => (
                     <a key={space.id}
@@ -1633,88 +1567,59 @@ const openHomework =
             </section>
 
 
-            <section className="portal-simple-section portal-simple-upcoming">
-              <div className="portal-simple-section-head">
-                <div>
-                  <span className="portal-kicker">
-                    Upcoming
-                  </span>
-
-                  <h2>
-                    What’s next in tutoring
-                  </h2>
-                </div>
-              </div>
-
-              <div className="portal-simple-upcoming-grid">
-                <article>
-                  <span>Next session · selected space</span>
-
-                  <strong>
-                    {nextSession
-                      ? portalDateTime(
-                          nextSession.scheduled_for,
-                        )
-                      : "No session booked"}
-                  </strong>
-
-                  <a href={portalHref("calendar")}>
-                    View sessions →
-                  </a>
-                </article>
-
-                <article>
-                  <span>Assignment · selected space</span>
-
-                  <strong>
-                    {openHomework[0]?.title ||
-                      "Nothing due right now"}
-                  </strong>
-
-                  <a href={portalHref("assignments")}>
-                    View assignments →
-                  </a>
-                </article>
-              </div>
-            </section>
-
             {continueCourse && continueLesson && (
-              <section className="portal-simple-continue">
-                <div>
-                  <span className="portal-kicker">
-                    Continue learning
-                  </span>
-
-                  <strong>
-                    {continueCourse.title}
-                  </strong>
-
-                  <p>
-                    Lesson {continueLesson.lesson_number} ·{" "}
-                    {continueLesson.title}
-                  </p>
+              <section className="mat-resume-feature" aria-labelledby="mat-resume-title">
+                <div className="mat-resume-copy">
+                  <span className="mat-resume-label">{continueDone ? "Continue learning" : "Ready to begin"}</span>
+                  <h2 id="mat-resume-title">{continueCourse.title}</h2>
+                  <p>Next unfinished lesson: {continueLesson.title}</p>
+                  <div className="mat-resume-actions">
+                    <a className="mat-resume-primary" href={lessonHref(continueLesson.id)}>{continueDone ? "Resume lesson" : "Start lesson"} <span aria-hidden="true">→</span></a>
+                    <a href={courseOutlineHref(continueCourse.id)}>View curriculum</a>
+                  </div>
                 </div>
-
-                <a
-                  href={`${portalHref(
-                    "courses",
-                  )}&lesson=${encodeURIComponent(
-                    continueLesson.id,
-                  )}`}
-                >
-                  Continue →
-                </a>
+                <div className="mat-resume-progress">
+                  <strong>{Math.round(100 * continueDone / continueLessons.length)}%</strong>
+                  <span>{continueDone} of {continueLessons.length} lessons complete</span>
+                  <progress value={continueDone} max={continueLessons.length} aria-label="Course completion" />
+                </div>
               </section>
             )}
+
+            {engagement && <section className="portal-simple-section portal-simple-upcoming">
+              <div className="portal-simple-section-head"><h2>Upcoming and outstanding</h2></div>
+              <div className="portal-simple-upcoming-grid mat-student-priorities">
+                <article>
+                  <span>Next session</span>
+                  <strong>{nextSession?.topic || "No session booked"}</strong>
+                  {nextSession && <p>{portalDateTime(nextSession.scheduled_for)} · {nextSession.duration_minutes} min</p>}
+                  <div className="mat-student-actions">
+                    {nextMeetingUrl && <a className="mat-student-primary" href={nextMeetingUrl} target="_blank" rel="noopener noreferrer">Join session</a>}
+                    <a href={portalHref("calendar")}>{nextSession ? "View sessions" : "Request a session"} →</a>
+                  </div>
+                </article>
+                <article>
+                  <span>Assignments</span>
+                  <strong>{nextAssignment?.title || "No new assignments"}</strong>
+                  {nextAssignment?.due_date && <p>Due {formatDate(nextAssignment.due_date)}</p>}
+                  <p>{unfinishedCount} unfinished {unfinishedCount === 1 ? "assignment" : "assignments"}</p>
+                  <div className="mat-student-actions"><a href={`${portalHref("assignments")}${nextAssignment ? `#assignment-${encodeURIComponent(nextAssignment.id)}` : ""}`}>{nextAssignment ? "Open assignment" : "View assignments"} →</a></div>
+                </article>
+                <article>
+                  <span>Recordings</span>
+                  <strong>{recordingBySession.size} {recordingBySession.size === 1 ? "session" : "sessions"} with media</strong>
+                  <p>Watch recordings or read transcripts.</p>
+                  <div className="mat-student-actions"><a href={`/portal/${encodeURIComponent(token)}/recordings?course=${encodeURIComponent(engagement.id)}`}>Open recordings →</a></div>
+                </article>
+              </div>
+            </section>}
+
+
 
 
             <section className="portal-simple-section">
               <div className="portal-simple-section-head">
                 <div>
-                  <span className="portal-kicker">
-                    My Courses
-                  </span>
-
                   <h2>
                     Your courses
                   </h2>
@@ -1766,12 +1671,9 @@ const openHomework =
                       const done = lessons.filter((lesson) => completedMatLessonIds.has(lesson.id)).length;
                       const percent = lessons.length ? Math.round(100 * done / lessons.length) : 0;
 
+                      const resumeLesson = resumeForCourse(course.id);
                       return (
-                        <a
-                          key={enrollment.id}
-                          href={`${portalHref("courses")}#course-${course.id}`}
-                          className="portal-home-course-card"
-                        >
+                        <article key={enrollment.id} className="portal-home-course-card mat-course-summary-card">
                           <span className="portal-simple-course-code">
                             {course.code}
                           </span>
@@ -1787,8 +1689,11 @@ const openHomework =
 
                           <div className="mat-lms-progress-caption"><span>{done} of {lessons.length} lessons complete</span><strong>{percent}%</strong></div>
                           <progress className="mat-lms-progress" value={done} max={Math.max(1, lessons.length)} aria-label={`${course.title} completion`} />
-                          <strong>Open course →</strong>
-                        </a>
+                          <div className="mat-course-card-actions">
+                            {resumeLesson && <a className="mat-course-primary" href={lessonHref(resumeLesson.id)}>{done ? "Resume lesson" : "Start lesson"}</a>}
+                            <a href={courseOutlineHref(course.id)}>{lessons.length > 0 && done === lessons.length ? "Review curriculum" : "View curriculum"} <span aria-hidden="true">→</span></a>
+                          </div>
+                        </article>
                       );
                     },
                   )}
@@ -1810,12 +1715,8 @@ const openHomework =
             <section className="portal-simple-section">
               <div className="portal-simple-section-head">
                 <div>
-                  <span className="portal-kicker">
-                    Tutoring
-                  </span>
-
                   <h2>
-                    Your tutoring spaces
+                    Your tutoring subjects
                   </h2>
 
                   <p>
@@ -1885,11 +1786,11 @@ const openHomework =
               ) : (
                 <div className="portal-simple-empty">
                   <strong>
-                    No tutoring spaces yet
+                    No tutoring subjects yet
                   </strong>
 
                   <p>
-                    Your tutoring workspace will appear here once it is ready.
+                    Your subjects will appear here once tutoring is arranged.
                   </p>
                 </div>
               )}
@@ -1906,8 +1807,11 @@ const openHomework =
             {selectedAcademicLesson ? (
               <div className="mat-lms-reader-grid">
                 <MatLessonOutline>
-                  <a href={portalHref("courses")}>← My learning</a>
                   <h2>{selectedAcademicCourse?.title || "Course outline"}</h2>
+                  {selectedCourseLessons.length > 0 && <div className="mat-outline-progress">
+                    <span>{selectedCourseLessons.filter(lesson => completedMatLessonIds.has(lesson.id)).length} of {selectedCourseLessons.length} lessons complete</span>
+                    <progress className="mat-lms-progress" value={selectedCourseLessons.filter(lesson => completedMatLessonIds.has(lesson.id)).length} max={selectedCourseLessons.length} aria-label="Course completion" />
+                  </div>}
                   {selectedAcademicCourse && matCourseModules.filter((module) => module.course_id === selectedAcademicCourse.id).map((module) => (
                     <details key={module.id} open={module.id === selectedAcademicModule?.id}>
                       <summary>{module.module_key} · {module.title}</summary>
@@ -1925,19 +1829,23 @@ const openHomework =
               <div className="portal-lesson-reader">
                 <a
                   className="portal-lesson-back"
-                  href={portalHref("courses")}
+                  href={selectedAcademicCourse ? courseOutlineHref(selectedAcademicCourse.id) : portalHref("courses")}
                 >
-                  ← Back to My Courses
+                  ← Course curriculum
                 </a>
 
                 <header className="portal-lesson-reader-header">
                   <span className="portal-kicker">
-                    Lesson {selectedAcademicLesson.lesson_number}
+                    {selectedAcademicModule?.title || "Lesson"}
                   </span>
 
                   <h1>
                     {selectedAcademicLesson.title}
                   </h1>
+                  <div className="mat-lesson-position">
+                    <span>{selectedLessonIndex >= 0 ? `Lesson ${selectedLessonIndex + 1} of ${selectedCourseLessons.length}` : `Lesson ${selectedAcademicLesson.lesson_number}`}</span>
+                    <span className={selectedLessonCompleted ? "mat-lesson-status is-done" : "mat-lesson-status"}>{selectedLessonCompleted ? "Completed" : "Not completed"}</span>
+                  </div>
                 </header>
 
                 {selectedAcademicLessonSections.filter(section => section.title).length > 1 && (
@@ -2114,8 +2022,8 @@ const openHomework =
                         Next →
                       </a>
                     ) : (
-                      <a href={portalHref("courses")}>
-                        Course contents →
+                      <a href={selectedAcademicCourse ? courseOutlineHref(selectedAcademicCourse.id) : portalHref("courses")}>
+                        Course curriculum →
                       </a>
                     )}
                   </div>
@@ -2177,7 +2085,7 @@ const openHomework =
                         className="portal-course-library-card"
                         id={`course-${course.id}`}
                         key={enrollment.id}
-                        open={matCourseEnrollments.length === 1}
+                        open={matCourseEnrollments.length === 1 || query.academicCourse === course.id}
                       >
                     <summary className="portal-course-library-summary">
 
@@ -2225,6 +2133,7 @@ const openHomework =
                                 <details
                                   key={module.id}
                                   className="portal-course-module"
+                                  open={query.academicCourse === course.id && moduleLessons.some(lesson => lesson.id === resumeForCourse(course.id)?.id)}
                                 >
                                   <summary>
                                     <span className="portal-course-module-code">
@@ -2240,6 +2149,7 @@ const openHomework =
                                       {moduleLessons.length === 1
                                         ? "lesson"
                                         : "lessons"}
+                                      {moduleLessons.length > 0 && <> · {moduleLessons.filter(lesson => completedMatLessonIds.has(lesson.id)).length} complete</>}
                                     </small>
 
                                     <i aria-hidden="true">
@@ -3045,15 +2955,6 @@ const openHomework =
               <div className="portal-primary-column">
 
                 {/* ==========================================================
-                    WEEKLY LEARNING JOURNEY
-                   ========================================================== */}
-
-                <div id="this-week"></div>
-
-
-
-
-                {/* ==========================================================
                     SESSION WORKSPACE
                    ========================================================== */}
 
@@ -3260,7 +3161,7 @@ const openHomework =
                           "After each completed lesson, tutor notes, understanding, practice and next steps stay attached to your record."}
                       </p>
 
-                      <a href="#lesson-history">
+                      <a href={`/portal/${encodeURIComponent(token)}?view=lessons&course=${encodeURIComponent(engagement.id)}#lesson-history`}>
                         Review lesson history →
                       </a>
                     </article>
@@ -3621,8 +3522,7 @@ const openHomework =
                       </span>
 
                       <h2>
-                        Homework &
-                        independent work
+                        Assignments
                       </h2>
                     </div>
 
@@ -3638,7 +3538,7 @@ const openHomework =
 
                   <div className="portal-homework-list">
 
-                    {homework.map(
+                    {orderedHomework.map(
                       (item) => {
 
                         const submission =
@@ -3648,11 +3548,7 @@ const openHomework =
                           null;
 
                         return (
-                          <article
-                            key={
-                              item.id
-                            }
-                          >
+                          <article key={item.id} id={`assignment-${item.id}`}>
 
                             <div className="portal-homework-copy">
 
@@ -3778,15 +3674,6 @@ const openHomework =
                   </div>
 
                 </section>
-
-
-                <div className="lms-section lms-lessons">
-                  <StudentWeeklyJourney
-                    token={token}
-                    engagementId={engagement.id}
-                    timeZone={studentTimeZone}
-                  />
-                </div>
 
 
                 {/* ==========================================================
@@ -4141,97 +4028,74 @@ const openHomework =
                   className="portal-panel portal-lesson-history-panel lms-section lms-lessons"
                   id="lesson-history"
                 >
-                  <div className="portal-panel-head">
+                  <div className="mat-history-heading">
                     <div>
-                      <span className="portal-kicker">
-                        Lesson record
-                      </span>
-
-                      <h2>
-                        Session history
-                      </h2>
+                      <h2>Lesson history</h2>
+                      <p>{completedSessions.length} completed {completedSessions.length === 1 ? "session" : "sessions"}</p>
                     </div>
-
-                    <span>
-                      {completedSessions.length} completed
-                    </span>
+                    <a href={`/portal/${encodeURIComponent(token)}?view=calendar&course=${encodeURIComponent(engagement.id)}`}>
+                      Upcoming sessions →
+                    </a>
                   </div>
 
-                  <div className="portal-session-timeline portal-continuity-timeline">
-                    {completedSessions
-                      .slice(0, 12)
-                      .map((item) => (
-                        <article
-                          key={item.id}
-                          className="portal-lesson-record-card"
-                        >
-                          <div className="portal-session-date">
-                            <strong>
-                              {studentFormatDateTime(
-                                item.completed_at ||
-                                  item.scheduled_for
-                              )}
-                            </strong>
-
-                            <span>
-                              {item.duration_minutes} min
-                            </span>
-                          </div>
-
-                          <div className="portal-session-copy portal-lesson-record-copy">
-                            <div className="portal-lesson-record-title">
-                              <div>
-                                <strong>
-                                  {item.topic}
-                                </strong>
-
-                                <small>
-                                  Complete lesson record
-                                </small>
-                              </div>
-
-                              <span
-                                className={`portal-status session-${item.status}`}
-                              >
-                                {sessionStatusLabels[item.status]}
-                              </span>
+                  <div className="mat-history-list">
+                    {completedSessions.map((item) => {
+                      const recordings = recordingBySession.get(item.id) || [];
+                      return (
+                        <details className="mat-history-record" key={item.id}>
+                          <summary>
+                            <div className="mat-history-record-heading">
+                              <strong>{item.topic}</strong>
+                              <span>{studentFormatDateTime(item.completed_at || item.scheduled_for)} · {item.duration_minutes} min</span>
                             </div>
-
+                            <div className="mat-history-record-meta">
+                              {recordings.length > 0 && <span>{recordings.length} {recordings.length === 1 ? "recording file" : "recording files"}</span>}
+                              <span className="mat-history-expand" aria-hidden="true" />
+                            </div>
+                          </summary>
+                          <div className="mat-history-record-content">
                             <StudentLessonContinuityRecord
                               token={token}
                               sessionId={item.id}
-                              courseId={engagement?.id || null}
+                              courseId={engagement.id}
                               lessonNotes={item.lesson_notes}
                               understandingRating={item.understanding_rating}
                               homeworkSummary={item.homework_summary}
                               nextTopic={item.next_topic}
-                              recordings={recordingBySession.get(item.id) || []}
+                              recordings={recordings}
                               linkedHomework={(homework as any[])
-                                .filter(
-                                  (homeworkItem) =>
-                                    homeworkItem.source_session_id === item.id
-                                )
+                                .filter((homeworkItem) => homeworkItem.source_session_id === item.id)
                                 .map((homeworkItem) => ({
                                   id: homeworkItem.id,
                                   title: homeworkItem.title,
-                                  description:
-                                    homeworkItem.description || null,
-                                  due_date:
-                                    homeworkItem.due_date || null,
+                                  description: homeworkItem.description || null,
+                                  due_date: homeworkItem.due_date || null,
                                   status: homeworkItem.status,
                                 }))}
                             />
                           </div>
-                        </article>
-                      ))}
-
+                        </details>
+                      );
+                    })}
                     {!completedSessions.length && (
-                      <div className="portal-empty">
-                        Your completed lessons will build into a learning history here.
-                      </div>
+                      <div className="portal-empty">No completed sessions yet.</div>
+                    )}
+                  </div>
+                  <div className="mat-history-archive-link">
+                    {portalView === "lessons" && query.plans === "1" ? (
+                      <a href={`/portal/${encodeURIComponent(token)}?view=lessons&course=${encodeURIComponent(engagement.id)}#lesson-history`}>Hide teaching plans</a>
+                    ) : (
+                      <a href={`/portal/${encodeURIComponent(token)}?view=lessons&course=${encodeURIComponent(engagement.id)}&plans=1#this-week`}>View published teaching plans →</a>
                     )}
                   </div>
                 </section>
+
+                {portalView === "lessons" && query.plans === "1" && (
+                  <div className="lms-section lms-lessons" id="this-week">
+                    <StudentWeeklyJourney token={token} engagementId={engagement.id} timeZone={studentTimeZone} />
+                  </div>
+                )}
+
 
               </div>
 

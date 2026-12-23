@@ -1,3 +1,6 @@
+import { isVerifiedAdult } from "@/lib/safeguarding-access";
+import MatStudentNavigation from "@/components/MatStudentNavigation";
+import "../../mat-lms.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -176,11 +179,11 @@ export default async function StudentRecordingsPage({
 
   if (!selectedEngagement) {
     return (
-      <div className="student-portal-shell">
+      <div className="student-portal-shell mat-lms">
         <header className="portal-topbar">
           <Link href="/" className="portal-brand">
             <strong>My Academic Tutor</strong>
-            <span>Learning portal</span>
+            <span>Learning workspace</span>
           </Link>
 
           <div className="portal-topbar-meta">
@@ -231,7 +234,7 @@ export default async function StudentRecordingsPage({
 
   let recordingRows: RecordingRow[] = [];
 
-  if (sessionIds.length) {
+  if (sessionIds.length && await isVerifiedAdult(supabase, link.student_id)) {
     const { data, error } = await supabase
       .from("session_recordings")
       .select(
@@ -239,6 +242,7 @@ export default async function StudentRecordingsPage({
       )
       .in("session_id", sessionIds)
       .eq("student_visible", true)
+      .eq("release_student_id", link.student_id)
       .eq("status", "completed")
       .in("file_type", [
         "MP4",
@@ -250,11 +254,7 @@ export default async function StudentRecordingsPage({
         ascending: true,
       });
 
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    recordingRows = (data || []) as RecordingRow[];
+    if (!error) recordingRows = (data || []) as RecordingRow[];
   }
 
   const recordingsBySession = new Map<string, RecordingRow[]>();
@@ -279,64 +279,14 @@ export default async function StudentRecordingsPage({
   const tutor = one(selectedEngagement.tutors);
 
   return (
-    <div className="student-portal-shell">
+    <div className="student-portal-shell mat-lms">
       <header className="portal-topbar">
         <Link href="/" className="portal-brand">
           <strong>My Academic Tutor</strong>
-          <span>Learning portal</span>
+          <span>Learning workspace</span>
         </Link>
 
-        <nav
-          className="portal-upgrade-nav"
-          aria-label="Student portal"
-        >
-          <Link
-            href={`/portal/${encodeURIComponent(
-              token
-            )}?view=dashboard&course=${encodeURIComponent(
-              selectedEngagement.id
-            )}`}
-          >
-            Home
-          </Link>
-
-          <span
-            className="portal-nav-current"
-            aria-current="page"
-          >
-            Sessions
-          </span>
-
-          <Link
-            href={`/portal/${encodeURIComponent(
-              token
-            )}?view=assignments&course=${encodeURIComponent(
-              selectedEngagement.id
-            )}`}
-          >
-            Assignments
-          </Link>
-
-          <Link
-            href={`/portal/${encodeURIComponent(
-              token
-            )}?view=progress&course=${encodeURIComponent(
-              selectedEngagement.id
-            )}`}
-          >
-            Progress
-          </Link>
-
-          <Link
-            href={`/portal/${encodeURIComponent(
-              token
-            )}?view=help&course=${encodeURIComponent(
-              selectedEngagement.id
-            )}`}
-          >
-            Help
-          </Link>
-        </nav>
+        <MatStudentNavigation token={token} courseId={selectedEngagement.id} active="recordings" />
 
 
         <div className="portal-topbar-meta">
@@ -374,14 +324,12 @@ export default async function StudentRecordingsPage({
             <h1>Recordings & transcripts</h1>
 
             <p>
-              Recordings stay connected to completed lessons in
-              Sessions. Use this archive when you want to browse all
-              available lesson media together.
+              Revisit completed sessions and access available video, audio and transcripts.
             </p>
           </div>
 
           <div className="portal-recordings-summary">
-            <span>Available recordings</span>
+            <span>Available media files</span>
             <strong>{recordingRows.length}</strong>
             <small>
               {selectedEngagement.subject}
@@ -397,7 +345,7 @@ export default async function StudentRecordingsPage({
                 <span className="portal-kicker">
                   Your courses
                 </span>
-                <h2>Switch course</h2>
+                <h2>Switch subject</h2>
               </div>
             </div>
 
@@ -558,7 +506,7 @@ export default async function StudentRecordingsPage({
 
             {!sessionsWithRecordings.length && (
               <div className="portal-empty">
-                No lesson recordings are available for this course yet.
+                No recordings or transcripts are available for this subject yet.
               </div>
             )}
           </div>

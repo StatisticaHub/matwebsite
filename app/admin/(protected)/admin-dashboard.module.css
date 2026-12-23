@@ -1,15 +1,15 @@
 .shell {
-  --admin-bg: #f5f7fb;
+  --admin-bg: #f4f8f7;
   --admin-surface: #ffffff;
-  --admin-surface-soft: #f8fafc;
-  --admin-sidebar: #0c1d36;
-  --admin-sidebar-soft: #142943;
-  --admin-text: #17243a;
+  --admin-surface-soft: #f8fafa;
+  --admin-sidebar: #0d201d;
+  --admin-sidebar-soft: #122d28;
+  --admin-text: #102823;
   --admin-muted: var(--mat-text-subtle);
-  --admin-border: #e1e7ef;
-  --admin-border-strong: #d2dae6;
-  --admin-accent: #2458cf;
-  --admin-accent-soft: #edf3ff;
+  --admin-border: #dde9e6;
+  --admin-border-strong: #caddd9;
+  --admin-accent: #156d5e;
+  --admin-accent-soft: #eef4f3;
   --admin-success: #147a52;
   --admin-success-soft: #eaf8f2;
   --admin-warning: #9a6511;
@@ -51,12 +51,12 @@
 
   padding: 22px 16px 18px;
 
-  color: #f8fbff;
+  color: #f9fbfb;
   background:
     linear-gradient(
       180deg,
-      #0b1d35 0%,
-      #10253f 100%
+      #0d201d 0%,
+      #112824 100%
     );
 
   border-right: 1px solid rgba(255, 255, 255, 0.07);
@@ -80,7 +80,7 @@
 }
 
 .shell :global(.admin-brand span) {
-  color: #a8b9d0;
+  color: #8ec2b5;
   font-size: var(--mat-font-compact);
   font-weight: 650;
   letter-spacing: 0.02em;
@@ -90,7 +90,7 @@
   display: block;
   margin-top: 7px;
 
-  color: #7890ad;
+  color: #5d9989;
   font-size: var(--mat-font-small);
   font-weight: 650;
   letter-spacing: 0.08em;
@@ -116,7 +116,7 @@
 .shell :global(.admin-nav-group-title) {
   margin: 0 10px 7px;
 
-  color: #68809f;
+  color: #56887a;
   font-size: var(--mat-font-small);
   line-height: 1;
   font-weight: 800;
@@ -140,7 +140,7 @@
   min-height: 39px;
   padding: 8px 11px;
 
-  color: #bdcadd;
+  color: #b3cfc8;
   text-decoration: none;
 
   border-radius: 9px;
@@ -161,7 +161,7 @@
 
 .shell :global(.admin-nav-link.is-active) {
   color: #ffffff;
-  background: rgba(88, 139, 255, 0.17);
+  background: rgba(31, 161, 140, 0.17);
   font-weight: 700;
 }
 
@@ -174,7 +174,7 @@
   width: 3px;
 
   border-radius: 99px;
-  background: #7fa6ff;
+  background: #24bca3;
 }
 
 .shell :global(.admin-nav-badge) {
@@ -182,7 +182,7 @@
   padding: 3px 7px;
 
   color: #ffffff;
-  background: #315fcc;
+  background: #1b7264;
 
   border-radius: 99px;
 
@@ -207,7 +207,7 @@
 .shell :global(.admin-sidebar-footer > span) {
   min-width: 0;
 
-  color: #8295ae;
+  color: #699e8f;
   font-size: var(--mat-font-small);
 
   overflow: hidden;
@@ -219,7 +219,7 @@
   width: 100%;
   padding: 9px 11px;
 
-  color: #d8e2ef;
+  color: #d5e4e1;
   background: rgba(255, 255, 255, 0.05);
 
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -307,7 +307,7 @@
 }
 
 .shell :global(.admin-eyebrow) {
-  color: #63728a;
+  color: #56786e;
 
   font-size: var(--mat-font-small);
   line-height: 1.2;
@@ -352,8 +352,8 @@
   border-radius: 15px;
 
   box-shadow:
-    0 1px 2px rgba(18, 31, 52, 0.025),
-    0 7px 24px rgba(18, 31, 52, 0.035);
+    0 1px 2px rgba(14, 34, 30, 0.025),
+    0 7px 24px rgba(14, 34, 30, 0.035);
 }
 
 .shell :global(.admin-detail-card),
@@ -529,7 +529,7 @@
 
   margin-bottom: 6px;
 
-  color: #4e5d72;
+  color: #436259;
   font-size: var(--mat-font-small);
   font-weight: 700;
 }
@@ -577,10 +577,10 @@
   ),
 .shell :global(.admin-page select:focus),
 .shell :global(.admin-page textarea:focus) {
-  border-color: #8ea8dd;
+  border-color: #38bba3;
 
   box-shadow:
-    0 0 0 3px rgba(36, 88, 207, 0.09);
+    0 0 0 3px rgba(21, 109, 94, 0.09);
 }
 
 .shell :global(.admin-form-grid-2) {
@@ -670,20 +670,20 @@
 }
 
 .shell :global(.admin-primary-button:hover) {
-  background: #1949ba;
+  background: #125d50;
 }
 
 .shell :global(.admin-secondary-button),
 .shell :global(.admin-onboarding-review-form button) {
-  color: #234b9d;
+  color: #14594d;
   background: #ffffff;
 
-  border: 1px solid #cad7eb;
+  border: 1px solid #c6dad6;
 }
 
 .shell :global(.admin-secondary-button:hover),
 .shell :global(.admin-onboarding-review-form button:hover) {
-  background: #f4f7fc;
+  background: #f4f8f7;
 }
 
 .shell :global(.admin-danger-button) {
@@ -717,10 +717,10 @@
 
   padding: 5px 9px;
 
-  color: #536176;
-  background: #f2f5f8;
+  color: #48665d;
+  background: #f1f6f4;
 
-  border: 1px solid #e2e7ed;
+  border: 1px solid #dde9e6;
   border-radius: 99px;
 
   font-size: var(--mat-font-small);
@@ -807,8 +807,8 @@
 .shell :global(.admin-page th) {
   padding: 10px 12px;
 
-  color: #68758a;
-  background: #f8fafc;
+  color: #5c7a71;
+  background: #f8fafa;
 
   border-bottom: 1px solid var(--admin-border);
 
@@ -822,9 +822,9 @@
 .shell :global(.admin-page td) {
   padding: 11px 12px;
 
-  color: #354257;
+  color: #2b473f;
 
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #eaf1ef;
 
   vertical-align: top;
 }
@@ -864,7 +864,7 @@
   min-width: 0;
   padding: 15px 0;
 
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #eaf1ef;
 }
 
 .shell :global(.admin-tutor-list > article:last-child) {
@@ -1028,7 +1028,7 @@
     margin: 10px 0 2px;
     padding: 9px 11px;
 
-    color: #dce6f4;
+    color: #dbe8e5;
     background: rgba(255, 255, 255, 0.06);
 
     border:
@@ -1160,10 +1160,10 @@
 }
 
 .shell :global(.admin-command-metric:hover) {
-  border-color: #bac9df;
+  border-color: #b2cec7;
 
   box-shadow:
-    0 8px 22px rgba(18, 31, 52, 0.06);
+    0 8px 22px rgba(14, 34, 30, 0.06);
 
   transform: translateY(-1px);
 }
@@ -1273,7 +1273,7 @@
   color: inherit;
   text-decoration: none;
 
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #eaf1ef;
 }
 
 .shell
@@ -1284,7 +1284,7 @@
 }
 
 .shell :global(.admin-command-row:hover) {
-  background: #fafbfd;
+  background: #f9fbfb;
 }
 
 .shell :global(.admin-command-date),
@@ -1330,7 +1330,7 @@
 
   color: var(--admin-muted);
 
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #eaf1ef;
 
   font-size: var(--mat-font-small);
   line-height: 1.5;
@@ -1359,7 +1359,7 @@
 }
 
 .shell :global(.admin-command-subhead strong) {
-  color: #4e5c70;
+  color: #436159;
 
   font-size: var(--mat-font-small);
   font-weight: 750;
@@ -1369,8 +1369,8 @@
   min-width: 23px;
   padding: 3px 7px;
 
-  color: #59677b;
-  background: #f1f4f8;
+  color: #4e6c63;
+  background: #eff5f4;
 
   border-radius: 99px;
 
@@ -1402,8 +1402,8 @@
 }
 
 .shell :global(.admin-quick-actions a:hover) {
-  border-color: #bdcbe0;
-  background: #fafcff;
+  border-color: #b5d0c9;
+  background: #fbfcfc;
 }
 
 .shell :global(.admin-quick-actions span) {
@@ -1501,7 +1501,7 @@
   min-width: 0;
   margin-bottom: 9px;
 
-  color: #8295ae;
+  color: #699e8f;
 
   font-size: var(--mat-font-small);
   line-height: 1.4;
@@ -1524,7 +1524,7 @@
 
   padding: 9px 11px;
 
-  color: #dce6f3;
+  color: #dbe8e5;
   background: rgba(255, 255, 255, 0.055);
 
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1570,12 +1570,12 @@
    ================================================================ */
 
 .shell :global(.admin-application-readiness) {
-  border-color: #d9e2ee;
+  border-color: #d5e4e1;
   background:
     linear-gradient(
       180deg,
       #ffffff 0%,
-      #fbfcfe 100%
+      #fbfcfc 100%
     );
 }
 
@@ -1584,7 +1584,7 @@
   font-size: var(--mat-font-micro);
   font-weight: 850;
   letter-spacing: .12em;
-  color: #6f7f94;
+  color: #62857b;
 }
 
 .shell :global(.admin-readiness-status) {
@@ -1608,7 +1608,7 @@
 
 .shell :global(.admin-readiness-intro) {
   margin: 10px 0 15px;
-  color: #66758a;
+  color: #5a7a71;
   font-size: var(--mat-font-small);
   line-height: 1.55;
 }
@@ -1623,7 +1623,7 @@
   grid-template-columns: 28px 1fr;
   align-items: start;
   gap: 10px;
-  border: 1px solid #e5eaf0;
+  border: 1px solid #e1ece9;
   border-radius: 9px;
   padding: 10px 11px;
   background: #fff;
@@ -1657,13 +1657,13 @@
 
 .shell :global(.admin-readiness-item p) {
   margin: 3px 0 0;
-  color: #748196;
+  color: #66877d;
   font-size: var(--mat-font-small);
   line-height: 1.45;
 }
 
 .shell :global(.admin-application-decision) {
-  border-color: #d9e2ee;
+  border-color: #d5e4e1;
 }
 
 @media (max-width: 760px) {
@@ -1751,7 +1751,7 @@
 
 .shell :global(.admin-review-subcard) {
   margin-top: 12px;
-  border: 1px solid #e4e9ef;
+  border: 1px solid #e0ebe8;
   border-radius: 10px;
   padding: 14px;
   background: #fff;
@@ -1783,7 +1783,7 @@
 ) {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #eaf1ef;
 }
 
 @media (max-width: 760px) {
@@ -1820,10 +1820,10 @@
   display: grid;
   gap: 3px;
   min-width: 0;
-  border: 1px solid #e3e8ef;
+  border: 1px solid #deeae7;
   border-radius: 8px;
   padding: 8px 9px;
-  background: #f9fafc;
+  background: #f8fbfa;
 }
 
 .shell :global(.admin-application-check small) {
@@ -1839,7 +1839,7 @@
 
 .shell :global(.admin-application-check strong) {
   overflow: hidden;
-  color: #41536b;
+  color: #36584f;
   font-size: var(--mat-font-small);
   font-weight: 800;
   text-overflow: ellipsis;
@@ -1921,12 +1921,12 @@
    ================================================================ */
 
 .shell :global(.admin-tutor-onboarding-journey) {
-  border-color: #d7e0eb;
+  border-color: #d2e3df;
   background:
     linear-gradient(
       180deg,
       #ffffff 0%,
-      #fbfcfe 100%
+      #fbfcfc 100%
     );
 }
 
@@ -1947,8 +1947,8 @@
 
 .shell :global(.admin-onboarding-state.is-verification),
 .shell :global(.admin-onboarding-state.is-activation) {
-  background: #e9f1fb;
-  color: #315f94;
+  background: #eaf2f0;
+  color: #22685a;
 }
 
 .shell :global(.admin-onboarding-state.is-complete) {
@@ -1967,7 +1967,7 @@
   grid-template-columns: 27px 1fr;
   gap: 10px;
   align-items: start;
-  border: 1px solid #e5eaf0;
+  border: 1px solid #e1ece9;
   border-radius: 9px;
   padding: 10px;
   background: #fff;
@@ -1979,8 +1979,8 @@
   height: 25px;
   place-items: center;
   border-radius: 50%;
-  background: #eef1f5;
-  color: #758297;
+  background: #ebf2f0;
+  color: #67887e;
   font-size: var(--mat-font-small);
   font-weight: 900;
 }
@@ -1993,7 +1993,7 @@
 
 .shell :global(.admin-onboarding-step p) {
   margin: 3px 0 0;
-  color: #748196;
+  color: #66877d;
   font-size: var(--mat-font-small);
   line-height: 1.45;
 }
@@ -2052,8 +2052,8 @@
   background:
     linear-gradient(
       135deg,
-      #102744 0%,
-      #17365d 100%
+      #112b27 0%,
+      #183b35 100%
     );
 
   border-radius: 15px;
@@ -2067,7 +2067,7 @@
 .shell :global(.admin-owner-map-intro > span) {
   display: block;
 
-  color: #9bb1cc;
+  color: #7abbab;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -2090,7 +2090,7 @@
 .shell :global(.admin-owner-map-intro > p) {
   margin: 9px 0 0;
 
-  color: #aabbd0;
+  color: #93c3b7;
 
   font-size: var(--mat-font-small);
   line-height: 1.55;
@@ -2159,7 +2159,7 @@
 
   margin-bottom: 17px;
 
-  color: #829bb9;
+  color: #5fa694;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -2179,7 +2179,7 @@
 
   margin-top: 5px;
 
-  color: #a8bad0;
+  color: #8fc2b6;
 
   font-size: var(--mat-font-small);
   line-height: 1.4;
@@ -2238,7 +2238,7 @@
   padding: 14px;
 
   color: inherit;
-  background: #f9fbfd;
+  background: #f9fbfb;
 
   border: 1px solid var(--admin-border);
   border-radius: 10px;
@@ -2248,13 +2248,13 @@
 
 .shell :global(.admin-owner-journey > a:hover) {
   background: #ffffff;
-  border-color: #b9c8dd;
+  border-color: #b0cdc6;
 }
 
 .shell :global(.admin-owner-journey > a > span) {
   display: block;
 
-  color: #73839a;
+  color: #63897e;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -2281,7 +2281,7 @@
 }
 
 .shell :global(.admin-owner-journey > i) {
-  color: #9aa7b8;
+  color: #8aada3;
 
   font-style: normal;
   font-size: 17px;
@@ -2310,14 +2310,14 @@
 }
 
 .shell :global(.admin-owner-shortcuts > a:hover) {
-  border-color: #bdcbe0;
-  background: #fbfcfe;
+  border-color: #b5d0c9;
+  background: #fbfcfc;
 }
 
 .shell :global(.admin-owner-shortcuts span) {
   display: block;
 
-  color: #77869a;
+  color: #688c81;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -2380,7 +2380,7 @@
 
   padding: 6px 1px;
 
-  color: #aabbd0;
+  color: #93c3b7;
 
   font-size: var(--mat-font-small);
   font-weight: 650;
@@ -2509,7 +2509,7 @@
 
 .shell :global(.admin-visual-card-head > div > span) {
   display: block;
-  color: #758399;
+  color: #66897f;
   font-size: var(--mat-font-small);
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -2547,7 +2547,7 @@
 }
 
 .shell :global(.admin-owner-funnel-label span) {
-  color: #526178;
+  color: #46665d;
   font-size: var(--mat-font-small);
   font-weight: 700;
 }
@@ -2560,7 +2560,7 @@
 .shell :global(.admin-owner-funnel-track) {
   height: 10px;
   overflow: hidden;
-  background: #edf1f6;
+  background: #ebf2f0;
   border-radius: 99px;
 }
 
@@ -2568,7 +2568,7 @@
   display: block;
   height: 100%;
   min-width: 0;
-  background: #315faa;
+  background: #1f6c5e;
   border-radius: inherit;
 }
 
@@ -2629,8 +2629,8 @@
 .shell :global(.admin-ai-status-grid > div) {
   min-width: 0;
   padding: 14px;
-  background: #f7f9fc;
-  border: 1px solid #e5eaf1;
+  background: #f6f9f9;
+  border: 1px solid #e1ece9;
   border-radius: 10px;
 }
 
@@ -2649,8 +2649,8 @@
 }
 
 .shell :global(.admin-ai-status-grid .is-working) {
-  background: #f1f6ff;
-  border-color: #d7e3f7;
+  background: #f2f7f6;
+  border-color: #d7e5e3;
 }
 
 .shell :global(.admin-ai-status-grid .is-complete) {
@@ -2704,7 +2704,7 @@
 }
 
 .shell :global(.admin-attention-list > a span) {
-  color: #59687b;
+  color: #4f6d64;
   font-size: var(--mat-font-small);
 }
 
@@ -2724,7 +2724,7 @@
 
 .shell :global(.admin-visual-footnote) {
   margin-top: 15px;
-  color: #8591a2;
+  color: #76978d;
   font-size: var(--mat-font-small);
   line-height: 1.45;
 }
@@ -2751,14 +2751,14 @@
 .shell :global(.admin-business-strip-grid > div) {
   min-width: 0;
   padding: 13px 14px;
-  background: #f8fafc;
-  border: 1px solid #e8edf3;
+  background: #f8fafa;
+  border: 1px solid #e5eeec;
   border-radius: 9px;
 }
 
 .shell :global(.admin-business-strip-grid span) {
   display: block;
-  color: #718096;
+  color: #63867c;
   font-size: var(--mat-font-small);
   font-weight: 750;
 }
@@ -2775,7 +2775,7 @@
 .shell :global(.admin-business-strip-grid small) {
   display: block;
   margin-top: 5px;
-  color: #8a96a6;
+  color: #7c9b92;
   font-size: var(--mat-font-small);
 }
 
@@ -2852,8 +2852,8 @@
   min-height: 168px;
   padding: 24px;
   text-align: center;
-  background: #f8fafc;
-  border: 1px dashed #dce3ec;
+  background: #f8fafa;
+  border: 1px dashed #d7e5e2;
   border-radius: 10px;
 }
 

@@ -7,11 +7,10 @@ export default function AiTutorAcademicPage() {
     <div className="admin-page">
       <header className="admin-page-head">
         <div>
-          <span className="admin-eyebrow">Teaching intelligence runtime</span>
+          <span className="admin-eyebrow">Archived academic tools</span>
           <h1>AI Tutor</h1>
           <p>
-            Academic readiness layer for the AI Tutor. Only reviewed content should
-            become trusted teaching material.
+            Public AI tutoring is disabled. The design notes below are retained for reference; these capabilities are not running.
           </p>
         </div>
       </header>

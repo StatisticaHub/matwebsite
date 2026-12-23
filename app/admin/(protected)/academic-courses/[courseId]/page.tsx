@@ -58,10 +58,14 @@ function label(value: string) {
 
 export default async function AcademicCoursePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
   const { courseId } = await params;
+  const { view: requestedView } = await searchParams;
+  const view = requestedView === "assessments" || requestedView === "information" ? requestedView : "curriculum";
   const supabase = createAdminClient();
 
   const { data: courseData, error: courseError } = await supabase
@@ -203,40 +207,25 @@ export default async function AcademicCoursePage({
   );
 
   return (
-    <div className="admin-page academic-course-mobile">
-      <div className={styles.breadcrumbs}>
-        <Link href="/admin/academic-courses">
-          Academic courses
-        </Link>
-        <span>›</span>
-        <span>{subject.name}</span>
-        <span>›</span>
-        <span>{course.code}</span>
-      </div>
+    <div className="admin-page academic-course-mobile mat-admin-academic-catalogue">
+      <Link href="/admin/academic-courses" className="admin-row-link">← Academic courses</Link>
 
       <header className="admin-page-head">
         <div>
           <span className="admin-eyebrow">
-            {subject.name} · {label(course.academic_level)}
+            {course.code} · {subject.name} · {label(course.academic_level)}
           </span>
           <h1>{course.title}</h1>
           {course.description ? <p>{course.description}</p> : null}
         </div>
 
         <Link
-          href="/admin/academic-courses"
-          className="admin-secondary-button"
-        >
-          ← All courses
-        </Link>
-      
-        <Link
           href={`/admin/academic-courses/${courseId}/review`}
           className="admin-primary-button"
         >
-          Review cockpit →
+          Review course →
         </Link>
-</header>
+      </header>
 
       <section className="admin-metrics admin-metrics-4">
         <div>
@@ -248,14 +237,14 @@ export default async function AcademicCoursePage({
         <div>
           <span>Modules</span>
           <strong>{modules.length}</strong>
-          <small>curriculum structure</small>
+          <small>Loaded curriculum modules</small>
         </div>
 
         <div>
           <span>Lessons</span>
           <strong>{lessons.length}</strong>
           <small>
-            Complete course sequence
+            Loaded lesson records
           </small>
         </div>
 
@@ -263,76 +252,17 @@ export default async function AcademicCoursePage({
           <span>Assessments</span>
           <strong>{assessments.length}</strong>
           <small>
-            {teachingItems.length} lesson-level teaching-intelligence items
+            {teachingItems.length} loaded teaching-support items
           </small>
         </div>
       </section>
 
-      <section className="admin-panel admin-detail-card">
-        <div className="admin-card-head">
-          <div>
-            <span className="admin-eyebrow">
-              Curriculum benchmark
-            </span>
-            <h2>Course standard</h2>
-          </div>
-        </div>
-
-        <div className={styles.stack}>
-          <article className={styles.stackCard}>
-            <h3>{course.authoring_standard}</h3>
-            <p>
-              This MAT course is independently authored and designed to meet a
-              rigorous university-level standard in probability and statistics.
-            </p>
-          </article>
-
-          {course.benchmark_note ? (
-            <article className={styles.stackCard}>
-              <h3>Benchmark approach</h3>
-              <p>{course.benchmark_note}</p>
-            </article>
-          ) : null}
-
-          {course.prerequisites_note ? (
-            <article className={styles.stackCard}>
-              <h3>Prerequisites</h3>
-              <p>{course.prerequisites_note}</p>
-            </article>
-          ) : null}
-        </div>
-      </section>
-
-      <section className="admin-panel admin-detail-card">
-        <div className="admin-card-head">
-          <div>
-            <span className="admin-eyebrow">
-              Learning design
-            </span>
-            <h2>Course outcomes</h2>
-          </div>
-          <span>{outcomes.length}</span>
-        </div>
-
-        {outcomes.length ? (
-          <div className={styles.stack}>
-            {outcomes.map((outcome) => (
-              <article
-                className={styles.stackCard}
-                key={outcome.id}
-              >
-                <h3>{label(outcome.outcome_type)}</h3>
-                <p>{outcome.outcome}</p>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className={styles.note}>
-            No course-level learning outcomes authored yet.
-          </p>
-        )}
-      </section>
-
+      <nav className={styles.catalogueTabs} aria-label="Course views">
+        {[["curriculum", "Curriculum"], ["assessments", "Assessments"], ["information", "Course information"]].map(([key, title]) => (
+          <Link key={key} href={`/admin/academic-courses/${courseId}?view=${key}`} aria-current={view === key ? "page" : undefined}>{title}</Link>
+        ))}
+      </nav>
+      {view === "curriculum" ? (
       <section className="admin-panel admin-detail-card">
         <div className="admin-card-head">
           <div>
@@ -354,25 +284,27 @@ export default async function AcademicCoursePage({
               );
 
               return (
-                <article
-                  className={styles.stackCard}
+                <details
+                  className={styles.moduleDisclosure}
                   key={module.id}
                 >
-                  <div className={styles.moduleHead}>
-                    <div>
+                  <summary className={styles.moduleHead}>
+                    <span className={styles.moduleTitle}>
                       <span className="admin-eyebrow">
                         {module.module_key}
                       </span>
-                      <h3>{module.title}</h3>
-                    </div>
-                    <span>
-                      {moduleLessons.length} lessons
+                      <strong>{module.title}</strong>
                     </span>
-                  </div>
+                    <span>
+                      {moduleLessons.length} lessons · {label(module.lifecycle_status)}
+                    </span>
+                  </summary>
 
                   {module.description ? (
                     <p>{module.description}</p>
                   ) : null}
+
+                  {module.learning_purpose ? <p>{module.learning_purpose}</p> : null}
 
                   {moduleLessons.length ? (
                     <ol className={styles.lessonList}>
@@ -399,7 +331,7 @@ export default async function AcademicCoursePage({
                       Module exists; lessons have not been authored yet.
                     </p>
                   )}
-                </article>
+                </details>
               );
             })}
           </div>
@@ -411,38 +343,7 @@ export default async function AcademicCoursePage({
         )}
       </section>
 
-      <section className="admin-panel admin-detail-card">
-        <div className="admin-card-head">
-          <div>
-            <span className="admin-eyebrow">
-              Delivery
-            </span>
-            <h2>Course availability</h2>
-          </div>
-        </div>
-
-        <div className={styles.channelGrid}>
-          {targets.map((target) => {
-            const enabled = targetState.get(target.id) === true;
-
-            return (
-              <article
-                className={styles.channelCard}
-                key={target.id}
-              >
-                <span>{target.name}</span>
-                <strong>
-                  {enabled ? "Enabled" : "Not enabled"}
-                </strong>
-                <p>
-                  Delivery is controlled separately from academic lifecycle.
-                </p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
+      ) : view === "assessments" ? (
       <section className="admin-panel admin-detail-card">
         <div className="admin-card-head">
           <div>
@@ -489,6 +390,108 @@ export default async function AcademicCoursePage({
           </p>
         )}
       </section>
+      ) : (
+        <>
+      <section className="admin-panel admin-detail-card">
+        <div className="admin-card-head">
+          <div>
+            <span className="admin-eyebrow">
+              Curriculum benchmark
+            </span>
+            <h2>Course standard</h2>
+          </div>
+        </div>
+
+        <div className={styles.stack}>
+          <article className={styles.stackCard}>
+            <h3>{course.authoring_standard}</h3>
+            <p>
+              This MAT course is independently authored and designed to meet a
+              rigorous university-level standard.
+            </p>
+          </article>
+
+          {course.benchmark_note ? (
+            <article className={styles.stackCard}>
+              <h3>Benchmark approach</h3>
+              <p>{course.benchmark_note}</p>
+            </article>
+          ) : null}
+
+          {course.audience_note ? <article className={styles.stackCard}><h3>Intended learners</h3><p>{course.audience_note}</p></article> : null}
+          <article className={styles.stackCard}><h3>Lesson targets</h3><p>Minimum {course.minimum_lessons} · Target {course.target_min_lessons}–{course.target_max_lessons}</p></article>
+          {course.review_notes ? <article className={styles.stackCard}><h3>Review notes</h3><p>{course.review_notes}</p></article> : null}
+          {course.prerequisites_note ? (
+            <article className={styles.stackCard}>
+              <h3>Prerequisites</h3>
+              <p>{course.prerequisites_note}</p>
+            </article>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="admin-panel admin-detail-card">
+        <div className="admin-card-head">
+          <div>
+            <span className="admin-eyebrow">
+              Learning design
+            </span>
+            <h2>Course outcomes</h2>
+          </div>
+          <span>{outcomes.length}</span>
+        </div>
+
+        {outcomes.length ? (
+          <div className={styles.stack}>
+            {outcomes.map((outcome) => (
+              <article
+                className={styles.stackCard}
+                key={outcome.id}
+              >
+                <h3>{label(outcome.outcome_type)}</h3>
+                <p>{outcome.outcome}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className={styles.note}>
+            No course-level learning outcomes authored yet.
+          </p>
+        )}
+      </section>
+
+      <section className="admin-panel admin-detail-card">
+        <div className="admin-card-head">
+          <div>
+            <span className="admin-eyebrow">
+              Delivery
+            </span>
+            <h2>Course availability</h2>
+          </div>
+        </div>
+
+        <div className={styles.channelGrid}>
+          {targets.map((target) => {
+            const enabled = targetState.get(target.id) === true;
+
+            return (
+              <article
+                className={styles.channelCard}
+                key={target.id}
+              >
+                <span>{target.name}</span>
+                <strong>
+                  {enabled ? "Enabled" : "Not enabled"}
+                </strong>
+
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+        </>
+      )}
     </div>
   );
 }

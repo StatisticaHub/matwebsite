@@ -32,6 +32,7 @@ type Props = {
   defaultCategory?: string;
 
   compact?: boolean;
+  embedded?: boolean;
 };
 
 const categoryOptions = [
@@ -86,6 +87,7 @@ export default function LearningMaterialUploadForm({
   sessionId = null,
   defaultCategory,
   compact = false,
+  embedded = false,
 }: Props) {
   const router =
     useRouter();
@@ -407,6 +409,7 @@ export default function LearningMaterialUploadForm({
           : ""
       }`}
     >
+      {!embedded && <>
       <div
         className={
           styles.uploadIntro
@@ -453,6 +456,7 @@ export default function LearningMaterialUploadForm({
           ? "Upload coursework drafts, practice work, datasets, screenshots or other files you want your tutor to review."
           : "Upload worksheets, notes, slides, datasets, worked examples or other material for this student."}
       </p>
+      </>}
 
       <label
         className={
@@ -490,7 +494,7 @@ export default function LearningMaterialUploadForm({
       >
         <label>
           <span>
-            Title
+            Title <small>(optional)</small>
           </span>
 
           <input
@@ -500,7 +504,7 @@ export default function LearningMaterialUploadForm({
               role ===
               "student"
                 ? "e.g. Regression practice attempt"
-                : "e.g. Week 3 regression worksheet"
+                : "e.g. Regression worksheet"
             }
             disabled={
               loading

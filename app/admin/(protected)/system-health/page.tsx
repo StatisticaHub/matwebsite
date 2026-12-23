@@ -23,7 +23,7 @@ export default async function SystemHealthPage() {
   const report = await loadSystemHealthReport();
 
   const actionChecks = report.checks
-    .filter((check) => check.status !== "healthy")
+    .filter((check) => check.group !== "Growth & analytics" && check.status !== "healthy")
     .sort((a, b) => {
       const weight: Record<HealthStatus, number> = {
         failed: 0,
@@ -32,25 +32,24 @@ export default async function SystemHealthPage() {
       };
 
       return weight[a.status] - weight[b.status];
-    })
-    .slice(0, 8);
+    });
 
   return (
     <div className="admin-page system-health-page">
       <header className="admin-page-head system-health-head">
         <div>
-          <span className="admin-eyebrow">Operational QA</span>
+
           <h1>System health</h1>
-          <p>One place to spot configuration failures, automation problems, stale operational records and data-quality issues across the tutoring platform.</p>
+          <p>Review essential configuration, teaching operations and financial records. Optional website-growth checks are listed separately.</p>
         </div>
-        <Link className="admin-primary-button" href="/admin/system-health">Run health check</Link>
+        <Link className="admin-primary-button" href="/admin/system-health">Refresh checks</Link>
       </header>
 
       <section className={`system-health-overall ${report.overall}`}>
         <div>
           <span className="system-health-dot" aria-hidden="true" />
           <div>
-            <span>Overall status</span>
+            <span>Core operational status</span>
             <strong>{statusLabels[report.overall]}</strong>
           </div>
         </div>
@@ -59,7 +58,7 @@ export default async function SystemHealthPage() {
       </section>
 
       <section className="system-health-summary-grid">
-        <article className="healthy"><span>Healthy</span><strong>{report.totals.healthy}</strong><small>Checks currently clear</small></article>
+        <article className="healthy"><span>Healthy</span><strong>{report.totals.healthy}</strong><small>Core checks currently clear</small></article>
         <article className="attention"><span>Needs attention</span><strong>{report.totals.attention}</strong><small>Operational review recommended</small></article>
         <article className="failed"><span>Failed</span><strong>{report.totals.failed}</strong><small>Configuration or delivery failure</small></article>
       </section>
@@ -68,7 +67,7 @@ export default async function SystemHealthPage() {
         <section className="admin-panel system-health-group">
           <div className="admin-card-header">
             <div>
-              <span className="admin-eyebrow">Action required now</span>
+              <span className="admin-eyebrow">Core checks</span>
               <h2>What needs attention</h2>
             </div>
             <span className="admin-status">
@@ -123,25 +122,25 @@ export default async function SystemHealthPage() {
             <h2>No action required</h2>
           </div>
           <p>
-            All monitored operational checks are currently healthy.
+            No issues were detected by the core checks. This does not verify every integration or workflow.
           </p>
         </section>
       )}
 
       <section className="admin-panel system-health-principle">
-        <div><span className="admin-eyebrow">How to read this</span><h2>Failures are different from queues</h2></div>
-        <p><strong>Failed</strong> means a technical dependency, query or outbound delivery has failed. <strong>Needs attention</strong> means the system is working but an operational record needs human review. Normal queues are not treated as outages.</p>
+        <div><span className="admin-eyebrow">How to read this</span><h2>Understanding the checks</h2></div>
+        <p><strong>Failed</strong> means a technical dependency, query or outbound delivery has failed. <strong>Needs attention</strong> means the system is working but an operational record needs human review. Normal queues are not treated as outages. Configuration checks confirm presence only, and row-based checks are limited to the records returned by the database.</p>
       </section>
 
       {groupOrder.map((group) => {
         const checks = report.checks.filter((check) => check.group === group);
         if (!checks.length) return null;
         return (
-          <section className="admin-panel system-health-group" key={group}>
-            <div className="admin-card-header">
-              <div><span className="admin-eyebrow">{group}</span><h2>{group}</h2></div>
-              <span className="admin-status">{checks.length} checks</span>
-            </div>
+          <details className="admin-panel system-health-group" key={group}>
+            <summary className="mat-health-summary">
+              <strong>{group === "Growth & analytics" ? "Optional website growth checks" : group}</strong>
+              <span>{checks.length} checks</span>
+            </summary>
             <div className="system-health-check-list">
               {checks.map((check) => (
                 <article className={`system-health-check ${check.status}`} key={check.id}>
@@ -161,18 +160,13 @@ export default async function SystemHealthPage() {
                 </article>
               ))}
             </div>
-          </section>
+          </details>
         );
       })}
 
-      <section className="admin-panel system-health-runbook">
-        <div><span className="admin-eyebrow">Runbook</span><h2>Suggested response order</h2></div>
-        <ol>
-          <li><strong>Fix Failed checks first.</strong> They indicate broken configuration, delivery or database access.</li>
-          <li><strong>Then clear time-sensitive queues.</strong> Overdue follow-ups, aged support requests and past sessions affect the student experience.</li>
-          <li><strong>Then repair data quality.</strong> Missing tutor assignments, notes and portal links make reporting and automation less reliable.</li>
-          <li><strong>Review growth data last.</strong> Indexing and Search Console freshness matter, but they should not take priority over active students.</li>
-        </ol>
+      <section className="admin-panel system-health-principle">
+        <div><h2>Optional and paused tools</h2></div>
+        <p>AI execution, automated enquiry emails and mandatory monthly reporting are disabled in this release. GA4 configuration and historical analytics delivery are not core health checks. Existing records remain accessible in Settings.</p>
       </section>
     </div>
   );

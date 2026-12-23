@@ -1,5 +1,7 @@
 "use server";
 
+import { requireVerifiedAdult } from "@/lib/safeguarding-access";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-auth";
@@ -335,17 +337,15 @@ export async function convertBookedTrialToStudent(formData: FormData) {
   }
 
   let tutorRate: number | null = null;
-  let tutorName: string | null = null;
 
   if (lead.assigned_tutor_id) {
     const { data: tutor } = await supabase
       .from("tutors")
-      .select("name,hourly_rate")
+      .select("hourly_rate")
       .eq("id", lead.assigned_tutor_id)
       .maybeSingle();
 
     tutorRate = tutor?.hourly_rate ?? null;
-    tutorName = tutor?.name || null;
   }
 
   const { data: engagement, error: engagementError } = await supabase
@@ -353,7 +353,7 @@ export async function convertBookedTrialToStudent(formData: FormData) {
     .insert({
       student_id: student.id,
       source_lead_id: lead.id,
-      tutor_id: lead.assigned_tutor_id,
+      tutor_id: null,
       subject: lead.subject,
       title: `${lead.subject} tutoring`,
       module: lead.topic || null,
@@ -392,9 +392,7 @@ export async function convertBookedTrialToStudent(formData: FormData) {
     supabase,
     leadId,
     eventType: "student_created",
-    note: `Successful trial converted to an active student and tutoring engagement${
-      tutorName ? ` with ${tutorName}` : ""
-    }.`,
+    note: "Successful trial converted to a student and unassigned engagement pending age review.",
     userId: session.user.id,
     userEmail: session.user.email || null,
   });
@@ -446,9 +444,8 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
   const shouldRecordZoom =
     formData.get("recordZoomMeeting") === "on";
 
-  const shouldCreateZoom =
-    formData.get("createZoomMeeting") === "on" ||
-    shouldRecordZoom;
+  if (shouldRecordZoom) throw new Error("Automatic recording is paused pending the recording permission workflow.");
+  const shouldCreateZoom = formData.get("createZoomMeeting") === "on";
 
   if (!engagementId || !topic || !sessionStatuses.includes(status)) {
     return;
@@ -465,6 +462,8 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
   if (engagementError || !engagement) {
     throw new Error(engagementError?.message || "Engagement not found.");
   }
+
+  if (status === "planned") await requireVerifiedAdult(supabase, engagement.student_id);
 
   const finalDuration =
     duration && duration >= 15 && duration <= 480
@@ -502,7 +501,6 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
       topic: `My Academic Tutor — ${topic}`,
       scheduledFor,
       durationMinutes: finalDuration,
-      autoRecord: shouldRecordZoom,
     });
   }
 
@@ -711,6 +709,8 @@ export async function updateTutoringSession(formData: FormData) {
   if (!relation?.student_id) {
     throw new Error("Session student could not be resolved.");
   }
+
+  if (status === "planned") await requireVerifiedAdult(supabase, relation.student_id);
 
   const finalDuration =
     duration && duration >= 15 && duration <= 480
@@ -974,6 +974,8 @@ export async function attachZoomMeetingToSession(
       "Session student could not be resolved."
     );
   }
+
+  await requireVerifiedAdult(supabase, relation.student_id);
 
   const durationMinutes =
     Number(
@@ -1937,6 +1939,8 @@ export async function acceptSessionRescheduleRequest(
       "Only planned sessions can be rescheduled."
     );
   }
+
+  await requireVerifiedAdult(context.supabase, context.studentId);
 
   const zoomMeetingId =
     context.sessionRow

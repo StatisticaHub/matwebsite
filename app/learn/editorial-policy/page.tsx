@@ -14,11 +14,12 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <div className="mat-learn">
       <section className="page-hero compact-hero">
         <div className="shell narrow">
           <div className="eyebrow">LEARNING HUB · EDITORIAL APPROACH</div>
-          <h1>Educational content should help you reason, not just rank in search.</h1>
-          <p className="page-lead">Our Learning Hub is organised around questions students repeatedly need to understand in statistics, quantitative methods, coding and research.</p>
+          <h1>Learning Hub editorial policy</h1>
+          <p className="page-lead">How we organise and maintain our free academic guides.</p>
         </div>
       </section>
 
@@ -30,7 +31,7 @@ export default function Page() {
           </section>
           <section>
             <h2>How topics are selected</h2>
-            <p>We prioritise recurring learning problems across statistics, medical statistics, research methods, R, SPSS, econometrics, data science, bioinformatics and mathematics. A topic should be useful to a real learner even if they arrive directly rather than through a search engine.</p>
+            <p>We prioritise recurring learning problems across statistics, medical statistics, research methods, R, SPSS, econometrics, data science, bioinformatics and mathematics. </p>
           </section>
           <section>
             <h2>How guides are structured</h2>
@@ -55,6 +56,7 @@ export default function Page() {
           </div>
         </div>
       </section>
+      </div>
     </>
   );
 }

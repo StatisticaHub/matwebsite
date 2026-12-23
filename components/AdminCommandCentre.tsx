@@ -290,7 +290,6 @@ export default async function AdminCommandCentre() {
       <div className="mat-admin-attention-links">
         <Link href="/admin/tutor-applications">Tutor applications <strong>{applicationsResult.error ? "—" : applicationCount}</strong></Link>
         <Link href="/admin/tutors">Tutor onboarding <strong>{onboardingResult.error ? "—" : onboardingCount}</strong></Link>
-        <Link href="/admin/finance">Review finance <span aria-hidden="true">→</span></Link>
       </div>
       {!showSessions && !sessionsResult.error && <p className="admin-command-empty">No planned sessions in the next 7 days.</p>}
       {(showSessions || showRecruitment) && (

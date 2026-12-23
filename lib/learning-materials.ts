@@ -130,7 +130,7 @@ export function validateLearningFile(input: {
   }
 
   if (
-    !Number.isFinite(input.sizeBytes) ||
+    !Number.isSafeInteger(input.sizeBytes) ||
     input.sizeBytes <= 0
   ) {
     return "The selected file is empty or invalid.";
@@ -188,7 +188,46 @@ export function materialPathBelongsTo(input: {
   const prefix =
     `${input.studentId}/${input.engagementId}/${input.role}/`;
 
-  return input.path.startsWith(prefix);
+  if (!uuidPattern.test(input.studentId) || !uuidPattern.test(input.engagementId) ||
+      !input.path.startsWith(prefix)) return false;
+  const objectName = input.path.slice(prefix.length);
+  const id = objectName.slice(0, 36);
+  const filename = objectName.slice(37);
+  return uuidPattern.test(id) && objectName[36] === "-" &&
+    !!filename && filename === safeFilename(filename) &&
+    filename !== "." && filename !== "..";
+}
+
+/** Validate metadata independently of the browser's upload declaration. */
+export function verifiedLearningFile(input: {
+  metadata: unknown;
+  filename: string;
+  declaredSize: number;
+}) {
+  if (!input.metadata || typeof input.metadata !== "object") return null;
+  const meta = input.metadata as Record<string, unknown>;
+  const sizeBytes = meta.size;
+  const mimeType = typeof meta.mimetype === "string"
+    ? meta.mimetype.split(";")[0].trim().toLowerCase() : null;
+  if (typeof sizeBytes !== "number" || typeof mimeType !== "string" ||
+      !mimeType || sizeBytes !== input.declaredSize ||
+      validateLearningFile({ filename: input.filename, mimeType, sizeBytes })) return null;
+  return { sizeBytes, mimeType };
+}
+
+export function validMaterialDownload(input: {
+  storage_bucket: string | null;
+  storage_path: string | null;
+  student_id: string;
+  engagement_id: string | null;
+  uploaded_by_role: string | null;
+}) {
+  const role = input.uploaded_by_role;
+  return input.storage_bucket === LEARNING_MATERIAL_BUCKET &&
+    !!input.storage_path && !!input.engagement_id &&
+    (role === "student" || role === "tutor") &&
+    materialPathBelongsTo({ path: input.storage_path, studentId: input.student_id,
+      engagementId: input.engagement_id, role });
 }
 
 export function validCategory(

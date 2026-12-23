@@ -1,3 +1,4 @@
+import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type RecordingRow = {
@@ -43,6 +44,8 @@ export default async function TutorSessionRecordings({
   sessionId: string;
   embedded?: boolean;
 }) {
+  const auth = await getTutorSession();
+  if (!auth) return null;
   const supabase = createAdminClient();
 
   const { data, error } = await supabase
@@ -52,6 +55,7 @@ export default async function TutorSessionRecordings({
     )
     .eq("session_id", sessionId)
     .eq("tutor_visible", true)
+    .eq("release_tutor_id", auth.tutor.id)
     .eq("status", "completed")
     .in("file_type", ["MP4", "M4A", "VTT", "TRANSCRIPT"])
     .order("created_at", { ascending: true });

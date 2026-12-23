@@ -1,7 +1,10 @@
 "use server";
 
+import { requireVerifiedAdult } from "@/lib/safeguarding-access";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { availabilityWeekDates, parseAvailabilityRows } from "@/lib/tutor-availability";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -58,10 +61,6 @@ export async function saveTutorWeeklyAvailability(
   const weekStart = text(formData, "weekStart", 10);
   const timezone = text(formData, "timezone", 120) || "Europe/London";
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
-    throw new Error("Invalid availability week.");
-  }
-
   try {
     new Intl.DateTimeFormat("en-GB", {
       timeZone: timezone,
@@ -70,18 +69,10 @@ export async function saveTutorWeeklyAvailability(
     throw new Error("Invalid timezone.");
   }
 
-  function addDays(dateString: string, amount: number) {
-    const date = new Date(`${dateString}T12:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + amount);
-    return date.toISOString().slice(0, 10);
-  }
-
-  const weekDates = Array.from(
-    { length: 7 },
-    (_, index) => addDays(weekStart, index),
-  );
-
+  // Validate the entire submitted week before changing any stored records.
+  const weekDates = availabilityWeekDates(weekStart);
   const weekEnd = weekDates[6];
+  const rows = parseAvailabilityRows(formData, tutorId, weekDates);
 
   const capacity = nullableNumber(
     formData,
@@ -132,93 +123,6 @@ export async function saveTutorWeeklyAvailability(
 
   if (deleteError) {
     throw new Error(deleteError.message);
-  }
-
-  const rows: Array<{
-    tutor_id: string;
-    availability_date: string;
-    mode: "available" | "unavailable";
-    start_time: string | null;
-    end_time: string | null;
-  }> = [];
-
-  for (const date of weekDates) {
-    if (formData.get(`unavailable_${date}`) === "yes") {
-      rows.push({
-        tutor_id: tutorId,
-        availability_date: date,
-        mode: "unavailable",
-        start_time: null,
-        end_time: null,
-      });
-
-      continue;
-    }
-
-    const starts = new Map<number, string>();
-    const ends = new Map<number, string>();
-
-    for (const [key, rawValue] of formData.entries()) {
-      const value = String(rawValue || "").trim();
-
-      let match = key.match(
-        new RegExp(
-          `^slot_${date}_(\\\\d+)_start$`,
-        ),
-      );
-
-      if (match && value) {
-        starts.set(Number(match[1]), value);
-        continue;
-      }
-
-      match = key.match(
-        new RegExp(
-          `^slot_${date}_(\\\\d+)_end$`,
-        ),
-      );
-
-      if (match && value) {
-        ends.set(Number(match[1]), value);
-      }
-    }
-
-    const indexes = Array.from(
-      new Set([
-        ...starts.keys(),
-        ...ends.keys(),
-      ]),
-    ).sort((a, b) => a - b);
-
-    for (const index of indexes) {
-      const start = starts.get(index);
-      const end = ends.get(index);
-
-      if (!start || !end) {
-        continue;
-      }
-
-      if (
-        !/^\d{2}:\d{2}$/.test(start) ||
-        !/^\d{2}:\d{2}$/.test(end)
-      ) {
-        continue;
-      }
-
-      if (end <= start) {
-        throw new Error(
-          `End time must be later than start time on ${date}.`,
-        );
-      }
-
-      rows.push({
-        tutor_id: tutorId,
-        availability_date: date,
-        mode: "available",
-        start_time: start,
-        end_time: end,
-      });
-    }
   }
 
   if (rows.length) {
@@ -309,6 +213,8 @@ export async function updateTutorSessionRecord(formData: FormData) {
       "You do not have access to this session.",
     );
   }
+
+  if (status === "planned") await requireVerifiedAdult(supabase, engagement?.student_id);
 
   const rating =
     nullableNumber(
@@ -557,11 +463,13 @@ export async function updateTutorTrialRecord(formData: FormData) {
 
   const { data: lead, error: leadError } = await supabase
     .from("tutoring_leads")
-    .select("id,assigned_tutor_id")
+    .select("id,assigned_tutor_id,trial_status")
     .eq("id", leadId)
     .single();
   if (leadError || !lead) throw new Error(leadError?.message || "Trial not found.");
   if (lead.assigned_tutor_id !== session.tutor.id) throw new Error("You do not have access to this trial.");
+
+  if (status === "scheduled" && lead.trial_status !== "scheduled") throw new Error("Only an administrator can schedule a trial after age verification.");
 
   const { error } = await supabase.from("tutoring_leads").update({
     trial_status: status,
@@ -1323,6 +1231,8 @@ export async function scheduleTutorSessionFromPortal(
     );
   }
 
+
+  await requireVerifiedAdult(supabase, engagement.student_id);
 
   topic =
     topic ||
@@ -2338,6 +2248,8 @@ export async function respondTutorSessionChangeRequest(
     );
   }
 
+
+  await requireVerifiedAdult(supabase, relation?.student_id);
 
   let newScheduledFor:
     string | null =

@@ -4,6 +4,8 @@ import { hasServerSupabaseConfig } from "@/lib/supabase/config";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { sendNewLeadNotification, sendStudentAcknowledgement } from "@/lib/email/resend";
 
+import { isJsonObject, readBoundedBody, RequestTooLargeError } from "@/lib/bounded-request";
+
 export const runtime = "nodejs";
 
 const MAX_LEAD_BODY_BYTES = 32 * 1024;
@@ -75,40 +77,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const contentLength = Number(
-      request.headers.get("content-length") || 0,
-    );
-
-    if (
-      Number.isFinite(contentLength) &&
-      contentLength > MAX_LEAD_BODY_BYTES
-    ) {
-      return NextResponse.json(
-        { error: "Request is too large." },
-        { status: 413 },
-      );
-    }
-
-    const rawText = await request.text();
-
-    if (
-      Buffer.byteLength(rawText, "utf8") >
-      MAX_LEAD_BODY_BYTES
-    ) {
-      return NextResponse.json(
-        { error: "Request is too large." },
-        { status: 413 },
-      );
-    }
-
     let raw: Record<string, unknown>;
-
     try {
-      raw = JSON.parse(rawText);
-    } catch {
+      const bytes = await readBoundedBody(request, MAX_LEAD_BODY_BYTES);
+      const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      if (!isJsonObject(parsed)) throw new Error("Expected JSON object");
+      raw = parsed;
+    } catch (error) {
+      const tooLarge = error instanceof RequestTooLargeError;
       return NextResponse.json(
-        { error: "Invalid request." },
-        { status: 400 },
+        { error: tooLarge ? "Request is too large." : "Invalid request." },
+        { status: tooLarge ? 413 : 400 },
       );
     }
 
@@ -167,6 +146,7 @@ export async function POST(request: NextRequest) {
           raw.turnstileToken,
         expectedAction:
           "tutoring_enquiry",
+        expectedHostname: request.nextUrl.hostname,
       });
 
     if (!turnstile.ok) {
@@ -218,10 +198,7 @@ export async function POST(request: NextRequest) {
     };
 
     if (!hasServerSupabaseConfig()) {
-      console.log("[MAT DEMO LEAD — SUPABASE NOT CONNECTED]", {
-        ...lead,
-        email: "[redacted]",
-      });
+      console.log("[MAT DEMO LEAD — SUPABASE NOT CONNECTED]");
       return NextResponse.json({
         ok: true,
         reference: `DEMO-${ref}`,

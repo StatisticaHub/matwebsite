@@ -1,5 +1,7 @@
 "use server";
 
+import { requireVerifiedAdult } from "@/lib/safeguarding-access";
+
 import { revalidatePath } from "next/cache";
 
 import { getTutorSession } from "@/lib/tutor-auth";
@@ -1159,6 +1161,8 @@ export async function createTutorSessionInWeek(
   }
 
 
+  await requireVerifiedAdult(supabase, engagement.student_id);
+
   const topic =
     clean(
       formData.get(
@@ -1713,6 +1717,8 @@ export async function createTutorSessionInWeekManaged(
     );
   }
 
+
+  await requireVerifiedAdult(supabase, engagement.student_id);
 
   const topic =
     clean(

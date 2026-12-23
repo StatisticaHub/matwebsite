@@ -26,9 +26,11 @@ export type TurnstileResult =
 export async function verifyTurnstileToken({
   token: tokenInput,
   expectedAction,
+  expectedHostname,
 }: {
   token: unknown;
   expectedAction: string;
+  expectedHostname: string;
 }): Promise<TurnstileResult> {
   const secret =
     process.env.TURNSTILE_SECRET_KEY?.trim();
@@ -46,10 +48,15 @@ export async function verifyTurnstileToken({
     };
   }
 
-  const token =
-    String(
-      tokenInput || "",
-    ).trim();
+  const hostname = expectedHostname.toLowerCase();
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+  const usingTestSecret = secret === TEST_SECRET;
+  if (usingTestSecret && (!local || process.env.VERCEL_ENV === "production")) {
+    console.error("[TURNSTILE] Test secret is not permitted for this deployment.");
+    return { ok: false, status: 503, error: "Human verification is temporarily unavailable." };
+  }
+
+  const token = typeof tokenInput === "string" ? tokenInput.trim() : "";
 
   if (
     !token ||
@@ -130,12 +137,11 @@ export async function verifyTurnstileToken({
      * so enforce action matching outside the test environment.
      */
     if (
-      secret !== TEST_SECRET &&
-      result.action !==
-        expectedAction
+      !usingTestSecret &&
+      (result.action !== expectedAction || result.hostname?.toLowerCase() !== hostname)
     ) {
       console.warn(
-        "[TURNSTILE] Action mismatch.",
+        "[TURNSTILE] Action or hostname mismatch.",
       );
 
       return {

@@ -549,7 +549,11 @@ function formatPaymentTotals(
     .join(" · ");
 }
 
-export default async function SessionsPage() {
+export default async function SessionsPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; status?: string }> }) {
+  const query = await searchParams;
+  const view = query.view === "requests" || query.view === "history" || query.view === "payments" ? query.view : "schedule";
+  const search = typeof query.q === "string" ? query.q.trim() : "";
+  const status = sessionStatuses.find((value) => value === query.status) || "all";
   const adminTimeZone =
     await getAdminTimeZone();
 
@@ -736,15 +740,15 @@ export default async function SessionsPage() {
     .filter(
       (item) =>
         item.status === "planned" &&
-        Boolean(item.zoom_ended_at)
+        (Boolean(item.zoom_ended_at) || Boolean(item.scheduled_for && ukDateKey(new Date(item.scheduled_for)) < todayKey))
     )
     .sort(
       (a, b) =>
         new Date(
-          b.zoom_ended_at || 0
+          b.zoom_ended_at || b.scheduled_for || 0
         ).getTime() -
         new Date(
-          a.zoom_ended_at || 0
+          a.zoom_ended_at || a.scheduled_for || 0
         ).getTime()
     );
 
@@ -967,13 +971,6 @@ export default async function SessionsPage() {
       outstandingByCurrency
     );
 
-  const noShows =
-    sessions.filter(
-      (item) =>
-        item.status ===
-        "no_show"
-    ).length;
-
   const tutorHours =
     new Map<
       string,
@@ -1036,353 +1033,451 @@ export default async function SessionsPage() {
     )
     .slice(0, 8);
 
+  const historyRows = sessions.filter((item) => {
+    if (status !== "all" && item.status !== status) return false;
+    const haystack = [item.topic, item.tutoring_engagements?.students?.name, item.tutoring_engagements?.subject, item.tutoring_engagements?.title, item.session_tutor?.name, item.tutoring_engagements?.tutors?.name].filter(Boolean).join(" ").toLowerCase();
+    return !search || haystack.includes(search.toLowerCase());
+  });
+
   return (
-    <div className="admin-page">
-
+    <div className="admin-page mat-admin-sessions">
       <header className="admin-page-head">
-        <div>
-          <span className="admin-eyebrow">
-            Tutoring delivery
-          </span>
-
-          <h1>
-            Session management
-          </h1>
-
-          <p>
-            Schedule lessons, review
-            student session requests,
-            monitor today&apos;s
-            teaching, update outcomes
-            and track delivered
-            tutoring hours.
-          </p>
-        </div>
+        <div><h1>Sessions</h1><p>Schedule teaching, review requests and manage lesson records.</p></div>
+        <Link className="admin-secondary-button" href="/admin/finance">Finance ledger →</Link>
       </header>
+      <nav className="mat-admin-student-tabs" aria-label="Session views">
+        {([ ["schedule", "Schedule", today.length + upcoming.length + needsCloseOut.length], ["requests", "Requests", openSessionOperations], ["history", "History", sessions.length], ["payments", "Payment review", paymentReview.length + tutorPayoutReview.length] ] as const).map(([key, label, count]) => (
+          <Link key={key} className={view === key ? "is-active" : undefined} aria-current={view === key ? "page" : undefined} href={`/admin/sessions?view=${key}`}>{label} <small>({count})</small></Link>
+        ))}
+      </nav>
+      <p className="admin-help">{sessions.length} session records loaded (up to 500). {view === "schedule" ? `Schedule times: ${friendlyTimeZoneLabel(adminTimeZone)}.` : `Schedule grouping uses ${friendlyTimeZoneLabel(adminTimeZone)}. Local timestamps use your browser timezone.`}</p>
+      {view === "schedule" && <>
+      {/* ================================================================
+          MANUAL SESSION SCHEDULER
+         ================================================================ */}
 
+      <details className="admin-panel admin-detail-card admin-session-create-panel mat-admin-session-create mat-admin-schedule-form">
 
-      <section className="admin-metrics admin-metrics-4">
-        <div>
-          <span>
-            Today
-          </span>
-
-          <strong>
-            {today.length}
-          </strong>
-        </div>
-
-        <div>
-          <span>
-            Upcoming
-          </span>
-
-          <strong>
-            {upcoming.length}
-          </strong>
-        </div>
-
-        <div>
-          <span>
-            Delivered hours
-          </span>
-
-          <strong>
-            {hours(
-              completedMinutes
-            )}
-          </strong>
-        </div>
-
-        <div>
-          <span>
-            Session requests
-          </span>
-
-          <strong>
-            {
-              openSessionOperations
-            }
-          </strong>
-        </div>
-      </section>
-
-
-      <section className="admin-metrics admin-metrics-4">
-        <div>
-          <span>
-            Unpaid sessions
-          </span>
-
-          <strong>
-            {unpaidPayments.length}
-          </strong>
-        </div>
-
-        <div>
-          <span>
-            Outstanding value
-          </span>
-
-          <strong>
-            {outstandingValue}
-          </strong>
-        </div>
-
-        <div>
-          <span>
-            Untracked payments
-          </span>
-
-          <strong>
-            {untrackedPayments.length}
-          </strong>
-        </div>
-
-        <div>
-          <span>
-            Paid / waived
-          </span>
-
-          <strong>
-            {paidPayments.length} /{" "}
-            {waivedPayments.length}
-          </strong>
-        </div>
-      </section>
-
-
-      {paymentReview.length > 0 && (
-        <section
-          className="admin-panel admin-detail-card"
-          id="payments-due"
+        <summary><strong>Schedule or record a session</strong><span>{engagements.length} active courses</span></summary>
+        <p className="admin-help">Times are entered in {friendlyTimeZoneLabel(adminTimeZone)}.</p>
+        <form
+          action={
+            createTutoringSessionFromAdmin
+          }
+          className="admin-compact-form admin-session-scheduler"
         >
-          <div className="admin-card-head">
-            <div>
-              <span className="admin-eyebrow">
-                Finance
+          <label>
+            <span>
+              Student / engagement
+            </span>
+
+            <select
+              name="engagementId"
+              required
+              defaultValue=""
+            >
+              <option
+                value=""
+                disabled
+              >
+                Select an active
+                student
+              </option>
+
+              {engagements.map(
+                (item) => (
+                  <option
+                    key={
+                      item.id
+                    }
+                    value={
+                      item.id
+                    }
+                  >
+                    {item.students
+                      ?.name ||
+                      "Student"}{" "}
+                    —{" "}
+                    {
+                      item.title || item.subject
+                    }
+                    {item.tutors
+                      ?.name
+                      ? ` — ${item.tutors.name}`
+                      : ""}
+                  </option>
+                )
+              )}
+            </select>
+          </label>
+
+
+          <div className="admin-form-grid-3">
+
+            <label>
+              <span>
+                Date & time
               </span>
 
-              <h2>
-                Payments to review
-              </h2>
-            </div>
+              <input
+                name="scheduledFor"
+                type="datetime-local"
+                required
+              />
+            </label>
+
+
+            <label>
+              <span>
+                Status
+              </span>
+
+              <select
+                name="status"
+                defaultValue="planned"
+              >
+                {sessionStatuses.map(
+                  (status) => (
+                    <option
+                      key={
+                        status
+                      }
+                      value={
+                        status
+                      }
+                    >
+                      {
+                        sessionStatusLabels[
+                          status
+                        ]
+                      }
+                    </option>
+                  )
+                )}
+              </select>
+            </label>
+
+
+            <label>
+              <span>
+                Duration
+              </span>
+
+              <input
+                name="durationMinutes"
+                type="number"
+                min="15"
+                max="480"
+                defaultValue="60"
+              />
+            </label>
+
+          </div>
+
+
+          <label>
+            <span>
+              Topic / lesson title
+            </span>
+
+            <input
+              name="topic"
+              required
+              placeholder="Regression inference and confidence intervals"
+            />
+          </label>
+
+
+          <label>
+            <span>
+              Tutor override
+              (optional)
+            </span>
+
+            <select
+              name="tutorId"
+              defaultValue=""
+            >
+              <option value="">
+                Use engagement tutor
+              </option>
+
+              {tutors.map(
+                (tutor) => (
+                  <option
+                    key={
+                      tutor.id
+                    }
+                    value={
+                      tutor.id
+                    }
+                  >
+                    {
+                      tutor.name
+                    }
+                  </option>
+                )
+              )}
+            </select>
+          </label>
+
+
+
+          <label className="admin-email-toggle admin-email-toggle-block">
+            <input
+              name="createZoomMeeting"
+              type="checkbox"
+              defaultChecked={
+                zoomReady
+              }
+              disabled={
+                !zoomReady
+              }
+            />
+
+            {zoomReady
+              ? "Create Zoom meeting automatically using the shared MAT Pro account"
+              : "Zoom automation is not configured yet"}
+          </label>
+
+          <label className="admin-email-toggle admin-email-toggle-block">
+            <input
+              name="recordZoomMeeting"
+              type="checkbox"
+              disabled
+            />
+            <span>
+              Record this lesson to Zoom cloud
+            </span>
+            <small>
+              Automatic recording is paused while the permission and release workflow is being prepared.
+            </small>
+          </label>
+
+
+          <label>
+            <span>
+              Meeting link
+              (optional)
+            </span>
+
+            <input
+              name="meetingUrl"
+              type="url"
+              placeholder="Manual fallback link if Zoom automation is off"
+            />
+          </label>
+
+
+          <label>
+            <span>
+              Preparation / internal
+              note
+            </span>
+
+            <textarea
+              name="lessonNotes"
+              placeholder="What should the tutor prepare or cover?"
+            />
+          </label>
+
+
+          <label className="admin-email-toggle admin-email-toggle-block">
+            <input
+              name="notifyStudent"
+              type="checkbox"
+              defaultChecked
+            />
+
+            Email the student when
+            this session is scheduled
+          </label>
+
+
+          <button
+            className="admin-primary-button"
+            type="submit"
+          >
+            Schedule session
+          </button>
+
+        </form>
+      </details>
+
+      <div className="admin-session-dashboard-grid">
+
+        <section className="admin-panel admin-detail-card">
+
+          <div className="admin-card-head">
+            <h2>
+              Today&apos;s sessions
+            </h2>
 
             <span>
-              {paymentReview.length} session
-              {paymentReview.length === 1
-                ? ""
-                : "s"}
+              {today.length}
             </span>
           </div>
 
-          <p className="admin-help">
-            Unpaid sessions are confirmed amounts still due.
-            Untracked sessions are older or unclassified records
-            that need review. Only explicitly unpaid sessions are
-            included in the outstanding-value total.
-          </p>
 
           <div className="admin-session-queue">
-            {paymentReview.map(
-              (item) => {
-                const amount =
-                  sessionPaymentValue(
-                    item
-                  );
 
-                const statusLabel =
-                  item.payment_status ===
-                  "unpaid"
-                    ? "Unpaid"
-                    : "Untracked";
+            {today.map(
+              (item) => (
+                <Link
+                  key={
+                    item.id
+                  }
+                  href={`/admin/sessions/${item.id}`}
+                >
+                  <div>
+                    <strong>
+                      {formatDateTime(item.scheduled_for)}
+                    </strong>
 
-                return (
+                    <span>
+                      {item
+                        .tutoring_engagements
+                        ?.students?.name ||
+                        "Student"}{" "}
+                      ·{" "}
+                      {item
+                        .tutoring_engagements
+                        ?.subject ||
+                        "Tutoring"}
+                    </span>
+                  </div>
+
+                  <div>
+                    <strong>
+                      {
+                        item.topic
+                      }
+                    </strong>
+
+                    <span>
+                      {item.session_tutor
+                        ?.name ||
+                        item
+                          .tutoring_engagements
+                          ?.tutors?.name ||
+                        "Tutor not assigned"}{" "}
+                      ·{" "}
+                      {
+                        item.duration_minutes
+                      }{" "}
+                      min
+                    </span>
+                  </div>
+
+                  <b>
+                    Open →
+                  </b>
+                </Link>
+              )
+            )}
+
+
+            {!today.length && (
+              <div className="admin-empty compact">
+                No planned sessions
+                today.
+              </div>
+            )}
+
+          </div>
+        </section>
+
+
+        <section className="admin-panel admin-detail-card">
+
+          <div className="admin-card-head">
+            <h2>
+              Upcoming sessions
+            </h2>
+
+            <span>
+              {
+                upcoming.length
+              }
+            </span>
+          </div>
+
+
+          <div className="admin-session-queue">
+
+            {upcoming.map(
+                (item) => (
                   <Link
-                    key={item.id}
-                    href={`/admin/sessions/${item.id}#payment`}
+                    key={
+                      item.id
+                    }
+                    href={`/admin/sessions/${item.id}`}
                   >
                     <div>
                       <strong>
+                        {formatDateTime(item.scheduled_for)}
+                      </strong>
+
+                      <span>
                         {item
                           .tutoring_engagements
-                          ?.students?.name ||
+                          ?.students
+                          ?.name ||
                           "Student"}
-                      </strong>
-
-                      <span>
-                        {item
-                          .tutoring_engagements
-                          ?.subject ||
-                          "Tutoring"}
                       </span>
                     </div>
 
                     <div>
                       <strong>
-                        {item.topic}
+                        {
+                          item.topic
+                        }
                       </strong>
 
                       <span>
-                        Completed{" "}
-                        <ViewerLocalDateTime
-                          value={
-                            item.completed_at ||
-                            item.scheduled_for
-                          }
-                        />
+                        {item.session_tutor
+                          ?.name ||
+                          item
+                            .tutoring_engagements
+                            ?.tutors
+                            ?.name ||
+                          "Tutor not assigned"}
                       </span>
                     </div>
 
                     <b>
-                      {formatPaymentAmount(
-                        amount,
-                        item.currency
-                      )}{" "}
-                      · {statusLabel} →
+                      Open →
                     </b>
                   </Link>
-                );
-              }
+                )
+              )}
+
+
+            {!upcoming.length && (
+              <div className="admin-empty compact">
+                No upcoming sessions
+                scheduled.
+              </div>
             )}
+
           </div>
         </section>
-      )}
 
-
-      {tutorPayoutReview.length > 0 && (
-        <section
-          className="admin-panel admin-detail-card"
-          id="tutor-payouts-due"
-        >
-          <div className="admin-card-head">
-            <div>
-              <span className="admin-eyebrow">
-                Finance
-              </span>
-
-              <h2>
-                Tutor payouts due
-              </h2>
-            </div>
-
-            <span>
-              {tutorPayoutReview.length} session
-              {tutorPayoutReview.length === 1
-                ? ""
-                : "s"}
-            </span>
-          </div>
-
-          <p className="admin-help">
-            Unpaid tutor payouts are confirmed
-            amounts still owed for completed
-            teaching. Untracked payouts are
-            older or unclassified records that
-            should be reviewed.
-          </p>
-
-          <div className="admin-session-queue">
-            {tutorPayoutReview.map(
-              (item) => {
-                const amount =
-                  tutorPayoutValue(item);
-
-                const statusLabel =
-                  item.tutor_payout_status ===
-                  "unpaid"
-                    ? "Unpaid"
-                    : "Untracked";
-
-                const tutorName =
-                  item.session_tutor
-                    ?.name ||
-                  item
-                    .tutoring_engagements
-                    ?.tutors?.name ||
-                  "Tutor not assigned";
-
-                return (
-                  <Link
-                    key={item.id}
-                    href={`/admin/sessions/${item.id}#tutor-payout`}
-                  >
-                    <div>
-                      <strong>
-                        {tutorName}
-                      </strong>
-
-                      <span>
-                        {item
-                          .tutoring_engagements
-                          ?.students?.name ||
-                          "Student"}{" "}
-                        ·{" "}
-                        {item
-                          .tutoring_engagements
-                          ?.subject ||
-                          "Tutoring"}
-                      </span>
-                    </div>
-
-                    <div>
-                      <strong>
-                        {item.topic}
-                      </strong>
-
-                      <span>
-                        Completed{" "}
-                        <ViewerLocalDateTime
-                          value={
-                            item.completed_at ||
-                            item.scheduled_for
-                          }
-                        />
-                      </span>
-                    </div>
-
-                    <b>
-                      {formatPaymentAmount(
-                        amount,
-                        item.currency
-                      )}{" "}
-                      · {statusLabel} →
-                    </b>
-                  </Link>
-                );
-              }
-            )}
-          </div>
-        </section>
-      )}
+      </div>
 
 
       {needsCloseOut.length > 0 && (
-        <section
-          className="admin-panel admin-detail-card"
+        <details
+          className="admin-panel admin-detail-card mat-admin-session-create mat-admin-session-review"
           id="session-closeout"
         >
-          <div className="admin-card-head">
-            <div>
-              <span className="admin-eyebrow">
-                Zoom activity
-              </span>
-
-              <h2>
-                Sessions waiting for close-out
-              </h2>
-            </div>
-
-            <span>
-              {needsCloseOut.length} waiting
-            </span>
-          </div>
+          <summary>
+            <strong>Sessions needing review</strong>
+            <span>{needsCloseOut.length} awaiting close-out</span>
+          </summary>
 
           <p className="admin-help">
-            Zoom has reported that these meetings ended, but the
-            tutoring record is still planned. Open each session,
-            review the lesson outcome and mark it completed or
-            no-show.
+            Review past planned sessions and ended Zoom meetings. Confirm what happened before marking a lesson completed.
           </p>
 
           <div className="admin-session-queue">
@@ -1412,24 +1507,23 @@ export default async function SessionsPage() {
                     </strong>
 
                     <span>
-                      Zoom ended{" "}
-                      <ViewerLocalDateTime value={
-                        item.zoom_ended_at
-                      } />
+                      {item.zoom_ended_at ? "Zoom ended" : "Scheduled"}{" "}
+                      {formatDateTime(item.zoom_ended_at || item.scheduled_for)}
                     </span>
                   </div>
 
                   <b>
-                    Close out →
+                    Review →
                   </b>
                 </Link>
               )
             )}
           </div>
-        </section>
+        </details>
       )}
 
-
+      </>}
+      {view === "requests" && <>
       {/* ================================================================
           STUDENT SESSION CHANGE QUEUE
          ================================================================ */}
@@ -2289,13 +2383,13 @@ export default async function SessionsPage() {
             <input
               name="recordZoomMeeting"
               type="checkbox"
+              disabled
             />
             <span>
               Record this lesson to Zoom cloud
             </span>
             <small>
-              Recording starts automatically when the Zoom lesson begins.
-              Student access remains private until MAT publishes the recording.
+              Automatic recording is paused while the permission and release workflow is being prepared.
             </small>
           </label>
 
@@ -2456,566 +2550,32 @@ export default async function SessionsPage() {
       </section>
 
 
-      {/* ================================================================
-          MANUAL SESSION SCHEDULER
-         ================================================================ */}
-
-      <section className="admin-panel admin-detail-card admin-session-create-panel">
-
-        <div className="admin-card-head">
-          <div>
-            <span className="admin-eyebrow">
-              New lesson
-            </span>
-
-            <h2>
-              Schedule a session
-            </h2>
-          </div>
-
-          <span>
-            {engagements.length} active
-            engagements
-          </span>
-        </div>
-
-
-        <form
-          action={
-            createTutoringSessionFromAdmin
-          }
-          className="admin-compact-form admin-session-scheduler"
-        >
-          <label>
-            <span>
-              Student / engagement
-            </span>
-
-            <select
-              name="engagementId"
-              required
-              defaultValue=""
-            >
-              <option
-                value=""
-                disabled
-              >
-                Select an active
-                student
-              </option>
-
-              {engagements.map(
-                (item) => (
-                  <option
-                    key={
-                      item.id
-                    }
-                    value={
-                      item.id
-                    }
-                  >
-                    {item.students
-                      ?.name ||
-                      "Student"}{" "}
-                    —{" "}
-                    {
-                      item.subject
-                    }
-                    {item.tutors
-                      ?.name
-                      ? ` — ${item.tutors.name}`
-                      : ""}
-                  </option>
-                )
-              )}
-            </select>
-          </label>
-
-
-          <div className="admin-form-grid-3">
-
-            <label>
-              <span>
-                Date & time
-              </span>
-
-              <input
-                name="scheduledFor"
-                type="datetime-local"
-                required
-              />
-            </label>
-
-
-            <label>
-              <span>
-                Status
-              </span>
-
-              <select
-                name="status"
-                defaultValue="planned"
-              >
-                {sessionStatuses.map(
-                  (status) => (
-                    <option
-                      key={
-                        status
-                      }
-                      value={
-                        status
-                      }
-                    >
-                      {
-                        sessionStatusLabels[
-                          status
-                        ]
-                      }
-                    </option>
-                  )
-                )}
-              </select>
-            </label>
-
-
-            <label>
-              <span>
-                Duration
-              </span>
-
-              <input
-                name="durationMinutes"
-                type="number"
-                min="15"
-                max="480"
-                defaultValue="60"
-              />
-            </label>
-
-          </div>
-
-
-          <label>
-            <span>
-              Topic / lesson title
-            </span>
-
-            <input
-              name="topic"
-              required
-              placeholder="Regression inference and confidence intervals"
-            />
-          </label>
-
-
-          <label>
-            <span>
-              Tutor override
-              (optional)
-            </span>
-
-            <select
-              name="tutorId"
-              defaultValue=""
-            >
-              <option value="">
-                Use engagement tutor
-              </option>
-
-              {tutors.map(
-                (tutor) => (
-                  <option
-                    key={
-                      tutor.id
-                    }
-                    value={
-                      tutor.id
-                    }
-                  >
-                    {
-                      tutor.name
-                    }
-                  </option>
-                )
-              )}
-            </select>
-          </label>
-
-
-
-          <label className="admin-email-toggle admin-email-toggle-block">
-            <input
-              name="createZoomMeeting"
-              type="checkbox"
-              defaultChecked={
-                zoomReady
-              }
-              disabled={
-                !zoomReady
-              }
-            />
-
-            {zoomReady
-              ? "Create Zoom meeting automatically using the shared MAT Pro account"
-              : "Zoom automation is not configured yet"}
-          </label>
-
-          <label className="admin-email-toggle admin-email-toggle-block">
-            <input
-              name="recordZoomMeeting"
-              type="checkbox"
-            />
-            <span>
-              Record this lesson to Zoom cloud
-            </span>
-            <small>
-              Recording starts automatically when the Zoom lesson begins.
-              Student access remains private until MAT publishes the recording.
-            </small>
-          </label>
-
-
-          <label>
-            <span>
-              Meeting link
-              (optional)
-            </span>
-
-            <input
-              name="meetingUrl"
-              type="url"
-              placeholder="Manual fallback link if Zoom automation is off"
-            />
-          </label>
-
-
-          <label>
-            <span>
-              Preparation / internal
-              note
-            </span>
-
-            <textarea
-              name="lessonNotes"
-              placeholder="What should the tutor prepare or cover?"
-            />
-          </label>
-
-
-          <label className="admin-email-toggle admin-email-toggle-block">
-            <input
-              name="notifyStudent"
-              type="checkbox"
-              defaultChecked
-            />
-
-            Email the student when
-            this session is scheduled
-          </label>
-
-
-          <button
-            className="admin-primary-button"
-            type="submit"
-          >
-            Schedule session
-          </button>
-
-        </form>
-      </section>
-
-
-      <div className="admin-session-dashboard-grid">
-
-        <section className="admin-panel admin-detail-card">
-
-          <div className="admin-card-head">
-            <h2>
-              Today&apos;s sessions
-            </h2>
-
-            <span>
-              {today.length}
-            </span>
-          </div>
-
-
-          <div className="admin-session-queue">
-
-            {today.map(
-              (item) => (
-                <Link
-                  key={
-                    item.id
-                  }
-                  href={`/admin/sessions/${item.id}`}
-                >
-                  <div>
-                    <strong>
-                      <ViewerLocalDateTime value={
-                        item.scheduled_for
-                      } />
-                    </strong>
-
-                    <span>
-                      {item
-                        .tutoring_engagements
-                        ?.students?.name ||
-                        "Student"}{" "}
-                      ·{" "}
-                      {item
-                        .tutoring_engagements
-                        ?.subject ||
-                        "Tutoring"}
-                    </span>
-                  </div>
-
-                  <div>
-                    <strong>
-                      {
-                        item.topic
-                      }
-                    </strong>
-
-                    <span>
-                      {item.session_tutor
-                        ?.name ||
-                        item
-                          .tutoring_engagements
-                          ?.tutors?.name ||
-                        "Tutor not assigned"}{" "}
-                      ·{" "}
-                      {
-                        item.duration_minutes
-                      }{" "}
-                      min
-                    </span>
-                  </div>
-
-                  <b>
-                    Open →
-                  </b>
-                </Link>
-              )
-            )}
-
-
-            {!today.length && (
-              <div className="admin-empty compact">
-                No planned sessions
-                today.
-              </div>
-            )}
-
-          </div>
-        </section>
-
-
-        <section className="admin-panel admin-detail-card">
-
-          <div className="admin-card-head">
-            <h2>
-              Next sessions
-            </h2>
-
-            <span>
-              {
-                upcoming.length
-              }
-            </span>
-          </div>
-
-
-          <div className="admin-session-queue">
-
-            {upcoming
-              .slice(
-                0,
-                8
-              )
-              .map(
-                (item) => (
-                  <Link
-                    key={
-                      item.id
-                    }
-                    href={`/admin/sessions/${item.id}`}
-                  >
-                    <div>
-                      <strong>
-                        <ViewerLocalDateTime value={
-                          item.scheduled_for
-                        } />
-                      </strong>
-
-                      <span>
-                        {item
-                          .tutoring_engagements
-                          ?.students
-                          ?.name ||
-                          "Student"}
-                      </span>
-                    </div>
-
-                    <div>
-                      <strong>
-                        {
-                          item.topic
-                        }
-                      </strong>
-
-                      <span>
-                        {item.session_tutor
-                          ?.name ||
-                          item
-                            .tutoring_engagements
-                            ?.tutors
-                            ?.name ||
-                          "Tutor not assigned"}
-                      </span>
-                    </div>
-
-                    <b>
-                      Open →
-                    </b>
-                  </Link>
-                )
-              )}
-
-
-            {!upcoming.length && (
-              <div className="admin-empty compact">
-                No upcoming sessions
-                scheduled.
-              </div>
-            )}
-
-          </div>
-        </section>
-
-      </div>
-
-
-      <div className="admin-session-dashboard-grid">
-
-        <section className="admin-panel admin-detail-card">
-
-          <div className="admin-card-head">
-            <h2>
-              Tutor hours
-            </h2>
-
-            <span>
-              Completed sessions
-            </span>
-          </div>
-
-
-          <div className="admin-hours-list">
-
-            {topTutors.map(
-              ([
-                name,
-                minutes,
-              ]) => (
-                <div
-                  key={name}
-                >
-                  <span>
-                    {name}
-                  </span>
-
-                  <strong>
-                    {hours(
-                      minutes
-                    )}{" "}
-                    h
-                  </strong>
-                </div>
-              )
-            )}
-
-
-            {!topTutors.length && (
-              <div className="admin-empty compact">
-                No completed teaching
-                hours yet.
-              </div>
-            )}
-
-          </div>
-        </section>
-
-
-        <section className="admin-panel admin-detail-card">
-
-          <div className="admin-card-head">
-            <h2>
-              Student hours
-            </h2>
-
-            <span>
-              Completed sessions
-            </span>
-          </div>
-
-
-          <div className="admin-hours-list">
-
-            {topStudents.map(
-              ([
-                name,
-                minutes,
-              ]) => (
-                <div
-                  key={name}
-                >
-                  <span>
-                    {name}
-                  </span>
-
-                  <strong>
-                    {hours(
-                      minutes
-                    )}{" "}
-                    h
-                  </strong>
-                </div>
-              )
-            )}
-
-
-            {!topStudents.length && (
-              <div className="admin-empty compact">
-                No completed student
-                hours yet.
-              </div>
-            )}
-
-          </div>
-        </section>
-
-      </div>
-
-
+      </>}
+      {view === "history" && <>
       <section className="admin-panel">
 
         <div className="admin-card-head admin-session-table-head">
 
           <div>
             <h2>
-              Recent session record
+              Session records
             </h2>
 
             <span>
-              {sessions.length} sessions
-              loaded
+              {historyRows.length} of {sessions.length} loaded sessions
             </span>
           </div>
 
         </div>
 
 
+        <form className="mat-admin-session-filter" action="/admin/sessions" method="get">
+          <input type="hidden" name="view" value="history" />
+          <label>Search records<input name="q" defaultValue={search} placeholder="Student, tutor or lesson" /></label>
+          <label>Status<select name="status" defaultValue={status}><option value="all">All statuses</option>{sessionStatuses.map((value) => <option key={value} value={value}>{sessionStatusLabels[value]}</option>)}</select></label>
+          <button className="admin-primary-button" type="submit">Filter</button>
+          <Link className="admin-row-link" href="/admin/sessions?view=history">Clear</Link>
+        </form>
         <div className="admin-table-wrap">
 
           <table className="admin-table">
@@ -3049,7 +2609,7 @@ export default async function SessionsPage() {
 
             <tbody>
 
-              {sessions.map(
+              {historyRows.map(
                 (item) => (
 
                   <tr
@@ -3153,7 +2713,7 @@ export default async function SessionsPage() {
               )}
 
 
-              {!sessions.length && (
+              {!historyRows.length && (
                 <tr>
                   <td
                     colSpan={
@@ -3161,9 +2721,7 @@ export default async function SessionsPage() {
                     }
                   >
                     <div className="admin-empty">
-                      No tutoring
-                      sessions recorded
-                      yet.
+                      No sessions match these filters.
                     </div>
                   </td>
                 </tr>
@@ -3177,6 +2735,364 @@ export default async function SessionsPage() {
 
       </section>
 
+        <details className="admin-panel mat-admin-session-create"><summary><strong>Teaching hours</strong><span>{hours(completedMinutes)} hours across loaded completed sessions</span></summary>
+      <div className="admin-session-dashboard-grid">
+
+        <section className="admin-panel admin-detail-card">
+
+          <div className="admin-card-head">
+            <h2>
+              Tutor hours
+            </h2>
+
+            <span>
+              Completed sessions
+            </span>
+          </div>
+
+
+          <div className="admin-hours-list">
+
+            {topTutors.map(
+              ([
+                name,
+                minutes,
+              ]) => (
+                <div
+                  key={name}
+                >
+                  <span>
+                    {name}
+                  </span>
+
+                  <strong>
+                    {hours(
+                      minutes
+                    )}{" "}
+                    h
+                  </strong>
+                </div>
+              )
+            )}
+
+
+            {!topTutors.length && (
+              <div className="admin-empty compact">
+                No completed teaching
+                hours yet.
+              </div>
+            )}
+
+          </div>
+        </section>
+
+
+        <section className="admin-panel admin-detail-card">
+
+          <div className="admin-card-head">
+            <h2>
+              Student hours
+            </h2>
+
+            <span>
+              Completed sessions
+            </span>
+          </div>
+
+
+          <div className="admin-hours-list">
+
+            {topStudents.map(
+              ([
+                name,
+                minutes,
+              ]) => (
+                <div
+                  key={name}
+                >
+                  <span>
+                    {name}
+                  </span>
+
+                  <strong>
+                    {hours(
+                      minutes
+                    )}{" "}
+                    h
+                  </strong>
+                </div>
+              )
+            )}
+
+
+            {!topStudents.length && (
+              <div className="admin-empty compact">
+                No completed student
+                hours yet.
+              </div>
+            )}
+
+          </div>
+        </section>
+
+      </div>
+
+
+        </details>
+      </>}
+      {view === "payments" && <>
+        <p className="admin-help">These figures cover the loaded completed sessions only. Use the finance ledger for dedicated financial review. Recording a payment does not initiate a charge or transfer.</p>
+      <section className="admin-metrics admin-metrics-4">
+        <div>
+          <span>
+            Unpaid sessions
+          </span>
+
+          <strong>
+            {unpaidPayments.length}
+          </strong>
+        </div>
+
+        <div>
+          <span>
+            Outstanding value
+          </span>
+
+          <strong>
+            {outstandingValue}
+          </strong>
+        </div>
+
+        <div>
+          <span>
+            Untracked payments
+          </span>
+
+          <strong>
+            {untrackedPayments.length}
+          </strong>
+        </div>
+
+        <div>
+          <span>
+            Paid / waived
+          </span>
+
+          <strong>
+            {paidPayments.length} /{" "}
+            {waivedPayments.length}
+          </strong>
+        </div>
+      </section>
+
+
+      {paymentReview.length > 0 && (
+        <section
+          className="admin-panel admin-detail-card"
+          id="payments-due"
+        >
+          <div className="admin-card-head">
+            <div>
+              <span className="admin-eyebrow">
+                Finance
+              </span>
+
+              <h2>
+                Payments to review
+              </h2>
+            </div>
+
+            <span>
+              {paymentReview.length} session
+              {paymentReview.length === 1
+                ? ""
+                : "s"}
+            </span>
+          </div>
+
+          <p className="admin-help">
+            Unpaid sessions are confirmed amounts still due.
+            Untracked sessions are older or unclassified records
+            that need review. Only explicitly unpaid sessions are
+            included in the outstanding-value total.
+          </p>
+
+          <div className="admin-session-queue">
+            {paymentReview.map(
+              (item) => {
+                const amount =
+                  sessionPaymentValue(
+                    item
+                  );
+
+                const statusLabel =
+                  item.payment_status ===
+                  "unpaid"
+                    ? "Unpaid"
+                    : "Untracked";
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/admin/sessions/${item.id}#payment`}
+                  >
+                    <div>
+                      <strong>
+                        {item
+                          .tutoring_engagements
+                          ?.students?.name ||
+                          "Student"}
+                      </strong>
+
+                      <span>
+                        {item
+                          .tutoring_engagements
+                          ?.subject ||
+                          "Tutoring"}
+                      </span>
+                    </div>
+
+                    <div>
+                      <strong>
+                        {item.topic}
+                      </strong>
+
+                      <span>
+                        Completed{" "}
+                        <ViewerLocalDateTime
+                          value={
+                            item.completed_at ||
+                            item.scheduled_for
+                          }
+                        />
+                      </span>
+                    </div>
+
+                    <b>
+                      {formatPaymentAmount(
+                        amount,
+                        item.currency
+                      )}{" "}
+                      · {statusLabel} →
+                    </b>
+                  </Link>
+                );
+              }
+            )}
+          </div>
+        </section>
+      )}
+
+
+      {tutorPayoutReview.length > 0 && (
+        <section
+          className="admin-panel admin-detail-card"
+          id="tutor-payouts-due"
+        >
+          <div className="admin-card-head">
+            <div>
+              <span className="admin-eyebrow">
+                Finance
+              </span>
+
+              <h2>
+                Tutor payouts due
+              </h2>
+            </div>
+
+            <span>
+              {tutorPayoutReview.length} session
+              {tutorPayoutReview.length === 1
+                ? ""
+                : "s"}
+            </span>
+          </div>
+
+          <p className="admin-help">
+            Unpaid tutor payouts are confirmed
+            amounts still owed for completed
+            teaching. Untracked payouts are
+            older or unclassified records that
+            should be reviewed.
+          </p>
+
+          <div className="admin-session-queue">
+            {tutorPayoutReview.map(
+              (item) => {
+                const amount =
+                  tutorPayoutValue(item);
+
+                const statusLabel =
+                  item.tutor_payout_status ===
+                  "unpaid"
+                    ? "Unpaid"
+                    : "Untracked";
+
+                const tutorName =
+                  item.session_tutor
+                    ?.name ||
+                  item
+                    .tutoring_engagements
+                    ?.tutors?.name ||
+                  "Tutor not assigned";
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/admin/sessions/${item.id}#tutor-payout`}
+                  >
+                    <div>
+                      <strong>
+                        {tutorName}
+                      </strong>
+
+                      <span>
+                        {item
+                          .tutoring_engagements
+                          ?.students?.name ||
+                          "Student"}{" "}
+                        ·{" "}
+                        {item
+                          .tutoring_engagements
+                          ?.subject ||
+                          "Tutoring"}
+                      </span>
+                    </div>
+
+                    <div>
+                      <strong>
+                        {item.topic}
+                      </strong>
+
+                      <span>
+                        Completed{" "}
+                        <ViewerLocalDateTime
+                          value={
+                            item.completed_at ||
+                            item.scheduled_for
+                          }
+                        />
+                      </span>
+                    </div>
+
+                    <b>
+                      {formatPaymentAmount(
+                        amount,
+                        item.currency
+                      )}{" "}
+                      · {statusLabel} →
+                    </b>
+                  </Link>
+                );
+              }
+            )}
+          </div>
+        </section>
+      )}
+
+
+        {!paymentReview.length && !tutorPayoutReview.length && <div className="admin-empty">No loaded payments or payouts require review.</div>}
+      </>}
     </div>
   );
 }

@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import { hasRecordingRelease } from "@/lib/recording-release";
+import { isVerifiedAdult } from "@/lib/safeguarding-access";
+import { safeZoomRecordingUrl } from "@/lib/private-recording-url";
+import { uuidPattern } from "@/lib/learning-materials";
 
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -17,21 +21,7 @@ const allowedFileTypes = new Set([
   "TRANSCRIPT",
 ]);
 
-function safeZoomUrl(value: string | null) {
-  if (!value) return null;
-
-  try {
-    const url = new URL(value);
-
-    if (url.protocol !== "https:") {
-      return null;
-    }
-
-    return url;
-  } catch {
-    return null;
-  }
-}
+const privateHeaders = { "Cache-Control": "private, no-store, max-age=0", "Referrer-Policy": "no-referrer" };
 
 export async function GET(
   _request: Request,
@@ -42,17 +32,20 @@ export async function GET(
   if (!auth) {
     return NextResponse.json(
       { error: "Unauthorized." },
-      { status: 401 }
+      { status: 401, headers: privateHeaders }
     );
   }
 
   const { recordingId } = await params;
+  if (!uuidPattern.test(recordingId)) {
+    return NextResponse.json({ error: "Recording not found." }, { status: 404, headers: privateHeaders });
+  }
   const supabase = createAdminClient();
 
   const { data: recording, error: recordingError } = await supabase
     .from("session_recordings")
     .select(
-      "id,session_id,file_type,status,tutor_visible,play_url,download_url,play_passcode"
+      "id,session_id,file_type,status,tutor_visible,play_url,download_url,play_passcode,release_tutor_id,release_reviewed_by,release_reviewed_at"
     )
     .eq("id", recordingId)
     .eq("tutor_visible", true)
@@ -62,7 +55,7 @@ export async function GET(
   if (recordingError || !recording) {
     return NextResponse.json(
       { error: "Recording not found." },
-      { status: 404 }
+      { status: 404, headers: privateHeaders }
     );
   }
 
@@ -71,40 +64,43 @@ export async function GET(
   if (!allowedFileTypes.has(fileType)) {
     return NextResponse.json(
       { error: "Recording not available." },
-      { status: 404 }
+      { status: 404, headers: privateHeaders }
     );
   }
 
   const { data: sessionRow, error: sessionError } = await supabase
     .from("tutoring_sessions")
-    .select("id,tutor_id,tutoring_engagements(tutor_id)")
+    .select("id,tutor_id,tutoring_engagements(tutor_id,student_id)")
     .eq("id", recording.session_id)
     .maybeSingle();
 
   if (sessionError || !sessionRow) {
     return NextResponse.json(
       { error: "Recording not found." },
-      { status: 404 }
+      { status: 404, headers: privateHeaders }
     );
   }
 
   const relation =
     sessionRow.tutoring_engagements as unknown as
-      | { tutor_id: string | null }
+      | { tutor_id: string | null; student_id: string }
       | null;
 
   const ownsSession =
-    sessionRow.tutor_id === auth.tutor.id ||
-    relation?.tutor_id === auth.tutor.id;
+    sessionRow.tutor_id === auth.tutor.id;
 
   if (!ownsSession) {
     return NextResponse.json(
       { error: "Recording not found." },
-      { status: 404 }
+      { status: 404, headers: privateHeaders }
     );
   }
 
-  const playTarget = safeZoomUrl(recording.play_url);
+  if (!hasRecordingRelease(recording, "tutor", auth.tutor.id) || !await isVerifiedAdult(supabase, relation?.student_id)) {
+    return NextResponse.json({ error: "Recording unavailable pending safeguarding review." }, { status: 404, headers: privateHeaders });
+  }
+
+  const playTarget = safeZoomRecordingUrl(recording.play_url);
 
   if (
     playTarget &&
@@ -118,12 +114,12 @@ export async function GET(
 
   const target =
     playTarget ||
-    safeZoomUrl(recording.download_url);
+    safeZoomRecordingUrl(recording.download_url);
 
   if (!target) {
     return NextResponse.json(
       { error: "Recording link is unavailable." },
-      { status: 404 }
+      { status: 404, headers: privateHeaders }
     );
   }
 

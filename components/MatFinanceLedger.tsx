@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MatTutorEarnings from "./MatTutorEarnings";
 import { FINANCE_PAGE_SIZE, financeLabel, financeTotals, money, paymentStates, payoutStates, relation, sessionValue, validMoney, type FinanceLine } from "@/lib/session-finance";
 import { formatDateTimeInTimeZone, normalizeTimeZone } from "@/lib/time-zone";
 import "./mat-finance.css";
@@ -8,6 +9,7 @@ type Props = {
   side: "student" | "tutor"; role: "admin" | "student" | "tutor"; path: string; timeZone?: string | null;
 };
 export default function MatFinanceLedger({ rows, count, error, page, status, side, role, path, timeZone }: Props) {
+  if (role === "tutor") return <MatTutorEarnings rows={rows} count={count} error={error} page={page} status={status} path={path} timeZone={timeZone}/>;
   const admin = role === "admin";
   const states = side === "student" ? paymentStates : payoutStates;
   const totals = financeTotals(rows, side);

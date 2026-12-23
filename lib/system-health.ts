@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isZoomConfigured } from "@/lib/zoom";
 
 export type HealthStatus = "healthy" | "attention" | "failed";
 export type HealthGroup = "Infrastructure" | "Automation" | "CRM & delivery" | "Finance integrity" | "Growth & analytics";
@@ -94,8 +95,8 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     ["supabase-secret", "Supabase server secret", process.env.SUPABASE_SECRET_KEY],
     ["resend-secret", "Resend email API", process.env.RESEND_API_KEY],
     ["cron-secret", "Vercel cron authentication", process.env.CRON_SECRET],
-    ["ga4-stream", "GA4 measurement ID", process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID],
-    ["ga4-secret", "GA4 Measurement Protocol", process.env.GA4_MEASUREMENT_PROTOCOL_SECRET],
+    ["zoom-config", "Zoom meeting credentials", isZoomConfigured() ? "configured" : undefined],
+    ["zoom-webhook", "Zoom recording and meeting webhook secret", process.env.ZOOM_WEBHOOK_SECRET_TOKEN],
   ];
 
   for (const [id, title, value] of envChecks) {
@@ -103,9 +104,9 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
       id,
       group: "Infrastructure",
       title,
-      status: value ? "healthy" : "failed",
-      summary: value ? "Configured in the server environment." : "Required environment configuration is missing.",
-      detail: value ? "Secret/value is present; the value itself is never displayed here." : "Add this variable in Vercel Production before relying on the related workflow.",
+      status: value?.trim() ? "healthy" : "failed",
+      summary: value?.trim() ? "Configured in the server environment." : "Required environment configuration is missing.",
+      detail: value?.trim() ? "Configuration is present; external service connectivity has not been tested." : "Add this variable in Vercel Production before relying on the related workflow.",
     });
   }
 
@@ -113,10 +114,6 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     notificationSettings,
     notificationFailures,
     studentCommunicationFailures,
-    nurtureSettings,
-    nurtureFailures,
-    ga4Failures,
-    recentLeads,
     retentionSettings,
     overdueFollowups,
     staleLeads,
@@ -124,7 +121,6 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     activeEngagements,
     missingNotes,
     pastPlannedSessions,
-    portalLinks,
     oldSupportRequests,
     agedSessionRequests,
     activeTutors,
@@ -133,27 +129,10 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     expiredTestimonials,
     contentItems,
     latestPerformance,
-    previousMonthReports,
   ] = await Promise.all([
     supabase.from("notification_settings").select("automation_enabled").eq("id", 1).maybeSingle(),
     supabase.from("notification_log").select("id", { count: "exact", head: true }).eq("status", "failed").gte("created_at", isoAgo(7 * DAY)),
     supabase.from("student_communications").select("id", { count: "exact", head: true }).eq("status", "failed").is("failure_acknowledged_at", null).gte("created_at", isoAgo(7 * DAY)),
-    supabase.from("lead_nurture_settings").select("automation_enabled").eq("id", 1).maybeSingle(),
-    supabase.from("lead_nurture_log").select("id", { count: "exact", head: true }).eq("status", "failed").gte("created_at", isoAgo(7 * DAY)),
-    supabase.from("ga4_lifecycle_event_log").select("id", { count: "exact", head: true }).eq("status", "failed").gte("attempted_at", isoAgo(7 * DAY)),
-    supabase
-      .from("tutoring_leads")
-      .select("id,ga_client_id,created_at")
-      .eq("is_test", false)
-      .gte(
-        "created_at",
-        new Date(
-          Math.max(
-            Date.now() - 7 * DAY,
-            Date.parse("2026-11-20T05:02:20.883298Z"),
-          ),
-        ).toISOString(),
-      ),
     supabase.from("retention_settings").select("automation_enabled,last_scan_at,scan_interval_hours").eq("id", 1).maybeSingle(),
     supabase.from("tutoring_leads").select("id", { count: "exact", head: true }).eq("is_test", false).not("status", "in", "(closed,lost)").lt("next_follow_up_at", new Date().toISOString()),
     supabase.from("tutoring_leads").select("id", { count: "exact", head: true }).eq("is_test", false).in("status", ["new", "contacted", "matching", "tutor_assigned"]).lt("updated_at", isoAgo(3 * DAY)),
@@ -161,7 +140,6 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     supabase.from("tutoring_engagements").select("id,student_id,tutor_id,status").eq("status", "active"),
     supabase.from("tutoring_sessions").select("id", { count: "exact", head: true }).eq("status", "completed").is("lesson_notes", null).lt("completed_at", isoAgo(3 * HOUR)),
     supabase.from("tutoring_sessions").select("id", { count: "exact", head: true }).eq("status", "planned").lt("scheduled_for", isoAgo(2 * HOUR)),
-    supabase.from("student_portal_links").select("student_id,expires_at,revoked_at"),
     supabase.from("student_support_requests").select("id", { count: "exact", head: true }).in("status", ["new", "in_progress"]).lt("created_at", isoAgo(2 * DAY)),
     supabase.from("student_support_requests").select("id", { count: "exact", head: true }).eq("category", "session_request").in("status", ["new", "in_progress"]).lt("created_at", isoAgo(12 * HOUR)),
     supabase.from("tutors").select("id,portal_enabled,auth_user_id").eq("status", "active"),
@@ -181,13 +159,12 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     supabase.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "requested").lt("request_expires_at", new Date().toISOString()),
     supabase.from("content_growth_items").select("id,stage,indexing_status,next_review_at"),
     supabase.from("content_performance_snapshots").select("period_end").order("period_end", { ascending: false }).limit(1).maybeSingle(),
-    loadPreviousMonthReports(supabase),
   ]);
 
   pushQueryCheck(checks, notificationSettings as SupabaseResult<{ automation_enabled: boolean }>, "notification-settings", "Automation", "Reminder automation", (row) => ({
     status: row?.automation_enabled ? "healthy" : "attention",
     summary: row?.automation_enabled ? "Scheduled reminder automation is enabled." : "Scheduled reminder automation is switched off.",
-    detail: row?.automation_enabled ? "The hourly cron can run service reminders when records are due." : "Manual runs still work, but scheduled service reminders will not run.",
+    detail: row?.automation_enabled ? "The setting permits scheduled service reminders; deployment schedule and delivery are not verified by this check." : "Manual runs still work, but scheduled service reminders will not run.",
     href: "/admin/notifications",
   }));
 
@@ -212,72 +189,26 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     failure: true,
   });
 
-  pushQueryCheck(checks, nurtureSettings as SupabaseResult<{ automation_enabled: boolean }>, "nurture-settings", "Automation", "Lead nurture automation", (row) => ({
-    status: row?.automation_enabled ? "healthy" : "attention",
-    summary: row?.automation_enabled ? "Lead nurture automation is enabled." : "Lead nurture automation is switched off.",
-    detail: row?.automation_enabled ? "Consent-aware nurture can run when eligible leads become due." : "No scheduled nurture messages will be sent while this remains off.",
-    href: "/admin/nurture",
-  }));
-
-  pushCountResult(checks, nurtureFailures, {
-    id: "nurture-failures",
-    group: "Automation",
-    title: "Nurture email failures",
-    healthySummary: "No failed nurture emails in the last 7 days.",
-    issueSummary: `${nurtureFailures.count ?? 0} nurture email failure(s) need review.`,
-    href: "/admin/nurture",
-    failure: true,
-  });
-
-  pushCountResult(checks, ga4Failures, {
-    id: "ga4-failures",
-    group: "Automation",
-    title: "GA4 lifecycle delivery",
-    healthySummary: "No failed GA4 lifecycle events in the last 7 days.",
-    issueSummary: `${ga4Failures.count ?? 0} GA4 lifecycle event(s) failed in the last 7 days.`,
-    href: "/admin/ga4-lifecycle",
-    failure: true,
-  });
-
-  if (recentLeads.error) {
-    checks.push(failedCheck("ga4-coverage", "Growth & analytics", "GA4 identity capture", recentLeads.error.message, "/admin/ga4-lifecycle"));
-  } else {
-    const rows = recentLeads.data ?? [];
-    const captured = rows.filter((row) => Boolean(row.ga_client_id)).length;
-    const coverage = rows.length ? Math.round((captured / rows.length) * 100) : 100;
-    checks.push({
-      id: "ga4-coverage",
-      group: "Growth & analytics",
-      title: "GA4 identity capture",
-      status: rows.length > 0 && coverage < 80 ? "attention" : "healthy",
-      count: rows.length - captured,
-      summary: rows.length === 0 ? "No new leads in the last 7 days to assess." : `${captured} of ${rows.length} recent lead(s) captured a GA identity (${coverage}%).`,
-      detail: rows.length > 0 && coverage < 80 ? "Leads without a GA client ID cannot be tied reliably to later CRM lifecycle events." : "Recent lead attribution capture looks healthy.",
-      href: "/admin/ga4-lifecycle",
-      hrefLabel: "Review",
-    });
-  }
-
   if (retentionSettings.error) {
-    checks.push(failedCheck("cron-pulse", "Automation", "Scheduled cron pulse", retentionSettings.error.message, "/admin/retention"));
+    checks.push(failedCheck("cron-pulse", "Automation", "Student follow-up scan freshness", retentionSettings.error.message, "/admin/retention"));
   } else {
     const row = retentionSettings.data;
     if (!row) {
-      checks.push(failedCheck("cron-pulse", "Automation", "Scheduled cron pulse", "Retention settings row is missing.", "/admin/retention"));
+      checks.push(failedCheck("cron-pulse", "Automation", "Student follow-up scan freshness", "Retention settings row is missing.", "/admin/retention"));
     } else if (!row.automation_enabled) {
-      checks.push({ id: "cron-pulse", group: "Automation", title: "Scheduled cron pulse", status: "attention", summary: "Retention scanning is disabled, so it cannot be used as a cron heartbeat.", href: "/admin/retention", hrefLabel: "Review" });
+      checks.push({ id: "cron-pulse", group: "Automation", title: "Student follow-up scan freshness", status: "attention", summary: "Student follow-up scanning is disabled; cron activity is not verified.", href: "/admin/retention", hrefLabel: "Review" });
     } else if (!row.last_scan_at) {
-      checks.push({ id: "cron-pulse", group: "Automation", title: "Scheduled cron pulse", status: "attention", summary: "No retention scan has been recorded yet.", detail: "Run a manual retention scan once, then the existing production cron should keep this heartbeat current.", href: "/admin/retention", hrefLabel: "Run scan" });
+      checks.push({ id: "cron-pulse", group: "Automation", title: "Student follow-up scan freshness", status: "attention", summary: "No retention scan has been recorded yet.", detail: "Review the scan settings and deployed cron schedule. This check does not run the scan.", href: "/admin/retention", hrefLabel: "Run scan" });
     } else {
       const ageHours = (Date.now() - new Date(row.last_scan_at).getTime()) / HOUR;
       const allowed = Math.max(Number(row.scan_interval_hours || 6) * 2.5, 12);
       checks.push({
         id: "cron-pulse",
         group: "Automation",
-        title: "Scheduled cron pulse",
+        title: "Student follow-up scan freshness",
         status: ageHours > allowed ? "failed" : "healthy",
-        summary: ageHours > allowed ? `The last retention scan was ${Math.round(ageHours)} hours ago.` : `Cron heartbeat seen ${Math.max(0, Math.round(ageHours))} hour(s) ago.`,
-        detail: ageHours > allowed ? `Expected a scan within roughly ${Math.round(allowed)} hours. Check the Vercel cron and CRON_SECRET.` : "The shared reminder/nurture/retention cron appears to be running.",
+        summary: ageHours > allowed ? `The last retention scan was ${Math.round(ageHours)} hours ago.` : `Last student follow-up scan recorded ${Math.max(0, Math.round(ageHours))} hour(s) ago.`,
+        detail: ageHours > allowed ? `Expected a scan within roughly ${Math.round(allowed)} hours. Check the Vercel cron and CRON_SECRET.` : "A recorded scan may be manual or scheduled; it does not prove that cron or email delivery is working.",
         href: "/admin/retention",
         hrefLabel: "Review",
       });
@@ -303,22 +234,6 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     const noTutor = (activeEngagements.data ?? []).filter((row) => !row.tutor_id).length;
     checks.push(countCheck({ id: "engagement-tutor", group: "CRM & delivery", title: "Active engagements without tutor", count: noTutor, healthySummary: "Every active engagement has a tutor assigned.", issueSummary: `${noTutor} active engagement(s) have no tutor assigned.`, href: "/admin/matching" }));
 
-    if (portalLinks.error) {
-      checks.push(failedCheck("portal-coverage", "CRM & delivery", "Student portal coverage", portalLinks.error.message, "/admin/portals"));
-    } else {
-      const now = Date.now();
-
-      const validPortalStudents = new Set(
-        (portalLinks.data ?? [])
-          .filter(
-            (row) =>
-              !row.revoked_at &&
-              (!row.expires_at ||
-                new Date(row.expires_at).getTime() > now),
-          )
-          .map((row) => row.student_id),
-      );
-
       const authenticatedPortalStudents = new Set(
         (activeStudents.data ?? [])
           .filter(
@@ -339,7 +254,6 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
         ...activeEngagementStudents,
       ].filter(
         (id) =>
-          !validPortalStudents.has(id) &&
           !authenticatedPortalStudents.has(id),
       ).length;
 
@@ -350,14 +264,13 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
           title: "Active students without portal access",
           count: missingPortals,
           healthySummary:
-            "Every active tutoring student has authenticated portal access or a valid portal link.",
+            "Every active tutoring student has an enabled, linked account.",
           issueSummary: `${missingPortals} active student(s) do not have portal access.`,
           detail:
-            "Authenticated student accounts do not require a persistent portal token link.",
+            "Account configuration only; actual sign-in is not tested. Legacy links do not grant access.",
           href: "/admin/student-access",
         }),
       );
-    }
   }
 
   pushCountResult(checks, missingNotes, {
@@ -703,12 +616,6 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     healthySummary: "No outstanding testimonial request has expired.", issueSummary: `${expiredTestimonials.count ?? 0} testimonial request(s) expired without submission.`, href: "/admin/testimonials",
   });
 
-  if (previousMonthReports.error) {
-    checks.push(failedCheck("progress-reporting", "CRM & delivery", "Monthly progress-report coverage", previousMonthReports.error, "/admin/progress"));
-  } else {
-    checks.push(countCheck({ id: "progress-reporting", group: "CRM & delivery", title: "Previous-month progress reports", count: previousMonthReports.missing, healthySummary: "Every eligible active engagement has a previous-month progress report.", issueSummary: `${previousMonthReports.missing} active engagement(s) are missing the previous-month report.`, detail: previousMonthReports.eligible === 0 ? "No engagement was eligible for a previous-month report." : `${previousMonthReports.eligible} engagement(s) were eligible.`, href: "/admin/progress" }));
-  }
-
   if (contentItems.error) {
     checks.push(failedCheck("content-ops", "Growth & analytics", "Content growth operations", contentItems.error.message, "/admin/content-growth"));
   } else {
@@ -785,31 +692,8 @@ function pushQueryCheck<T>(
   checks.push({ id, group, title, ...mapped, hrefLabel: mapped.href ? "Review" : undefined });
 }
 
-async function loadPreviousMonthReports(supabase: ReturnType<typeof createAdminClient>): Promise<{ eligible: number; missing: number; error: string | null }> {
-  try {
-    const now = new Date();
-    const currentMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-    const previousMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
-    const previousMonthEnd = new Date(currentMonthStart.getTime() - DAY);
-    const startDate = previousMonthStart.toISOString().slice(0, 10);
-    const endDate = previousMonthEnd.toISOString().slice(0, 10);
-
-    const [{ data: engagements, error: engagementError }, { data: reports, error: reportError }] = await Promise.all([
-      supabase.from("tutoring_engagements").select("id,start_date,status").eq("status", "active").lte("start_date", endDate),
-      supabase.from("progress_reports").select("engagement_id").gte("period_start", startDate).lte("period_end", endDate),
-    ]);
-    if (engagementError) return { eligible: 0, missing: 0, error: engagementError.message };
-    if (reportError) return { eligible: 0, missing: 0, error: reportError.message };
-    const reported = new Set((reports ?? []).map((row) => row.engagement_id));
-    const eligible = engagements ?? [];
-    return { eligible: eligible.length, missing: eligible.filter((row) => !reported.has(row.id)).length, error: null };
-  } catch (error) {
-    return { eligible: 0, missing: 0, error: error instanceof Error ? error.message : "Unknown progress-report query error" };
-  }
-}
-
 function finalize(checks: SystemHealthCheck[]): SystemHealthReport {
-  const totals = checks.reduce((acc, check) => {
+  const totals = checks.filter((check) => check.group !== "Growth & analytics").reduce((acc, check) => {
     acc[check.status] += 1;
     return acc;
   }, { healthy: 0, attention: 0, failed: 0 });

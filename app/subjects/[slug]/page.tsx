@@ -4,6 +4,8 @@ import Link from "next/link";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import MatSubjectPage from "@/components/MatSubjectPage";
+import { coreSubjectContent } from "@/lib/core-subject-content";
 import TutoringLeadForm from "@/components/TutoringLeadForm";
 import { subjects } from "@/lib/tutoring-data";
 import { getResourcesForSubject } from "@/lib/resources";
@@ -52,10 +54,12 @@ export async function generateMetadata({
   const canonical =
     `${siteUrl}/subjects/${subject.slug}`;
 
+  const editorial = coreSubjectContent[subject.slug];
   const audienceText =
     subject.audiences.slice(0, 4).join(", ");
 
   const description =
+    editorial ? `Online ${subject.name.toLowerCase()} tutoring for university students, postgraduates and adult learners. ${editorial.areas[0].detail}` :
     `Online ${subject.name} tutoring for learners aged 18+ studying ${audienceText}. Get one-to-one help with ${subject.topics
       .slice(0, 4)
       .join(", ")} and more.`;
@@ -186,13 +190,20 @@ export default async function Page({
 
     areaServed: "Worldwide",
 
-    audience: subject.audiences.map(
+    audience: (coreSubjectContent[subject.slug] ? ["Undergraduate", "Postgraduate", "Research and professional"] : subject.audiences).map(
       (audience) => ({
         "@type": "Audience",
         audienceType: `${audience} learners · live tutoring 18+`,
       })
     ),
   };
+
+  if (coreSubjectContent[subject.slug]) {
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema).replace(/</g, "\\u003c") }} />
+      <MatSubjectPage subject={subject} courses={publishedCourses} resources={related} />
+    </>;
+  }
 
   return (
     <>

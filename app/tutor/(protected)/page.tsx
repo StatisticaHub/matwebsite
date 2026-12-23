@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { normalizeTimeZone } from "@/lib/time-zone";
+
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -125,6 +127,9 @@ function formatDateTime(
     return "Not scheduled";
   }
 
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not scheduled";
+
   return new Intl.DateTimeFormat(
     "en-GB",
     {
@@ -135,16 +140,18 @@ function formatDateTime(
       minute: "2-digit",
       timeZone: timezone,
     },
-  ).format(new Date(value));
+  ).format(date);
 }
 
 function formatDate(
   value: string | null,
-  timezone: string,
 ) {
   if (!value) {
     return "No due date";
   }
+
+  const date = new Date(`${value}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
 
   return new Intl.DateTimeFormat(
     "en-GB",
@@ -152,11 +159,9 @@ function formatDate(
       day: "numeric",
       month: "short",
       year: "numeric",
-      timeZone: timezone,
+      timeZone: "UTC",
     },
-  ).format(
-    new Date(`${value}T12:00:00Z`),
-  );
+  ).format(date);
 }
 
 export default async function TutorHomePage() {
@@ -170,7 +175,7 @@ export default async function TutorHomePage() {
   const supabase = createAdminClient();
 
   const timezone =
-    tutor.timezone || "Europe/London";
+    normalizeTimeZone(tutor.timezone);
 
   const now = new Date().toISOString();
 
@@ -356,47 +361,49 @@ export default async function TutorHomePage() {
 
   const studentCount = new Set(engagements.map(item => item.student_id)).size;
   const stats = [
-    { label: "Active students", value: String(studentCount), hint: "Assigned to you", href: "/tutor/students" },
-    { label: "Upcoming sessions", value: sessions.length === 6 ? "6+" : String(sessions.length), hint: "Scheduled teaching", href: "/tutor/sessions" },
-    { label: "Assignments to review", value: assignments.length === 6 ? "6+" : String(assignments.length), hint: "Submitted work", href: "/tutor/assignments" },
+    { label: "Active students", value: String(studentCount), hint: "Open student workspaces", href: "/tutor/students" },
+    { label: "Upcoming sessions", value: sessions.length === 6 ? "6+" : String(sessions.length), hint: "View your schedule", href: "/tutor/sessions" },
+    { label: "Submissions to review", value: assignments.length === 6 ? "6+" : String(assignments.length), hint: "Active students · review queue", href: "/tutor/assignments" },
   ];
 
   return (
     <div className="tutor-page tutor-simple-home mat-tutor-home">
       <header className="tutor-page-head tutor-simple-home-head">
-        <div><span className="tutor-eyebrow">Teaching workspace</span><h1>Welcome back, {firstName}.</h1><p>Plan your teaching, support your students and stay organised.</p></div>
+        <div><span className="tutor-eyebrow">Teaching workspace</span><h1>Welcome back, {firstName}.</h1><p>Prepare lessons and keep student learning on track.</p></div>
         <Link className="tutor-secondary-button" href="/tutor/availability">Manage availability</Link>
       </header>
-      <div className="mat-tutor-metrics">
-        {stats.map(stat => <Link href={stat.href} key={stat.href} className="mat-tutor-metric"><span>{stat.label}</span><strong>{stat.value}</strong><small>{stat.hint} <span aria-hidden="true">↗</span></small></Link>)}
-      </div>
       <section className="mat-tutor-next" aria-labelledby="mat-tutor-next-title">
-        <div><span className="mat-tutor-next-label">Next teaching session</span><h2 id="mat-tutor-next-title">{nextSession ? nextSession.topic || "Tutoring session" : "Nothing scheduled"}</h2>
-          {nextSession ? <><p>{nextSession.tutoring_engagements?.students?.name || "Student"} · {nextSession.tutoring_engagements?.subject || "Tutoring"}</p><p className="mat-tutor-next-time">{formatDateTime(nextSession.scheduled_for, timezone)} · {timezone}</p></> : <p>Your next scheduled lesson will appear here.</p>}
+        <div><span className="mat-tutor-next-label">Next teaching session</span><h2 id="mat-tutor-next-title">{nextSession ? nextSession.topic || "Tutoring session" : "No upcoming sessions"}</h2>
+          {nextSession ? <><p>{nextSession.tutoring_engagements?.students?.name || "Student"} · {nextSession.tutoring_engagements?.subject || "Tutoring"}</p><p className="mat-tutor-next-time">{formatDateTime(nextSession.scheduled_for, timezone)} · {timezone}</p></> : <p>Schedule a lesson for an assigned student when you are ready.</p>}
         </div>
         <Link className="mat-tutor-next-action" href={nextSession ? `/tutor/sessions/${nextSession.id}` : "/tutor/sessions"}>{nextSession ? "Prepare session" : "View schedule"} →</Link>
       </section>
+      <div className="mat-tutor-metrics">
+        {stats.map(stat => <Link href={stat.href} key={stat.href} className="mat-tutor-metric"><span>{stat.label}</span><strong>{stat.value}</strong><small>{stat.hint} <span aria-hidden="true">↗</span></small></Link>)}
+      </div>
       <div className="mat-tutor-dashboard-grid">
         <section className="tutor-panel mat-tutor-panel">
-          <div className="tutor-home-section-head"><div><span className="tutor-eyebrow">Teaching tasks</span><h2>Assignment review</h2></div><Link href="/tutor/assignments">All assignments →</Link></div>
+          <div className="tutor-home-section-head"><div><h2>Submissions to review</h2></div><Link href="/tutor/assignments">All assignments →</Link></div>
           {assignments.length ? <div className="tutor-home-list">{assignments.slice(0,4).map(assignment => {
             const engagement = engagementById.get(assignment.engagement_id);
-            return <Link className="tutor-home-list-row" key={assignment.id} href={engagement ? `/tutor/students/${engagement.id}` : "/tutor/assignments"}><div><strong>{assignment.title}</strong><span>{engagement?.students?.name || "Student"}</span></div><div className="tutor-home-list-side"><span>Review →</span><small>{formatDate(assignment.due_date, timezone)}</small></div></Link>;
-          })}</div> : <p className="mat-tutor-empty">No submitted assignments need your review.</p>}
+            return <Link className="tutor-home-list-row" key={assignment.id} href={`/tutor/assignments?view=review&assignment=${encodeURIComponent(assignment.id)}#assignment-${encodeURIComponent(assignment.id)}`}><div><strong>{assignment.title}</strong><span>{engagement?.students?.name || "Student"}</span></div><div className="tutor-home-list-side"><span>Review →</span><small>{formatDate(assignment.due_date)}</small></div></Link>;
+          })}</div> : <p className="mat-tutor-empty">No submissions from active students need review.</p>}
         </section>
         <section className="tutor-panel mat-tutor-panel">
-          <div className="tutor-home-section-head"><div><span className="tutor-eyebrow">Your schedule</span><h2>Coming up</h2></div><Link href="/tutor/sessions">All sessions →</Link></div>
+          <div className="tutor-home-section-head"><div><h2>Coming up</h2></div><Link href="/tutor/sessions">All sessions →</Link></div>
           {sessions.length > 1 ? <div className="tutor-home-list">{sessions.slice(1,5).map(session => <Link className="tutor-home-list-row" key={session.id} href={`/tutor/sessions/${session.id}`}><div><strong>{session.topic || "Tutoring session"}</strong><span>{session.tutoring_engagements?.students?.name || "Student"}</span></div><div className="tutor-home-list-side"><small>{formatDateTime(session.scheduled_for,timezone)}</small><span>Open →</span></div></Link>)}</div> : <p className="mat-tutor-empty">No further upcoming sessions.</p>}
         </section>
         <section className="tutor-panel mat-tutor-panel">
-          <div className="tutor-home-section-head"><div><span className="tutor-eyebrow">Learning spaces</span><h2>My students</h2></div><Link href="/tutor/students">View all →</Link></div>
+          <div className="tutor-home-section-head"><div><h2>My students</h2></div><Link href="/tutor/students">View all →</Link></div>
           {engagements.length ? <div className="tutor-home-list">{engagements.slice(0,6).map(engagement => <Link className="tutor-home-list-row" key={engagement.id} href={`/tutor/students/${engagement.id}`}><div><strong>{engagement.students?.name || "Student"}</strong><span>{engagement.subject}{engagement.current_focus ? ` · ${engagement.current_focus}` : ""}</span></div><div className="tutor-home-list-side"><span>Open →</span></div></Link>)}</div> : <p className="mat-tutor-empty">Your assigned students will appear here.</p>}
         </section>
         <section className="tutor-panel mat-tutor-panel">
-          <div className="tutor-home-section-head"><div><span className="tutor-eyebrow">Teaching resources</span><h2>My workspace</h2></div></div>
+          <div className="tutor-home-section-head"><div><h2>Teaching tools</h2></div></div>
           <div className="mat-tutor-shortcuts">
+            <Link href="/tutor/sessions#session-records"><strong>Session records</strong><span>Review lessons that need closing →</span></Link>
             <Link href="/tutor/materials"><strong>Teaching library</strong><span>Manage notes and learning materials →</span></Link>
             <Link href="/tutor/progress"><strong>Student progress</strong><span>Review learning records and reports →</span></Link>
+            <Link href="/tutor/earnings"><strong>My earnings</strong><span>View recorded earnings and payouts →</span></Link>
             <Link href="/tutor/training"><strong>My training</strong><span>{training.length ? `${training.length} assigned course${training.length === 1 ? "" : "s"}` : "View academic training"} →</span></Link>
           </div>
           {training.length > 0 && <div className="mat-tutor-training-list">{training.slice(0,3).map(item => <Link key={item.id} href={`/tutor/training?course=${encodeURIComponent(item.course_id)}`}>{courseById.get(item.course_id)?.title || "Training course"} <span>→</span></Link>)}</div>}

@@ -20,7 +20,7 @@ export default function Page() {
           </div>
 
           <h1>
-            Tutoring enquiries are currently limited to learners aged 18 and over.
+            Tutoring bookings are currently limited to learners aged 18 and over.
           </h1>
 
           <p className="page-lead">
@@ -95,11 +95,23 @@ export default function Page() {
 
             <p>
               Those requirements will be reviewed against the actual operating
-              model before such services are made available.
+              model before such services are made available. Parents and guardians can find the current status on our <Link href="/parent-enquiries">parent and guardian information page</Link>.
             </p>
 
           </section>
 
+
+          <section>
+            <h2>Reporting a concern</h2>
+            <p>If you are worried about conduct, inappropriate contact or safety involving MAT, contact <a href="mailto:contact@myacademictutor.com">contact@myacademictutor.com</a>. Do not send confidential evidence or identifying information about a child in an initial email; ask for a safe way to provide necessary details. This inbox is not an emergency service.</p>
+            <p>If a child is in immediate danger in the UK, call 999. For other child protection concerns, contact the relevant local authority children’s services or police. Outside the UK, use the appropriate local safeguarding and emergency services.</p>
+            <p>Young visitors can read our <Link href="/child-privacy">privacy information for younger learners</Link> and ask a trusted adult for help.</p>
+          </section>
+
+          <section>
+            <h2>Conditions for a future child service</h2>
+            <p>Before accepting child bookings, MAT intends to require verified parent or guardian arrangements, role-appropriate tutor suitability checks and training, controlled teaching communications and a documented reporting process. Child lessons and recordings remain unavailable. A register entry or parent enquiry is not authorisation to begin teaching.</p>
+          </section>
 
           <section>
 

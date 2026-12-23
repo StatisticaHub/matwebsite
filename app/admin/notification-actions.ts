@@ -25,7 +25,7 @@ export async function updateNotificationSettings(formData: FormData) {
     overdue_homework_enabled: enabled("overdue_homework_enabled"),
     tutor_missing_notes_enabled: enabled("tutor_missing_notes_enabled"),
     overdue_followups_enabled: enabled("overdue_followups_enabled"),
-    monthly_progress_enabled: enabled("monthly_progress_enabled"),
+    monthly_progress_enabled: false,
   }).eq("id", 1);
   if (error) redirect(`/admin/notifications?error=${encodeURIComponent(error.message)}`);
   revalidatePath("/admin/notifications");
@@ -34,11 +34,9 @@ export async function updateNotificationSettings(formData: FormData) {
 
 export async function runNotificationsNow() {
   await requireAdmin();
-  try {
-    const summary = await runNotificationEngine("manual");
-    revalidatePath("/admin/notifications");
-    redirect(`/admin/notifications?run=1&sent=${summary.sent}&failed=${summary.failed}&skipped=${summary.skipped}`);
-  } catch (error) {
+  const summary = await runNotificationEngine("manual").catch((error: unknown) => {
     redirect(`/admin/notifications?error=${encodeURIComponent(error instanceof Error ? error.message : "Reminder engine failed")}`);
-  }
+  });
+  revalidatePath("/admin/notifications");
+  redirect(`/admin/notifications?run=1&sent=${summary.sent}&failed=${summary.failed}&skipped=${summary.skipped}`);
 }

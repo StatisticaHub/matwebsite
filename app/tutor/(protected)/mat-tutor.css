@@ -70,3 +70,333 @@
  .mat-tutor-lms .tutor-home-section-head { flex-wrap:wrap; }
 }
 @media(prefers-reduced-motion:reduce) { .mat-tutor-lms *, .mat-tutor-lms *::before,.mat-tutor-lms *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
+
+/* Phase 20: teaching-first hierarchy and direct task navigation. */
+.mat-tutor-lms .mat-tutor-home .mat-tutor-next { padding:clamp(24px,4vw,40px); background:#102f36; }
+.mat-tutor-lms .mat-tutor-home .mat-tutor-next h2 { font-size:clamp(1.6rem,3vw,2.35rem); }
+.mat-tutor-lms .mat-tutor-next-action { min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+.mat-tutor-lms .mat-tutor-metric { gap:6px; padding:16px; }
+.mat-tutor-lms .mat-tutor-metric strong { font-size:1.8rem; }
+.mat-tutor-lms .tutor-home-list-row span,.mat-tutor-lms .tutor-home-list-row small { opacity:1; color:#425b5b; }
+.mat-tutor-lms .tutor-home-list-side span { color:#0c5b50; }
+.mat-tutor-lms .tutor-assignment-card:target,.mat-tutor-lms #session-record:target { outline:2px solid #0c5b50; outline-offset:4px; }
+.mat-tutor-lms .tutor-home-section-head h2 { font-family:var(--mat-font-serif),Georgia,serif; font-weight:550; }
+
+/* Student-centred teaching workspace. Weekly plans are optional. */
+.mat-tutor-lms .mat-student-desk { max-width:1160px; }
+.mat-student-desk .mat-student-desk-head { align-items:center; gap:18px; }
+.mat-student-desk-head p { max-width:70ch; overflow-wrap:anywhere; }
+.mat-student-desk-nav { display:flex; flex-wrap:wrap; gap:4px 18px; border-bottom:1px solid #b7c8bf; margin-bottom:24px; }
+.mat-student-desk-nav a { display:inline-flex; align-items:center; min-height:44px; padding:8px 4px; color:#425b5b; text-decoration:none; font-weight:650; font-size:.88rem; border-bottom:3px solid transparent; }
+.mat-student-desk-nav a:hover { color:#0c5b50; text-decoration:underline; text-underline-offset:4px; }
+.mat-student-desk-nav a[aria-current="page"] { color:#0c5b50; border-bottom-color:#0c5b50; }
+.mat-student-desk-content { display:grid; gap:24px; min-width:0; }
+.mat-student-desk-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid #bdcec6; border-radius:12px; background:#fff; }
+.mat-student-desk-summary > div { display:grid; gap:3px; padding:18px 20px; }
+.mat-student-desk-summary > div + div { border-left:1px solid #dce5de; }
+.mat-student-desk-summary strong { font-size:1.7rem; color:#102f36; font-variant-numeric:tabular-nums; line-height:1.2; }
+.mat-student-desk-summary span,.mat-student-session-group header p { color:#425b5b; font-size:.82rem; }
+.mat-student-session-group { display:grid; gap:12px; min-width:0; }
+.mat-student-session-group header h2,.mat-student-desk-legacy-head h2 { font-family:var(--mat-font-serif),Georgia,serif; font-size:1.5rem; font-weight:550; color:#102f36; margin:0 0 4px; }
+.mat-student-session-group header p,.mat-student-desk-legacy-head p { margin:0; color:#425b5b; }
+.mat-student-session-list { background:#fff; border:1px solid #bdcec6; border-radius:12px; overflow:hidden; }
+.mat-student-session-row { display:grid; grid-template-columns:minmax(130px,1fr) minmax(0,2fr) minmax(95px,.8fr) auto; align-items:center; gap:15px; padding:16px 18px; min-height:76px; text-decoration:none; color:#102f36; }
+.mat-student-session-row + .mat-student-session-row { border-top:1px solid #e0e8e2; }
+.mat-student-session-row:hover { background:#edf3ed; }
+.mat-student-session-row:focus-visible { outline-offset:-4px!important; }
+.mat-student-session-date,.mat-student-session-topic { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.mat-student-session-date span { font-size:.82rem; font-weight:650; }
+.mat-student-session-row small { color:#425b5b; font-size:.75rem; }
+.mat-student-session-topic strong { font-size:.94rem; font-weight:700; color:#102f36; }
+.mat-student-session-status { justify-self:start; color:#425b5b; background:#edf1ef; border-radius:5px; font-size:.74rem; font-weight:650; padding:5px 8px; }
+.mat-student-session-status.is-review { background:#fff1d9; color:#714710; }
+.mat-student-session-status.is-completed { background:#e0f0e8; color:#155448; }
+.mat-student-session-open,.mat-student-desk-legacy a,.mat-student-desk-legacy-head a { color:#0c5b50; font-size:.82rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.mat-student-desk-legacy { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:14px 0; border-top:1px solid #bdcec6; }
+.mat-student-desk-legacy span { color:#425b5b; font-size:.78rem; }
+.mat-student-desk-legacy-head { display:flex; align-items:start; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+@media(max-width:850px) {
+ .mat-student-session-row { grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; }
+ .mat-student-session-topic { grid-row:1; grid-column:1; }
+ .mat-student-session-status { grid-row:1; grid-column:2; }
+ .mat-student-session-date { grid-row:2; grid-column:1; }
+ .mat-student-session-open { grid-row:2; grid-column:2; align-self:end; }
+}
+@media(max-width:480px) {
+ .mat-student-desk-summary > div { padding:12px 8px; }
+ .mat-student-desk-summary span { font-size:.74rem; }
+ .mat-student-session-row { padding:12px; }
+ .mat-student-desk-nav { gap:2px 12px; }
+ .mat-student-desk-nav a { font-size:.82rem; }
+}
+
+/* Compact student directory: one student, one row per engagement. */
+.mat-tutor-lms .mat-student-directory { max-width:1160px; }
+.mat-directory-list { display:grid; gap:16px; }
+.mat-directory-person { min-width:0; background:#fff; border:1px solid #bdcec6; border-radius:12px; overflow:hidden; }
+.mat-directory-person-head { display:flex; align-items:center; gap:12px; padding:18px 20px; background:#edf3ed; border-bottom:1px solid #bdcec6; }
+.mat-directory-avatar { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:50%; background:#d9ebe1; color:#0c5b50; font-weight:750; font-size:.9rem; }
+.mat-directory-identity { flex:1; min-width:0; }
+.mat-directory-identity h2 { font-family:var(--mat-font-serif),Georgia,serif; font-size:1.35rem; font-weight:550; color:#102f36; margin:0; overflow-wrap:anywhere; }
+.mat-directory-identity p { color:#425b5b; font-size:.8rem; margin:4px 0 0; overflow-wrap:anywhere; }
+.mat-directory-course { padding:18px 20px; display:grid; gap:12px; min-width:0; }
+.mat-directory-course + .mat-directory-course { border-top:1px solid #dce5de; }
+.mat-directory-course-head { display:flex; align-items:start; justify-content:space-between; gap:12px; }
+.mat-directory-course-head > div { min-width:0; }
+.mat-directory-course-head h3 { color:#102f36; font-family:var(--mat-font-sans),system-ui,sans-serif; font-size:1.05rem; line-height:1.45; font-weight:750; margin:0; overflow-wrap:anywhere; }
+.mat-directory-subject { display:block; color:#0c5b50; font-size:.76rem; font-weight:700; margin-bottom:4px; }
+.mat-directory-course-body { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; }
+.mat-directory-next { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; color:#425b5b; font-size:.84rem; }
+.mat-directory-next strong { color:#102f36; font-weight:700; }
+.mat-tutor-lms .mat-directory-review { color:#714710; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.mat-directory-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
+.mat-tutor-lms .mat-directory-primary,.mat-tutor-lms .mat-directory-link { display:inline-flex; align-items:center; justify-content:center; min-height:44px; font-size:.84rem; font-weight:700; }
+.mat-tutor-lms .mat-directory-primary { gap:8px; border:1px solid #0c5b50; background:#0c5b50; color:#fff; border-radius:7px; padding:9px 13px; text-decoration:none; }
+.mat-tutor-lms .mat-directory-primary:hover { background:#08473f; color:#fff; }
+.mat-tutor-lms .mat-directory-link { color:#0c5b50; text-decoration:underline; text-underline-offset:3px; }
+.mat-directory-details { border-top:1px solid #dce5de; padding-top:6px; }
+.mat-directory-details summary { color:#425b5b; cursor:pointer; font-size:.8rem; font-weight:650; padding:8px 0; min-height:36px; }
+.mat-directory-details dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:14px; margin:8px 0 0; padding:0 0 4px; }
+.mat-directory-details dt { font-size:.76rem; color:#425b5b; margin:0 0 4px; }
+.mat-directory-details dd { color:#102f36; font-size:.85rem; margin:0; overflow-wrap:anywhere; }
+.mat-directory-details dd.is-soon { color:#714710; }
+.mat-directory-details dd.is-overdue { color:#9b3434; }
+@media(max-width:560px) {
+ .mat-directory-person-head { padding:14px; flex-wrap:wrap; }
+ .mat-directory-person-head > .mat-directory-link { margin-left:54px; min-height:36px; }
+ .mat-directory-course { padding:14px; }
+ .mat-directory-course-body { align-items:stretch; flex-direction:column; }
+ .mat-directory-actions { gap:8px 14px; }
+ .mat-directory-primary { flex:1 1 100%; }
+}
+
+/* Session-centred teaching desk and lesson records. */
+.mat-tutor-lms .mat-sessions-desk,.mat-tutor-lms .mat-lesson-desk { max-width:1160px; min-width:0; }
+.mat-tutor-lms .mat-sessions-head { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.mat-sessions-head > div:first-child { min-width:0; overflow-wrap:anywhere; }
+.mat-sessions-head small,.mat-sessions-note { color:#425b5b; font-size:.82rem; }
+.mat-sessions-nav { margin-bottom:20px; }
+.mat-sessions-content,.mat-sessions-group { display:grid; gap:14px; min-width:0; }
+.mat-sessions-content { gap:24px; }
+.mat-sessions-group h2,.mat-lesson-desk .tutor-panel h2 { color:#102f36; font-family:var(--mat-font-serif),Georgia,serif; font-weight:550; font-size:1.5rem; line-height:1.3; margin:0; }
+.mat-sessions-group h2 small { font-family:var(--mat-font-sans),system-ui,sans-serif; color:#425b5b; background:#e4efe8; font-size:.78rem; padding:4px 8px; border-radius:6px; vertical-align:middle; margin-left:5px; }
+.mat-sessions-list { border:1px solid #bdcec6; background:#fff; border-radius:12px; overflow:hidden; }
+.mat-sessions-row { display:grid; grid-template-columns:minmax(120px,1fr) minmax(0,1.8fr) auto auto; align-items:center; gap:14px; padding:16px 18px; }
+.mat-sessions-row + .mat-sessions-row { border-top:1px solid #dce5de; }
+.mat-sessions-time,.mat-sessions-topic { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.mat-sessions-time strong { font-size:.82rem; color:#102f36; }
+.mat-sessions-topic strong { font-size:.94rem; color:#102f36; }
+.mat-sessions-row small { font-size:.76rem; color:#425b5b; }
+.mat-sessions-state { background:#edf3ed; color:#425b5b; padding:5px 8px; border-radius:6px; font-size:.74rem; font-weight:700; justify-self:start; }
+.mat-sessions-state.is-review { background:#fff1d9; color:#714710; }
+.mat-sessions-state.is-completed { background:#dceee4; color:#155448; }
+.mat-sessions-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.mat-tutor-lms .mat-sessions-link,.mat-lesson-desk .mat-lesson-links a,.mat-lesson-prep-content a { color:#0c5b50; text-decoration:underline; text-underline-offset:3px; font-size:.85rem; font-weight:700; display:inline-flex; align-items:center; min-height:36px; }
+.mat-sessions-empty { margin:0; background:#fff; border:1px solid #bdcec6; padding:20px; border-radius:10px; color:#425b5b; font-size:.9rem; }
+.mat-tutor-lms .mat-sessions-request-notice { display:block; padding:14px 16px; background:#fff1d9; color:#714710; border:1px solid #e0c69f; border-radius:10px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.mat-sessions-desk #schedule-session { margin:0; padding:16px; border:1px solid #bdcec6; background:#fff; }
+.mat-sessions-desk #schedule-session .tutor-scheduling-details { margin:0; }
+.mat-sessions-desk #schedule-session .tutor-form { margin-top:16px; }
+.mat-sessions-desk .tutor-session-card,.mat-sessions-desk .tutor-session-section { border-color:#bdcec6; }
+.mat-sessions-desk .tutor-closeout-section { background:#fff; }
+.mat-lesson-columns { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:18px; align-items:start; }
+.mat-lesson-side { display:grid; gap:16px; min-width:0; }
+.mat-lesson-desk .tutor-panel { background:#fff; border:1px solid #bdcec6; min-width:0; margin:0; }
+.mat-lesson-desk .tutor-help { color:#425b5b; opacity:1; }
+.mat-lesson-desk .tutor-form textarea[name="lessonNotes"] { min-height:160px; }
+.mat-lesson-desk .mat-lesson-options { border:1px solid #bdcec6; border-radius:8px; padding:12px; background:#f6f8f4; }
+.mat-lesson-desk summary { cursor:pointer; color:#0c5b50; font-weight:700; padding:7px 0; }
+.mat-lesson-options[open] > label { margin-top:12px; }
+.mat-lesson-prep-content { display:grid; gap:12px; color:#425b5b; padding-top:8px; overflow-wrap:anywhere; }
+.mat-lesson-prep-content p { white-space:pre-wrap; margin:5px 0; }
+.mat-lesson-links { display:grid; gap:8px; }
+.mat-lesson-linked .tutor-continuity-homework-list article,.mat-lesson-desk .tutor-recording-card { background:#f6f8f4; border-color:#bdcec6; overflow-wrap:anywhere; }
+.mat-lesson-desk .tutor-recording-card { grid-template-columns:minmax(0,1fr); gap:8px; }
+.mat-lesson-desk .tutor-recording-visibility.shared { background:#dceee4; color:#155448; }
+.mat-lesson-desk .tutor-recording-visibility.private { background:#edf3ed; color:#425b5b; }
+@media(max-width:900px) { .mat-lesson-columns { grid-template-columns:minmax(0,1fr); } .mat-sessions-row { grid-template-columns:minmax(0,1fr) auto; gap:10px; } .mat-sessions-topic { grid-row:1; grid-column:1; } .mat-sessions-state { grid-row:1; grid-column:2; } .mat-sessions-time { grid-row:2; grid-column:1; } .mat-sessions-actions { justify-content:flex-start; } }
+@media(max-width:480px) { .mat-sessions-row { padding:14px; grid-template-columns:minmax(0,1fr); } .mat-sessions-topic,.mat-sessions-state,.mat-sessions-time { grid-row:auto; grid-column:auto; } .mat-sessions-row .mat-sessions-actions { gap:8px; } }
+
+/* Compact, session-centred assignment review desk. */
+.mat-tutor-lms .mat-assignment-desk { max-width:1180px; }
+.mat-assignment-picker { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:14px 28px; padding:18px; background:#fff; border:1px solid #bdcec6; border-radius:12px; margin-bottom:20px; }
+.mat-assignment-picker form { display:grid; gap:7px; flex:1 1 380px; min-width:0; }
+.mat-assignment-picker label,.mat-assignment-feedback label { color:#102f36; font-size:.84rem; font-weight:650; }
+.mat-assignment-picker-controls { display:flex; gap:8px; align-items:center; }
+.mat-assignment-picker select { flex:1; min-width:0; }
+.mat-assignment-picker p { flex:1 1 230px; margin:0; font-size:.82rem; line-height:1.6; color:#425b5b; }
+.mat-assignment-desk a:not(.tutor-primary-button):not(.tutor-secondary-button) { color:#0c5b50; text-underline-offset:3px; }
+.mat-assignment-tabs { display:flex; flex-wrap:wrap; gap:4px 20px; border-bottom:1px solid #bdcec6; margin-bottom:18px; }
+.mat-assignment-tabs a { display:flex; gap:7px; align-items:center; min-height:44px; padding:9px 3px; font-size:.84rem; font-weight:650; text-decoration:none; border-bottom:3px solid transparent; }
+.mat-assignment-tabs a[aria-current="page"] { border-bottom-color:#0c5b50; }
+.mat-assignment-tabs a span { background:#edf3ed; color:#425b5b; padding:2px 6px; border-radius:4px; font-size:.72rem; }
+.mat-assignment-collection { display:grid; gap:10px; }
+.mat-assignment-row { background:#fff; border:1px solid #bdcec6; border-radius:12px; min-width:0; }
+.mat-assignment-row:target { outline:2px solid #0c5b50; outline-offset:3px; }
+.mat-assignment-row > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,auto) auto 16px; gap:14px; align-items:center; padding:16px 18px; min-height:70px; border-radius:12px; }
+.mat-assignment-row > summary::-webkit-details-marker { display:none; }
+.mat-assignment-row > summary:hover { background:#edf3ed; }
+.mat-assignment-row[open] > summary { border-radius:12px 12px 0 0; border-bottom:1px solid #dce5de; background:#f6f8f4; }
+.mat-assignment-title { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.mat-assignment-title strong { color:#102f36; font-size:.98rem; font-weight:700; }
+.mat-assignment-title span,.mat-assignment-date { color:#425b5b; font-size:.8rem; }
+.mat-assignment-state { padding:5px 8px; background:#edf1ef; color:#425b5b; font-size:.73rem; font-weight:700; border-radius:5px; white-space:nowrap; justify-self:start; }
+.mat-assignment-state.is-review { background:#e4efe8; color:#0c5b50; }
+.mat-assignment-state.is-done { background:#e4efe8; color:#155448; }
+.mat-assignment-state.is-late { background:#fff1d9; color:#714710; }
+.mat-assignment-expand { width:9px; height:9px; border-right:2px solid #0c5b50; border-bottom:2px solid #0c5b50; transform:rotate(45deg); justify-self:center; }
+.mat-assignment-row[open] .mat-assignment-expand { transform:rotate(225deg); }
+.mat-assignment-detail { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:24px; padding:20px; }
+.mat-assignment-info,.mat-assignment-feedback,.mat-assignment-info section { display:grid; align-content:start; gap:10px; min-width:0; }
+.mat-assignment-info h3,.mat-assignment-feedback h3 { color:#102f36; font-family:var(--mat-font-serif),Georgia,serif; font-weight:550; font-size:1.12rem; margin:0; }
+.mat-assignment-info p { color:#425b5b; font-size:.87rem; white-space:pre-wrap; overflow-wrap:anywhere; margin:0; line-height:1.65; }
+.mat-assignment-info a { font-size:.84rem; font-weight:650; overflow-wrap:anywhere; }
+.mat-assignment-submission { padding:14px; background:#f6f8f4; border:1px solid #dce5de; border-radius:8px; }
+.mat-assignment-feedback label { display:grid; gap:6px; }
+.mat-assignment-desk select,.mat-assignment-desk textarea { width:100%; color:#102f36; background:#fff; border:1px solid #829c90; border-radius:8px; padding:10px 12px; font:inherit; }
+.mat-assignment-desk select:focus-visible,.mat-assignment-desk textarea:focus-visible { outline:2px solid #0c5b50; outline-offset:2px; }
+.mat-assignment-feedback textarea { resize:vertical; }
+.mat-assignment-feedback label.mat-assignment-notify { display:flex; align-items:center; gap:8px; font-weight:500; }
+.mat-assignment-notify input { width:auto; accent-color:#0c5b50; }
+.mat-assignment-feedback button { justify-self:start; min-height:42px; }
+.mat-assignment-empty { padding:32px 18px; text-align:center; background:#fff; border:1px solid #bdcec6; border-radius:12px; }
+.mat-assignment-empty h2 { font-size:1rem; color:#425b5b; font-weight:600; }
+@media(max-width:760px) {
+ .mat-assignment-detail { grid-template-columns:1fr; gap:20px; }
+ .mat-assignment-row > summary { grid-template-columns:minmax(0,1fr) auto 16px; gap:8px 10px; padding:14px; }
+ .mat-assignment-title { grid-column:1; grid-row:1; }
+ .mat-assignment-state { grid-column:2; grid-row:1; }
+ .mat-assignment-expand { grid-column:3; grid-row:1; }
+ .mat-assignment-date { grid-column:1/-1; grid-row:2; }
+}
+@media(max-width:420px) { .mat-assignment-tabs { gap:0 12px; } .mat-assignment-picker-controls { flex-wrap:wrap; } .mat-assignment-picker-controls select { flex-basis:100%; } }
+
+/* Report-first progress workspace. */
+.mat-tutor-lms .mat-progress-desk { max-width:1100px; min-width:0; }
+.mat-progress-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+.mat-progress-directory,.mat-progress-history { background:#fff; border:1px solid #bdcec6; border-radius:12px; overflow:hidden; }
+.mat-progress-person,.mat-progress-history article { display:flex; align-items:center; flex-wrap:wrap; gap:14px 24px; padding:18px; }
+.mat-progress-person + .mat-progress-person,.mat-progress-history article + article { border-top:1px solid #dce5de; }
+.mat-progress-person-name { flex:1 1 240px; display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.mat-progress-person-name > span { color:#0c5b50; font-size:.78rem; font-weight:700; }
+.mat-progress-person-name h2,.mat-progress-section h2 { margin:0; font-family:var(--mat-font-serif),Georgia,serif; font-size:1.35rem; color:#102f36; font-weight:550; }
+.mat-progress-person-name p,.mat-progress-note,.mat-progress-person-summary small,.mat-progress-history small { margin:0; font-size:.84rem; color:#425b5b; line-height:1.55; }
+.mat-progress-person-summary { display:grid; gap:5px; flex:1 1 190px; min-width:0; }
+.mat-progress-person-summary strong,.mat-progress-score { font-size:.9rem; color:#102f36; }
+.mat-progress-person .tutor-primary-link { width:auto; margin:0; }
+.mat-progress-section { display:grid; gap:14px; margin-block:22px; }
+.mat-progress-section h2 small { font-family:var(--mat-font-sans),system-ui,sans-serif; background:#edf3ed; color:#425b5b; font-size:.75rem; padding:3px 8px; border-radius:6px; vertical-align:middle; }
+.mat-progress-history article > div { display:grid; gap:4px; flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
+.mat-progress-history strong { color:#102f36; }
+.mat-progress-history a { color:#0c5b50; font-weight:700; font-size:.86rem; text-underline-offset:3px; }
+.mat-progress-empty { margin:0; padding:22px; color:#425b5b; background:#fff; border:1px solid #bdcec6; border-radius:10px; }
+.mat-progress-history:empty { display:none; }
+.mat-progress-disclosure,.mat-progress-topic { background:#fff; border:1px solid #bdcec6; border-radius:12px; overflow:hidden; min-width:0; }
+.mat-progress-disclosure > summary,.mat-progress-topic > summary { cursor:pointer; list-style:none; display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:16px 18px; color:#102f36; font-weight:700; min-height:54px; }
+.mat-progress-disclosure > summary::-webkit-details-marker,.mat-progress-topic > summary::-webkit-details-marker { display:none; }
+.mat-progress-disclosure > summary::after,.mat-progress-topic > summary::after { content:""; width:9px; height:9px; border-right:2px solid #0c5b50; border-bottom:2px solid #0c5b50; transform:rotate(45deg); margin-left:auto; flex-shrink:0; }
+.mat-progress-disclosure[open] > summary::after,.mat-progress-topic[open] > summary::after { transform:rotate(225deg); }
+.mat-progress-disclosure > summary > span { font-size:.8rem; color:#425b5b; font-weight:500; }
+.mat-progress-disclosure[open] > summary,.mat-progress-topic[open] > summary { background:#f6f8f4; border-bottom:1px solid #dce5de; }
+.mat-progress-desk .mat-progress-form { padding:20px; display:grid; gap:14px; margin:0; }
+.mat-progress-form label { min-width:0; }
+.mat-progress-form label > small { color:#425b5b; font-size:.78rem; line-height:1.5; }
+.mat-progress-form input:not([type=checkbox]):not([type=hidden]),.mat-progress-form textarea,.mat-progress-form select { width:100%; background:#fff; color:#102f36; border:1px solid #829c90; border-radius:8px; font:inherit; padding:10px 12px; }
+.mat-progress-form textarea { resize:vertical; }
+.mat-progress-form input:focus-visible,.mat-progress-form select:focus-visible,.mat-progress-form textarea:focus-visible,.mat-progress-desk summary:focus-visible { outline:2px solid #0c5b50; outline-offset:2px; }
+.mat-progress-form button { justify-self:start; }
+.mat-progress-publish { display:grid; gap:8px; padding:14px; background:#edf3ed; border-radius:8px; }
+.mat-progress-publish input { accent-color:#0c5b50; }
+.mat-progress-extra { padding:12px; border:1px solid #bdcec6; border-radius:8px; }
+.mat-progress-extra summary { cursor:pointer; color:#0c5b50; font-weight:700; }
+.mat-progress-extra[open] label { margin-top:12px; }
+.mat-progress-topics { display:grid; gap:10px; padding:16px; }
+.mat-progress-topic > summary > span { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.mat-progress-topic small { color:#425b5b; font-size:.78rem; font-weight:500; }
+@media(max-width:640px) { .mat-progress-person,.mat-progress-history article { padding:14px; gap:10px; } .mat-progress-person-name,.mat-progress-person-summary,.mat-progress-history article > div { flex-basis:100%; } .mat-progress-desk .mat-progress-form { padding:14px; } .mat-progress-desk .tutor-form-grid { grid-template-columns:1fr; } }
+
+/* Date-specific availability: compact rows and optional account preferences. */
+.mat-tutor-lms .mat-availability-page { max-width:1060px; }
+.mat-availability-card { background:#fff; border:1px solid #bdcec6; border-radius:14px; overflow:hidden; }
+.mat-availability-navigation { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; padding:20px; border-bottom:1px solid #dce5de; }
+.mat-availability-navigation > div { text-align:center; min-width:0; }
+.mat-availability-navigation h2 { font-family:var(--mat-font-serif),Georgia,serif; color:#102f36; font-size:clamp(1.1rem,2vw,1.6rem); font-weight:550; margin:0 0 4px; }
+.mat-availability-navigation small,.mat-availability-navigation > div a { color:#425b5b; font-size:.8rem; }
+.mat-availability-navigation > div a { color:#0c5b50; text-decoration:underline; }
+.mat-availability-form { padding:clamp(14px,2.5vw,24px); display:grid; gap:20px; }
+.mat-availability-hint,.mat-availability-save small { color:#425b5b; font-size:.84rem; line-height:1.55; margin:0; }
+.mat-availability-summary { display:flex; flex-wrap:wrap; gap:12px 24px; background:#edf3ed; border-radius:9px; padding:14px 16px; font-size:.83rem; color:#425b5b; margin-bottom:14px; }
+.mat-availability-summary strong { color:#102f36; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+.mat-availability-days { border:1px solid #bdcec6; border-radius:10px; overflow:hidden; }
+.mat-availability-day { display:grid; grid-template-columns:minmax(95px,.7fr) minmax(0,2fr) auto; align-items:start; gap:14px; padding:16px; }
+.mat-availability-day + .mat-availability-day { border-top:1px solid #dce5de; }
+.mat-availability-day.is-unavailable { background:#f6f8f4; }
+.mat-availability-day-title { display:grid; gap:4px; padding-top:4px; color:#102f36; }
+.mat-availability-day-title small { color:#425b5b; font-size:.76rem; }
+.mat-availability-times { display:grid; gap:10px; min-width:0; }
+.mat-availability-time { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:8px; }
+.mat-availability-time label { min-width:0; }
+.mat-availability-time label span { font-size:.75rem; color:#425b5b; }
+.mat-tutor-lms .mat-availability-form input:not([type=checkbox]),.mat-tutor-lms .mat-availability-form textarea { border:1px solid #829c90; background:#fff; color:#102f36; max-width:100%; min-width:0; font-family:inherit; }
+.mat-tutor-lms .mat-availability-form input:focus-visible,.mat-tutor-lms .mat-availability-form textarea:focus-visible { outline:2px solid #0c5b50; outline-offset:2px; }
+.mat-availability-add,.mat-availability-remove { border:0; background:transparent; font:inherit; font-weight:650; font-size:.8rem; color:#0c5b50; text-align:left; cursor:pointer; padding:8px 0; min-height:36px; }
+.mat-availability-remove { color:#8d3434; text-align:center; }
+.mat-availability-add:hover,.mat-availability-remove:hover { text-decoration:underline; }
+.mat-tutor-lms .mat-availability-block { display:flex; align-items:center; gap:7px; font-size:.8rem; color:#425b5b; padding-top:6px; }
+.mat-availability-form input[type=checkbox] { accent-color:#0c5b50; width:17px; height:17px; flex:none; }
+.mat-availability-error { grid-column:1/-1; color:#8d3434; font-size:.76rem; }
+.mat-availability-settings { border:1px solid #bdcec6; border-radius:10px; }
+.mat-availability-settings summary { cursor:pointer; padding:15px; color:#102f36; font-weight:700; }
+.mat-availability-settings summary span { display:block; font-size:.8rem; font-weight:400; color:#425b5b; margin-top:3px; }
+.mat-availability-settings-body { padding:15px; display:grid; gap:16px; border-top:1px solid #dce5de; }
+.mat-availability-save { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.mat-availability-save button { min-height:44px; }
+.mat-availability-success { background:#e4efe8; color:#0c5b50; border:1px solid #bdcec6; border-radius:8px; padding:12px 16px; }
+@media(max-width:720px) {
+ .mat-availability-day { grid-template-columns:1fr auto; gap:10px; padding:12px; }
+ .mat-availability-times { grid-row:2; grid-column:1/-1; }
+ .mat-availability-block { grid-column:2; grid-row:1; }
+ .mat-availability-navigation { gap:6px; padding:12px; }
+ .mat-availability-navigation .tutor-secondary-button { padding:8px; font-size:.75rem; }
+}
+@media(max-width:420px) {
+ .mat-availability-time { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .mat-availability-remove { grid-column:1/-1; justify-self:start; }
+ .mat-availability-save button { width:100%; }
+}
+
+/* Student follow-up: compact course-level actions; historical checks, not risk scores. */
+.mat-tutor-lms .mat-followup-page { max-width:1100px; }
+.mat-followup-summary { display:flex; flex-wrap:wrap; gap:12px 24px; padding:16px 20px; border:1px solid #bdcec6; border-radius:10px; background:#edf3ed; color:#425b5b; font-size:.85rem; }
+.mat-followup-summary strong { color:#102f36; font-size:1.15rem; margin-right:4px; }
+.mat-followup-hint { color:#425b5b; font-size:.8rem; line-height:1.55; margin:10px 0; }
+.mat-followup-list { display:grid; gap:12px; }
+.mat-followup-list h2 { margin:12px 0 0; color:#102f36; font-family:var(--mat-font-serif),Georgia,serif; font-size:1.35rem; font-weight:550; }
+.mat-followup-card { min-width:0; border:1px solid #bdcec6; border-radius:12px; background:#fff; overflow:hidden; }
+.mat-followup-card-main { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto; align-items:start; gap:18px; padding:20px; }
+.mat-followup-person,.mat-followup-facts,.mat-followup-actions { min-width:0; display:grid; gap:8px; overflow-wrap:anywhere; }
+.mat-followup-person h3 { color:#102f36; font-family:var(--mat-font-serif),Georgia,serif; font-weight:550; font-size:1.3rem; margin:0; }
+.mat-followup-person p,.mat-followup-facts p { color:#425b5b; font-size:.83rem; line-height:1.5; margin:0; }
+.mat-followup-state { justify-self:start; color:#0c5b50; background:#edf3ed; border-radius:5px; padding:5px 8px; font-size:.73rem; font-weight:650; }
+.mat-followup-facts p { display:grid; gap:3px; }
+.mat-followup-facts strong { color:#102f36; font-size:.83rem; font-weight:650; }
+.mat-followup-actions { justify-items:end; }
+.mat-followup-actions .tutor-primary-button { min-height:42px; text-align:center; white-space:normal; }
+.mat-followup-link { color:#0c5b50!important; font-size:.82rem; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+.mat-followup-details { border-top:1px solid #dce5de; background:#fbfcfa; padding:0 20px; }
+.mat-followup-details details + details { border-top:1px solid #dce5de; }
+.mat-followup-details summary,.mat-followup-later > summary { padding:12px 0; cursor:pointer; color:#0c5b50; font-size:.84rem; font-weight:700; }
+.mat-followup-details form { display:grid; gap:12px; padding:0 0 16px; max-width:680px; }
+.mat-followup-details label { display:grid; gap:6px; color:#102f36; font-size:.82rem; font-weight:650; }
+.mat-followup-details form button { justify-self:start; min-height:42px; }
+.mat-followup-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.mat-tutor-lms .mat-followup-details select,.mat-tutor-lms .mat-followup-details textarea { background:#fff; border:1px solid #829c90; border-radius:7px; color:#102f36; font:inherit; font-weight:400; width:100%; padding:10px; }
+.mat-followup-page :is(a,button,summary,select,textarea):focus-visible { outline:2px solid #0c5b50; outline-offset:3px; }
+.mat-followup-context { color:#425b5b; font-size:.83rem; line-height:1.55; padding:0 0 16px; display:grid; gap:8px; }
+.mat-followup-context ul { padding-left:20px; margin:0; }
+.mat-followup-context p { margin:0; }
+.mat-followup-context small { font-size:.76rem; }
+.mat-followup-empty { color:#425b5b; background:#fff; border:1px solid #bdcec6; border-radius:10px; padding:24px; margin:0; }
+.mat-followup-later { margin-top:16px; }
+@media(max-width:760px) { .mat-followup-card-main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); padding:15px; gap:12px; } .mat-followup-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; } .mat-followup-details { padding:0 15px; } }
+@media(max-width:460px) { .mat-followup-card-main,.mat-followup-fields { grid-template-columns:minmax(0,1fr); } .mat-followup-actions .tutor-primary-button { width:100%; } .mat-followup-summary { gap:8px 16px; padding:12px; } }

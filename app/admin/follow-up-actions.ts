@@ -137,6 +137,8 @@ export async function scheduleLeadTrial(formData: FormData) {
     .single();
   if (leadError || !lead) throw new Error(leadError?.message || "Lead not found.");
 
+  if (formData.get("adultAgeVerified") !== "on") throw new Error("Verify the learner is 18 or over before scheduling a trial. Under-18 trials are not yet enabled.");
+
   let tutorName: string | null = null;
   if (lead.assigned_tutor_id) {
     const { data: tutor } = await supabase.from("tutors").select("name").eq("id", lead.assigned_tutor_id).maybeSingle();
@@ -160,7 +162,7 @@ export async function scheduleLeadTrial(formData: FormData) {
     supabase,
     leadId,
     eventType: "trial_scheduled",
-    note: `Trial scheduled for ${when} (${duration} minutes)${tutorName ? ` with ${tutorName}` : ""}.${notes ? ` ${notes}` : ""}`,
+    note: `Adult age verified by administrator. Trial scheduled for ${when} (${duration} minutes)${tutorName ? ` with ${tutorName}` : ""}.${notes ? ` ${notes}` : ""}`,
     userId: session.user.id,
     userEmail: session.user.email || null,
   });

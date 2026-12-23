@@ -11,10 +11,17 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   async headers() {
     return [
-      { source: "/portal/:path*", headers: privatePageHeaders },
-      { source: "/intake/:path*", headers: privatePageHeaders },
-      { source: "/api/portal/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
-      { source: "/api/intake/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      ...["admin", "tutor", "portal", "intake", "feedback", "tutor-reference", "email-preferences"].map((area) => ({
+        source: `/${area}/:path*`, headers: privatePageHeaders,
+      })),
+      ...["admin", "tutor", "portal", "intake", "cron"].map((area) => ({
+        source: `/api/${area}/:path*`,
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      })),
     ];
   },
 };

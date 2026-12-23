@@ -464,7 +464,7 @@ export async function disableStudentAccount(
     );
   }
 
-  await supabase
+  const { error: revokeError } = await supabase
     .from(
       "student_portal_links",
     )
@@ -476,14 +476,14 @@ export async function disableStudentAccount(
       "student_id",
       studentId,
     )
-    .eq(
-      "label",
-      "Authenticated student login",
-    )
     .is(
       "revoked_at",
       null,
     );
+
+  if (revokeError) {
+    throw new Error("Student access disabled, but link revocation failed. Retry to revoke stored links.");
+  }
 
   revalidatePath(
     "/admin/student-access",

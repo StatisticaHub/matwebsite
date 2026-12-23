@@ -2,11 +2,8 @@ import {
   createAdminClient,
 } from "@/lib/supabase/admin";
 
-import {
-  decideMatAiPreparationApproval,
-  runApprovedMatAiPreparation,
-  submitMatAiCommand,
-} from "@/app/admin/ai-operations-actions";
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 
 import {
   loadMatWorkBacklog,
@@ -15,7 +12,7 @@ import {
 import styles from "./ai-operations.module.css";
 
 export const metadata = {
-  title: "AI Team · MAT Admin",
+  title: "AI operations archive · MAT Admin",
 };
 
 export const dynamic =
@@ -422,6 +419,8 @@ export default async function AiOperationsPage({
 }: {
   searchParams: SearchParams;
 }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
+
   const params =
     await searchParams;
 
@@ -701,20 +700,16 @@ export default async function AiOperationsPage({
           }
         >
           <span className="admin-eyebrow">
-            Autonomous workforce
+            Archived tools
           </span>
 
           <h1>
-            AI Team
+            AI operations archive
           </h1>
 
           <p>
-            Give MAT a goal, see
-            what the team is doing,
-            review important
-            findings and step in
-            only when a human
-            decision is needed.
+            Historical AI tasks, approvals and recorded results.
+            New commands, approvals and scheduled execution are paused.
           </p>
         </div>
 
@@ -729,19 +724,9 @@ export default async function AiOperationsPage({
             }
           />
 
-          Command mode:
-          Advisory
+          Read-only archive
         </div>
       </header>
-
-      {params.submitted ? (
-        <div
-          className={`${styles.notice} ${styles.success}`}
-        >
-          Task completed and
-          recorded by the AI Team.
-        </div>
-      ) : null}
 
       {params.error ? (
         <div
@@ -751,108 +736,9 @@ export default async function AiOperationsPage({
         </div>
       ) : null}
 
-      <section
-        className={`admin-panel ${styles.commandPanel}`}
-      >
-        <div
-          className={
-            styles.commandHead
-          }
-        >
-          <div>
-            <span
-              className={
-                styles.kicker
-              }
-            >
-              Chief Operations
-            </span>
-
-            <h2>
-              Tell MAT what to do
-            </h2>
-
-            <p>
-              Describe the outcome
-              you want. Chief
-              Operations will choose
-              the relevant
-              specialists and return
-              a coordinated result.
-            </p>
-          </div>
-
-          <span
-            className={
-              styles.commandMode
-            }
-          >
-            No external production
-            actions
-          </span>
-        </div>
-
-        <form
-          action={
-            submitMatAiCommand
-          }
-          className={
-            styles.commandForm
-          }
-        >
-          <label>
-            <span>
-              Task title
-              <small>
-                optional
-              </small>
-            </span>
-
-            <input
-              className={
-                styles.input
-              }
-              name="title"
-              placeholder="e.g. Review student retention risks"
-            />
-          </label>
-
-          <label>
-            <span>
-              What would you like
-              MAT to do?
-            </span>
-
-            <textarea
-              className={
-                styles.textarea
-              }
-              name="command"
-              required
-              placeholder="Example: Review the current tutoring operation. Identify the most important issues for today, ask the appropriate specialists to investigate, and give me a prioritised action plan."
-            />
-          </label>
-
-          <div
-            className={
-              styles.commandFooter
-            }
-          >
-            <p>
-              The task and complete
-              specialist audit trail
-              remain recorded in the
-              AI control plane.
-            </p>
-
-            <button
-              className="admin-primary-button"
-              type="submit"
-            >
-              Assign to AI Team
-            </button>
-          </div>
-        </form>
+      <section className="admin-panel" aria-label="AI execution status">
+        <h2>Execution disabled</h2>
+        <p>Existing AI records are preserved. Stored task and schedule statuses describe the historical configuration, not active execution.</p>
       </section>
 
       <section
@@ -867,7 +753,7 @@ export default async function AiOperationsPage({
           }
         >
           <span>
-            Working now
+            Recorded open work
           </span>
 
           <strong>
@@ -877,7 +763,7 @@ export default async function AiOperationsPage({
           </strong>
 
           <small>
-            Active AI work
+            Stored open task statuses
           </small>
         </div>
 
@@ -889,7 +775,7 @@ export default async function AiOperationsPage({
           }`}
         >
           <span>
-            Needs decision
+            Pending at archive
           </span>
 
           <strong>
@@ -899,7 +785,7 @@ export default async function AiOperationsPage({
           </strong>
 
           <small>
-            Human approvals
+            Recorded pending approvals
           </small>
         </div>
 
@@ -960,7 +846,7 @@ export default async function AiOperationsPage({
                 styles.kicker
               }
             >
-              Autonomous backlog
+              Recorded backlog
             </span>
 
             <h2>
@@ -1272,7 +1158,7 @@ export default async function AiOperationsPage({
               </span>
 
               <h2>
-                Working now
+                Recorded open work
               </h2>
             </div>
 
@@ -1330,13 +1216,11 @@ export default async function AiOperationsPage({
               }
             >
               <strong>
-                No active work
+                No recorded open work
               </strong>
 
               <span>
-                The AI Team is not
-                currently processing
-                a task.
+                No open task records in this view.
               </span>
             </div>
           )}
@@ -1436,142 +1320,8 @@ export default async function AiOperationsPage({
                       }
                     </span>
 
-                    {approval.status ===
-                      "pending" ? (
-                      <form
-                        action={
-                          decideMatAiPreparationApproval
-                        }
-                        className={
-                          styles.approvalForm
-                        }
-                      >
-                        <input
-                          name="approvalId"
-                          type="hidden"
-                          value={
-                            approval.id
-                          }
-                        />
-
-                        <label
-                          className={
-                            styles.approvalNote
-                          }
-                        >
-                          <span>
-                            Decision note
-                          </span>
-
-                          <textarea
-                            maxLength={
-                              2000
-                            }
-                            name="decisionNote"
-                            placeholder="Why are you approving or rejecting this internal preparation?"
-                            required
-                            rows={
-                              3
-                            }
-                          />
-                        </label>
-
-                        <div
-                          className={
-                            styles.approvalActions
-                          }
-                        >
-                          <button
-                            className={
-                              styles.approveButton
-                            }
-                            name="decision"
-                            type="submit"
-                            value="approved"
-                          >
-                            Approve
-                          </button>
-
-                          <button
-                            className={
-                              styles.rejectButton
-                            }
-                            name="decision"
-                            type="submit"
-                            value="rejected"
-                          >
-                            Reject
-                          </button>
-                        </div>
-
-                        <p
-                          className={
-                            styles.approvalBoundary
-                          }
-                        >
-                          Records the
-                          human decision
-                          only. Approval
-                          does not run the
-                          specialist.
-                        </p>
-                      </form>
-                    ) : null}
-
-                    {canRun ? (
-                      <form
-                        action={
-                          runApprovedMatAiPreparation
-                        }
-                        className={
-                          styles.executionForm
-                        }
-                      >
-                        <input
-                          name="approvalId"
-                          type="hidden"
-                          value={
-                            approval.id
-                          }
-                        />
-
-                        <div>
-                          <strong>
-                            Approved internal
-                            preparation
-                          </strong>
-
-                          <p>
-                            Class Operations may
-                            now perform the
-                            approved read-only
-                            session investigation.
-                            This is a separate
-                            manual action.
-                          </p>
-                        </div>
-
-                        <button
-                          className={
-                            styles.runPreparationButton
-                          }
-                          type="submit"
-                        >
-                          Run approved preparation
-                        </button>
-
-                        <p
-                          className={
-                            styles.approvalBoundary
-                          }
-                        >
-                          Does not transition the
-                          parent work item to
-                          executing and does not
-                          permit external or
-                          business mutation.
-                        </p>
-                      </form>
+                    {approval.status === "pending" || canRun ? (
+                      <p className={styles.preparationState}>Archived — no further decisions or preparation runs can be submitted.</p>
                     ) : null}
 
                     {completed ? (
@@ -2035,7 +1785,7 @@ export default async function AiOperationsPage({
                 </span>
 
                 <h2>
-                  Scheduled work
+                  Stored schedules
                 </h2>
               </div>
             </div>
@@ -2068,7 +1818,7 @@ export default async function AiOperationsPage({
                       </span>
 
                       <small>
-                        Next:{" "}
+                        Previously scheduled:{" "}
                         {formatDate(
                           schedule.next_run_at,
                         )}
@@ -2087,9 +1837,7 @@ export default async function AiOperationsPage({
                   styles.empty
                 }
               >
-                No autonomous
-                schedules are
-                enabled.
+                No stored schedules.
               </div>
             )}
           </section>
@@ -2124,12 +1872,12 @@ export default async function AiOperationsPage({
               }
             >
               {[
-                "Manual AI Team commands currently run in advisory mode.",
-                "Production write tools remain disabled for normal commands.",
-                "High-risk permissions remain human approval-gated.",
+                "Manual and scheduled AI execution is disabled.",
+                "The archive does not expose command or approval forms.",
+                "Historical approvals do not authorize execution while paused.",
                 "Every managed task is recorded in the control plane.",
                 "Specialist delegation and agent runs remain auditable.",
-                "Browser roles cannot access AI control-plane tables.",
+                "Database permissions require separate verification before launch.",
               ].map(
                 (item) => (
                   <div

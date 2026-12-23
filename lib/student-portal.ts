@@ -292,16 +292,9 @@ export function isPortalLinkExpired(
     "expires_at"
   >
 ) {
-  if (!link.expires_at) {
-    return false;
-  }
-
-  return (
-    new Date(
-      link.expires_at
-    ).getTime() <=
-    Date.now()
-  );
+  if (!link.expires_at) return true;
+  const expiry = Date.parse(link.expires_at);
+  return !Number.isFinite(expiry) || expiry <= Date.now();
 }
 
 
@@ -321,6 +314,10 @@ export async function resolvePortalLink(
     return null;
   }
 
+
+  // Reject unauthenticated callers before looking up any private token.
+  const session = await getStudentSession();
+  if (!session) return null;
 
   const supabase =
     createAdminClient();
@@ -345,6 +342,8 @@ export async function resolvePortalLink(
         "token_hash",
         tokenHash
       )
+      .eq("access_kind", "authenticated_session")
+      .eq("student_id", session.student.id)
       .is(
         "revoked_at",
         null
@@ -373,30 +372,12 @@ export async function resolvePortalLink(
   }
 
 
-  /*
-   * Admin-created portal links remain bearer links.
-   *
-   * Short-lived authenticated_session links are different:
-   * possessing the URL alone must not be enough. The browser
-   * must also have a valid Supabase student session belonging
-   * to the same student as this portal link.
-   */
+  // Defence in depth: legacy, revoked and foreign-account links never work.
   if (
-    link.access_kind ===
-    "authenticated_session"
-  ) {
-    const session =
-      await getStudentSession();
-
-    if (
-      !session ||
-      session.student.id !==
-        link.student_id
-    ) {
-      return null;
-    }
-  }
-
+    link.access_kind !== "authenticated_session" ||
+    link.revoked_at !== null ||
+    link.student_id !== session.student.id
+  ) return null;
 
   return link;
 }

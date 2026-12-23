@@ -10,6 +10,10 @@ import {
 } from "@/lib/supabase/admin";
 
 
+import { isJsonObject, readBoundedBody, RequestTooLargeError } from "@/lib/bounded-request";
+
+const MAX_WEBHOOK_BODY_BYTES = 1024 * 1024;
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -553,25 +557,9 @@ async function saveCompletedRecording(
               file.status ||
               "completed",
 
-            /*
-             * Recorded lessons are automatically released
-             * to the enrolled student when Zoom processing
-             * finishes.
-             *
-             * Technical Zoom metadata remains internal.
-             */
-            student_visible:
-              [
-                "MP4",
-                "M4A",
-                "VTT",
-                "TRANSCRIPT",
-              ].includes(
-                String(
-                  file.file_type ||
-                  ""
-                ).toUpperCase()
-              ),
+            // Hold new recordings pending a documented recording permission and release workflow.
+            student_visible: false,
+            tutor_visible: false,
 
             updated_at:
               timestamp,
@@ -683,35 +671,22 @@ export async function POST(
 ) {
   try {
 
-    const rawBody =
-      await request.text();
-
-
-    let body:
-      ZoomWebhookPayload;
-
-
+    let rawBody: string;
+    let body: ZoomWebhookPayload;
     try {
-
-      body =
-        JSON.parse(
-          rawBody
-        ) as ZoomWebhookPayload;
-
-    } catch {
-
-      return NextResponse.json(
-        {
-          error:
-            "Invalid JSON.",
-        },
-        {
-          status: 400,
-        }
+      rawBody = new TextDecoder("utf-8", { fatal: true }).decode(
+        await readBoundedBody(request, MAX_WEBHOOK_BODY_BYTES),
       );
-
+      const parsed: unknown = JSON.parse(rawBody);
+      if (!isJsonObject(parsed) || typeof parsed.event !== "string") throw new Error("Invalid event");
+      body = parsed as ZoomWebhookPayload;
+    } catch (error) {
+      const tooLarge = error instanceof RequestTooLargeError;
+      return NextResponse.json(
+        { error: tooLarge ? "Request is too large." : "Invalid JSON event." },
+        { status: tooLarge ? 413 : 400 },
+      );
     }
-
 
     /*
      * Zoom endpoint validation challenge.
@@ -726,7 +701,7 @@ export async function POST(
           ?.plainToken;
 
 
-      if (!plainToken) {
+      if (typeof plainToken !== "string" || !plainToken || plainToken.length > 2048) {
 
         return NextResponse.json(
           {

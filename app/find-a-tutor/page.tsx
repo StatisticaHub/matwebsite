@@ -1,222 +1,64 @@
 import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import ConversionProofBar from "@/components/ConversionProofBar";
 import TutoringLeadForm from "@/components/TutoringLeadForm";
-import TutoringSupportOptions from "@/components/TutoringSupportOptions";
+import { countries } from "@/lib/tutoring-data";
+import { marketPages, marketSlugs } from "@/lib/market-pages";
 
 export const metadata: Metadata = {
   title: "Request Online Tutoring",
-  description:
-    "Tell us what you are studying and where you are stuck. We will read your request, match you with a suitable tutor and confirm the price before you book.",
+  description: "Request specialist online tutoring. Share your subject and goals, then receive a tutor recommendation and quote before booking.",
 };
 
-type SearchParams = Promise<
-  Record<string, string | string[] | undefined>
->;
-
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] || "" : value || "";
 }
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const defaultSubject = firstParam(params.subject);
   const defaultLevel = firstParam(params.level);
   const defaultTopic = firstParam(params.topic);
   const defaultSupportType = firstParam(params.support);
-  const attributionSource = firstParam(params.utm_source);
-
-  const hasLearningHubContext =
-    attributionSource === "learning_hub" &&
-    Boolean(
-      defaultSubject ||
-      defaultTopic
-    );
+  const requestedCountry = firstParam(params.country);
+  const defaultCountry = countries.includes(requestedCountry) ? requestedCountry : "";
+  const market = marketSlugs.find(slug => slug === firstParam(params.market) && marketPages[slug].country === defaultCountry);
+  const service = firstParam(params.service);
+  const defaultSource = market ? `market_${market}${service === "statistics" ? "_statistics" : service === "software" ? "_data_analysis" : ""}` : "website";
+  const fromLearningHub = firstParam(params.utm_source) === "learning_hub" && Boolean(defaultSubject || defaultTopic);
 
   return (
     <>
-      <section className="page-hero compact-hero conversion-request-hero">
-        <div className="shell narrow">
-          <div className="eyebrow">REQUEST TUTORING</div>
-
-          <h1>
-            Request one-to-one tutoring.
-          </h1>
-
-          <p className="page-lead">
-            Share your subject, learning goals and availability. We will confirm a suitable tutor and fee before you book.
-          </p>
-
-          <div className="tutoring-price-note">
-            <span>ONE-TO-ONE TUTORING FROM</span>
-            <strong>{tutoringStartingPrice} an hour</strong>
-            <p>
-              Guide rates depend on academic level and specialist expertise.{" "}
-              <Link href="/pricing">
-                See how pricing works.
-              </Link>
-            </p>
-          </div>
-
-          <div className="trust-row">
-            <span>No obligation</span>
-            <span>Tutoring enquiries for ages 18+</span>
-            <span>Live 1:1 tutoring</span>
-            <span>Online worldwide</span>
-          </div>
-        </div>
-      </section>
-
-      <ConversionProofBar />
-
-      {/* ================================================================
-          TUTORING SUPPORT CHOICE
-         ================================================================ */}
-
-      <TutoringSupportOptions ctaHref="#tutoring-enquiry" />
-
-      {/* ================================================================
-          TUTORING ENQUIRY FORM
-         ================================================================ */}
-
-      <section
-        id="tutoring-enquiry"
-        className="section section-soft conversion-request-form-section"
-      >
-        <div className="shell narrow">
-          <div className="card form-card form-card-large conversion-request-card">
-            <div className="form-intro">
-              <div className="eyebrow">WHAT DO YOU NEED HELP WITH?</div>
-
-              <h2>Your learning requirements</h2>
-
-              <p>
-                Provide enough detail for us to identify the right academic support.
-              </p>
-
-              <div
-                className="conversion-form-reassurance"
-                aria-label="Enquiry reassurance"
-              >
-                <span>No booking until you agree</span>
-                <span>Read by our team</span>
-                <span>Your assessed work stays yours</span>
-              </div>
+      <section className="mat-request-page">
+        <div className="shell mat-request-shell">
+          <header className="mat-request-intro">
+            <h1>Request tutoring</h1>
+            <p>Share your study goals and we’ll recommend suitable support, subject to tutor availability.</p>
+            <div className="mat-request-facts">
+              <span>From {tutoringStartingPrice}/hour</span>
+              <span>Online worldwide · Ages 18+</span>
+              <Link href="/pricing">View pricing</Link>
+              <Link href="/parent-enquiries">For parents and guardians</Link>
             </div>
-
-            {hasLearningHubContext && (
-              <div
-                className="conversion-prefill-context"
-                aria-label="Learning Hub tutoring context"
-              >
-                <div className="conversion-prefill-copy">
-                  <span>
-                    CONTINUING FROM THE LEARNING HUB
-                  </span>
-
-                  <strong>
-                    {defaultTopic ||
-                      defaultSubject}
-                  </strong>
-
-                  <p>
-                    We have carried the useful study context into this
-                    request so you do not need to enter it again. You can
-                    still change anything below.
-                  </p>
-                </div>
-
-                <div
-                  className="conversion-prefill-tags"
-                  aria-label="Prefilled tutoring details"
-                >
-                  {defaultSubject && (
-                    <span>
-                      Subject · {defaultSubject}
-                    </span>
-                  )}
-
-                  {defaultTopic && (
-                    <span>
-                      Topic · {defaultTopic}
-                    </span>
-                  )}
-
-                  {defaultLevel && (
-                    <span>
-                      Level · {defaultLevel}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <TutoringLeadForm
-              defaultSubject={defaultSubject || undefined}
-              defaultLevel={defaultLevel || undefined}
-              defaultTopic={defaultTopic || undefined}
-              defaultSupportType={defaultSupportType || undefined}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================
-          WHAT HAPPENS NEXT
-         ================================================================ */}
-
-      <section className="section conversion-next-steps">
-        <div className="shell narrow">
-          <div className="conversion-section-head">
-            <div className="eyebrow">WHAT HAPPENS NEXT</div>
-
-            <h2>Sending an enquiry does not book a lesson.</h2>
-
-            <p>
-              We use the information you send to understand the academic need
-              before suggesting the next step.
-            </p>
-          </div>
-
-          <div className="conversion-journey">
-            <article>
-              <span>1</span>
-
-              <h3>We read your request</h3>
-
-              <p>
-                We look at the subject, level, topic, goal and availability so we
-                know what kind of tutor would fit.
-              </p>
-            </article>
-
-            <article>
-              <span>2</span>
-
-              <h3>We suggest a tutor</h3>
-
-              <p>
-                We identify a suitable available tutor and confirm the proposed
-                session format and price.
-              </p>
-            </article>
-
-            <article>
-              <span>3</span>
-
-              <h3>You decide whether to proceed</h3>
-
-              <p>
-                You receive the proposed support, price and next step before deciding
-                whether to book.
-              </p>
-            </article>
+          </header>
+          <div className="mat-request-layout">
+            <div id="tutoring-enquiry" className="mat-request-form">
+              {fromLearningHub && <div className="conversion-prefill-context"><div className="conversion-prefill-copy"><strong>Continuing from the Learning Hub</strong><p>Your topic has been carried over. You can edit it below.</p></div></div>}
+              <TutoringLeadForm defaultCountry={defaultCountry} defaultSource={defaultSource} defaultSubject={defaultSubject || undefined} defaultLevel={defaultLevel || undefined} defaultTopic={defaultTopic || undefined} defaultSupportType={defaultSupportType || undefined} />
+            </div>
+            <aside className="mat-request-aside" aria-labelledby="request-next-title">
+              <h2 id="request-next-title">What happens next?</h2>
+              <ol>
+                <li><strong>Review</strong><p>We check your requirements and tutor availability.</p></li>
+                <li><strong>Recommendation</strong><p>We send a proposed tutor, session details and a quote.</p></li>
+                <li><strong>Booking</strong><p>Decide whether to proceed. There is no obligation.</p></li>
+              </ol>
+              <nav aria-label="Enquiry help">
+                <Link href="/faq">Frequently asked questions</Link>
+                <Link href="/academic-integrity">Academic integrity</Link>
+              </nav>
+            </aside>
           </div>
         </div>
       </section>

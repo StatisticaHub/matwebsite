@@ -42,41 +42,18 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
   if (row.tutor_id !== auth.tutor.id && row.tutoring_engagements?.tutor_id !== auth.tutor.id) notFound();
   const meeting = safeUrl(row.meeting_url);
 
-  const engagementId =
-    row.tutoring_engagements?.id || null;
+  // A lesson-specific tutor assignment does not grant access to the entire course.
+  const ownsEngagement = row.tutoring_engagements?.tutor_id === auth.tutor.id;
+  const engagementId = ownsEngagement ? row.tutoring_engagements?.id || null : null;
 
-  let currentWeek: any = null;
   let previousSession: any = null;
   let outstandingHomework: any[] = [];
 
   if (engagementId) {
     const [
-      weekResult,
       previousSessionResult,
       homeworkResult,
     ] = await Promise.all([
-      createAdminClient()
-        .from("tutoring_weeks")
-        .select(
-          "id,week_number,title,focus,objectives,status",
-        )
-        .eq(
-          "engagement_id",
-          engagementId,
-        )
-        .in(
-          "status",
-          ["published", "draft"],
-        )
-        .order(
-          "week_number",
-          {
-            ascending: false,
-          },
-        )
-        .limit(1)
-        .maybeSingle(),
-
       createAdminClient()
         .from("tutoring_sessions")
         .select(
@@ -130,12 +107,6 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
         .limit(3),
     ]);
 
-    if (weekResult.error) {
-      throw new Error(
-        weekResult.error.message,
-      );
-    }
-
     if (previousSessionResult.error) {
       throw new Error(
         previousSessionResult.error.message,
@@ -148,9 +119,6 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
       );
     }
 
-    currentWeek =
-      weekResult.data || null;
-
     previousSession =
       previousSessionResult.data || null;
 
@@ -158,145 +126,35 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
       homeworkResult.data || [];
   }
 
-  return <div className="tutor-page">
-    <div className="tutor-breadcrumb"><Link href="/tutor/sessions">← Sessions</Link><span>{row.topic}</span></div>
-    <header className="tutor-page-head"><div><span className="tutor-eyebrow">{row.tutoring_engagements?.subject || "Tutoring"}</span><h1>{row.topic}</h1><p>{row.tutoring_engagements?.students?.name || "Student"} · {fmt(row.scheduled_for)}</p></div><span className={`tutor-status ${row.status}`}>{sessionStatusLabels[row.status as SessionStatus]}</span></header>
+  return <div className="tutor-page mat-lesson-desk">
+    <div className="tutor-breadcrumb"><Link href="/tutor/sessions">← Sessions</Link>{engagementId && <Link href={`/tutor/students/${engagementId}`}>Student workspace</Link>}</div>
+    <header className="tutor-page-head mat-sessions-head">
+      <div><h1>{row.topic}</h1><p>{row.tutoring_engagements?.students?.name || "Student"} · {row.tutoring_engagements?.subject || "Tutoring"}</p><small>{fmt(row.scheduled_for)} · {row.duration_minutes} minutes</small></div>
+      <div className="mat-sessions-actions"><span className={`tutor-status ${row.status}`}>{sessionStatusLabels[row.status as SessionStatus]}</span>{row.status === "planned" && meeting && <a className="tutor-primary-button" href={meeting} target="_blank" rel="noopener noreferrer">Join session ↗</a>}</div>
+    </header>
     {query.saved === "1" && <div className="tutor-alert success" role="status" aria-live="polite">Session record saved.</div>}
-
-    {row.status !== "completed" && (
-      <section className="tutor-panel tutor-session-prep">
-        <div className="tutor-session-prep-head">
-          <div>
-            <span className="tutor-eyebrow">
-              Prepare session
-            </span>
-
-            <h2>
-              What you need before teaching
-            </h2>
-          </div>
-
-          {engagementId && (
-            <Link
-              href={`/tutor/students/${engagementId}`}
-            >
-              Student workspace →
-            </Link>
-          )}
-        </div>
-
-
-        <div className="tutor-session-prep-grid">
-          <article>
-            <span>
-              Current focus
-            </span>
-
-            <strong>
-              {currentWeek?.focus ||
-                row.tutoring_engagements
-                  ?.current_focus ||
-                row.topic}
-            </strong>
-
-            {currentWeek && (
-              <small>
-                Week {currentWeek.week_number}
-                {currentWeek.title
-                  ? ` · ${currentWeek.title}`
-                  : ""}
-              </small>
-            )}
-          </article>
-
-
-          <article>
-            <span>
-              Last session
-            </span>
-
-            <strong>
-              {previousSession?.topic ||
-                "No previous lesson"}
-            </strong>
-
-            <small>
-              {previousSession?.next_topic ||
-                previousSession?.lesson_notes ||
-                "No previous notes"}
-            </small>
-          </article>
-
-
-          <article>
-            <span>
-              Homework
-            </span>
-
-            <strong>
-              {outstandingHomework.length
-                ? `${outstandingHomework.length} outstanding`
-                : "Nothing outstanding"}
-            </strong>
-
-            <small>
-              {outstandingHomework[0]?.title ||
-                "Student is clear to continue"}
-            </small>
-          </article>
-        </div>
-
-
-        {meeting && (
-          <a
-            className="tutor-primary-button tutor-session-prep-join"
-            href={meeting}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Join session ↗
-          </a>
-        )}
-      </section>
-    )}
-
-    <TutorLessonContinuityRecord
-      sessionId={row.id}
-      engagementId={row.tutoring_engagements?.id || null}
-      studentName={row.tutoring_engagements?.students?.name || "Student"}
-      subject={row.tutoring_engagements?.subject || "Tutoring"}
-      lessonNotes={row.lesson_notes}
-      understandingRating={row.understanding_rating}
-      homeworkSummary={row.homework_summary}
-      nextTopic={row.next_topic}
-    />
-    <div className="tutor-grid-2 align-start">
-      <section className="tutor-panel tutor-session-workspace-panel">
-        <div className="tutor-panel-head">
-          <div>
-            <span className="tutor-eyebrow">Lesson workspace</span>
-            <h2>
-              {row.status === "completed"
-                ? "Review lesson record"
-                : "Complete lesson record"}
-            </h2>
-          </div>
-          <span>{row.duration_minutes} min</span>
-        </div>
-
-        <p className="tutor-help tutor-session-workspace-intro">
-          Keep the lesson outcome, student understanding, next topic and
-          follow-up together in one record.
-        </p>
+    {row.status === "planned" && ownsEngagement && <details className="mat-lesson-prep tutor-panel">
+      <summary>Preparation notes</summary>
+      <div className="mat-lesson-prep-content">
+        {row.tutoring_engagements?.current_focus && row.tutoring_engagements.current_focus !== row.topic && <p><strong>Current focus:</strong> {row.tutoring_engagements.current_focus}</p>}
+        {previousSession && <div><strong>Latest completed lesson</strong><p><Link href={`/tutor/sessions/${previousSession.id}`}>{previousSession.topic}</Link></p>{previousSession.next_topic && <p>Next topic recorded: {previousSession.next_topic}</p>}{previousSession.lesson_notes && <p>{previousSession.lesson_notes}</p>}</div>}
+        {outstandingHomework.length > 0 && <div><strong>Outstanding assignments</strong><ul>{outstandingHomework.map(item => <li key={item.id}>{item.title}</li>)}</ul></div>}
+        {!previousSession && !outstandingHomework.length && <p>No previous completed lesson or outstanding assignment found.</p>}
+      </div>
+    </details>}
+    <div className="mat-lesson-columns">
+      <section id="session-record" className="tutor-panel tutor-session-workspace-panel mat-tutor-anchor">
+        <h2>Lesson record</h2>
+        <p className="tutor-help">Save the outcome and next steps for this lesson.</p>
         <form action={updateTutorSessionRecord} className="tutor-form"><input type="hidden" name="sessionId" value={row.id} />
           <label><span>Status</span><select name="status" defaultValue={row.status}>{sessionStatuses.map(s => <option value={s} key={s}>{sessionStatusLabels[s]}</option>)}</select></label>
-          <label><span>Meeting link</span><input name="meetingUrl" type="url" defaultValue={row.meeting_url || ""} placeholder="https://meet.google.com/…" /></label>
+          <details className="mat-lesson-options" open={row.meeting_url && !meeting ? true : undefined}><summary>Meeting link</summary><label><span>Meeting URL</span><input name="meetingUrl" type="url" defaultValue={row.meeting_url || ""} placeholder="https://meet.google.com/…" /></label></details>
           <label><span>Lesson notes</span><textarea name="lessonNotes" defaultValue={row.lesson_notes || ""} placeholder="Concepts covered, misconceptions, progress, teaching notes…" /></label>
           <div className="tutor-form-grid"><label><span>Understanding (1–5)</span><input name="understandingRating" type="number" min="1" max="5" defaultValue={row.understanding_rating ?? ""} /></label><label><span>Next topic</span><input name="nextTopic" defaultValue={row.next_topic || ""} /></label></div>
           <label><span>Homework / practice summary</span><textarea name="homeworkSummary" defaultValue={row.homework_summary || ""} /></label>
 
-          <fieldset>
-            <legend>Student follow-up</legend>
+          <details className="mat-lesson-options">
+            <summary>Assign homework (optional)</summary>
 
             <label className="tutor-check-single">
               <input
@@ -332,7 +190,8 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
               />
             </label>
 
-            <label className="tutor-check-single">
+          </details>
+          <label className="tutor-check-single">
               <input
                 name="notifyStudent"
                 type="checkbox"
@@ -344,7 +203,6 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
             <small>
               Homework creation and the follow-up email run when this lesson is saved as Completed.
             </small>
-          </fieldset>
 
           <button className="tutor-primary-button" type="submit">
             Save session record
@@ -352,31 +210,15 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
         </form>
       </section>
 
-      <section className="tutor-panel tutor-session-assignment-link">
-        <span className="tutor-eyebrow">
-          Assignments
-        </span>
-
-        <h2>
-          Manage student homework
-        </h2>
-
-        <p className="tutor-help">
-          Homework linked to this completed lesson can be created above.
-          Use the Assignments workspace for reviewing submissions or managing
-          other student assignments.
-        </p>
-
-        <Link
-          className="tutor-secondary-button"
-          href="/tutor/assignments"
-        >
-          Open assignments
-        </Link>
-      </section>
-
-      <aside className="tutor-stack">
-        <section className="tutor-panel"><h2>Session details</h2><dl className="tutor-details"><div><dt>Student</dt><dd>{row.tutoring_engagements?.students?.name || "—"}</dd></div><div><dt>Level</dt><dd>{row.tutoring_engagements?.students?.academic_level || "—"}</dd></div><div><dt>Scheduled</dt><dd>{fmt(row.scheduled_for)}</dd></div><div><dt>Duration</dt><dd>{row.duration_minutes} minutes</dd></div><div><dt>Completed</dt><dd>{row.completed_at ? fmt(row.completed_at) : "—"}</dd></div></dl>{meeting && <a className="tutor-primary-link" href={meeting} target="_blank" rel="noreferrer">Join session ↗</a>}</section>
+      <aside className="mat-lesson-side">
+        <TutorLessonContinuityRecord sessionId={row.id} />
+        {ownsEngagement && <section className="tutor-panel mat-lesson-links">
+          <h2>Student tools</h2>
+          <Link href={engagementId ? `/tutor/assignments?engagement=${encodeURIComponent(engagementId)}` : "/tutor/assignments"}>Assignments →</Link>
+          <Link href={engagementId ? `/tutor/materials?engagement=${encodeURIComponent(engagementId)}` : "/tutor/materials"}>Teaching library →</Link>
+          {engagementId && <Link href={`/tutor/progress/${engagementId}`}>Progress →</Link>}
+          {row.completed_at && <p className="tutor-help">Completed {fmt(row.completed_at)}</p>}
+        </section>}
       </aside>
     </div>
   </div>;

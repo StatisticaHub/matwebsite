@@ -94,6 +94,7 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
                     </div>
                     <div className="admin-match-actions">
                       <form action={updateLeadAssignment}>
+              <label><input name="adultAgeVerified" type="checkbox" /> I have verified the learner is 18 or over (required to assign a tutor).</label>
                         <input type="hidden" name="leadId" value={selectedLead.id} />
                         <input type="hidden" name="tutorId" value={match.tutor.id} />
                         <input type="hidden" name="currency" value={selectedLead.currency || "GBP"} />

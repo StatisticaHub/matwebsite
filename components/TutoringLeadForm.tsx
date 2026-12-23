@@ -27,53 +27,34 @@ const supportTypePresentation: Record<
   string,
   {
     label: string;
-    description: string;
   }
 > = {
   "Regular 1:1 tutoring": {
     label: "Regular tutoring",
-    description:
-      "Ongoing one-to-one teaching that follows your course and progress.",
   },
   "One-off topic session": {
     label: "One-off topic",
-    description:
-      "Work through one difficult concept, method or problem area.",
   },
   "Exam preparation": {
     label: "Exam preparation",
-    description:
-      "Revision, guided practice and exam-style problem solving.",
   },
   "University module support": {
     label: "University module",
-    description:
-      "Support alongside lectures, problem sheets and course material.",
   },
   "Master’s support": {
     label: "Master’s study",
-    description:
-      "Advanced methods, quantitative modules and postgraduate learning.",
   },
   "Statistics & data analysis tutoring": {
     label: "Statistics & data analysis",
-    description:
-      "Statistical methods, interpretation and applied analytical reasoning.",
   },
   "Research / dissertation support": {
     label: "Research & dissertation",
-    description:
-      "Methods, analysis planning and defensible interpretation.",
   },
   "Software / coding support": {
     label: "Software & coding",
-    description:
-      "Guided work in R, Python, SPSS, Stata and analytical workflows.",
   },
   "Not sure yet": {
     label: "Not sure yet",
-    description:
-      "Tell us what you are studying and we will help identify the right support.",
   },
 };
 
@@ -95,10 +76,20 @@ export default function TutoringLeadForm({
   defaultCurrency = "GBP",
   defaultSource = "website",
 }: Props) {
-  const subjectExists = useMemo(
-    () => subjects.some((subject) => subject.name === defaultSubject),
-    [defaultSubject]
-  );
+  // Keep the main catalogue focused, but honour older subject links.
+  const subjectOptions = useMemo(() => {
+    const legacy = subjects.find(subject => subject.name === defaultSubject);
+    return legacy && !coreSubjects.some(subject => subject.slug === legacy.slug)
+      ? [...coreSubjects, legacy]
+      : coreSubjects;
+  }, [defaultSubject]);
+  const subjectExists = subjectOptions.some(subject => subject.name === defaultSubject) || defaultSubject === "Other";
+  const levelOptions = useMemo(() => {
+    const adultLevels = ["Undergraduate", "Master's", "PhD / Research", "Professional / Continuing Learning"];
+    return levels.includes(defaultLevel) && !adultLevels.includes(defaultLevel)
+      ? [...adultLevels, defaultLevel]
+      : adultLevels;
+  }, [defaultLevel]);
 
   const levelExists = useMemo(
     () => levels.includes(defaultLevel),
@@ -163,9 +154,7 @@ export default function TutoringLeadForm({
         body: JSON.stringify({
           ...payload,
           turnstileToken: String(
-            new FormData(
-              event.currentTarget,
-            ).get(
+            formData.get(
               "cf-turnstile-response",
             ) || "",
           ),
@@ -190,6 +179,7 @@ export default function TutoringLeadForm({
       });
     } catch (error) {
       console.error("Tutoring request error:", error);
+      resetTurnstile();
 
       setStatus({
         type: "error",
@@ -294,7 +284,7 @@ export default function TutoringLeadForm({
               <span>01</span>
               <div>
                 <strong>Study details</strong>
-                <small>Tell us what and where you are studying.</small>
+
               </div>
             </div>
           )}
@@ -310,16 +300,9 @@ export default function TutoringLeadForm({
                 <option value="" disabled>
                   Choose a subject
                 </option>
-                <optgroup label="MAT specialisms">
-                  {coreSubjects.map((subject) => (
-                    <option key={subject.slug} value={subject.name}>{subject.name}</option>
-                  ))}
-                </optgroup>
-                <optgroup label="Other and existing learning areas">
-                  {subjects.filter(subject => !coreSubjects.some(core => core.slug === subject.slug)).map((subject) => (
-                    <option key={subject.slug} value={subject.name}>{subject.name}</option>
-                  ))}
-                </optgroup>
+                {subjectOptions.map(subject => (
+                  <option key={subject.slug} value={subject.name}>{subject.name}</option>
+                ))}
                 <option value="Other">Other</option>
               </select>
             </label>
@@ -334,7 +317,7 @@ export default function TutoringLeadForm({
                 <option value="" disabled>
                   Choose your academic level
                 </option>
-                {levels.map((level) => (
+                {levelOptions.map((level) => (
                   <option key={level} value={level}>
                     {level}
                   </option>
@@ -344,7 +327,7 @@ export default function TutoringLeadForm({
 
             <label className="form-span-2">
               <span>
-                Topic or course area{" "}
+                Topic or module{" "}
                 <small>(optional)</small>
               </span>
               <input
@@ -352,7 +335,7 @@ export default function TutoringLeadForm({
                 type="text"
                 maxLength={240}
                 defaultValue={defaultTopic}
-                placeholder="e.g. Confidence intervals, regression, Python debugging"
+                placeholder="e.g. Regression or RNA sequencing"
               />
             </label>
 
@@ -385,152 +368,38 @@ export default function TutoringLeadForm({
             <div className="lead-form-group-head">
               <span>02</span>
               <div>
-                <strong>What do you need help with?</strong>
-                <small>Give us enough context to understand the teaching you need.</small>
+                <strong>Learning goals</strong>
+
               </div>
             </div>
           )}
 
           <div className="form-grid">
-            {compact ? (
-              <label className="form-span-2">
-                <span>Type of support</span>
-
-                <select
-                  name="supportType"
-                  required
-                  defaultValue={
-                    supportTypeExists
-                      ? defaultSupportType
-                      : ""
-                  }
-                >
-                  <option value="" disabled>
-                    Choose the type of support
-                  </option>
-
-                  {supportTypes.map((type) => (
-                    <option
-                      key={type}
-                      value={type}
-                    >
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <fieldset className="lead-support-choice-fieldset form-span-2">
-                <legend>
-                  What kind of help are you looking for?
-                </legend>
-
-                <p className="lead-support-choice-intro">
-                  Choose the closest option. You can explain the details
-                  in your own words below.
-                </p>
-
-                <div className="lead-support-choice-grid">
-                  {supportTypes.map((type) => {
-                    const presentation =
-                      supportTypePresentation[
-                        type
-                      ];
-
-                    return (
-                      <label
-                        className="lead-support-choice"
-                        key={type}
-                      >
-                        <input
-                          type="radio"
-                          name="supportType"
-                          value={type}
-                          required
-                          defaultChecked={
-                            supportTypeExists &&
-                            defaultSupportType ===
-                              type
-                          }
-                        />
-
-                        <span className="lead-support-choice-card">
-                          <strong>
-                            {presentation?.label ||
-                              type}
-                          </strong>
-
-                          <small>
-                            {presentation?.description ||
-                              "Tell us what kind of tutoring support you need."}
-                          </small>
-
-                          <i aria-hidden="true">
-                            ✓
-                          </i>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
+            <label className="form-span-2">
+              <span>Type of support</span>
+              <select name="supportType" required defaultValue={supportTypeExists ? defaultSupportType : ""}>
+                <option value="" disabled>Choose an option</option>
+                {supportTypes.map(type => <option key={type} value={type}>{supportTypePresentation[type]?.label || type}</option>)}
+              </select>
+            </label>
 
             <label className="form-span-2 lead-requirements-field">
-              <span>
-                Tell us where you&apos;re stuck
-              </span>
-
-              {!compact && (
-                <div className="lead-requirements-prompts">
-                  <div>
-                    <strong>1</strong>
-                    <span>
-                      What are you trying to understand or do?
-                    </span>
-                  </div>
-
-                  <div>
-                    <strong>2</strong>
-                    <span>
-                      Which part currently feels difficult?
-                    </span>
-                  </div>
-
-                  <div>
-                    <strong>3</strong>
-                    <span>
-                      Add any useful course, software or deadline context.
-                    </span>
-                  </div>
-                </div>
-              )}
-
+              <span>What would you like help with?</span>
               <textarea
                 name="requirements"
                 required
                 minLength={20}
                 maxLength={5000}
                 rows={4}
-                placeholder={
-                  defaultTopic
-                    ? `For example: I am studying ${defaultTopic} and understand the basic idea, but I am getting stuck when I try to apply it in my own questions. I would like help working through the reasoning step by step.`
-                    : "For example: I understand some of the material, but I am getting stuck when I try to apply it independently. I would like help working through the difficult parts and practising similar problems."
-                }
+                placeholder={defaultTopic ? `What would you like to understand about ${defaultTopic}?` : "Describe the topic, difficulty and what you want to achieve."}
               />
-
-              {!compact && (
-                <small className="lead-requirements-note">
-                  Two to four sentences is usually enough. You do not
-                  need to prepare a detailed brief.
-                </small>
-              )}
+              <small className="lead-requirements-note">Please include at least 20 characters. Mention any software or deadline if relevant.</small>
             </label>
 
             <details className="lead-form-optional-details form-span-2">
               <summary>
                 <span>
-                  Add timing preferences
+                  Availability
                 </span>
 
                 <small>
@@ -593,12 +462,9 @@ export default function TutoringLeadForm({
               <span>03</span>
 
               <div>
-                <strong>Finish your request</strong>
+                <strong>Contact details</strong>
 
-                <small>
-                  Add your contact details, check the two confirmations
-                  and send your enquiry.
-                </small>
+
               </div>
             </div>
           )}
@@ -606,7 +472,7 @@ export default function TutoringLeadForm({
           <div className="lead-final-step">
             <div className="form-grid">
               <label>
-                <span>Your name</span>
+                <span>Full name</span>
 
                 <input
                   name="name"
@@ -628,36 +494,6 @@ export default function TutoringLeadForm({
                 />
               </label>
             </div>
-
-            {!compact && (
-              <div
-                className="lead-final-reassurance"
-                aria-label="Before you send your tutoring request"
-              >
-                <div>
-                  <strong>No payment now</strong>
-                  <span>
-                    Sending this form does not charge you.
-                  </span>
-                </div>
-
-                <div>
-                  <strong>Nothing is booked yet</strong>
-                  <span>
-                    You decide after seeing the proposed support
-                    and price.
-                  </span>
-                </div>
-
-                <div>
-                  <strong>Reviewed by MAT</strong>
-                  <span>
-                    We read your academic context before suggesting
-                    the next step.
-                  </span>
-                </div>
-              </div>
-            )}
 
             <div className="lead-final-consents">
               <label className="consent-row">
@@ -697,18 +533,16 @@ export default function TutoringLeadForm({
                 type="submit"
               >
                 {status.type === "loading"
-                  ? "Submitting…"
+                  ? "Sending…"
                   : submitLabel ||
                     (compact
                       ? "Request tutoring"
-                      : "Send tutoring request")}
+                      : "Send enquiry")}
               </button>
 
               {!compact && (
                 <small>
-                  Your details are used to respond to this tutoring
-                  enquiry. No lesson or payment is created by
-                  submitting this form.
+                  No booking or payment is made when you send this enquiry.
                 </small>
               )}
             </div>

@@ -37,7 +37,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   return (
     <div className="admin-page notification-admin-page">
       <div className="admin-page-head">
-        <div><span className="admin-eyebrow">Operations automation</span><h1>Notifications & reminders</h1><p>Control automated service emails and review exactly what the system has sent.</p></div>
+        <div><span className="admin-eyebrow">Teaching operations</span><h1>Notifications & reminders</h1><p>Manage teaching reminders and review recent delivery records.</p></div>
         <form action={runNotificationsNow}><button className="admin-primary-button" type="submit">Run reminders now</button></form>
       </div>
 
@@ -47,23 +47,22 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       {logsError ? <div className="admin-alert error">Could not load notification history: {logsError.message}</div> : null}
 
       <section className="notification-summary-grid">
-        <article className="notification-stat"><span>Automation</span><strong>{settings.automation_enabled ? "On" : "Off"}</strong><small>Hourly production check</small></article>
-        <article className="notification-stat"><span>Sent · 7 days</span><strong>{sent7}</strong><small>Successful automated emails</small></article>
-        <article className="notification-stat"><span>Failed · 7 days</span><strong>{failed7}</strong><small>Review any failures below</small></article>
+        <article className="notification-stat"><span>Automation</span><strong>{settings.automation_enabled ? "On" : "Off"}</strong><small>Scheduled email checks; deployment schedule not shown</small></article>
+        <article className="notification-stat"><span>Sent · 7 days (loaded)</span><strong>{sent7}</strong><small>From the latest 100 records</small></article>
+        <article className="notification-stat"><span>Failed · 7 days (loaded)</span><strong>{failed7}</strong><small>From the latest 100 records</small></article>
         <article className="notification-stat"><span>Last sent</span><strong>{lastSent ? dateTime(lastSent.created_at) : "—"}</strong><small>{lastSent ? labels[lastSent.notification_type] || lastSent.notification_type : "No notifications yet"}</small></article>
       </section>
 
       <section className="admin-panel admin-detail-card notification-settings-card">
-        <div><span className="admin-eyebrow">Controls</span><h2>Reminder rules</h2><p className="admin-muted">The engine is intentionally conservative. Every reminder has a unique deduplication key, so repeated cron runs do not repeatedly email the same event.</p></div>
+        <div><span className="admin-eyebrow">Controls</span><h2>Reminder rules</h2><p className="admin-muted">Reminder records use deduplication keys. Monthly progress-report reminders and automated enquiry sequences are disabled; reports can still be created manually.</p></div>
         <form action={updateNotificationSettings} className="notification-settings-form">
-          <label className="notification-toggle"><input type="checkbox" name="automation_enabled" defaultChecked={settings.automation_enabled} /><span><strong>Enable scheduled automation</strong><small>Master switch for Vercel Cron. Manual runs still work when this is off.</small></span></label>
+          <label className="notification-toggle"><input type="checkbox" name="automation_enabled" defaultChecked={settings.automation_enabled} /><span><strong>Enable scheduled automation</strong><small>Controls scheduled reminder emails, not the separate student follow-up scan. Manual reminder runs still work when this is off.</small></span></label>
           <label className="notification-toggle"><input type="checkbox" name="session_24h_enabled" defaultChecked={settings.session_24h_enabled} /><span><strong>Session reminder ~24 hours before</strong><small>Sent once to active students.</small></span></label>
           <label className="notification-toggle"><input type="checkbox" name="session_same_day_enabled" defaultChecked={settings.session_same_day_enabled} /><span><strong>Session starting-soon reminder</strong><small>Sent roughly 1–3 hours before the session.</small></span></label>
           <label className="notification-toggle"><input type="checkbox" name="trial_24h_enabled" defaultChecked={settings.trial_24h_enabled} /><span><strong>Trial reminder ~24 hours before</strong><small>Sent to the student and assigned tutor.</small></span></label>
           <label className="notification-toggle"><input type="checkbox" name="overdue_homework_enabled" defaultChecked={settings.overdue_homework_enabled} /><span><strong>Overdue homework reminder</strong><small>One reminder per overdue homework item — no daily nagging.</small></span></label>
           <label className="notification-toggle"><input type="checkbox" name="tutor_missing_notes_enabled" defaultChecked={settings.tutor_missing_notes_enabled} /><span><strong>Missing tutor notes</strong><small>Reminds the tutor once when a completed session has no lesson notes after 3 hours.</small></span></label>
           <label className="notification-toggle"><input type="checkbox" name="overdue_followups_enabled" defaultChecked={settings.overdue_followups_enabled} /><span><strong>Admin overdue-follow-up digest</strong><small>One daily digest to the MAT lead email when follow-ups are overdue.</small></span></label>
-          <label className="notification-toggle"><input type="checkbox" name="monthly_progress_enabled" defaultChecked={settings.monthly_progress_enabled} /><span><strong>Monthly progress-report reminder</strong><small>From the 2nd of each month, reminds the assigned tutor once if last month’s report is missing.</small></span></label>
           <button className="admin-primary-button" type="submit">Save notification settings</button>
         </form>
       </section>

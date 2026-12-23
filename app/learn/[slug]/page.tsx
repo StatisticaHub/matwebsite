@@ -122,37 +122,19 @@ function CategoryPage({ slug }: { slug: string }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema).replace(/</g, "\\u003c") }} />
 
+      <div className="mat-learn">
       <section className="page-hero compact-hero learning-category-hero">
         <div className="shell narrow">
           <LearningBreadcrumbs items={[{ label: "Learning Hub", href: "/learn" }, { label: category.name }]} />
-          <div className="eyebrow">{category.name.toUpperCase()} · LEARNING HUB</div>
-          <h1>{category.name} guides for deeper understanding.</h1>
+          <h1>{category.name} guides</h1>
           <p className="page-lead">{category.description}</p>
-          <div className="button-row">
-            <a className="button button-primary" href="#guides">Browse {categoryResources.length} guides</a>
-            {category.tutoringHref ? (
-              <TrackedLink
-                href={category.tutoringHref}
-                className="button button-secondary"
-                trackingId={`learn_category_${category.slug}_tutoring`}
-                contentType="learning_hub_cta"
-              >
-                {category.tutoringLabel ?? "Get tutoring"}
-              </TrackedLink>
-            ) : null}
-          </div>
+
         </div>
       </section>
 
       <section className="section" id="guides">
         <div className="shell">
-          <div className="section-head">
-            <div>
-              <div className="eyebrow">GUIDE DIRECTORY</div>
-              <h2>Build the topic one idea at a time.</h2>
-              <p>Start with the guide closest to your current course problem, then follow the related-reading links.</p>
-            </div>
-          </div>
+          <h2>{categoryResources.length} {categoryResources.length === 1 ? "guide" : "guides"}</h2>
           <div className="resource-grid resource-grid-page">
             {categoryResources.map((resource) => (
               <LearningResourceCard key={resource.slug} resource={resource} />
@@ -161,37 +143,11 @@ function CategoryPage({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <section className="section section-soft">
-        <div className="shell two-col">
-          <div>
-            <div className="eyebrow">USE THE HUB ACTIVELY</div>
-            <h2>Read → explain → practise → check.</h2>
-            <div className="mini-timeline">
-              <div><span>1</span><p>Read one guide with a specific question in mind.</p></div>
-              <div><span>2</span><p>Close it and explain the idea in your own words.</p></div>
-              <div><span>3</span><p>Work through a fresh example without copying the guide.</p></div>
-              <div><span>4</span><p>Use the point where you get stuck to decide what to revise or ask a tutor.</p></div>
-            </div>
-          </div>
-          <div className="card learning-category-support-card">
-            <div className="eyebrow">ONE-TO-ONE SUPPORT</div>
-            <h3>Need the explanation adapted to your module?</h3>
-            <p>Share the notation, software, assignment context or method your course is using. Tutoring can build directly from the same topic.</p>
-            {category.tutoringHref ? (
-              <TrackedLink
-                href={category.tutoringHref}
-                className="button button-primary"
-                trackingId={`learn_category_${category.slug}_bottom`}
-                contentType="learning_hub_cta"
-              >
-                {category.tutoringLabel ?? "Get tutoring"}
-              </TrackedLink>
-            ) : (
-              <TrackedLink href={learningHubCategoryTutoringHref(category.slug, category.name)} className="button button-primary" trackingId={`learn_category_${category.slug}_bottom`} contentType="learning_hub_cta">Get tutoring</TrackedLink>
-            )}
-          </div>
-        </div>
-      </section>
+      <div className="shell mat-learn-end">
+        <Link href="/learn">← All learning guides</Link>
+        <TrackedLink href={category.tutoringHref || learningHubCategoryTutoringHref(category.slug, category.name)} trackingId={`learn_category_${category.slug}_bottom`} contentType="learning_hub_cta">Request tutoring →</TrackedLink>
+      </div>
+      </div>
     </>
   );
 }
@@ -244,6 +200,7 @@ function ResourcePage({ slug }: { slug: string }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c") }} />
 
+      <div className="mat-learn">
       <section className="page-hero compact-hero learning-article-hero">
         <div className="shell article-shell">
           <LearningBreadcrumbs
@@ -253,13 +210,13 @@ function ResourcePage({ slug }: { slug: string }) {
               { label: resource.title },
             ]}
           />
-          <div className="eyebrow">{resource.category.toUpperCase()} · LEARNING GUIDE</div>
+          <div className="eyebrow">{resource.category}</div>
           <h1>{resource.title}</h1>
           <p className="page-lead">{resource.description}</p>
           <div className="learning-article-byline">
             <span>{resource.readTime} read</span>
             <span>{resource.level}</span>
-            <span>Prepared by My Academic Tutor Academic Team</span>
+            <span>My Academic Tutor Academic Team</span>
             {resource.updatedAt ? <span>Updated {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${resource.updatedAt}T00:00:00Z`))}</span> : null}
           </div>
         </div>
@@ -267,6 +224,10 @@ function ResourcePage({ slug }: { slug: string }) {
 
       <article className="section learning-article">
         <div className="shell article-shell">
+          <nav className="mat-learn-contents" aria-label="Guide contents">
+            <h2>In this guide</h2>
+            <ol>{resource.sections.map((section, index) => <li key={index}><a href={`#guide-section-${index + 1}`}>{section.heading}</a></li>)}</ol>
+          </nav>
           <aside className="learning-takeaways" aria-label="Key takeaways">
             <div className="eyebrow">KEY TAKEAWAYS</div>
             <ul>
@@ -275,8 +236,8 @@ function ResourcePage({ slug }: { slug: string }) {
           </aside>
 
           <div className="learning-article-body">
-            {resource.sections.map((section) => (
-              <section key={section.heading}>
+            {resource.sections.map((section, index) => (
+              <section key={index} id={`guide-section-${index + 1}`}>
                 <h2>{section.heading}</h2>
                 {section.body.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
                 {section.bullets?.length ? (
@@ -289,60 +250,17 @@ function ResourcePage({ slug }: { slug: string }) {
             ))}
           </div>
 
-          <div className="article-learning-note">
-            <strong>Use this actively</strong>
-            <p>Close the guide and explain the main idea without looking back. Then work through a fresh example. The first step you cannot explain is usually the best place to focus your next revision session.</p>
+          <div className="mat-learn-support">
+            <div><h2>Need help with this topic?</h2><p>Work through the method with a tutor, using your own learning goals.</p></div>
+            <TrackedLink href={learningHubResourceTutoringHref(resource)} className="button button-primary" trackingId={`learn_${resource.slug}_topic_help`} contentType="learning_hub_cta">Request tutoring</TrackedLink>
           </div>
-
-          <div className="learning-tutoring-links">
-            <div>
-              <div className="eyebrow">
-                NEED HELP APPLYING THIS?
-              </div>
-
-              <h2>
-                Work through {resource.title} with a tutor.
-              </h2>
-
-              <p>
-                If the concept makes sense in the guide but becomes
-                difficult in your own course, dataset, software or
-                problem set, one-to-one tutoring can work through the
-                reasoning with you and help you use the method
-                independently.
-              </p>
-            </div>
-
-            <div className="learning-tutoring-link-list">
-              <TrackedLink
-                href={learningHubResourceTutoringHref(resource)}
-                className="button button-primary"
-                trackingId={`learn_${resource.slug}_topic_help`}
-                contentType="learning_hub_cta"
-              >
-                Get help with this topic
-              </TrackedLink>
-
-              {resource.tutoringLinks.map((link, index) => (
-                <TrackedLink
-                  key={link.href}
-                  href={link.href}
-                  className="button button-secondary"
-                  trackingId={`learn_${resource.slug}_support_${index + 1}`}
-                  contentType="learning_hub_cta"
-                >
-                  {link.label}
-                </TrackedLink>
-              ))}
-            </div>
-          </div>
+          {resource.tutoringLinks.length ? <nav className="mat-learn-other-support" aria-label="Related tutoring">{resource.tutoringLinks.map((link, index) => <TrackedLink key={`${link.href}-${index}`} href={link.href} trackingId={`learn_${resource.slug}_support_${index + 1}`} contentType="learning_hub_cta">{link.label}</TrackedLink>)}</nav> : null}
 
           {related.length ? (
             <section className="learning-related-section">
               <div className="section-head">
                 <div>
-                  <div className="eyebrow">RELATED LEARNING</div>
-                  <h2>Continue the reasoning.</h2>
+                  <h2>Related guides</h2>
                 </div>
                 {category ? <Link className="text-link" href={`/learn/${category.slug}`}>All {category.name} guides</Link> : null}
               </div>
@@ -354,10 +272,11 @@ function ResourcePage({ slug }: { slug: string }) {
 
           <div className="learning-editorial-note">
             <p><strong>About this guide:</strong> Educational content from My Academic Tutor. It is intended to support understanding and independent study, not replace course-specific teaching, supervision or assessed work.</p>
-            <Link href="/learn/editorial-policy">Read our Learning Hub editorial approach</Link>
+            <Link href="/learn/editorial-policy">Editorial policy</Link>
           </div>
         </div>
       </article>
+      </div>
     </>
   );
 }

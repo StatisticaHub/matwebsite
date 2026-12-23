@@ -46,28 +46,6 @@ function londonDateKey(date = new Date()) {
   }).format(date);
 }
 
-function previousMonthRange(date = new Date()) {
-  const london = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/London",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const year = Number(london.find((p) => p.type === "year")?.value);
-  const month = Number(london.find((p) => p.type === "month")?.value);
-  const prevYear = month === 1 ? year - 1 : year;
-  const prevMonth = month === 1 ? 12 : month - 1;
-  const start = `${prevYear}-${String(prevMonth).padStart(2, "0")}-01`;
-  const endDay = new Date(Date.UTC(prevYear, prevMonth, 0)).getUTCDate();
-  const end = `${prevYear}-${String(prevMonth).padStart(2, "0")}-${String(endDay).padStart(2, "0")}`;
-  const label = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${start}T12:00:00Z`));
-  return { start, end, label };
-}
-
-function londonDayOfMonth(date = new Date()) {
-  return Number(new Intl.DateTimeFormat("en-GB", { day: "2-digit", timeZone: "Europe/London" }).format(date));
-}
-
 async function getSettings(): Promise<NotificationSettings> {
   const supabase = createAdminClient();
   const { data, error } = await supabase.from("notification_settings").select("*").eq("id", 1).single();
@@ -389,54 +367,6 @@ async function processOverdueFollowups(settings: NotificationSettings, summary: 
   }));
 }
 
-async function processMonthlyProgress(settings: NotificationSettings, summary: NotificationRunSummary, trigger: "cron" | "manual", now: Date) {
-  if (!settings.monthly_progress_enabled || londonDayOfMonth(now) < 2) return;
-  const supabase = createAdminClient();
-  const period = previousMonthRange(now);
-  const { data: engagements, error } = await supabase.from("tutoring_engagements").select("id, student_id, tutor_id, subject, title, status").eq("status", "active");
-  if (error) throw new Error(error.message);
-  if (!engagements?.length) return;
-  const engagementRows = engagements as any[];
-  const { data: reports } = await supabase.from("progress_reports").select("engagement_id").gte("period_start", period.start).lte("period_end", period.end);
-  const reported = new Set(((reports || []) as any[]).map((x: any) => x.engagement_id));
-  const missing = engagementRows.filter((x: any) => !reported.has(x.id));
-  if (!missing.length) return;
-  const tutorIds = [...new Set(missing.map((x) => x.tutor_id).filter(Boolean) as string[])];
-  const studentIds = [...new Set(missing.map((x) => x.student_id))];
-  const [{ data: tutors }, { data: students }] = await Promise.all([
-    tutorIds.length ? supabase.from("tutors").select("id, name, email, status, portal_enabled").in("id", tutorIds) : Promise.resolve({ data: [] as Array<{ id: string; name: string; email: string; status: string; portal_enabled: boolean }> }),
-    supabase.from("students").select("id, name").in("id", studentIds),
-  ]);
-  const tutorMap = new Map<string, any>(((tutors || []) as any[]).map((x: any) => [x.id, x]));
-  const studentMap = new Map<string, any>(((students || []) as any[]).map((x: any) => [x.id, x]));
-  const adminEmail = process.env.MAT_LEADS_TO_EMAIL?.trim() || process.env.MAT_REPLY_TO_EMAIL?.trim();
-
-  for (const engagement of missing) {
-    const tutor = engagement.tutor_id ? tutorMap.get(engagement.tutor_id) : null;
-    const student = studentMap.get(engagement.student_id);
-    const recipientEmail = tutor?.status === "active" && tutor.email ? tutor.email : adminEmail;
-    if (!recipientEmail) continue;
-    const recipientKind = tutor?.status === "active" && tutor.email ? "tutor" as const : "admin" as const;
-    const subject = `Progress report due: ${student?.name || engagement.subject} · ${period.label}`;
-    const key = `mat-auto/progress-due/${engagement.id}/${period.start}/${period.end}/${recipientKind}`;
-    await sendLogged(summary, trigger, {
-      notificationType: "monthly_progress_due", recipientKind, recipientId: recipientKind === "tutor" ? tutor?.id : null, recipientEmail,
-      relatedEntityType: "engagement", relatedEntityId: engagement.id, dedupeKey: key, subject,
-    }, () => sendNotificationEmail({
-      to: recipientEmail, subject, heading: "Monthly progress report due", greetingName: recipientKind === "tutor" ? tutor?.name : null,
-      intro: `The ${period.label} progress report has not yet been generated for this active student.`,
-      details: [
-        { label: "Student", value: student?.name || null },
-        { label: "Subject", value: engagement.subject },
-        { label: "Engagement", value: engagement.title },
-      ],
-      buttonLabel: recipientKind === "tutor" && tutor?.portal_enabled ? "Open progress workspace" : "Open admin progress",
-      buttonUrl: recipientKind === "tutor" && tutor?.portal_enabled ? `${siteUrl()}/tutor/progress/${engagement.id}` : `${siteUrl()}/admin/progress/${engagement.id}`,
-      idempotencyKey: key,
-    }));
-  }
-}
-
 export async function runNotificationEngine(trigger: "cron" | "manual" = "cron"): Promise<NotificationRunSummary> {
   const settings = await getSettings();
   const summary: NotificationRunSummary = { trigger, considered: 0, sent: 0, failed: 0, skipped: 0, byType: {} };
@@ -447,6 +377,5 @@ export async function runNotificationEngine(trigger: "cron" | "manual" = "cron")
   await processOverdueHomework(settings, summary, trigger, now);
   await processMissingTutorNotes(settings, summary, trigger, now);
   await processOverdueFollowups(settings, summary, trigger, now);
-  await processMonthlyProgress(settings, summary, trigger, now);
   return summary;
 }

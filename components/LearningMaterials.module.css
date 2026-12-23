@@ -6,7 +6,7 @@
 
   background: #ffffff;
 
-  border: 1px solid #dfe6ef;
+  border: 1px solid #bdcec6;
   border-radius: 14px;
 }
 
@@ -25,14 +25,14 @@
 .uploadIntro h3 {
   margin: 3px 0 0;
 
-  color: #162b45;
+  color: #102f36;
 
   font-size: 17px;
   line-height: 1.25;
 }
 
 .eyebrow {
-  color: #386ac4;
+  color: #0c5b50;
 
   font-size: var(--mat-font-small);
   font-weight: 850;
@@ -46,8 +46,8 @@
 
   padding: 5px 8px;
 
-  color: #55708d;
-  background: #f0f4f8;
+  color: #425b5b;
+  background: #edf3ed;
 
   border-radius: 999px;
 
@@ -58,7 +58,7 @@
 .uploadHelp {
   margin: -3px 0 0;
 
-  color: #6d7c8f;
+  color: #425b5b;
 
   font-size: var(--mat-font-small);
   line-height: 1.55;
@@ -70,16 +70,16 @@
 
   padding: 17px;
 
-  background: #f8fafd;
+  background: #f6f8f4;
 
-  border: 1px dashed #b9c9db;
+  border: 1px dashed #829c90;
   border-radius: 11px;
 
   cursor: pointer;
 }
 
 .fileDrop > span {
-  color: #28425f;
+  color: #102f36;
 
   font-size: var(--mat-font-small);
   font-weight: 800;
@@ -88,7 +88,7 @@
 .fileDrop input {
   width: 100%;
 
-  color: #53657a;
+  color: #425b5b;
 
   font-size: var(--mat-font-small);
 }
@@ -115,7 +115,7 @@
 }
 
 .uploadForm label:not(.fileDrop) > span {
-  color: #536278;
+  color: #425b5b;
 
   font-size: var(--mat-font-small);
   font-weight: 750;
@@ -136,10 +136,10 @@
 
   padding: 10px 11px;
 
-  color: #21364f;
+  color: #102f36;
   background: #fff;
 
-  border: 1px solid #d2dce8;
+  border: 1px solid #829c90;
   border-radius: 9px;
 
   outline: none;
@@ -151,11 +151,11 @@
 .uploadForm input:focus,
 .uploadForm select:focus,
 .uploadForm textarea:focus {
-  border-color: #7399d4;
+  border-color: #0c5b50;
 
   box-shadow:
     0 0 0 3px
-    rgba(69, 116, 190, .1);
+    rgba(12, 91, 80, .15);
 }
 
 .uploadForm textarea {
@@ -173,7 +173,7 @@
   padding: 10px 15px;
 
   color: white;
-  background: #174ba8;
+  background: #0c5b50;
 
   border: 0;
   border-radius: 9px;
@@ -185,7 +185,7 @@
 }
 
 .uploadButton:hover:not(:disabled) {
-  background: #123f91;
+  background: #08483e;
 }
 
 .uploadButton:disabled {
@@ -217,10 +217,10 @@
 }
 
 .progress {
-  color: #375a87;
-  background: #eff5ff;
+  color: #0c5b50;
+  background: #edf3ed;
 
-  border: 1px solid #ccdcf3;
+  border: 1px solid #bdcec6;
 }
 
 
@@ -244,7 +244,7 @@
 
   padding: 14px 0;
 
-  border-top: 1px solid #e9eef4;
+  border-top: 1px solid #dce5de;
 }
 
 .materialRow:first-child {
@@ -258,8 +258,8 @@
   width: 42px;
   height: 42px;
 
-  color: #45617f;
-  background: #eef3f8;
+  color: #0c5b50;
+  background: #e4efe8;
 
   border-radius: 9px;
 
@@ -284,7 +284,7 @@
 .materialTop > strong {
   min-width: 0;
 
-  color: #283e58;
+  color: #102f36;
 
   font-size: var(--mat-font-compact);
   line-height: 1.35;
@@ -312,8 +312,8 @@
 }
 
 .tutorBadge {
-  color: #285a98;
-  background: #edf4ff;
+  color: #0c5b50;
+  background: #edf3ed;
 }
 
 .meta {
@@ -344,7 +344,7 @@
 .description {
   margin: 7px 0 0;
 
-  color: #68778a;
+  color: #425b5b;
 
   font-size: var(--mat-font-small);
   line-height: 1.55;
@@ -361,8 +361,8 @@
 
   padding: 7px 10px;
 
-  color: #174ba8;
-  background: #edf3ff;
+  color: #0c5b50;
+  background: #edf3ed;
 
   border-radius: 8px;
 
@@ -375,7 +375,7 @@
 }
 
 .downloadButton:hover {
-  background: #e1ebfc;
+  background: #d9ebe1;
 }
 
 .empty {
@@ -386,7 +386,7 @@
 
   padding: 18px 0;
 
-  color: #758397;
+  color: #425b5b;
 }
 
 .emptyIcon {
@@ -398,7 +398,7 @@
 
   flex: 0 0 auto;
 
-  background: #f0f3f7;
+  background: #edf3ed;
 
   border-radius: 9px;
 
@@ -411,7 +411,7 @@
 .empty strong {
   display: block;
 
-  color: #526279;
+  color: #102f36;
 
   font-size: var(--mat-font-small);
 }
@@ -473,7 +473,7 @@
 }
 
 .sessionLink {
-  color: #315f93;
+  color: #0c5b50;
   font-weight: 700;
   text-decoration: none;
 }
@@ -481,3 +481,8 @@
 .sessionLink:hover {
   text-decoration: underline;
 }
+
+/* Shared file controls use the same accessible MAT palette in both portals. */
+.uploadForm input[type="file"]::file-selector-button { font: inherit; font-weight: 700; color: #0c5b50; background: #edf3ed; border: 1px solid #829c90; border-radius: 7px; padding: 8px 10px; margin-right: 8px; cursor: pointer; }
+.uploadForm :is(input, select, textarea, button):focus-visible, .downloadButton:focus-visible, .sessionLink:focus-visible { outline: 2px solid #0c5b50; outline-offset: 3px; }
+.meta span { overflow-wrap: anywhere; }

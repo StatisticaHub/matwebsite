@@ -39,12 +39,13 @@ export default function AdminTimeZoneControl({
       | "error"
     >("idle");
 
+  const [savedTimeZone, setSavedTimeZone] = useState(initialTimeZone);
+
   async function change(
     nextTimeZone: string,
   ) {
-    setTimeZone(
-      nextTimeZone,
-    );
+    if (state === "saving") return;
+    setTimeZone(nextTimeZone);
 
     setState(
       "saving",
@@ -77,12 +78,12 @@ export default function AdminTimeZoneControl({
         throw new Error();
       }
 
-      setState(
-        "idle",
-      );
+      setSavedTimeZone(nextTimeZone);
+      setState("idle");
 
       router.refresh();
     } catch {
+      setTimeZone(savedTimeZone);
       setState(
         "error",
       );
@@ -91,11 +92,10 @@ export default function AdminTimeZoneControl({
 
   return (
     <div className="admin-timezone-control">
-      <span>
-        Session timezone
-      </span>
+      <label htmlFor="mat-admin-timezone">Session timezone</label>
 
       <TimeZoneSelect
+        id="mat-admin-timezone"
         value={timeZone}
         onChange={change}
         disabled={
@@ -104,14 +104,14 @@ export default function AdminTimeZoneControl({
         }
       />
 
-      <small>
+      <small role="status" aria-live="polite">
         {state ===
         "saving"
           ? "Saving…"
           : state ===
               "error"
-            ? "Could not save timezone."
-            : "Admin session times use this timezone."}
+            ? "Could not confirm the change. Last saved selection restored."
+            : "Saved for this browser."}
       </small>
     </div>
   );

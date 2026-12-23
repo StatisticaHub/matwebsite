@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Specialist tutoring and structured learning in statistics, mathematics, biostatistics, bioinformatics and biotechnology for university, postgraduate and research-level adult learners.",
+    "Specialist tutoring and structured learning in statistics, mathematics, data science, biostatistics, bioinformatics and biotechnology for university, postgraduate and research-level adult learners.",
 
   creator: "My Academic Tutor",
   publisher: "My Academic Tutor",

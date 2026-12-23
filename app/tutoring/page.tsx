@@ -100,61 +100,6 @@ export default function Page() {
       </section>
 
       {/* ============================================================
-          HOW IT WORKS
-          ============================================================ */}
-
-      <section className="section tutoring-v3-process">
-        <div className="shell">
-          <div className="tutoring-v3-section-head">
-            <div>
-              <span className="eyebrow">
-                HOW TUTORING WORKS
-              </span>
-
-              <h2>
-                Start with the academic problem.
-              </h2>
-            </div>
-
-            <p>
-              You do not need to search through tutor profiles. Tell us what you
-              are studying and where you need help; we review the requirement
-              and arrange suitable support.
-            </p>
-          </div>
-
-          <div className="tutoring-v3-process-grid">
-            <article>
-              <span>01</span>
-              <h3>Tell us what you are studying</h3>
-              <p>
-                Share the subject, academic level, topic and what you want to
-                understand or improve.
-              </p>
-            </article>
-
-            <article>
-              <span>02</span>
-              <h3>We review the learning need</h3>
-              <p>
-                We consider the required depth, teaching need, availability and
-                practical fit.
-              </p>
-            </article>
-
-            <article>
-              <span>03</span>
-              <h3>Start focused one-to-one learning</h3>
-              <p>
-                Work through explanations, examples, questions and practice
-                with your tutor online.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
           WAYS TO USE TUTORING
           ============================================================ */}
 
@@ -167,13 +112,12 @@ export default function Page() {
               </span>
 
               <h2>
-                Choose support around the goal you have now.
+                Tutoring options
               </h2>
             </div>
 
             <p>
-              Tutoring can be a single focused intervention or continue
-              alongside a course, module, project or research programme.
+              Choose a focused lesson or ongoing support for your course or research methods.
             </p>
           </div>
 
@@ -193,7 +137,7 @@ export default function Page() {
                 <p>{service.short}</p>
 
                 <strong>
-                  Explore support →
+                  View details →
                 </strong>
               </Link>
             ))}
@@ -214,13 +158,12 @@ export default function Page() {
               </span>
 
               <h2>
-                Looking for help with a specific method or technical area?
+                Specialist topics and methods
               </h2>
             </div>
 
             <p>
-              Explore focused support in statistics, quantitative methods,
-              software, data science and research.
+              Find support for a specific statistical method, software tool or research topic.
             </p>
           </div>
 
@@ -239,50 +182,6 @@ export default function Page() {
       </section>
 
       {/* ============================================================
-          MAT ECOSYSTEM
-          ============================================================ */}
-
-      <section className="section tutoring-v3-ecosystem">
-        <div className="shell tutoring-v3-ecosystem-grid">
-          <div>
-            <span className="eyebrow">
-              MORE THAN TUTORING
-            </span>
-
-            <h2>
-              Use the amount of structure and support that fits your learning.
-            </h2>
-
-            <p>
-              Tutoring is one part of MAT. You can also follow a complete
-              academic course or study an individual concept independently in
-              the Learning Hub.
-            </p>
-          </div>
-
-          <div className="tutoring-v3-learning-links">
-            <Link href="/courses">
-              <span>STRUCTURED LEARNING</span>
-              <strong>Explore MAT courses</strong>
-              <small>
-                Follow complete academic pathways lesson by lesson.
-              </small>
-              <b>Explore courses →</b>
-            </Link>
-
-            <Link href="/learn">
-              <span>INDEPENDENT LEARNING</span>
-              <strong>Use the Learning Hub</strong>
-              <small>
-                Review concepts, methods and technical ideas independently.
-              </small>
-              <b>Browse Learning Hub →</b>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
           APPROACH
           ============================================================ */}
 
@@ -294,7 +193,7 @@ export default function Page() {
             </span>
 
             <h2>
-              The aim is to understand it, not simply get through it.
+              Learn through practice
             </h2>
           </div>
 
@@ -314,7 +213,7 @@ export default function Page() {
               href="/academic-integrity"
               className="text-link"
             >
-              Read our academic integrity approach →
+              Academic integrity policy →
             </Link>
           </div>
         </div>
@@ -327,17 +226,12 @@ export default function Page() {
       <section className="tutoring-v3-final">
         <div className="shell tutoring-v3-final-inner">
           <div>
-            <span>
-              READY TO START?
-            </span>
-
             <h2>
-              Tell us what you are studying and where you need help.
+              Ready to arrange a lesson?
             </h2>
 
             <p>
-              Tutoring starts from {tutoringStartingPrice} an hour. We confirm the proposed tutor,
-              format and exact rate before you decide whether to book.
+              <Link href="/how-it-works" className="mat-tutoring-process-link">How tutoring works</Link> · No obligation to book.
             </p>
           </div>
 

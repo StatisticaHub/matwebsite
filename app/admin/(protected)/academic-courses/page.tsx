@@ -33,32 +33,16 @@ type CourseRow = {
   benchmark_note: string | null;
 };
 
-function CourseCard({ course }: { course: CourseRow }) {
-  return (
-    <Link
-      href={`/admin/academic-courses/${course.id}`}
-      className={`${styles.courseCard} ${styles.courseLink}`}
-    >
-      <div className={styles.courseMeta}>
-        <span>{course.code}</span>
-        <span>{course.lifecycle_status}</span>
-      </div>
-
-      <h4>{course.title}</h4>
-
-      {course.description ? <p>{course.description}</p> : null}
-
-      <div className={styles.courseMeta}>
-        <span>Minimum {course.minimum_lessons} lessons</span>
-        <span>
-          Target {course.target_min_lessons}–{course.target_max_lessons}
-        </span>
-      </div>
-    </Link>
-  );
+function label(value: string) {
+  return value.replaceAll("_", " ").replace(/^./, (char) => char.toUpperCase());
 }
 
-export default async function AcademicCoursesPage() {
+export default async function AcademicCoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; subject?: string; level?: string; status?: string }>;
+}) {
+  const filters = await searchParams;
   const supabase = createAdminClient();
 
   const [subjectResult, courseResult] = await Promise.all([
@@ -67,13 +51,6 @@ export default async function AcademicCoursesPage() {
       .select(
         "id,slug,name,description,lifecycle_status,sort_order",
       )
-      .in("slug", [
-        "statistics",
-        "medical-statistics",
-        "mathematics",
-        "bioinformatics",
-        "data-science",
-      ])
       .order("sort_order")
       .order("name"),
 
@@ -97,134 +74,70 @@ export default async function AcademicCoursesPage() {
   const subjects = (subjectResult.data || []) as SubjectRow[];
   const courses = (courseResult.data || []) as CourseRow[];
 
-  const undergraduateCount = courses.filter(
-    (course) => course.academic_level === "undergraduate",
-  ).length;
-
-  const postgraduateCount = courses.filter(
-    (course) => course.academic_level === "postgraduate",
-  ).length;
-
-  const minimumLessons = courses.reduce(
-    (total, course) => total + course.minimum_lessons,
-    0,
+  const q = typeof filters.q === "string" ? filters.q.trim() : "";
+  const subjectFilter = typeof filters.subject === "string" ? filters.subject : "";
+  const level = typeof filters.level === "string" ? filters.level : "";
+  const status = typeof filters.status === "string" ? filters.status : "";
+  const subjectNames = new Map(subjects.map((subject) => [subject.id, subject.name]));
+  const statuses = [...new Set(courses.map((course) => course.lifecycle_status))].sort();
+  const visible = courses.filter((course) =>
+    (!subjectFilter || course.subject_id === subjectFilter) &&
+    (!level || course.academic_level === level) &&
+    (!status || course.lifecycle_status === status) &&
+    (!q || [course.title, course.code, course.description, subjectNames.get(course.subject_id)]
+      .filter(Boolean).join(" ").toLowerCase().includes(q.toLowerCase())),
   );
+  const groups = subjects.map((subject) => ({ id: subject.id, name: subject.name, courses: visible.filter((course) => course.subject_id === subject.id) }));
+  const unmatched = visible.filter((course) => !subjectNames.has(course.subject_id));
+  if (unmatched.length) groups.push({ id: "unmatched", name: "Other course records", courses: unmatched });
 
   return (
-    <div className="admin-page">
+    <div className="admin-page mat-admin-academic-catalogue">
       <header className="admin-page-head">
         <div>
-          <span className="admin-eyebrow">
-            Benchmark-driven MAT curriculum
-          </span>
           <h1>Academic courses</h1>
-          <p>
-            Production course catalogue across Statistics, Medical Statistics,
-            Mathematics, Bioinformatics and Data Science. Courses are independently
-            authored by MAT while benchmarked for breadth and depth against leading
-            university curricula.
-          </p>
+          <p>Manage structured MAT curriculum separately from individual tutoring.</p>
         </div>
+        <Link href="/admin/students" className="admin-secondary-button">Student directory →</Link>
       </header>
-
-      <section className="admin-metrics admin-metrics-4">
-        <div>
-          <span>Subjects</span>
-          <strong>{subjects.length}</strong>
-        </div>
-        <div>
-          <span>Undergraduate</span>
-          <strong>{undergraduateCount}</strong>
-          <small>production course records</small>
-        </div>
-        <div>
-          <span>Postgraduate</span>
-          <strong>{postgraduateCount}</strong>
-          <small>production course records</small>
-        </div>
-        <div>
-          <span>Minimum lesson capacity</span>
-          <strong>{minimumLessons.toLocaleString()}+</strong>
-        </div>
-      </section>
-
-      <p className={styles.note}>
-        MAT course standard: every full university-level course contains at least
-        30 substantial lessons. Benchmark universities guide curriculum breadth
-        and depth only; MAT does not claim affiliation, endorsement or course
-        equivalence.
-      </p>
-
       <section className="admin-panel admin-detail-card">
-        {subjects.map((subject) => {
-          const subjectCourses = courses.filter(
-            (course) => course.subject_id === subject.id,
-          );
-
-          const undergraduate = subjectCourses.filter(
-            (course) => course.academic_level === "undergraduate",
-          );
-
-          const postgraduate = subjectCourses.filter(
-            (course) => course.academic_level === "postgraduate",
-          );
-
-          return (
-            <article
-              className={styles.courseSubject}
-              key={subject.id}
-            >
-              <header className={styles.courseSubjectHeader}>
-                <div>
-                  <h2>{subject.name}</h2>
-                  {subject.description ? (
-                    <p>{subject.description}</p>
-                  ) : null}
-                </div>
-
-                <div className={styles.courseMeta}>
-                  <span>{subjectCourses.length} courses</span>
-                  <span>{subject.lifecycle_status}</span>
-                </div>
-              </header>
-
-              <div className={styles.courseLevels}>
-                <section className={styles.courseLevel}>
-                  <header>
-                    <h3>Undergraduate</h3>
-                    <p>{undergraduate.length} courses</p>
-                  </header>
-
-                  <div className={styles.courseList}>
-                    {undergraduate.map((course) => (
-                      <CourseCard
-                        key={course.id}
-                        course={course}
-                      />
-                    ))}
-                  </div>
-                </section>
-
-                <section className={styles.courseLevel}>
-                  <header>
-                    <h3>Postgraduate</h3>
-                    <p>{postgraduate.length} courses</p>
-                  </header>
-
-                  <div className={styles.courseList}>
-                    {postgraduate.map((course) => (
-                      <CourseCard
-                        key={course.id}
-                        course={course}
-                      />
-                    ))}
-                  </div>
-                </section>
-              </div>
-            </article>
-          );
-        })}
+        <form method="get" className="mat-admin-tutor-filter">
+          <label>Search courses<input name="q" defaultValue={q} placeholder="Course name or code" /></label>
+          <label>Subject<select name="subject" defaultValue={subjectFilter}>
+            <option value="">All subjects</option>
+            {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+          </select></label>
+          <label>Level<select name="level" defaultValue={level}>
+            <option value="">All levels</option><option value="undergraduate">Undergraduate</option><option value="postgraduate">Postgraduate</option>
+          </select></label>
+          <label>Status<select name="status" defaultValue={status}>
+            <option value="">All statuses</option>
+            {statuses.map((value) => <option key={value} value={value}>{label(value)}</option>)}
+          </select></label>
+          <button className="admin-primary-button" type="submit">Filter</button>
+          {(q || subjectFilter || level || status) ? <Link className="admin-row-link" href="/admin/academic-courses">Clear</Link> : null}
+        </form>
+        <p className={styles.catalogueCount}>{visible.length} of {courses.length} loaded courses · {subjects.length} loaded subjects</p>
+        {groups.filter((group) => group.courses.length).map((group) => (
+          <section className={styles.catalogueGroup} key={group.id}>
+            <h2>{group.name} <small>{group.courses.length}</small></h2>
+            <div className={styles.catalogueList}>
+              {group.courses.map((course) => (
+                <Link key={course.id} href={`/admin/academic-courses/${course.id}`} className={styles.catalogueRow}>
+                  <div><span className={styles.catalogueCode}>{course.code} · {label(course.academic_level)}</span><h3>{course.title}</h3></div>
+                  <span className={styles.catalogueStatus}>{label(course.lifecycle_status)}</span>
+                  <span className={styles.catalogueOpen}>Open course →</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+        {!visible.length ? <p className={styles.note}>No matching course records.</p> : null}
       </section>
+      <details className={styles.catalogueDisclosure}>
+        <summary>Curriculum standard</summary>
+        <p>MAT targets at least 30 substantial lessons for each full university-level course. Benchmark universities guide breadth and depth; MAT does not claim affiliation, endorsement or course equivalence. A target is not a count of authored or published lessons.</p>
+      </details>
     </div>
   );
 }

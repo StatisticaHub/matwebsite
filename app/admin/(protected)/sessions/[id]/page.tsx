@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { saveRecordingRelease } from "@/app/admin/recording-release-actions";
 import ViewerLocalDateTime from "@/components/ViewerLocalDateTime";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import PostSessionHomeworkFields from "@/components/PostSessionHomeworkFields";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sessionStatusLabels, sessionStatuses, type SessionStatus } from "@/lib/delivery-data";
@@ -125,6 +127,7 @@ function money(value: number | null, currency: string) {
 }
 
 export default async function SessionDetailPage({ params }: { params: Params }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const adminTimeZone =
     await getAdminTimeZone();
 
@@ -157,12 +160,17 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
   if (error || !data) notFound();
 
   const session = data as unknown as SessionDetail;
+  const recordingResult = await supabase.from("session_recordings")
+    .select("id,file_type,file_extension,file_size_bytes,status,student_visible,tutor_visible,release_student_id,release_tutor_id,release_reviewed_at")
+    .eq("session_id", session.id).order("created_at", { ascending: true }).limit(100);
+  const recordings = (recordingResult.data || []) as { id: string; file_type: string | null; file_extension: string | null; file_size_bytes: number | null; status: string | null; student_visible: boolean | null; tutor_visible: boolean | null; release_student_id: string | null; release_tutor_id: string | null; release_reviewed_at: string | null }[];
   const tutors = (tutorData || []) as Array<{ id: string; name: string; status: string }>;
   const student = session.tutoring_engagements?.students;
   const studentId = session.tutoring_engagements?.student_id;
   const canRemind = session.status === "planned" && Boolean(session.scheduled_for);
   const canCancel = session.status === "planned";
   const canCloseOut = session.status === "planned";
+  const reviewDue = canCloseOut && Boolean(session.zoom_ended_at || (session.scheduled_for && Date.parse(session.scheduled_for) + session.duration_minutes * 60000 <= Date.now()));
   const canAttachZoom =
     session.status === "planned" &&
     Boolean(session.scheduled_for) &&
@@ -185,52 +193,15 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
         (session.duration_minutes / 60);
 
   return (
-    <div className="admin-page">
+    <div className="admin-page mat-admin-sessions mat-admin-session-detail">
       <div className="admin-breadcrumb"><Link href="/admin/sessions">← Sessions</Link><span>{session.topic}</span></div>
       <header className="admin-page-head admin-session-detail-head">
-        <div><span className="admin-eyebrow">{session.tutoring_engagements?.subject || "Tutoring session"}</span><h1>{session.topic}</h1><p>{student?.name || "Student"} · {formatDateTime(session.scheduled_for)}</p></div>
+        <div><span className="admin-eyebrow">{session.tutoring_engagements?.subject || "Tutoring session"}</span><h1>{session.topic}</h1><p>{student?.name || "Student"} · {formatDateTime(session.scheduled_for)} · {session.duration_minutes} min</p></div>
         <span className={`admin-status session-${session.status}`}>{sessionStatusLabels[session.status]}</span>
       </header>
 
       <div className="admin-detail-grid">
         <div className="admin-detail-main">
-          <section className="admin-panel admin-detail-card">
-            <div className="admin-card-head"><div><span className="admin-eyebrow">Session record</span><h2>Edit session</h2><small className="admin-timezone-note">
-              Session timezone: {friendlyTimeZoneLabel(adminTimeZone)}
-            </small></div><span>{session.duration_minutes} minutes</span></div>
-            <form action={updateTutoringSession} className="admin-compact-form admin-session-edit-form">
-              <input type="hidden" name="sessionId" value={session.id} />
-              <div className="admin-form-grid-3"><label><span>Date & time</span><input name="scheduledFor" type="datetime-local" defaultValue={toDateTimeLocalUk(session.scheduled_for)} /></label><label><span>Status</span><select name="status" defaultValue={session.status}>{sessionStatuses.map((status) => <option key={status} value={status}>{sessionStatusLabels[status]}</option>)}</select></label><label><span>Duration</span><input name="durationMinutes" type="number" min="15" max="480" defaultValue={session.duration_minutes} /></label></div>
-              <label><span>Topic / lesson title</span><input name="topic" required defaultValue={session.topic} /></label>
-              <label><span>Tutor</span><select name="tutorId" defaultValue={session.tutor_id || ""}><option value="">Not assigned</option>{tutors.map((tutor) => <option key={tutor.id} value={tutor.id}>{tutor.name}{tutor.status !== "active" ? ` (${tutor.status})` : ""}</option>)}</select></label>
-              <label>
-                <span>
-                  {session.zoom_meeting_id
-                    ? "Zoom join link (managed automatically)"
-                    : "Meeting link"}
-                </span>
-
-                <input
-                  name="meetingUrl"
-                  type="url"
-                  defaultValue={session.meeting_url || ""}
-                  readOnly={Boolean(session.zoom_meeting_id)}
-                  placeholder={
-                    session.zoom_meeting_id
-                      ? "Managed by MAT Zoom integration"
-                      : "https://…"
-                  }
-                />
-              </label>
-              <label><span>Lesson / preparation notes</span><textarea name="lessonNotes" defaultValue={session.lesson_notes || ""} placeholder="Concepts covered, preparation notes, misconceptions addressed…" /></label>
-              <div className="admin-form-grid-2"><label><span>Understanding (1–5)</span><input name="understandingRating" type="number" min="1" max="5" defaultValue={session.understanding_rating ?? ""} /></label><label><span>Next topic</span><input name="nextTopic" defaultValue={session.next_topic || ""} /></label></div>
-              <label><span>Homework / practice summary</span><textarea name="homeworkSummary" defaultValue={session.homework_summary || ""} /></label>
-              <label className="admin-email-toggle admin-email-toggle-block"><input name="notifyStudent" type="checkbox" /> Email the student this updated session information</label>
-              <button className="admin-primary-button" type="submit">Save session</button>
-            </form>
-          </section>
-
-
           {session.zoom_ended_at && session.status === "planned" && (
             <section className="admin-panel admin-action-card">
               <h2>Zoom meeting ended</h2>
@@ -243,22 +214,8 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
 
 
           {canCloseOut && (
-            <section className="admin-panel admin-detail-card">
-              <div className="admin-card-head">
-                <div>
-                  <span className="admin-eyebrow">
-                    After the lesson
-                  </span>
-
-                  <h2>
-                    Complete session
-                  </h2>
-                </div>
-
-                <span>
-                  Publish the lesson record
-                </span>
-              </div>
+            <details className="admin-panel admin-detail-card mat-admin-session-create" open={reviewDue}>
+              <summary><strong>Complete session</strong><span>After teaching</span></summary>
 
 
               <p className="admin-help">
@@ -413,12 +370,61 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   </button>
                 </form>
               </details>
-            </section>
+            </details>
           )}
 
 
-          <section className="admin-panel admin-detail-card">
-            <div className="admin-card-head"><h2>Delivery summary</h2><span>{session.status === "completed" ? "Delivered" : "Session record"}</span></div>
+          <details className="admin-panel admin-detail-card mat-admin-session-create" open={!reviewDue}>
+            <summary><strong>{canCloseOut ? "Edit booking & preparation" : "Edit session record"}</strong><span>{friendlyTimeZoneLabel(adminTimeZone)}</span></summary>
+            <form action={updateTutoringSession} className="admin-compact-form admin-session-edit-form">
+              <input type="hidden" name="sessionId" value={session.id} />
+              <div className="admin-form-grid-3"><label><span>Date & time</span><input name="scheduledFor" type="datetime-local" defaultValue={toDateTimeLocalUk(session.scheduled_for)} /></label><label><span>Status</span><select name="status" defaultValue={session.status}>{sessionStatuses.map((status) => <option key={status} value={status}>{sessionStatusLabels[status]}</option>)}</select></label><label><span>Duration</span><input name="durationMinutes" type="number" min="15" max="480" defaultValue={session.duration_minutes} /></label></div>
+              <label><span>Topic / lesson title</span><input name="topic" required defaultValue={session.topic} /></label>
+              <label><span>Tutor</span><select name="tutorId" defaultValue={session.tutor_id || ""}><option value="">Not assigned</option>{tutors.map((tutor) => <option key={tutor.id} value={tutor.id}>{tutor.name}{tutor.status !== "active" ? ` (${tutor.status})` : ""}</option>)}</select></label>
+              <label>
+                <span>
+                  {session.zoom_meeting_id
+                    ? "Zoom join link (managed automatically)"
+                    : "Meeting link"}
+                </span>
+
+                <input
+                  name="meetingUrl"
+                  type="url"
+                  defaultValue={session.meeting_url || ""}
+                  readOnly={Boolean(session.zoom_meeting_id)}
+                  placeholder={
+                    session.zoom_meeting_id
+                      ? "Managed by MAT Zoom integration"
+                      : "https://…"
+                  }
+                />
+              </label>
+              <label><span>Lesson / preparation notes</span><textarea name="lessonNotes" defaultValue={session.lesson_notes || ""} placeholder="Concepts covered, preparation notes, misconceptions addressed…" /></label>
+              <div className="admin-form-grid-2"><label><span>Understanding (1–5)</span><input name="understandingRating" type="number" min="1" max="5" defaultValue={session.understanding_rating ?? ""} /></label><label><span>Next topic</span><input name="nextTopic" defaultValue={session.next_topic || ""} /></label></div>
+              <label><span>Homework / practice summary</span><textarea name="homeworkSummary" defaultValue={session.homework_summary || ""} /></label>
+              <label className="admin-email-toggle admin-email-toggle-block"><input name="notifyStudent" type="checkbox" /> Email the student this updated session information</label>
+              <button className="admin-primary-button" type="submit">Save session</button>
+            </form>
+          </details>
+
+
+          <section className="admin-panel admin-detail-card" id="recordings">
+            <div className="admin-card-head"><h2>Recordings</h2><span>{recordingResult.error ? "Unavailable" : `${recordings.length} loaded`}</span></div>
+            {recordingResult.error ? <p className="admin-help" role="alert">Recording records could not be loaded. Check again later; this does not indicate that a recording is missing.</p> : recordings.length === 0 ? <p className="admin-help">No recording records received for this session.</p> : <div className="mat-admin-recording-list">
+              {recordings.map((recording) => {
+                const type = String(recording.file_type || "").toUpperCase();
+                const supported = ["MP4", "M4A", "VTT", "TRANSCRIPT"].includes(type);
+                const label = type === "MP4" ? "Video" : type === "M4A" ? "Audio" : type === "VTT" || type === "TRANSCRIPT" ? "Transcript" : "Recording file";
+                const eligible = recording.student_visible === true && recording.release_student_id === studentId && Boolean(recording.release_reviewed_at) && recording.status === "completed" && supported;
+                return <div key={recording.id}><div><strong>{label}</strong><small>{recording.status || "Unknown status"} · {eligible ? "Student release recorded" : "Held or awaiting review"}</small><small>{recording.release_reviewed_at ? `Last decision: ${formatDateTime(recording.release_reviewed_at)}` : "No release review recorded"}</small></div><form action={saveRecordingRelease} className="admin-stack-form"><input type="hidden" name="sessionId" value={session.id}/><input type="hidden" name="recordingId" value={recording.id}/><label><input type="checkbox" name="permissionConfirmed"/> Permission for this recording and selected recipients documented</label><label><input type="checkbox" name="sharingReviewed"/> Zoom sharing and retention reviewed</label><label><input type="checkbox" name="releaseStudent" defaultChecked={eligible}/> Release to verified adult student</label><label><input type="checkbox" name="releaseTutor" defaultChecked={Boolean(recording.tutor_visible && recording.release_tutor_id && recording.release_reviewed_at)}/> Release to actual lesson tutor</label><button className="admin-primary-button" type="submit" name="decision" value="release">Save release decision</button><button className="admin-secondary-button" type="submit" name="decision" value="hold">Hold recording</button></form></div>;
+              })}
+            </div>}
+            <p className="admin-help">Review each file (up to 100). Keep evidence separately; do not release recordings without documented permission. Child recordings remain blocked. Holding a file in MAT does not revoke previously shared Zoom links.</p>
+          </section>
+
+          <details className="admin-panel admin-detail-card mat-admin-session-create">
+            <summary><strong>Delivery details</strong><span>{session.status === "completed" ? "Delivered" : "Session record"}</span></summary>
             <dl className="admin-details-list">
               <div><dt>Student</dt><dd>{student?.name || "—"}</dd></div>
               <div><dt>Email</dt><dd>{student?.email || "—"}</dd></div>
@@ -470,7 +476,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
               <div><dt>Student rate</dt><dd>{money(session.student_rate, session.currency)}</dd></div>
               <div><dt>Tutor rate</dt><dd>{money(session.tutor_rate, session.currency)}</dd></div>
             </dl>
-          </section>
+          </details>
         </div>
 
         <aside className="admin-detail-side">
@@ -920,10 +926,10 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
             {canRemind ? <form action={sendTutoringSessionReminder}><input type="hidden" name="sessionId" value={session.id} /><button className="admin-primary-button" type="submit">Send reminder email</button></form> : <p className="admin-muted">Available for planned sessions with a scheduled date.</p>}
           </section>
 
-          <section className="admin-panel admin-action-card admin-danger-card">
-            <h2>Cancel session</h2>
+          <details className="admin-panel admin-action-card admin-danger-card mat-admin-session-create">
+            <summary><strong>Cancel session</strong></summary>
             {canCancel ? <form action={cancelTutoringSession} className="admin-compact-form"><input type="hidden" name="sessionId" value={session.id} /><label className="admin-email-toggle admin-email-toggle-block"><input name="notifyStudent" type="checkbox" defaultChecked /> Email the student about the cancellation</label><button className="admin-danger-button" type="submit">Cancel session</button></form> : <p className="admin-help">This session is already {sessionStatusLabels[session.status].toLowerCase()}.</p>}
-          </section>
+          </details>
         </aside>
       </div>
     </div>

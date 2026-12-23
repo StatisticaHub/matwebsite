@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { isAssignmentOverdue } from "@/lib/tutor-workflow";
 
 import {
   updateTutorAssignmentFromWorkspace,
@@ -20,6 +22,7 @@ import {
 
 import {
   DEFAULT_TIME_ZONE,
+  dateKeyInTimeZone,
   formatDateTimeInTimeZone,
   normalizeTimeZone,
 } from "@/lib/time-zone";
@@ -64,54 +67,7 @@ function dueLabel(
   );
 }
 
-function isOverdue(
-  dueDate:
-    | string
-    | null,
-  status:
-    string,
-) {
-  if (
-    !dueDate ||
-    [
-      "completed",
-      "skipped",
-    ].includes(
-      status,
-    )
-  ) {
-    return false;
-  }
-
-  const today =
-    new Date();
-
-  const todayKey =
-    [
-      today.getFullYear(),
-      String(
-        today.getMonth() + 1,
-      ).padStart(
-        2,
-        "0",
-      ),
-      String(
-        today.getDate(),
-      ).padStart(
-        2,
-        "0",
-      ),
-    ].join(
-      "-",
-    );
-
-  return (
-    dueDate <
-    todayKey
-  );
-}
-
-export default async function TutorAssignmentsPage() {
+export default async function TutorAssignmentsPage({ searchParams }: { searchParams: Promise<{ engagement?: string; view?: string; assignment?: string }> }) {
   const auth =
     await getTutorSession();
 
@@ -124,6 +80,10 @@ export default async function TutorAssignmentsPage() {
       auth.tutor.timezone,
       DEFAULT_TIME_ZONE,
     );
+
+  const todayKey = dateKeyInTimeZone(new Date(), tutorTimeZone);
+  const isOverdue = (dueDate: string | null, status: string) =>
+    isAssignmentOverdue(dueDate, status, todayKey);
 
   const fmt =
     (
@@ -176,11 +136,11 @@ export default async function TutorAssignmentsPage() {
     );
   }
 
-  const engagements =
-    (
-      engagementData ||
-      []
-    ) as any[];
+  const allEngagements = (engagementData || []) as any[];
+  const { engagement: requestedEngagement, view: requestedView, assignment: requestedAssignment } = await searchParams;
+  const selectedEngagement = requestedEngagement ? allEngagements.find(item => item.id === requestedEngagement) : undefined;
+  if (requestedEngagement && !selectedEngagement) notFound();
+  const engagements = selectedEngagement ? [selectedEngagement] : allEngagements;
 
   const engagementIds =
     engagements.map(
@@ -332,390 +292,109 @@ export default async function TutorAssignmentsPage() {
     }
   }
 
-  const awaitingReview =
-    homework.filter(
-      (item) =>
-        item.status ===
-        "submitted",
-    );
+  const views = [
+    { key: "all", label: "All assignments" },
+    { key: "review", label: "To review" },
+    { key: "assigned", label: "Awaiting submission" },
+    { key: "history", label: "Reviewed & closed" },
+  ] as const;
+  type View = (typeof views)[number]["key"];
+  const view: View = views.find(item => item.key === requestedView)?.key || "all";
+  const review = homework.filter(item => item.status === "submitted");
+  const assigned = homework.filter(item => item.status === "assigned");
+  const history = homework.filter(item => ["reviewed", "completed", "skipped"].includes(item.status));
+  const counts = { all: homework.length, review: review.length, assigned: assigned.length, history: history.length };
+  const rank = (item: (typeof homework)[number]) => item.status === "submitted" ? 0 : isOverdue(item.due_date, item.status) ? 1 : item.status === "assigned" ? 2 : 3;
+  const ordered = [...homework].sort((a, b) => rank(a) - rank(b) || (
+    rank(a) < 3 ? (a.due_date || "9999-12-31").localeCompare(b.due_date || "9999-12-31") : 0
+  ));
+  const visible = ordered.filter(item => view === "all" || (view === "review" && item.status === "submitted") || (view === "assigned" && item.status === "assigned") || (view === "history" && ["reviewed", "completed", "skipped"].includes(item.status)));
+  const emptyMessages = { all: "No assignments yet.", review: "No submissions waiting for review.", assigned: "No assignments awaiting submission.", history: "No reviewed or closed assignments yet." };
 
-  const overdue =
-    homework.filter(
-      (item) =>
-        isOverdue(
-          item.due_date,
-          item.status,
-        ),
-    );
+  function viewUrl(next: View) {
+    const params = new URLSearchParams({ view: next });
+    if (selectedEngagement) params.set("engagement", selectedEngagement.id);
+    return `/tutor/assignments?${params.toString()}`;
+  }
 
-  const open =
-    homework.filter(
-      (item) =>
-        ![
-          "completed",
-          "skipped",
-        ].includes(
-          item.status,
-        ),
-    );
+  function studentName(item: (typeof allEngagements)[number]) {
+    const student = Array.isArray(item?.students) ? item.students[0] : item?.students;
+    return student?.name || "Student";
+  }
 
-  const priorityRows =
-    [
-      ...awaitingReview,
-      ...overdue.filter(
-        (item) =>
-          !awaitingReview.some(
-            (submitted) =>
-              submitted.id ===
-              item.id,
-          ),
-      ),
-      ...open.filter(
-        (item) =>
-          !awaitingReview.some(
-            (submitted) =>
-              submitted.id ===
-              item.id,
-          ) &&
-          !overdue.some(
-            (late) =>
-              late.id ===
-              item.id,
-          ),
-      ),
-      ...homework.filter(
-        (item) =>
-          !open.some(
-            (openItem) =>
-              openItem.id ===
-              item.id,
-          ),
-      ),
-    ];
+  const studentUrl = selectedEngagement ? `/tutor/students/${selectedEngagement.id}` : "/tutor/students";
 
   return (
-    <div className="tutor-page tutor-assignments-page">
-      <header className="tutor-page-head tutor-page-head-actions">
-        <div>
-          <span className="tutor-eyebrow">
-            Student work
-          </span>
-
-          <h1>
-            Assignments
-          </h1>
-
-          <p>
-            Review homework, submissions and feedback for your students.
-          </p>
-        </div>
-
-        <Link
-          className="tutor-secondary-button"
-          href="/tutor/students"
-        >
-          Open students
-        </Link>
+    <div className="tutor-page mat-assignment-desk">
+      <header className="tutor-page-head">
+        <div><h1>Assignments</h1><p>Review student work and give feedback.</p></div>
+        <Link href={studentUrl} className="tutor-secondary-button">{selectedEngagement ? "Student workspace" : "My students"}</Link>
       </header>
 
-      {awaitingReview.length > 0 && (
-        <div className="tutor-simple-notice">
-          <div>
-            <strong>
-              {awaitingReview.length === 1
-                ? "1 submission is ready for review"
-                : `${awaitingReview.length} submissions are ready for review`}
-            </strong>
-
-            <span>
-              Submitted work appears first below.
-            </span>
+      <section className="mat-assignment-picker" aria-label="Filter by student and course">
+        <form action="/tutor/assignments" method="get">
+          <label htmlFor="assignment-engagement">Student / course</label>
+          <div className="mat-assignment-picker-controls">
+            <select id="assignment-engagement" name="engagement" defaultValue={selectedEngagement?.id || ""}>
+              <option value="">All students</option>
+              {allEngagements.map(item => <option key={item.id} value={item.id}>{studentName(item)} — {item.title || item.module || item.subject || "Tutoring"}</option>)}
+            </select>
+            <input type="hidden" name="view" value={view}/>
+            <button type="submit" className="tutor-secondary-button">View</button>
           </div>
+        </form>
+        <p>To assign new work, <Link href={studentUrl}>open a student’s lesson record</Link> and use its homework section.</p>
+      </section>
 
-          <a href={`#assignment-${awaitingReview[0].id}`}>
-            Review next →
-          </a>
-        </div>
-      )}
+      <nav className="mat-assignment-tabs" aria-label="Assignment status">
+        {views.map(item => <Link key={item.key} href={viewUrl(item.key)} aria-current={view === item.key ? "page" : undefined}>{item.label} <span>{counts[item.key]}</span></Link>)}
+      </nav>
 
-      <section className="tutor-panel tutor-assignment-workspace">
-        <div className="tutor-panel-head">
-          <div>
-            <span className="tutor-eyebrow">
-              Assignments
-            </span>
-
-            <h2>
-              Student work
-            </h2>
-          </div>
-
-          <span>
-            {homework.length} total
-          </span>
-        </div>
-
-        <div className="tutor-assignment-list">
-          {priorityRows.map(
-            (item) => {
-              const engagement =
-                engagementMap.get(
-                  item.engagement_id,
-                );
-
-              const student =
-                Array.isArray(
-                  engagement?.students,
-                )
-                  ? engagement
-                      .students[0]
-                  : engagement
-                      ?.students;
-
-              const submission =
-                submissionMap.get(
-                  item.id,
-                ) ||
-                null;
-
-              const late =
-                isOverdue(
-                  item.due_date,
-                  item.status,
-                );
-
-              return (
-                <article
-                  id={`assignment-${item.id}`}
-                  className={[
-                    "tutor-assignment-card",
-                    item.status === "submitted" || late
-                      ? "attention"
-                      : "",
-                    ["completed", "skipped"].includes(
-                      item.status,
-                    )
-                      ? "is-closed"
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  key={item.id}
-                >
-                  <div className="tutor-assignment-card-main">
-                    <div className="tutor-assignment-card-head">
-                      <div>
-                        <span className="tutor-eyebrow">
-                          {engagement?.subject ||
-                            "Tutoring"}
-                        </span>
-
-                        <h3>
-                          {item.title}
-                        </h3>
-
-                        <p>
-                          {student?.name ||
-                            "Student"}
-                          {student
-                            ?.academic_level
-                            ? ` · ${student.academic_level}`
-                            : ""}
-                        </p>
-                      </div>
-
-                      <span
-                        className={`tutor-status ${item.status}`}
-                      >
-                        {homeworkStatusLabels[
-                          item.status as
-                            HomeworkStatus
-                        ] ||
-                          item.status}
-                      </span>
-                    </div>
-
-                    <div className="tutor-assignment-meta">
-                      <span>
-                        {item.due_date
-                          ? `Due ${dueLabel(
-                              item.due_date,
-                            )}`
-                          : "No due date"}
-                      </span>
-
-                      {late && (
-                        <strong>
-                          Overdue
-                        </strong>
-                      )}
-
-                      {submission && (
-                        <span>
-                          Submitted{" "}
-                          {fmt(
-                            submission
-                              .submitted_at,
-                          )}
-                        </span>
-                      )}
-                    </div>
-
-                    {item.description && (
-                      <p className="tutor-help">
-                        {item.description}
-                      </p>
-                    )}
-
-                    {submission && (
-                      <div className="tutor-assignment-submission-review">
-                        <strong>
-                          Student submission
-                        </strong>
-
-                        {submission.note && (
-                          <p>
-                            {submission.note}
-                          </p>
-                        )}
-
-                        <div className="tutor-assignment-review-links">
-                          {submission
-                            .submission_url && (
-                            <a
-                              href={
-                                submission
-                                  .submission_url
-                              }
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Open submitted link ↗
-                            </a>
-                          )}
-
-                          <Link
-                            href={`/tutor/materials?engagement=${encodeURIComponent(
-                              item.engagement_id,
-                            )}`}
-                          >
-                            Open files & resources →
-                          </Link>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <form
-                    action={
-                      updateTutorAssignmentFromWorkspace
-                    }
-                    className="tutor-assignment-review-form"
-                  >
-                    <input
-                      type="hidden"
-                      name="homeworkId"
-                      value={item.id}
-                    />
-
-                    <label>
-                      <span>
-                        Status
-                      </span>
-
-                      <select
-                        name="status"
-                        defaultValue={
-                          item.status
-                        }
-                      >
-                        {homeworkStatuses.map(
-                          (
-                            status,
-                          ) => (
-                            <option
-                              key={
-                                status
-                              }
-                              value={
-                                status
-                              }
-                            >
-                              {
-                                homeworkStatusLabels[
-                                  status
-                                ]
-                              }
-                            </option>
-                          ),
-                        )}
-                      </select>
-                    </label>
-
-                    <label>
-                      <span>
-                        Feedback
-                      </span>
-
-                      <textarea
-                        name="feedback"
-                        defaultValue={
-                          item.tutor_feedback ||
-                          ""
-                        }
-                        placeholder="Give concise feedback, corrections or the next step."
-                      />
-                    </label>
-
-                    <label className="tutor-check-single tutor-assignment-notify">
-                      <input
-                        type="checkbox"
-                        name="notifyStudent"
-                        defaultChecked={
-                          item.status ===
-                          "submitted"
-                        }
-                      />
-
-                      <span>
-                        Email this review to the student
-                      </span>
-                    </label>
-
-                    <button
-                      className="tutor-primary-button"
-                      type="submit"
-                    >
-                      {item.status === "submitted"
-                        ? "Save review"
-                        : "Save changes"}
-                    </button>
-
-                    <div className="tutor-assignment-card-links">
-                      <Link
-                        href={`/tutor/students/${item.engagement_id}`}
-                      >
-                        Student workspace →
-                      </Link>
-
-                      
-                    </div>
-                  </form>
-                </article>
-              );
-            },
-          )}
-
-          {!homework.length && (
-            <div className="tutor-empty">
-              No assignments have
-              been created yet. Open
-              a lesson record to
-              assign practice or
-              homework.
-            </div>
-          )}
-        </div>
+      <section className="mat-assignment-collection" aria-label={views.find(item => item.key === view)?.label}>
+        {visible.map(item => {
+          const engagement = engagementMap.get(item.engagement_id);
+          const submission = submissionMap.get(item.id) || null;
+          const late = isOverdue(item.due_date, item.status);
+          const statusLabel = homeworkStatusLabels[item.status as HomeworkStatus] || item.status;
+          const student = studentName(engagement);
+          return (
+            <details key={item.id} id={`assignment-${item.id}`} className="mat-assignment-row mat-tutor-anchor" open={requestedAssignment === item.id || undefined}>
+              <summary>
+                <span className="mat-assignment-title">
+                  <strong>{item.title}</strong>
+                  <span>{student} · {engagement?.title || engagement?.module || engagement?.subject || "Tutoring"}</span>
+                </span>
+                <span className="mat-assignment-date">{item.due_date ? `Due ${dueLabel(item.due_date)}` : "No due date"}</span>
+                <span className={`mat-assignment-state ${late ? "is-late" : item.status === "submitted" ? "is-review" : ["reviewed", "completed"].includes(item.status) ? "is-done" : ""}`}>{late ? "Overdue" : statusLabel}</span>
+                <span className="mat-assignment-expand" aria-hidden="true"/>
+              </summary>
+              <div className="mat-assignment-detail">
+                <div className="mat-assignment-info">
+                  {item.description && <section><h3>Instructions</h3><p>{item.description}</p></section>}
+                  <section className="mat-assignment-submission">
+                    <h3>Student submission</h3>
+                    {submission ? <>
+                      <p className="mat-assignment-submitted-at">Submitted {fmt(submission.submitted_at)}</p>
+                      {submission.note && <p>{submission.note}</p>}
+                      {submission.submission_url && <a href={submission.submission_url} target="_blank" rel="noopener noreferrer">Open submitted link ↗</a>}
+                    </> : <p>No submission note or link recorded.</p>}
+                    <Link href={`/tutor/materials?engagement=${encodeURIComponent(item.engagement_id)}&view=uploads`}>View student uploads →</Link>
+                  </section>
+                  <Link href={`/tutor/students/${item.engagement_id}`}>Student workspace →</Link>
+                </div>
+                <form action={updateTutorAssignmentFromWorkspace} className="mat-assignment-feedback">
+                  <h3>Feedback and status</h3>
+                  <input type="hidden" name="homeworkId" value={item.id}/>
+                  <label>Status<select name="status" defaultValue={item.status}>{homeworkStatuses.map(status => <option key={status} value={status}>{homeworkStatusLabels[status]}</option>)}</select></label>
+                  <label>Feedback<textarea name="feedback" defaultValue={item.tutor_feedback || ""} placeholder="Feedback, corrections or next steps." rows={5}/></label>
+                  <label className="mat-assignment-notify"><input type="checkbox" name="notifyStudent" defaultChecked={item.status === "submitted"}/> Email this review to the student</label>
+                  <button className="tutor-primary-button" type="submit">{item.status === "submitted" ? "Save review" : "Save changes"}</button>
+                </form>
+              </div>
+            </details>
+          );
+        })}
+        {!visible.length && <div className="mat-assignment-empty"><h2>{emptyMessages[view]}</h2>{view === "all" && <Link href={studentUrl}>Open student workspace →</Link>}</div>}
       </section>
     </div>
   );

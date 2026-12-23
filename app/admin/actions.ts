@@ -46,6 +46,8 @@ export async function updateLeadAssignment(formData: FormData) {
 
   if (!leadId || (quotedRate !== null && (!Number.isFinite(quotedRate) || quotedRate < 0))) return;
 
+  if (tutorId && formData.get("adultAgeVerified") !== "on") throw new Error("Verify the learner is 18 or over before assigning an enquiry. Under-18 admissions are not yet enabled.");
+
   const status = tutorId ? "tutor_assigned" : "matching";
   const { error } = await supabase
     .from("tutoring_leads")
@@ -62,7 +64,7 @@ export async function updateLeadAssignment(formData: FormData) {
   await supabase.from("lead_activity").insert({
     lead_id: leadId,
     event_type: "tutor_assignment",
-    note: tutorId ? "Tutor assigned to lead." : "Tutor assignment cleared.",
+    note: tutorId ? "Adult age verified by administrator. Tutor assigned to lead." : "Tutor assignment cleared.",
     created_by: session.user.id,
     created_by_email: session.user.email || null,
   });

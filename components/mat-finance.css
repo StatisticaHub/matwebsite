@@ -29,3 +29,83 @@
 .mat-finance-pagination { padding:0 18px 12px; justify-content:flex-end; }
 .mat-finance-student { min-height:100vh; background:#f6f8f4; padding:16px 0; }
 @media(max-width:680px){.mat-finance-summary{grid-template-columns:1fr;gap:8px}.mat-finance-card{padding:14px}.mat-finance-head{gap:8px}.mat-finance-pagination{justify-content:center}}
+
+/* Tutor-only earnings workspace. Keep finance records and estimates distinct. */
+.mat-earnings { max-width:1100px; padding:clamp(4px,1vw,16px) 0; color:#102f36; }
+.mat-earnings .mat-finance-head { margin-bottom:24px; }
+.mat-earnings .mat-finance-head p { margin:6px 0 0; color:#425b5b; }
+.mat-earnings a { color:#0c5b50; }
+.mat-earnings-tabs { display:flex; flex-wrap:wrap; gap:4px 20px; border-bottom:1px solid #bdcec6; margin-bottom:22px; }
+.mat-earnings-tabs a { display:flex; align-items:center; padding:12px 3px; border-bottom:3px solid transparent; font-size:.85rem; min-height:44px; }
+.mat-earnings-tabs a[aria-current="page"] { border-color:#0c5b50; font-weight:750; }
+.mat-earnings-scope { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; }
+.mat-earnings-scope span,.mat-earnings-value span { color:#425b5b; font-size:.8rem; }
+.mat-earnings h2 { font-family:var(--mat-font-serif),Georgia,serif; font-weight:550; font-size:1.3rem; color:#102f36; }
+.mat-earnings .mat-finance-summary { margin:12px 0 22px; }
+.mat-earnings .mat-finance-card { border-color:#bdcec6; gap:8px; }
+.mat-earnings .mat-finance-card strong { color:#102f36; }
+.mat-earnings .mat-finance-card strong small { font-size:.75rem; font-weight:600; }
+.mat-earnings .mat-finance-card.mat-earnings-primary { background:#102f36; border-color:#102f36; }
+.mat-earnings .mat-earnings-primary span,.mat-earnings .mat-earnings-primary small { color:#d7ebe3; }
+.mat-earnings .mat-earnings-primary strong { color:#fff; }
+.mat-earnings-review { background:#fff1d9; border:1px solid #e0c28e; color:#714710!important; padding:12px 16px; border-radius:8px; }
+.mat-earnings .mat-finance-table-card { border-color:#bdcec6; }
+.mat-earnings-list { border-top:1px solid #dce5de; }
+.mat-earnings-row { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(110px,.8fr) auto; align-items:start; gap:12px 20px; padding:18px; }
+.mat-earnings-row + .mat-earnings-row { border-top:1px solid #dce5de; }
+.mat-earnings-topic,.mat-earnings-value { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.mat-earnings-topic > strong { font-size:.96rem; }
+.mat-earnings-topic > a { font-size:.8rem; justify-self:start; text-underline-offset:3px; }
+.mat-earnings-value strong { font-variant-numeric:tabular-nums; font-size:1.1rem; }
+.mat-earnings-row > .mat-finance-state { justify-self:start; }
+.mat-earnings-details { grid-column:1/-1; }
+.mat-earnings-details summary,.mat-earnings-explanation summary { cursor:pointer; color:#0c5b50; font-size:.82rem; font-weight:650; }
+.mat-earnings-details dl { display:flex; flex-wrap:wrap; gap:12px 28px; margin:10px 0 0; padding:12px; border-radius:8px; background:#edf3ed; }
+.mat-earnings-details dt { color:#425b5b; font-size:.78rem; }
+.mat-earnings-details dd { margin:4px 0 0; font-weight:650; font-variant-numeric:tabular-nums; }
+.mat-earnings-empty { text-align:center; padding:30px 18px; }
+.mat-earnings-empty h3 { margin:0; color:#102f36; font-size:1rem; }
+.mat-earnings-explanation { margin-top:18px; padding:14px 0; }
+.mat-earnings-explanation p { max-width:82ch; color:#425b5b; }
+.mat-earnings summary:focus-visible { outline:2px solid #0c5b50; outline-offset:4px; }
+@media(max-width:700px) { .mat-earnings-row { grid-template-columns:minmax(0,1fr) auto; padding:14px; gap:10px; } .mat-earnings-topic { grid-column:1/-1; } .mat-earnings-value { grid-column:1; } .mat-earnings-tabs { gap:0 12px; } }
+
+/* Administrative ledger; keep student and tutor views independent. */
+.mat-admin-finance { padding:clamp(4px,1vw,16px) 0; max-width:1200px; color:#102f36; }
+.mat-admin-finance a { color:#0c5b50; }
+.mat-admin-finance h2 { font-family:var(--mat-font-serif),Georgia,serif; font-weight:550; font-size:1.3rem; color:#102f36; }
+.mat-admin-finance-tabs { display:flex; gap:24px; border-bottom:1px solid #bdcec6; margin-bottom:16px; }
+.mat-admin-finance-tabs a { padding:13px 3px; border-bottom:3px solid transparent; font-size:.95rem; }
+.mat-admin-finance-tabs a[aria-current="page"] { border-color:#0c5b50; font-weight:750; }
+.mat-admin-finance-controls { margin-bottom:20px; }
+.mat-admin-finance-controls .mat-finance-filters { margin:0 0 12px; }
+.mat-admin-finance-controls .mat-finance-filters a[aria-current] { background:#0c5b50; border-color:#0c5b50; color:white; }
+.mat-admin-finance-filter { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:.85rem; }
+.mat-admin-finance-filter label { font-weight:650; color:#425b5b; }
+.mat-admin-finance-filter input { width:140px; padding:9px 10px; border:1px solid #bdcec6; border-radius:7px; background:#fff; color:#102f36; font:inherit; }
+.mat-admin-finance-filter button { background:#0c5b50; color:#fff; border:1px solid #0c5b50; border-radius:7px; padding:9px 16px; font:inherit; font-weight:650; cursor:pointer; }
+.mat-admin-finance-scope { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.mat-admin-finance-scope span,.mat-admin-finance-value span { color:#425b5b; font-size:.8rem; }
+.mat-admin-finance .mat-finance-summary { margin:12px 0 22px; }
+.mat-admin-finance .mat-finance-card,.mat-admin-finance .mat-finance-table-card { border-color:#bdcec6; }
+.mat-admin-finance .mat-finance-card strong { color:#102f36; }
+.mat-admin-finance .mat-finance-card strong small { font-size:.75rem; }
+.mat-admin-finance .mat-admin-finance-primary { background:#102f36; border-color:#102f36; }
+.mat-admin-finance .mat-admin-finance-primary span,.mat-admin-finance .mat-admin-finance-primary small { color:#d7ebe3; }
+.mat-admin-finance .mat-admin-finance-primary strong { color:white; }
+.mat-admin-finance-list { border-top:1px solid #dce5de; }
+.mat-admin-finance-row { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(120px,.8fr) minmax(120px,.65fr); gap:10px 20px; padding:17px 18px; align-items:start; }
+.mat-admin-finance-row + .mat-admin-finance-row { border-top:1px solid #dce5de; }
+.mat-admin-finance-topic,.mat-admin-finance-value,.mat-admin-finance-action { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.mat-admin-finance-topic strong { font-size:.97rem; }
+.mat-admin-finance-value strong { font-size:1.1rem; font-variant-numeric:tabular-nums; }
+.mat-admin-finance-action { justify-items:start; font-size:.82rem; }
+.mat-admin-finance-details { grid-column:1/-1; }
+.mat-admin-finance-details summary,.mat-admin-finance-explanation summary { cursor:pointer; font-size:.82rem; font-weight:650; color:#0c5b50; }
+.mat-admin-finance-details dl { display:flex; gap:14px 28px; flex-wrap:wrap; padding:12px; background:#edf3ed; border-radius:8px; margin:10px 0 0; }
+.mat-admin-finance-details dt { font-size:.78rem; color:#425b5b; }
+.mat-admin-finance-details dd { margin:4px 0 0; font-weight:650; font-variant-numeric:tabular-nums; }
+.mat-admin-finance-explanation { margin-top:20px; }
+.mat-admin-finance-explanation p { max-width:85ch; }
+.mat-admin-finance :is(summary,input,button):focus-visible { outline:2px solid #0c5b50; outline-offset:3px; }
+@media(max-width:720px) { .mat-admin-finance-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:14px; } .mat-admin-finance-topic { grid-column:1/-1; } .mat-admin-finance-tabs { gap:14px; } }

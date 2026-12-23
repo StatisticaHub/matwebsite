@@ -20,7 +20,7 @@
 .questionCard {
   min-width: 0;
   padding: 18px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #deeae7;
   border-radius: 15px;
   background: #fff;
 }
@@ -34,7 +34,7 @@
 
 .questionNumber {
   display: block;
-  color: #64748b;
+  color: #587a70;
   font-size: 0.76rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -44,7 +44,7 @@
 .sectionLabel {
   display: inline-block;
   margin-top: 5px;
-  color: #475569;
+  color: #3d5a52;
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -64,8 +64,8 @@
 .metadata span {
   padding: 5px 8px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: #f0f6f4;
+  color: #3d5a52;
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -74,7 +74,7 @@
   min-width: 0;
   margin-top: 16px;
   padding-top: 15px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #deeae7;
 }
 
 @media (max-width: 720px) {

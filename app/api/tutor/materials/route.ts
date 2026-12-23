@@ -22,6 +22,7 @@ import {
   uuidPattern,
   validCategory,
   validateLearningFile,
+  verifiedLearningFile,
 } from "@/lib/learning-materials";
 
 export const dynamic = "force-dynamic";
@@ -455,14 +456,12 @@ export async function PUT(
       },
     );
 
-  if (
-    storageError ||
-    !storageFiles?.some(
-      (item) =>
-        item.name ===
-        pathParts.filename,
-    )
-  ) {
+  const uploaded = storageFiles?.find((item) => item.name === pathParts.filename);
+  const verified = verifiedLearningFile({ metadata: uploaded?.metadata,
+    filename, declaredSize: sizeBytes });
+
+  if (storageError || !uploaded?.id || !verified ||
+      pathParts.filename.slice(37) !== filename) {
     return NextResponse.json(
       {
         error:
@@ -539,10 +538,10 @@ export async function PUT(
         storagePath,
 
       mime_type:
-        mimeType,
+        verified.mimeType,
 
       size_bytes:
-        sizeBytes,
+        verified.sizeBytes,
 
       visible_to_student:
         true,

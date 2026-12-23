@@ -6,7 +6,7 @@ import {
   type CurrencyTotals,
 } from "@/lib/business-intelligence";
 
-export const metadata = { title: "Business Intelligence" };
+export const metadata = { title: "Business reports" };
 export const dynamic = "force-dynamic";
 
 function percent(numerator: number, denominator: number) {
@@ -25,9 +25,9 @@ function moneyTotals(totals: CurrencyTotals) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([currency, value]) => {
       try {
-        return new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+        return new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
       } catch {
-        return `${currency} ${value.toFixed(0)}`;
+        return `${currency} ${value.toFixed(2)}`;
       }
     })
     .join(" · ");
@@ -78,7 +78,7 @@ function Funnel({ leads, trials, students, active }: { leads: number; trials: nu
     { label: "Leads", value: leads },
     { label: "Trial scheduled", value: trials },
     { label: "Converted student", value: students },
-    { label: "Active engagement", value: active },
+    { label: "Enquiries with active courses", value: active },
   ];
   const max = Math.max(leads, 1);
   return (
@@ -109,15 +109,23 @@ export default async function BusinessIntelligencePage({ searchParams }: { searc
     <div className="admin-page bi-page">
       <header className="admin-page-head">
         <div>
-          <span className="admin-eyebrow">Conversion attribution</span>
-          <h1>Business intelligence</h1>
-          <p>Follow each lead cohort from acquisition source and landing page through trial, student conversion, active tutoring and completed delivery.</p>
+
+          <h1>Business reports</h1>
+          <p>Review enquiry conversion and the teaching linked to those enquiries.</p>
         </div>
         <div className="bi-head-actions">
-          <a className="admin-secondary-button" href={`/api/admin/business-intelligence/export?range=${range}`}>Export CSV</a>
+          <a className="admin-secondary-button" href={`/api/admin/business-intelligence/export?range=${range}`}>Export enquiry CSV</a>
           <Link className="admin-primary-button" href="/admin/analytics">Lead analytics</Link>
+          <Link className="admin-primary-button" href="/admin/finance">Finance ledger</Link>
         </div>
       </header>
+
+      <section className="admin-panel bi-note bi-wide mat-report-scope">
+        <h2>Enquiry-linked reporting only</h2>
+        <p>These figures cover non-test enquiries created in the selected period and their linked teaching records, regardless of when lessons or payments occurred. They exclude manually enrolled students without a linked enquiry and are not company-wide financial totals.</p>
+        <p><strong>{total.completedSessions}</strong> of <strong>{data.loadedCompletedSessions}</strong> loaded completed sessions are linked to the selected enquiry cohort. {Math.max(0, data.loadedCompletedSessions - total.completedSessions)} loaded completed sessions are outside this cohort. Database limits may truncate the loaded data; even All time is not a complete ledger.</p>
+        <p>Use the <Link href="/admin/finance">finance ledger</Link> for recorded payments and payouts across student enrolments.</p>
+      </section>
 
       <nav className="bi-range-tabs" aria-label="Attribution period">
         {(["30", "90", "all"] as AttributionRange[]).map((value) => (
@@ -130,25 +138,25 @@ export default async function BusinessIntelligencePage({ searchParams }: { searc
         <article><span>Trials scheduled</span><strong>{total.trials}</strong><small>{percent(total.trials, total.leads)} of leads</small></article>
         <article><span>Lead → student</span><strong>{percent(total.students, total.leads)}</strong><small>{total.students} converted students</small></article>
         <article><span>Trial → student</span><strong>{percent(convertedAfterTrial, educationalTrials)}</strong><small>{convertedAfterTrial} of {educationalTrials} completed trials</small></article>
-        <article><span>Active engagements</span><strong>{total.activeEngagements}</strong><small>{data.activeStudents} active student records</small></article>
+        <article><span>Enquiries with active courses</span><strong>{total.activeEngagements}</strong><small>{data.activeStudents} active student records</small></article>
         <article><span>Completed sessions</span><strong>{total.completedSessions}</strong><small>{hours(total.teachingMinutes)} teaching delivered</small></article>
         <article><span>Chargeable teaching value</span><strong className="bi-money">{moneyTotals(total.studentValue)}</strong><small>Non-waived rates × completed-session duration</small></article>
-        <article><span>Gross contribution</span><strong className="bi-money">{moneyTotals(total.grossContribution)}</strong><small>Estimated margin on chargeable sessions</small></article>
+        <article><span>Estimated rate difference</span><strong className="bi-money">{moneyTotals(total.grossContribution)}</strong><small>Estimated student value less tutor cost</small></article>
         <article><span>Waived teaching value</span><strong className="bi-money">{moneyTotals(total.waivedValue)}</strong><small>{total.waivedSessions} waived session{total.waivedSessions === 1 ? "" : "s"}</small></article>
       </section>
 
       <section className="admin-panel bi-note bi-wide">
-        <h2>Actual finance</h2>
+        <h2>Recorded payments and payouts — enquiry cohort</h2>
 
         <p>
-          Cash figures below come from recorded student payments
+          Figures below come from recorded student payments
           and tutor payouts for completed sessions in this lead
           cohort.
         </p>
 
         <div className="bi-metrics">
           <article>
-            <span>Actual revenue received</span>
+            <span>Student payments recorded</span>
             <strong className="bi-money">
               {moneyTotals(total.actualRevenue)}
             </strong>
@@ -159,7 +167,7 @@ export default async function BusinessIntelligencePage({ searchParams }: { searc
           </article>
 
           <article>
-            <span>Tutor payouts made</span>
+            <span>Tutor payouts recorded</span>
             <strong className="bi-money">
               {moneyTotals(total.actualTutorPayouts)}
             </strong>
@@ -170,17 +178,17 @@ export default async function BusinessIntelligencePage({ searchParams }: { searc
           </article>
 
           <article>
-            <span>Net cash retained</span>
+            <span>Recorded payment difference</span>
             <strong className="bi-money">
               {moneyTotals(total.actualCashMargin)}
             </strong>
             <small>
-              Revenue received − tutor payouts made
+              Recorded receipts less payouts; not profit
             </small>
           </article>
 
           <article>
-            <span>Student payments outstanding</span>
+            <span>Estimated student payments outstanding</span>
             <strong className="bi-money">
               {moneyTotals(total.outstandingValue)}
             </strong>
@@ -191,7 +199,7 @@ export default async function BusinessIntelligencePage({ searchParams }: { searc
           </article>
 
           <article>
-            <span>Tutor payouts outstanding</span>
+            <span>Estimated tutor payouts outstanding</span>
             <strong className="bi-money">
               {moneyTotals(total.outstandingTutorPayouts)}
             </strong>
@@ -241,7 +249,7 @@ export default async function BusinessIntelligencePage({ searchParams }: { searc
 
       <section className="admin-panel bi-note bi-wide">
         <h2>How to read the money figures</h2>
-        <p>“Chargeable teaching value” estimates the value of completed sessions that are not marked waived, using the stored student hourly rate and session duration. “Waived teaching value” shows the equivalent value of completed sessions explicitly marked waived, so test, complimentary or otherwise non-chargeable delivery does not inflate the commercial headline. “Gross contribution” is the recorded student rate minus tutor rate for chargeable sessions only. The Actual finance section remains based on recorded payment and tutor-payout transactions. Currencies are kept separate and are never converted or summed together.</p>
+        <p>“Chargeable teaching value” estimates the value of completed sessions that are not marked waived, using the stored student hourly rate and session duration. “Waived teaching value” shows the equivalent value of completed sessions explicitly marked waived, so test, complimentary or otherwise non-chargeable delivery does not inflate the commercial headline. “Gross contribution” is an estimate based on the recorded student and tutor rates for chargeable sessions only. The recorded payments section uses session payment and payout amounts, not bank reconciliation. These figures omit other business expenses and are not profit. Currencies are kept separate and are never converted or summed together.</p>
         <p>The attribution source is the source/referrer/UTM data stored when the tutoring request was submitted. It is therefore submission attribution, not a cross-device or multi-touch advertising model.</p>
       </section>
     </div>

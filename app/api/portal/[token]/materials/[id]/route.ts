@@ -12,6 +12,8 @@ import {
 
 import {
   uuidPattern,
+  safeFilename,
+  validMaterialDownload,
 } from "@/lib/learning-materials";
 
 export const dynamic = "force-dynamic";
@@ -71,7 +73,7 @@ export async function GET(
       "learning_materials",
     )
     .select(
-      "id,student_id,material_type,original_filename,storage_bucket,storage_path,status,visible_to_student",
+      "id,engagement_id,student_id,uploaded_by_role,material_type,original_filename,storage_bucket,storage_path,status,visible_to_student",
     )
     .eq("id", id)
     .eq(
@@ -90,7 +92,8 @@ export async function GET(
     material.visible_to_student !==
       true ||
     !material.storage_bucket ||
-    !material.storage_path
+    !material.storage_path ||
+    !validMaterialDownload(material)
   ) {
     return NextResponse.json(
       {
@@ -113,8 +116,7 @@ export async function GET(
       120,
       {
         download:
-          material.original_filename ||
-          true,
+          material.original_filename ? safeFilename(material.original_filename) : true,
       },
     );
 
@@ -139,8 +141,9 @@ export async function GET(
 
   response.headers.set(
     "Cache-Control",
-    "private, no-store",
+    "private, no-store, max-age=0",
   );
 
+  response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }

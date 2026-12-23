@@ -76,120 +76,44 @@ export default function TutorAvailabilityWeekEditor({
     updateDay(date, (day) => ({
       ...day,
       unavailable: value,
-      slots: value ? [] : day.slots,
+      // Keep unsaved slots when toggling, so the action is reversible.
+      slots: day.slots,
     }));
   }
 
+  const slotCount = days.reduce((total, day) => total + (day.unavailable ? 0 : day.slots.length), 0);
+  const teachingDays = days.filter((day) => !day.unavailable && day.slots.length > 0).length;
+  const blockedDays = days.filter((day) => day.unavailable).length;
+
   return (
-    <div className="tutor-availability-week">
-      {days.map((day) => (
-        <section
-          key={day.date}
-          className={`tutor-availability-day ${
-            day.unavailable ? "is-unavailable" : ""
-          }`}
-        >
-          <div className="tutor-availability-day-head">
-            <div>
+    <div className="mat-availability-editor">
+      <div className="mat-availability-summary" aria-live="polite">
+        <span><strong>{teachingDays}</strong> days with times</span>
+        <span><strong>{slotCount}</strong> time slots</span>
+        <span><strong>{blockedDays}</strong> unavailable days</span>
+      </div>
+      <div className="mat-availability-days">
+        {days.map((day) => (
+          <section key={day.date} className={`mat-availability-day ${day.unavailable ? "is-unavailable" : ""}`} aria-label={day.label}>
+            <div className="mat-availability-day-title">
               <strong>{day.label}</strong>
-              <span>{day.date}</span>
+              <small>{day.unavailable ? "Unavailable" : day.slots.length ? `${day.slots.length} time ${day.slots.length === 1 ? "slot" : "slots"}` : "No times set"}</small>
             </div>
-
-            <label className="tutor-availability-unavailable">
-              <input
-                type="checkbox"
-                name={`unavailable_${day.date}`}
-                value="yes"
-                checked={day.unavailable}
-                onChange={(event) =>
-                  toggleUnavailable(
-                    day.date,
-                    event.target.checked,
-                  )
-                }
-              />
-              <span>Unavailable</span>
-            </label>
-          </div>
-
-          {!day.unavailable && (
-            <>
-              <div className="tutor-availability-slots">
-                {day.slots.map((slot, index) => (
-                  <div
-                    key={`${day.date}-${index}`}
-                    className="tutor-availability-slot"
-                  >
-                    <label>
-                      <span>From</span>
-                      <input
-                        type="time"
-                        name={`slot_${day.date}_${index}_start`}
-                        value={slot.start}
-                        onChange={(event) =>
-                          updateSlot(
-                            day.date,
-                            index,
-                            "start",
-                            event.target.value,
-                          )
-                        }
-                        required
-                      />
-                    </label>
-
-                    <span className="tutor-availability-slot-arrow">
-                      →
-                    </span>
-
-                    <label>
-                      <span>To</span>
-                      <input
-                        type="time"
-                        name={`slot_${day.date}_${index}_end`}
-                        value={slot.end}
-                        onChange={(event) =>
-                          updateSlot(
-                            day.date,
-                            index,
-                            "end",
-                            event.target.value,
-                          )
-                        }
-                        required
-                      />
-                    </label>
-
-                    <button
-                      type="button"
-                      className="tutor-availability-remove"
-                      onClick={() =>
-                        removeSlot(day.date, index)
-                      }
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                className="tutor-secondary-button tutor-availability-add"
-                onClick={() => addSlot(day.date)}
-              >
-                + Add time
-              </button>
-
-              {!day.slots.length && (
-                <p className="tutor-availability-empty">
-                  No availability added for this date.
-                </p>
-              )}
-            </>
-          )}
-        </section>
-      ))}
+            <div className="mat-availability-times">
+              {!day.unavailable && day.slots.map((slot, index) => (
+                <div key={`${day.date}-${index}`} className="mat-availability-time">
+                  <label><span>From</span><input type="time" name={`slot_${day.date}_${index}_start`} value={slot.start} onChange={(e) => updateSlot(day.date, index, "start", e.target.value)} required /></label>
+                  <label><span>To</span><input type="time" name={`slot_${day.date}_${index}_end`} value={slot.end} onChange={(e) => updateSlot(day.date, index, "end", e.target.value)} required /></label>
+                  <button type="button" className="mat-availability-remove" aria-label={`Remove time ${index + 1} on ${day.label}`} onClick={() => removeSlot(day.date, index)}>Remove</button>
+                  {slot.start && slot.end && slot.end <= slot.start && <small className="mat-availability-error" role="status">End must be later than start.</small>}
+                </div>
+              ))}
+              {!day.unavailable && <button type="button" className="mat-availability-add" onClick={() => addSlot(day.date)}>+ Add time</button>}
+            </div>
+            <label className="mat-availability-block"><input type="checkbox" name={`unavailable_${day.date}`} value="yes" checked={day.unavailable} onChange={(e) => toggleUnavailable(day.date, e.target.checked)} /><span>Unavailable</span></label>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

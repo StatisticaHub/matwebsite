@@ -3,10 +3,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Tutor } from "@/lib/admin-data";
 import { createTutor, toggleTutorStatus } from "@/app/admin/actions";
 
-export const metadata = { title: "Tutor records" };
+export const metadata = { title: "Tutors" };
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ deleted?: string }>;
+type SearchParams = Promise<{ deleted?: string; q?: string; status?: string }>;
 
 export default async function TutorsAdminPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
@@ -14,14 +14,19 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
   const { data, error } = await supabase.from("tutors").select("*").order("name");
   if (error) throw new Error(error.message);
   const tutors = (data || []) as Tutor[];
+  const search = (params.q || "").trim().toLowerCase();
+  const status = ["active", "pending", "inactive"].includes(params.status || "") ? params.status : "all";
+  const visible = tutors.filter(tutor =>
+    (status === "all" || tutor.status === status) &&
+    (!search || [tutor.name, tutor.email, tutor.headline, ...tutor.subjects, ...(tutor.specialisms || [])].filter(Boolean).join(" ").toLowerCase().includes(search))
+  );
 
   return (
-    <div className="admin-page">
+    <div className="admin-page mat-admin-directory mat-admin-tutors">
       <header className="admin-page-head">
         <div>
-          <span className="admin-eyebrow">Matching supply</span>
-          <h1>Tutor records</h1>
-          <p>Create, edit, activate, pause and safely remove tutor profiles.</p>
+          <h1>Tutors</h1>
+          <p>Manage teaching profiles, assignments and portal access.</p>
         </div>
       </header>
 
@@ -29,66 +34,13 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
         <div className="admin-inline-message success">Tutor profile deleted.</div>
       )}
 
-      <div className="admin-tutor-layout">
-        <section className="admin-panel admin-detail-card">
-          <div className="admin-card-head"><h2>Tutor network</h2><span>{tutors.length} records</span></div>
-          <div className="admin-tutor-list">
-            {tutors.map((tutor) => (
-              <article key={tutor.id}>
-                <div className="admin-tutor-main">
-                  <div>
-                    <strong>{tutor.name}</strong>
-                    {tutor.verified && <span className="verified-badge">Verified</span>}
-                  </div>
-                  <span>{tutor.headline || tutor.email}</span>
-                  <small>{tutor.subjects.join(" · ") || "Subjects not set"}</small>
-                  {(tutor.specialisms || []).length > 0 && (
-                    <small>
-                      Specialist: {tutor.specialisms.slice(0, 4).join(" · ")}
-                    </small>
-                  )}
-                </div>
-
-                <div className="admin-tutor-meta">
-                  <span>{tutor.hourly_rate ? `${tutor.currency} ${tutor.hourly_rate}/hr` : "Rate not set"}</span>
-                  <span>{tutor.timezone || "Timezone not set"}</span>
-                  <span className={`admin-status tutor-${tutor.status}`}>{tutor.status}</span>
-                  {tutor.status === "pending" && (
-                    <span>
-                      Onboarding: {tutor.onboarding_status.replaceAll("_", " ")}
-                    </span>
-                  )}
-                </div>
-
-                <div className="admin-tutor-actions">
-                  <Link className="admin-secondary-button" href={`/admin/tutors/${tutor.id}`}>Edit</Link>
-                  {tutor.status !== "pending" && (
-                    <form action={toggleTutorStatus}>
-                      <input type="hidden" name="tutorId" value={tutor.id} />
-                      <input
-                        type="hidden"
-                        name="nextStatus"
-                        value={tutor.status === "active" ? "inactive" : "active"}
-                      />
-                      <button type="submit" className="admin-link-button">
-                        {tutor.status === "active" ? "Pause" : "Activate"}
-                      </button>
-                    </form>
-                  )}
-                </div>
-              </article>
-            ))}
-            {!tutors.length && <div className="admin-empty">No tutor records yet. Add your first tutor using the form.</div>}
-          </div>
-        </section>
-
-        <aside className="admin-panel admin-action-card admin-add-tutor">
-          <h2>Add tutor</h2>
+        <details className="admin-panel admin-action-card mat-admin-add mat-admin-add-tutor">
+          <summary><span>+ Add tutor</span><small>New teaching profile</small></summary>
           <form action={createTutor}>
             <label><span>Name</span><input name="name" required /></label>
             <label><span>Email</span><input name="email" type="email" required /></label>
             <label><span>Professional headline</span><input name="headline" placeholder="Medical Statistician · MSc Statistics" /></label>
-            <label><span>Subjects</span><input name="subjects" placeholder="Statistics, Data Science" /><small>Comma-separated</small></label>
+            <label><span>Subjects</span><input name="subjects" placeholder="Statistics, Biostatistics, Bioinformatics" /><small>Comma-separated</small></label>
             <label><span>Levels</span><input name="levels" placeholder="Undergraduate, Master's" /><small>Comma-separated</small></label>
 
             <label>
@@ -97,7 +49,7 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
                 name="specialisms"
                 placeholder="Regression, Econometrics, R, Survival Analysis"
               />
-              <small>Comma-separated — used by smart matching</small>
+              <small>Comma-separated</small>
             </label>
 
             <label>
@@ -138,8 +90,64 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
             </p>
             <button className="admin-primary-button" type="submit">Add tutor</button>
           </form>
-        </aside>
-      </div>
+        </details>
+        <section className="admin-panel admin-detail-card">
+          <div className="admin-card-head"><h2>Teaching team</h2><span>{visible.length} of {tutors.length} loaded</span></div>
+          <form className="mat-admin-tutor-filter" action="/admin/tutors">
+            <label><span>Search tutors</span><input name="q" defaultValue={params.q || ""} placeholder="Name, subject or email" /></label>
+            <label><span>Status</span><select name="status" defaultValue={status}><option value="all">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="inactive">Inactive</option></select></label>
+            <button className="admin-primary-button" type="submit">Filter</button>
+            {(search || status !== "all") && <Link className="admin-row-link" href="/admin/tutors">Clear</Link>}
+          </form>
+          <div className="admin-tutor-list">
+            {visible.map((tutor) => (
+              <article key={tutor.id}>
+                <div className="admin-tutor-main">
+                  <div>
+                    <strong><Link href={`/admin/tutors/${tutor.id}`}>{tutor.name}</Link></strong>
+                    {tutor.verified && <span className="verified-badge">Verified</span>}
+                  </div>
+                  <span>{tutor.headline || tutor.email}</span>
+                  <small>{tutor.subjects.join(" · ") || "Subjects not set"}</small>
+                  {(tutor.specialisms || []).length > 0 && (
+                    <small>
+                      Specialist: {tutor.specialisms.slice(0, 4).join(" · ")}
+                    </small>
+                  )}
+                </div>
+
+                <div className="admin-tutor-meta">
+                  <span>{tutor.hourly_rate != null ? `${tutor.currency} ${tutor.hourly_rate}/hr` : "Rate not set"}</span>
+                  <span>{tutor.timezone || "Timezone not set"}</span>
+                  <span className="mat-admin-state" data-state={tutor.status}>{tutor.status}</span>
+                  {tutor.status === "pending" && (
+                    <span>
+                      Onboarding: {tutor.onboarding_status.replaceAll("_", " ")}
+                    </span>
+                  )}
+                </div>
+
+                <div className="admin-tutor-actions">
+                  <Link className="admin-secondary-button" href={`/admin/tutors/${tutor.id}`}>Open tutor →</Link>
+                  {tutor.status !== "pending" && (
+                    <form action={toggleTutorStatus}>
+                      <input type="hidden" name="tutorId" value={tutor.id} />
+                      <input
+                        type="hidden"
+                        name="nextStatus"
+                        value={tutor.status === "active" ? "inactive" : "active"}
+                      />
+                      <button type="submit" className="admin-link-button">
+                        {tutor.status === "active" ? "Pause" : "Activate"}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </article>
+            ))}
+            {!visible.length && <div className="admin-empty">{tutors.length ? "No tutors match your filters." : "No tutor records yet."}</div>}
+          </div>
+        </section>
     </div>
   );
 }

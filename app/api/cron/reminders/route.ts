@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { runNotificationEngine } from "@/lib/notification-engine";
-import { runLeadNurtureEngine } from "@/lib/lead-nurture-engine";
 import { runRetentionEngine } from "@/lib/retention-engine";
 
 export const runtime = "nodejs";
@@ -19,16 +18,15 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const [notifications, nurture, retention] = await Promise.all([
+    const [notifications, retention] = await Promise.all([
       runNotificationEngine("cron"),
-      runLeadNurtureEngine("cron"),
       runRetentionEngine("cron"),
     ]);
 
     return NextResponse.json({
       ok: true,
       notifications,
-      nurture,
+      nurture: { sent: 0, failed: 0, skipped: 0, checked: 0, disabled: true },
       retention,
     });
   } catch (error) {
@@ -36,10 +34,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Scheduled operations failed.",
+        error: "Scheduled operations failed.",
       },
       { status: 500 },
     );

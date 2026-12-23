@@ -43,7 +43,7 @@
   justify-content: space-between;
   gap: 22px;
   padding: 18px;
-  border: 1px solid var(--admin-border, #e5e7eb);
+  border: 1px solid var(--admin-border, #e2e8e6);
   border-radius: 12px;
   color: inherit;
   text-decoration: none;
@@ -83,7 +83,7 @@
 }
 
 .lifecycle {
-  border: 1px solid var(--admin-border, #e5e7eb);
+  border: 1px solid var(--admin-border, #e2e8e6);
   border-radius: 999px;
   padding: 3px 7px;
   text-transform: capitalize;
@@ -102,7 +102,7 @@
 
 .concepts span,
 .questionMeta span {
-  border: 1px solid var(--admin-border, #e5e7eb);
+  border: 1px solid var(--admin-border, #e2e8e6);
   border-radius: 999px;
   padding: 4px 8px;
   font-size: var(--mat-font-compact);
@@ -160,7 +160,7 @@
   grid-template-columns: 90px 1fr;
   gap: 12px;
   padding: 11px 0;
-  border-top: 1px solid var(--admin-border, #e5e7eb);
+  border-top: 1px solid var(--admin-border, #e2e8e6);
   color: inherit;
   text-decoration: none;
 }
@@ -191,7 +191,7 @@
   grid-template-columns: 42px 1fr;
   gap: 14px;
   padding: 14px;
-  border: 1px solid var(--admin-border, #e5e7eb);
+  border: 1px solid var(--admin-border, #e2e8e6);
   border-radius: 10px;
 }
 
@@ -229,7 +229,7 @@
 
 .hint {
   padding: 12px 0;
-  border-top: 1px solid var(--admin-border, #e5e7eb);
+  border-top: 1px solid var(--admin-border, #e2e8e6);
 }
 
 .hint:first-child {
@@ -264,7 +264,7 @@
 .provenance > div + div,
 .solution section + section {
   padding-top: 14px;
-  border-top: 1px solid var(--admin-border, #e5e7eb);
+  border-top: 1px solid var(--admin-border, #e2e8e6);
 }
 
 @media (max-width: 1100px) {
@@ -303,7 +303,7 @@
 .reviewEditor {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid var(--admin-border, #e5e7eb);
+  border-top: 1px solid var(--admin-border, #e2e8e6);
 }
 
 .reviewEditor > summary {
@@ -343,7 +343,7 @@
   gap: 12px;
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid var(--admin-border, #e5e7eb);
+  border-top: 1px solid var(--admin-border, #e2e8e6);
 }
 
 .lifecycleActions strong,
@@ -381,7 +381,7 @@
   top: 18px;
   bottom: -2px;
   width: 1px;
-  background: var(--admin-border, #e5e7eb);
+  background: var(--admin-border, #e2e8e6);
 }
 
 .historyMarker {
@@ -489,7 +489,7 @@
 
 .qualitySummary > div {
   padding: 14px;
-  border: 1px solid var(--admin-border, #e5e7eb);
+  border: 1px solid var(--admin-border, #e2e8e6);
   border-radius: 10px;
 }
 
@@ -511,7 +511,7 @@
 .qualityIssues {
   margin-top: 18px;
   padding: 15px 17px;
-  border: 1px solid var(--admin-border, #e5e7eb);
+  border: 1px solid var(--admin-border, #e2e8e6);
   border-radius: 10px;
 }
 
@@ -550,7 +550,7 @@
   grid-template-columns: 28px 1fr;
   gap: 10px;
   padding: 13px;
-  border: 1px solid var(--admin-border, #e5e7eb);
+  border: 1px solid var(--admin-border, #e2e8e6);
   border-radius: 10px;
 }
 
@@ -600,7 +600,7 @@
 .qualityFootnote {
   margin: 16px 0 0;
   padding-top: 14px;
-  border-top: 1px solid var(--admin-border, #e5e7eb);
+  border-top: 1px solid var(--admin-border, #e2e8e6);
   font-size: var(--mat-font-compact);
   line-height: 1.5;
   opacity: 0.7;
@@ -658,8 +658,8 @@
   min-height: 30px;
   padding: 5px 11px;
   border-radius: 999px;
-  background: #eef4ff;
-  color: #244c93;
+  background: #eff5f4;
+  color: #16584d;
   font-size: var(--mat-font-small);
   font-weight: 800;
 }
@@ -697,7 +697,7 @@
   width: 100%;
   min-height: 44px;
   box-sizing: border-box;
-  border: 1px solid var(--admin-border, #dce2ea);
+  border: 1px solid var(--admin-border, #d6e5e1);
   border-radius: 10px;
   background: #fff;
   color: var(--admin-text);
@@ -714,8 +714,8 @@
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  outline: 3px solid rgba(36, 88, 207, 0.14);
-  border-color: var(--admin-accent, #2458cf);
+  outline: 3px solid rgba(21, 109, 94, 0.14);
+  border-color: var(--admin-accent, #156d5e);
 }
 
 .field small {
@@ -731,7 +731,7 @@
   gap: 10px;
   margin-top: 24px;
   padding-top: 18px;
-  border-top: 1px solid var(--admin-border, #e5e7eb);
+  border-top: 1px solid var(--admin-border, #e2e8e6);
 }
 
 @media (max-width: 760px) {

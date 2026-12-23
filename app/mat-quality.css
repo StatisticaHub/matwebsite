@@ -98,3 +98,257 @@
 :where(pre,code,kbd,samp) { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace; }
 /* Dense operational panels and tables are easier to scan in the UI face. */
 :where(.admin-app,.tutor-app,.student-portal-shell) :where(table,button,input,select,textarea) { font-family: var(--font-sans); }
+
+/* Public enquiry and help pages: keep navigation short and spacing consistent. */
+.conversion-request-hero .trust-row a {color:#0c5b50;font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+.conversion-request-form-section {padding-block:clamp(24px,4vw,52px);}
+.mat-faq-groups {display:grid;gap:clamp(28px,4vw,48px);}
+.mat-faq-groups .faq-list h2 {margin:0 0 6px;}
+.mat-faq-groups .faq-list summary {color:#102f36;}
+.mat-faq-groups .faq-list p {color:#425b5b;}
+.tutoring-v3-final {background:#102f36;}
+.tutoring-v3-final .mat-tutoring-process-link {color:#fff;text-decoration:underline;text-underline-offset:3px;}
+
+/* A focused enquiry workspace with the same editorial hierarchy as the home page. */
+.mat-request-page {background:#faf9f5;color:#102f36;padding:clamp(32px,5vw,72px) 0;}
+.mat-request-shell {max-width:1120px;}
+.mat-request-intro {max-width:760px;margin-bottom:clamp(24px,4vw,40px);}
+.mat-request-intro h1 {font-family:var(--font-serif);font-weight:500;font-size:clamp(2.65rem,5vw,4.3rem);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px;color:#102f36;}
+.mat-request-intro p {font-size:1.05rem;line-height:1.65;color:#425b5b;margin:0 0 16px;}
+.mat-request-facts {display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;color:#425b5b;font-size:.9rem;}
+.mat-request-facts span:first-child {font-weight:750;color:#102f36;}
+.mat-request-facts a,.mat-request-aside a {color:#0c5b50;font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+.mat-request-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);align-items:start;gap:clamp(24px,4vw,48px);}
+.mat-request-form {min-width:0;background:#fff;border:1px solid #bdcec6;border-radius:12px;padding:clamp(18px,3.2vw,36px);}
+.mat-request-form .lead-form-groups {gap:26px;}
+.mat-request-form .lead-form-group-head {align-items:center;padding-bottom:12px;border-color:#bdcec6;}
+.mat-request-form .lead-form-group-head>span {background:#e4efe8;color:#0c5b50;}
+.mat-request-form .lead-form-group-head strong {font-size:1.04rem;color:#102f36;}
+.mat-request-form .form-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.mat-request-form .form-grid label {min-width:0;}
+.mat-request-form .lead-form label>span {color:#102f36;font-size:.89rem;}
+.mat-request-form .lead-form label small {color:#425b5b;font-size:.8rem;}
+.mat-request-form .lead-form :is(input:not([type=checkbox]):not(.honeypot),select,textarea) {border-color:#829c90;color:#102f36;font-size:1rem;min-height:46px;}
+.mat-request-form .lead-form :is(input,textarea)::placeholder {color:#536768;}
+.mat-request-form .lead-final-consents .consent-row {border-color:#bdcec6;background:#fff;}
+.mat-request-form .lead-final-consents .consent-row span {color:#425b5b;line-height:1.6;font-weight:500;}
+.mat-request-form .consent-row input {accent-color:#0c5b50;}
+.mat-request-form .lead-final-submit>small {color:#425b5b;}
+.mat-request-aside {min-width:0;padding:6px 0;}
+.mat-request-aside h2 {font-family:var(--font-serif);font-size:1.85rem;line-height:1.2;font-weight:500;color:#102f36;margin:0 0 20px;}
+.mat-request-aside ol {list-style:none;counter-reset:request-step;margin:0;padding:0;display:grid;gap:20px;}
+.mat-request-aside li {counter-increment:request-step;position:relative;padding-left:38px;}
+.mat-request-aside li::before {content:counter(request-step);position:absolute;left:0;top:0;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e4efe8;color:#0c5b50;font-weight:750;font-size:.84rem;}
+.mat-request-aside li strong {color:#102f36;font-size:.96rem;}
+.mat-request-aside li p {margin:4px 0 0;color:#425b5b;font-size:.9rem;line-height:1.65;}
+.mat-request-aside nav {display:grid;gap:10px;border-top:1px solid #bdcec6;margin-top:24px;padding-top:18px;font-size:.88rem;}
+@media(max-width:820px){.mat-request-layout {grid-template-columns:minmax(0,1fr);gap:32px;}.mat-request-aside {max-width:540px;}}
+@media(max-width:600px){.mat-request-form .form-grid {grid-template-columns:minmax(0,1fr);}.mat-request-facts {gap:6px 14px;}.mat-request-form {padding:16px;}}
+
+/* Editorial subject directory and five core discipline pages. */
+.mat-subject-page {color:#102f36;}
+.mat-subject-page .mat-subject-hero {background:#faf9f5;border-bottom:1px solid #bdcec6;padding:clamp(30px,5vw,72px) 0;}
+.mat-subject-breadcrumb {display:flex;flex-wrap:wrap;gap:10px;color:#425b5b;font-size:.86rem;margin-bottom:28px;}
+.mat-subject-breadcrumb a,.mat-subject-facts a,.mat-subject-index a {color:#0c5b50;text-decoration:underline;text-underline-offset:3px;font-weight:700;}
+.mat-subject-hero-grid {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(24px,6vw,88px);align-items:center;}
+.mat-subject-page .mat-subject-hero h1 {font-size:clamp(2.65rem,5vw,4.65rem);line-height:1.09;letter-spacing:-.035em;max-width:18ch;}
+.mat-subject-page .mat-subject-hero .mat2-lead {max-width:57ch;}
+.mat-subject-page .mat-subject-facts {font-size:.85rem;margin:20px 0 0;color:#425b5b;}
+.mat-subject-index {background:#edf3ed;border:1px solid #bdcec6;padding:clamp(20px,3vw,32px);border-radius:8px;}
+.mat-subject-page .mat-subject-index h2 {font-size:1.8rem;}
+.mat-subject-index dl {margin:0 0 18px;}
+.mat-subject-index dl div {border-top:1px solid #bdcec6;padding:14px 0;}
+.mat-subject-index dt {font-weight:750;color:#102f36;}
+.mat-subject-index dd {margin:5px 0 0;color:#425b5b;font-size:.9rem;line-height:1.65;}
+.mat-subject-section-grid {display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,6vw,80px);align-items:start;}
+.mat-subject-page .mat-subject-section-grid h2,.mat-subject-page .mat-subject-heading h2 {font-size:clamp(2rem,3.5vw,3rem);}
+.mat-subject-topics {scroll-margin-top:110px;}
+.mat-subject-rows {border-top:1px solid #bdcec6;}
+.mat-subject-rows article {display:grid;grid-template-columns:35px minmax(0,1fr);gap:15px;padding:22px 0;border-bottom:1px solid #bdcec6;}
+.mat-subject-number {color:#0c5b50;font-size:.78rem;font-weight:750;font-variant-numeric:tabular-nums;padding-top:5px;}
+.mat-subject-page .mat-subject-rows h3 {font-size:1.18rem;margin:0 0 6px;letter-spacing:-.015em;}
+.mat-subject-page .mat-subject-rows p {margin:0;}
+.mat-subject-outcomes,.mat-subject-resources {background:#edf3ed;}
+.mat-subject-outcomes ul {margin:0;padding:0;list-style:none;}
+.mat-subject-outcomes li {padding:16px 0 16px 27px;position:relative;border-bottom:1px solid #bdcec6;line-height:1.65;}
+.mat-subject-outcomes li:first-child {border-top:1px solid #bdcec6;}
+.mat-subject-outcomes li::before {content:"✓";position:absolute;left:0;color:#0c5b50;font-weight:750;}
+.mat-subject-heading {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px;}
+.mat-subject-heading h2 {margin:0;}
+.mat-subject-resource-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.mat-subject-resource {display:flex;flex-direction:column;align-items:flex-start;min-width:0;background:#fff;border:1px solid #bdcec6;border-radius:8px;padding:22px;text-decoration:none;color:#102f36;transition:border-color .15s;}
+.mat-subject-resource:hover {border-color:#0c5b50;}
+.mat-subject-resource>span {font-size:.8rem;color:#425b5b;font-weight:650;margin-bottom:12px;}
+.mat-subject-page .mat-subject-resource h3 {font-size:1.15rem;line-height:1.35;letter-spacing:-.015em;}
+.mat-subject-page .mat-subject-resource p {font-size:.92rem;}
+.mat-subject-resource strong {font-size:.88rem;color:#0c5b50;margin-top:auto;padding-top:10px;}
+.mat-subject-next nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;}
+.mat-subject-next nav a {display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #bdcec6;padding:16px 0;color:#0c5b50;font-weight:700;}
+.mat-subject-directory {border-top:1px solid #bdcec6;}
+.mat-subject-directory article {display:grid;grid-template-columns:40px minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start;padding:clamp(22px,4vw,36px) 0;border-bottom:1px solid #bdcec6;}
+.mat-subject-directory article h2 {font-size:clamp(1.8rem,3vw,2.6rem);margin:0 0 8px;}
+.mat-subject-directory h2 a {color:#102f36;text-decoration:none;}
+.mat-subject-directory h2 a:hover {text-decoration:underline;text-underline-offset:4px;}
+.mat-subject-directory ul {list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px;color:#425b5b;line-height:1.5;}
+.mat-subject-directory-help {display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:28px;}
+.mat-subject-directory-help p {margin:0;}
+.mat-subject-page a:focus-visible {outline:2px solid #0c5b50;outline-offset:4px;}
+@media(max-width:850px){.mat-subject-hero-grid,.mat-subject-section-grid {grid-template-columns:minmax(0,1fr);gap:26px;}.mat-subject-resource-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.mat-subject-directory article {grid-template-columns:30px minmax(0,1fr);gap:10px 16px;}.mat-subject-directory article>div:last-child {grid-column:2;}}
+@media(max-width:560px){.mat-subject-resource-grid,.mat-subject-next nav {grid-template-columns:minmax(0,1fr);}.mat-subject-breadcrumb {margin-bottom:20px;}.mat-subject-index {padding:18px;}.mat-subject-resource {padding:18px;}.mat-subject-page .mat-subject-hero h1 {max-width:none;}}
+@media(prefers-reduced-motion:reduce){.mat-subject-resource {transition:none;}}
+
+/* Public course catalogue: same editorial type and contrast as core subject pages. */
+.mat-courses-page {color:#102f36;overflow-wrap:anywhere;}
+.mat-course-hero {background:#faf9f5;border-bottom:1px solid #bdcec6;padding:clamp(32px,5vw,76px) 0;}
+.mat-courses-page h1,.mat-courses-page h2 {font-family:var(--font-serif);color:#102f36;font-weight:500;letter-spacing:-.025em;}
+.mat-courses-page h1 {font-size:clamp(2.5rem,5vw,4.5rem);line-height:1.1;max-width:22ch;margin:0 0 16px;}
+.mat-courses-page h2 {font-size:clamp(1.65rem,2.8vw,2.5rem);line-height:1.2;margin:0 0 14px;}
+.mat-courses-page p {color:#425b5b;line-height:1.7;}
+.mat-course-kicker {font-weight:750;font-size:.85rem;color:#0c5b50!important;margin:0 0 12px;}
+.mat-course-lead {max-width:65ch;font-size:1.08rem;margin:0 0 20px;}
+.mat-course-text-link,.mat-course-breadcrumb a,.mat-course-card-link {color:#0c5b50;font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+.mat-course-section {padding:clamp(30px,5vw,64px) 0;}
+.mat-course-filters {display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:16px;background:#edf3ed;border:1px solid #bdcec6;border-radius:10px;padding:20px;}
+.mat-course-filters label {display:grid;gap:7px;font-size:.88rem;font-weight:700;min-width:0;}
+.mat-course-filters :is(input,select) {width:100%;min-width:0;min-height:46px;background:#fff;border:1px solid #829c90;border-radius:6px;padding:10px 12px;font:inherit;font-weight:500;color:#102f36;}
+.mat-course-filters input::placeholder {color:#536768;}
+.mat-course-results {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;}
+.mat-course-results p {margin:0;font-size:.9rem;}
+.mat-course-results button {background:none;border:0;color:#0c5b50;text-decoration:underline;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;padding:8px;}
+.mat-course-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.mat-course-card {display:flex;flex-direction:column;align-items:flex-start;min-width:0;border:1px solid #bdcec6;border-radius:8px;background:#fff;padding:clamp(18px,2.5vw,26px);}
+.mat-course-card:hover {border-color:#0c5b50;}
+.mat-course-card-meta {display:flex;flex-wrap:wrap;gap:6px 12px;color:#0c5b50;font-size:.78rem;font-weight:750;margin-bottom:14px;}
+.mat-course-card>small {font-size:.76rem;color:#425b5b;margin-bottom:8px;}
+.mat-courses-page .mat-course-card h2 {font-size:1.5rem;line-height:1.25;}
+.mat-course-card p {font-size:.92rem;margin:0 0 20px;}
+.mat-course-card-link {margin-top:auto;padding-top:10px;font-size:.9rem;}
+.mat-course-empty {border:1px solid #bdcec6;background:#faf9f5;border-radius:8px;padding:clamp(20px,4vw,40px);}
+.mat-course-help {background:#edf3ed;padding:34px 0;}
+.mat-course-help-inner {display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center;}
+.mat-course-help-inner p {margin:0;}
+.mat-course-breadcrumb {display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;color:#425b5b;margin-bottom:28px;}
+.mat-course-detail-top,.mat-course-detail-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:clamp(24px,5vw,64px);align-items:start;}
+.mat-course-at-glance,.mat-course-before {background:#edf3ed;border:1px solid #bdcec6;border-radius:8px;padding:24px;min-width:0;}
+.mat-courses-page .mat-course-at-glance h2,.mat-courses-page .mat-course-before h2 {font-size:1.7rem;}
+.mat-course-at-glance dl {margin:0 0 18px;}
+.mat-course-at-glance dl div {display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid #bdcec6;padding:12px 0;font-size:.88rem;}
+.mat-course-at-glance dt {color:#425b5b;}.mat-course-at-glance dd {margin:0;font-weight:750;text-align:right;}
+.mat-course-at-glance .button {width:100%;text-align:center;white-space:normal;}
+.mat-course-at-glance .mat-course-text-link {display:block;margin-top:14px;font-size:.86rem;}
+.mat-course-detail-content {display:grid;gap:36px;min-width:0;}
+.mat-course-outcomes {list-style:none;margin:0;padding:0;border-top:1px solid #bdcec6;}
+.mat-course-outcomes li {position:relative;padding:14px 0 14px 26px;border-bottom:1px solid #bdcec6;line-height:1.65;}
+.mat-course-outcomes li::before {content:"✓";position:absolute;left:0;color:#0c5b50;font-weight:750;}
+.mat-course-modules {display:grid;gap:10px;}
+.mat-course-modules details {background:#fff;border:1px solid #bdcec6;border-radius:8px;overflow:hidden;}
+.mat-course-modules summary {display:grid;grid-template-columns:32px minmax(0,1fr) 14px;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:18px;min-height:60px;}
+.mat-course-modules summary::-webkit-details-marker {display:none;}
+.mat-course-module-number,.mat-course-lesson-number {font-size:.83rem;font-weight:750;color:#0c5b50;}
+.mat-course-module-title {display:grid;gap:5px;}.mat-course-module-title strong {font-size:1rem;}.mat-course-module-title small {color:#425b5b;font-size:.82rem;}
+.mat-course-chevron {height:9px;width:9px;border-right:2px solid #0c5b50;border-bottom:2px solid #0c5b50;transform:rotate(45deg);}
+.mat-course-modules details[open] .mat-course-chevron {transform:rotate(225deg);}
+.mat-course-modules details[open] summary {background:#edf3ed;}
+.mat-course-module-body {padding:0 18px 16px;}.mat-course-module-body>p {margin:14px 0;}
+.mat-course-module-body ol {padding:0;margin:0;list-style:none;}
+.mat-course-module-body li {display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:14px 0;border-top:1px solid #d5e0d9;font-size:.92rem;}
+.mat-course-module-body li p {margin:5px 0 0;font-size:.86rem;}.mat-course-module-body li small {font-size:.78rem;color:#425b5b;white-space:nowrap;}
+.mat-course-before h3 {font-family:var(--font-sans);font-size:.94rem;color:#102f36;margin:20px 0 5px;font-weight:750;}
+.mat-course-before p {font-size:.9rem;margin:0;}
+.mat-courses-page :is(a,button,input,select,summary):focus-visible {outline:2px solid #0c5b50;outline-offset:3px;}
+@media(max-width:900px){.mat-course-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.mat-course-detail-top,.mat-course-detail-grid {grid-template-columns:minmax(0,1fr);gap:24px;}}
+@media(max-width:620px){.mat-course-grid,.mat-course-filters {grid-template-columns:minmax(0,1fr);}.mat-course-filters {padding:14px;gap:12px;}.mat-course-module-body li {grid-template-columns:24px minmax(0,1fr);}.mat-course-module-body li small {grid-column:2;}.mat-course-modules summary {padding:14px;gap:8px;}.mat-course-module-body {padding-inline:14px;}}
+
+/* Learning Hub: focused library and readable guide pages. */
+.mat-learn {color:#102f36;background:#faf9f5;}
+.mat-learn :is(h1,h2,h3) {color:#102f36;font-family:var(--font-serif);}
+.mat-learn p {color:#425b5b;line-height:1.7;}
+.mat-learn-hero {padding:clamp(40px,7vw,88px) 0 36px;border-bottom:1px solid #bdcec6;}
+.mat-learn-intro {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr);gap:32px;align-items:end;}
+.mat-learn-kicker {font-size:.84rem;color:#0c5b50;font-weight:750;}
+.mat-learn-intro h1 {font-size:clamp(2.5rem,5vw,4.4rem);line-height:1.08;margin:10px 0 16px;letter-spacing:-.035em;}
+.mat-learn-intro p {max-width:65ch;margin:0;font-size:1.06rem;}
+.mat-learn-counts {display:flex;flex-wrap:wrap;gap:20px 30px;border-left:1px solid #bdcec6;padding-left:24px;}
+.mat-learn-counts>div {display:grid;gap:4px;}.mat-learn-counts strong {font-size:2.1rem;font-family:var(--font-serif);font-weight:600;line-height:1;}.mat-learn-counts span {color:#425b5b;font-size:.85rem;}
+.mat-learn-library {padding-block:36px 54px;scroll-margin-top:100px;}.mat-learn-library>h2,.mat-learn-topics h2 {font-size:clamp(1.7rem,3vw,2.3rem);margin:0 0 20px;}
+.mat-learn-filters {display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:16px;background:#edf3ed;border:1px solid #bdcec6;border-radius:8px;padding:18px;}
+.mat-learn-filters label {display:grid;gap:7px;min-width:0;}.mat-learn-filters label>span {color:#102f36;font-size:.86rem;font-weight:700;}
+.mat-learn-filters :is(input,select) {width:100%;min-width:0;min-height:46px;border:1px solid #829c90;background:white;color:#102f36;border-radius:6px;padding:10px 12px;font:inherit;font-size:.93rem;}
+.mat-learn .learning-results-head strong {color:#425b5b;text-transform:none;letter-spacing:0;font-size:.91rem;}.mat-learn .text-button {color:#0c5b50;min-height:36px;}
+.mat-learn .learning-resource-card {min-height:0;background:#fff;border:1px solid #bdcec6;border-radius:8px;padding:22px;box-shadow:none;color:#102f36;transition:border-color .15s;}
+.mat-learn .learning-resource-card:hover {border-color:#0c5b50;transform:none;box-shadow:none;}.mat-learn .learning-resource-meta {flex-wrap:wrap;align-items:baseline;}.mat-learn .learning-resource-meta span {color:#0c5b50;text-transform:none;letter-spacing:0;}.mat-learn .learning-resource-meta small,.mat-learn .learning-resource-footer>span {color:#425b5b;}.mat-learn .learning-resource-card h3 {font-size:1.28rem;line-height:1.35;}.mat-learn .learning-resource-card>p {font-size:.92rem;}.mat-learn .learning-resource-footer strong {color:#0c5b50;}
+.mat-learn-empty {padding:28px;border:1px solid #bdcec6;background:white;border-radius:8px;}.mat-learn-empty h3 {margin-top:0;}
+.mat-learn-topics {padding:40px 0;background:#edf3ed;border-top:1px solid #bdcec6;}.mat-learn-topic-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;}.mat-learn-topic-list a {display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #bdcec6;text-decoration:none;color:#102f36;}.mat-learn-topic-list a>span {color:#0c5b50;font-size:.85rem;text-align:right;}.mat-learn-topic-list a:hover strong {text-decoration:underline;text-underline-offset:3px;}
+.mat-learn-end {display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;padding-block:24px;font-size:.93rem;}.mat-learn-end a,.mat-learn-other-support a,.mat-learn-contents a {color:#0c5b50;font-weight:650;}
+.mat-learn :is(.learning-category-hero,.learning-article-hero,.page-hero) {background:#faf9f5;border-bottom:1px solid #bdcec6;}.mat-learn .learning-article-byline span {color:#425b5b;}.mat-learn .learning-breadcrumbs {overflow-wrap:anywhere;}.mat-learn .learning-breadcrumbs :is(a,strong) {color:#425b5b;}
+.mat-learn .article-shell {max-width:960px;}.mat-learn .learning-article-body>section {scroll-margin-top:120px;}.mat-learn .learning-article-body p,.mat-learn .learning-article-list li,.mat-learn .editorial-policy-copy p {color:#102f36;font-size:1rem;line-height:1.85;}.mat-learn .learning-article-body h2 {font-size:clamp(1.5rem,3vw,2rem);line-height:1.25;}
+.mat-learn-contents {padding:20px 0 24px;border-bottom:1px solid #bdcec6;margin-bottom:24px;}.mat-learn-contents h2 {font-size:1.35rem;margin:0 0 12px;}.mat-learn-contents ol {margin:0;padding-left:24px;display:grid;gap:8px;}.mat-learn-contents a {text-decoration:underline;text-underline-offset:3px;}
+.mat-learn .learning-takeaways,.mat-learn .learning-note {background:#edf3ed;border-color:#9eb8ac;border-radius:6px;}.mat-learn .learning-takeaways li,.mat-learn .learning-note strong {color:#102f36;}.mat-learn .learning-note p {color:#425b5b;}
+.mat-learn-support {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px;background:#edf3ed;border:1px solid #bdcec6;border-radius:8px;padding:24px;margin-top:24px;}.mat-learn-support h2 {font-size:1.65rem;margin:0 0 8px;}.mat-learn-support p {margin:0;}.mat-learn-other-support {display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px;font-size:.9rem;}.mat-learn .learning-editorial-note :is(p,a) {color:#425b5b;white-space:normal;}
+.mat-learn :is(a,button,input,select):focus-visible {outline:2px solid #0c5b50;outline-offset:3px;}
+@media(max-width:800px){.mat-learn-intro,.mat-learn-filters {grid-template-columns:minmax(0,1fr);}.mat-learn-counts {border-left:0;padding-left:0;}.mat-learn-topic-list {grid-template-columns:minmax(0,1fr);}}
+
+/* Regional pages and international pricing. */
+.mat-region-hero,.mat-region-detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.mat-region-crumb,.mat-region-actions,.mat-region-switch{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mat-region-crumb{font-size:.875rem;margin-bottom:20px;color:#425b5b}
+.mat-region-actions{margin-top:24px}
+.mat-region-facts{background:#fff;border:1px solid #bdcec6;border-radius:12px;padding:clamp(20px,3vw,32px)}
+.mat-region-facts h2{font-size:1.65rem}
+.mat-region-facts dl{margin:0 0 18px}
+.mat-region-facts dl div{padding:12px 0;border-bottom:1px solid #bdcec6}
+.mat-region-facts dt{font-size:.875rem;color:#425b5b}
+.mat-region-facts dd{margin:3px 0 0;font-weight:700;color:#102f36}
+.mat-region-facts p{font-size:.875rem;margin:0}
+.mat-region-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.mat-region-subjects article{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;background:#fff;border:1px solid #bdcec6;border-radius:12px}
+.mat-region-subjects article h3,.mat-region-subjects article p{margin:0}
+.mat-region-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 30px;padding-left:1.25rem;margin-top:20px}
+.mat-region-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:16px}
+.mat-region-links a,.mat-region-crumb a{color:#0c5b50;text-decoration:underline;text-underline-offset:4px}
+.mat-region-switch{flex-direction:row;align-items:center}
+.mat-region-page #market-enquiry,.mat-region-page #statistics-enquiry,.mat-region-page #data-analysis-enquiry{scroll-margin-top:100px}
+@media(max-width:720px){.mat-region-hero,.mat-region-detail,.mat-region-subjects,.mat-region-topics{grid-template-columns:1fr}.mat-region-subjects article{padding:20px}}
+
+/* Phase 23: common interaction and text wrapping foundation.
+   Do not override educational plot palettes or code syntax colours. */
+:root { accent-color: #0c5b50; }
+:is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline: 2px solid #0c5149;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #fff;
+}
+:where(.admin-page-head,.tutor-page-head,.portal-welcome,.mat2-public) :where(h1,h2,h3) {
+  overflow-wrap: anywhere;
+}
+:where(.admin-page,.tutor-page,.portal-page) :where(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.mat2-public,.mat2-header,.mat2-footer,.mat-admin-workspace,.mat-tutor-lms,.mat-lms) *,
+  :where(.mat2-public,.mat2-header,.mat2-footer,.mat-admin-workspace,.mat-tutor-lms,.mat-lms) *::before,
+  :where(.mat2-public,.mat2-header,.mat2-footer,.mat-admin-workspace,.mat-tutor-lms,.mat-lms) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Six-discipline interactive atlas. Uses local SVGs; no additional image requests. */
+.mat-discipline-atlas {grid-template-columns:minmax(0,.73fr) minmax(0,1.27fr);gap:clamp(20px,4vw,54px);}
+.mat-discipline-atlas .mat-home-subject-list {border:1px solid #bdcec6;border-radius:12px;overflow:hidden;}
+.mat-discipline-atlas .mat-home-subject-list button {min-height:76px;padding:14px 18px;}
+.mat-discipline-atlas .mat-home-subject-list button:last-child {border-bottom:0;}
+.mat-discipline-atlas .mat-home-subject-list button:focus-visible {outline:3px solid #aa8150;outline-offset:-4px;}
+.mat-discipline-atlas .mat-home-subject-detail {padding:0;}
+.mat-atlas-visual {display:grid;gap:4px;background:linear-gradient(135deg,#f5f6ef,#e5eee5);border:1px solid #bdcec6;border-radius:12px;padding:14px 20px 15px;margin-bottom:22px;}
+.mat-atlas-visual-label {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;color:#425b5b;font-size:.69rem;letter-spacing:.06em;text-transform:uppercase;}
+.mat-subject-illustration {display:block;width:100%;height:auto;max-height:190px;}
+.mat-atlas-visual-caption {display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:5px 12px;color:#102f36;}
+.mat-atlas-visual-caption strong {font-size:.87rem;}
+.mat-atlas-visual-caption span {font-size:.73rem;color:#425b5b;}
+.mat-discipline-atlas .mat-home-subject-content h3 {margin-bottom:10px;}
+.mat-discipline-atlas .mat-home-subject-content ul {margin-top:12px;}
+@media(max-width:700px){.mat-discipline-atlas{grid-template-columns:minmax(0,1fr);gap:22px;}.mat-discipline-atlas .mat-home-subject-list{grid-template-columns:repeat(2,minmax(0,1fr));}.mat-discipline-atlas .mat-home-subject-list button{min-height:62px;padding:8px;grid-template-columns:19px minmax(0,1fr);gap:5px;font-size:.85rem;overflow-wrap:anywhere;}.mat-discipline-atlas .mat-home-subject-list button:nth-child(odd){border-right:1px solid #bdcec6;}.mat-discipline-atlas .mat-home-subject-list button:nth-last-child(-n+2){border-bottom:0;}.mat-discipline-atlas .mat-home-subject-arrow{display:none;}.mat-atlas-visual{padding:12px;}.mat-subject-illustration{max-height:175px;}}

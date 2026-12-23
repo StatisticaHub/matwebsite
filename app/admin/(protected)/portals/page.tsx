@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ student?: string }>;
 
-type StudentRow = { id: string; name: string; email: string; status: string };
+type StudentRow = { id: string; name: string; email: string; status: string; portal_enabled: boolean; auth_user_id: string | null };
 type AdminHomeworkSubmission = HomeworkSubmission & { homework: { title: string } | null };
 
 function formatDateTime(value: string | null) {
@@ -32,7 +32,7 @@ export default async function StudentPortalsPage({ searchParams }: { searchParam
   const supabase = createAdminClient();
 
   const [studentResult, linkResult, supportResult, submissionResult] = await Promise.all([
-    supabase.from("students").select("id,name,email,status").order("name"),
+    supabase.from("students").select("id,name,email,status,portal_enabled,auth_user_id").order("name"),
     supabase.from("student_portal_links").select("id,student_id,token_preview,expires_at,created_at,last_accessed_at").eq("access_kind", "admin_link").is("revoked_at", null).order("created_at", { ascending: false }),
     supabase.from("student_support_requests").select("*").order("created_at", { ascending: false }).limit(50),
     supabase.from("homework_submissions").select("*,homework(title)").order("submitted_at", { ascending: false }).limit(50),
@@ -43,6 +43,7 @@ export default async function StudentPortalsPage({ searchParams }: { searchParam
   const support = (supportResult.data || []) as StudentSupportRequest[];
   const submissions = (submissionResult.data || []) as AdminHomeworkSubmission[];
   const studentById = Object.fromEntries(students.map((student) => [student.id, student]));
+  const enabledAccounts = students.filter(student => student.status === "active" && student.portal_enabled && student.auth_user_id).length;
   const openRequests = support.filter((item) => item.status !== "resolved").length;
 
   return (
@@ -51,19 +52,19 @@ export default async function StudentPortalsPage({ searchParams }: { searchParam
         <div>
           <span className="admin-eyebrow">Tutoring delivery</span>
           <h1>Student portals</h1>
-          <p>Create secure learning-record links, review student questions and see homework submitted through the portal.</p>
+          <p>Manage student account access, review student questions and see homework submitted through the portal.</p>
         </div>
       </header>
 
       <section className="admin-metrics admin-metrics-3">
         <div><span>Students</span><strong>{students.length}</strong></div>
-        <div><span>Active portal links</span><strong>{links.length}</strong></div>
+        <div><span>Enabled active accounts (loaded)</span><strong>{enabledAccounts}</strong></div>
         <div><span>Open support requests</span><strong>{openRequests}</strong></div>
       </section>
 
       <section className="admin-panel admin-detail-card">
-        <div className="admin-card-head"><div><h2>Portal access</h2><span>Passwordless, revocable student links</span></div></div>
-        <p className="admin-portal-intro">Generating a new link automatically revokes the previous active link for that student. The full secret is only shown immediately after generation; the database stores a hash, not the raw link token.</p>
+        <div className="admin-card-head"><div><h2>Portal access</h2><span>Authenticated student accounts</span></div></div>
+        <p className="admin-portal-intro">Students sign in using their own account. Legacy links no longer grant access. Use Student access for invitations, recovery and account controls.</p>
         <PortalAccessManager students={students} links={links} focusStudentId={params.student} />
       </section>
 

@@ -115,3 +115,78 @@
  .mat-lms .mat-lesson-outline-content:not(.is-expanded) { display:none; }
  .mat-lms .mat-lms-outline { padding:8px 16px; }
 }
+
+/* Phase 19 — purposeful student overview and consistent recordings navigation. */
+.mat-lms .mat-student-priorities { grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:16px; }
+.mat-lms .mat-student-priorities article { align-content:start; min-width:0; gap:10px; border-radius:12px; }
+.mat-lms .mat-student-priorities article > span { color:#425b5b; letter-spacing:.04em; }
+.mat-lms .mat-student-priorities strong { font-size:1.1rem; overflow-wrap:anywhere; }
+.mat-lms .mat-student-priorities p { font-size:.85rem; line-height:1.5; color:#425b5b; margin:0; }
+.mat-lms .mat-student-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:5px; }
+.mat-lms .mat-student-actions a { display:inline-flex; min-height:44px; align-items:center; color:#0c5b50; font-size:.85rem; text-decoration:underline; text-underline-offset:3px; }
+.mat-lms .mat-student-actions .mat-student-primary { padding:8px 14px; background:#0c5b50; color:#fff; border-radius:7px; text-decoration:none; }
+.mat-lms .portal-homework-list article { scroll-margin-top:24px; }
+.mat-lms .portal-homework-list article:target { outline:2px solid #0c5b50; outline-offset:3px; }
+.mat-lms .portal-recordings-page { min-width:0; max-width:100%; box-sizing:border-box; }
+.mat-lms .portal-recordings-hero,.mat-lms .portal-recordings-session-card { border-color:var(--lms-line); border-radius:12px; box-shadow:none; }
+.mat-lms .portal-recordings-hero h1 { font-family:var(--mat-font-serif),Georgia,serif; color:var(--lms-ink); }
+.mat-lms .portal-recordings-hero p { color:#425b5b; opacity:1; }
+.mat-lms .portal-recordings-toolbar a { color:#0c5b50; text-decoration:underline; text-underline-offset:3px; }
+
+/* Phase 19B — one clear learning action, useful course progress and reader context. */
+.mat-lms .mat-resume-feature { display:grid; grid-template-columns:minmax(0,1fr) minmax(140px,220px); align-items:center; gap:clamp(20px,4vw,48px); padding:clamp(22px,4vw,38px); background:#102f36; color:#fff; border-radius:16px; margin:0 0 30px; }
+.mat-lms .mat-resume-label { display:block; font-size:.78rem; font-weight:700; color:#b8e4d3; }
+.mat-lms .mat-resume-feature h2 { font-family:var(--mat-font-serif),Georgia,serif; color:#fff; font-size:clamp(1.65rem,3vw,2.45rem); line-height:1.15; margin:8px 0 12px; overflow-wrap:anywhere; }
+.mat-lms .mat-resume-feature p { color:#dceae5; line-height:1.6; margin:0; }
+.mat-lms .mat-resume-actions,.mat-lms .mat-course-card-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:18px; }
+.mat-lms .mat-resume-actions a,.mat-lms .mat-course-card-actions a { display:inline-flex; min-height:44px; align-items:center; gap:8px; font-weight:700; font-size:.86rem; text-decoration:underline; text-underline-offset:3px; }
+.mat-lms .mat-resume-actions a { color:#e4f5ee; }
+.mat-lms .mat-resume-actions .mat-resume-primary { padding:10px 16px; background:#e4f5ee; color:#102f36; border-radius:8px; text-decoration:none; }
+.mat-lms .mat-resume-progress { display:grid; gap:8px; align-content:center; border-left:1px solid #638580; padding-left:24px; }
+.mat-lms .mat-resume-progress strong { font-family:var(--mat-font-serif),Georgia,serif; font-size:2.6rem; font-weight:600; line-height:1.1; color:#fff; font-variant-numeric:tabular-nums; }
+.mat-lms .mat-resume-progress span { color:#dceae5; font-size:.82rem; }
+.mat-lms .mat-resume-progress progress { display:block; width:100%; height:8px; appearance:none; border:0; border-radius:99px; overflow:hidden; background:#47645f; accent-color:#b8e4d3; }
+.mat-lms .mat-resume-progress progress::-webkit-progress-bar { background:#47645f; }
+.mat-lms .mat-resume-progress progress::-webkit-progress-value { background:#b8e4d3; }
+.mat-lms .mat-resume-progress progress::-moz-progress-bar { background:#b8e4d3; }
+.mat-lms .mat-course-summary-card { min-width:0; }
+.mat-lms .mat-course-summary-card:hover { transform:none; box-shadow:none; }
+.mat-lms .mat-course-summary-card p,.mat-lms .mat-outline-progress { color:#425b5b; }
+.mat-lms .mat-course-card-actions a { color:#0c5b50; }
+.mat-lms .mat-course-card-actions .mat-course-primary { background:#0c5b50; color:#fff; padding:8px 13px; border-radius:7px; text-decoration:none; }
+.mat-lms .mat-outline-progress { font-size:.8rem; line-height:1.5; margin:0 0 18px; }
+.mat-lms .mat-lesson-position { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:14px 0 0; font-size:.86rem; color:#425b5b; }
+.mat-lms .mat-lesson-status { padding:4px 10px; border:1px solid #bdcec6; border-radius:6px; color:#425b5b; }
+.mat-lms .mat-lesson-status.is-done { background:#e4efe8; color:#0c5b50; }
+.mat-lms .portal-course-library-card { scroll-margin-top:24px; }
+@media(max-width:650px) {
+ .mat-lms .mat-resume-feature { grid-template-columns:minmax(0,1fr); gap:20px; padding:22px; }
+ .mat-lms .mat-resume-progress { border-left:0; padding-left:0; padding-top:16px; border-top:1px solid #638580; }
+ .mat-lms .mat-resume-progress strong { font-size:2rem; }
+}
+
+/* Session-centred student history. Published teaching plans remain optional. */
+.mat-lms .mat-history-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin:0 0 22px; }
+.mat-lms .mat-history-heading h2 { font-family:var(--mat-font-serif),Georgia,serif; color:var(--lms-ink); font-size:clamp(1.5rem,2.5vw,2rem); margin:0; }
+.mat-lms .mat-history-heading p { color:#425b5b; margin:6px 0 0; font-size:.87rem; }
+.mat-lms .mat-history-heading a,.mat-lms .mat-history-archive-link a { color:#0c5b50; font-size:.86rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:44px; }
+.mat-lms .mat-history-list { display:grid; gap:10px; }
+.mat-lms .mat-history-record { background:#fff; border:1px solid var(--lms-line); border-radius:10px; min-width:0; }
+.mat-lms .mat-history-record summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 18px; min-height:64px; cursor:pointer; border-radius:10px; }
+.mat-lms .mat-history-record summary::-webkit-details-marker { display:none; }
+.mat-lms .mat-history-record summary:hover { background:#edf3ed; }
+.mat-lms .mat-history-record-heading { display:grid; gap:6px; min-width:0; }
+.mat-lms .mat-history-record-heading strong { color:var(--lms-ink); font-size:1rem; overflow-wrap:anywhere; }
+.mat-lms .mat-history-record-heading span,.mat-lms .mat-history-record-meta span { font-size:.8rem; color:#425b5b; }
+.mat-lms .mat-history-record-meta { display:flex; align-items:center; gap:14px; flex-shrink:0; }
+.mat-lms .mat-history-expand { width:9px; height:9px; border-right:2px solid #0c5b50; border-bottom:2px solid #0c5b50; transform:rotate(45deg); margin-right:4px; }
+.mat-lms .mat-history-record[open] .mat-history-expand { transform:rotate(225deg); }
+.mat-lms .mat-history-record-content { border-top:1px solid var(--lms-line); padding:18px; min-width:0; overflow-wrap:anywhere; }
+.mat-lms .mat-history-archive-link { margin-top:18px; border-top:1px solid var(--lms-line); padding-top:10px; }
+.mat-lms #this-week { scroll-margin-top:24px; }
+@media(max-width:600px) {
+ .mat-lms .mat-history-record summary { padding:14px; gap:10px; }
+ .mat-lms .mat-history-record-meta { flex-direction:column; align-items:flex-end; gap:10px; }
+ .mat-lms .mat-history-record-content { padding:12px; }
+ .mat-lms .mat-history-record-content .portal-lesson-continuity-top { grid-template-columns:minmax(0,1fr); }
+}

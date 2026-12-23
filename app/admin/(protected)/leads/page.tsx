@@ -10,7 +10,7 @@ import {
 } from "@/lib/admin-data";
 
 export const metadata = {
-  title: "Leads · MAT Admin",
+  title: "Enquiries · MAT Admin",
 };
 
 export const dynamic = "force-dynamic";
@@ -24,6 +24,7 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "Europe/London",
   }).format(new Date(value));
 }
 
@@ -92,287 +93,47 @@ export default async function AdminDashboard({
       []) as TutoringLead[];
 
   return (
-    <div className="admin-page">
-
+    <div className="admin-page mat-admin-enquiries">
       <header className="admin-page-head">
-        <div>
-          <span className="admin-eyebrow">
-            People · acquisition
-          </span>
-
-          <h1>
-            Lead inbox
-          </h1>
-
-          <p>
-            Review tutoring enquiries, search the pipeline and
-            move prospective students towards matching,
-            trials and active tutoring.
-          </p>
-        </div>
+        <div><h1>Enquiries</h1><p>Review new requests, contact students and arrange tutoring.</p></div>
+        <div><Link className="admin-secondary-button" href="/admin/parent-enquiries">Parent interest</Link> <Link className="admin-secondary-button" href="/admin/onboarding">Student onboarding →</Link></div>
       </header>
-
-
-      <AdminStudentHealth />
-
-      <AdminTutorHealth />
-
-
-
-
-
-
-
-
-
-
-
-      {/* ================================================================
-          LEAD INBOX
-         ================================================================ */}
-
-      <section className="admin-panel">
-
-        <div className="admin-toolbar">
-
-          <form
-            className="admin-search"
-            action="/admin/leads"
-          >
-            <input
-              name="q"
-              defaultValue={
-                search
-              }
-              placeholder="Search name, email, subject or reference"
-            />
-
-            {requestedStatus && (
-              <input
-                type="hidden"
-                name="status"
-                value={
-                  requestedStatus
-                }
-              />
-            )}
-
-            <button type="submit">
-              Search
-            </button>
-          </form>
-
-
-          <nav
-            className="admin-filter-row"
-            aria-label="Lead filters"
-          >
-
-            <Link
-              className={
-                !requestedStatus
-                  ? "active"
-                  : ""
-              }
-              href="/admin/leads"
-            >
-              All
-            </Link>
-
-
-            {leadStatuses
-              .slice(
-                0,
-                6
-              )
-              .map(
-                (status) => (
-                  <Link
-                    key={
-                      status
-                    }
-                    className={
-                      requestedStatus ===
-                      status
-                        ? "active"
-                        : ""
-                    }
-                    href={`/admin/leads?status=${status}`}
-                  >
-                    {
-                      leadStatusLabels[
-                        status
-                      ]
-                    }
-                  </Link>
-                )
-              )}
-
-          </nav>
-
+      <section className="admin-panel admin-detail-card">
+        <form className="mat-admin-tutor-filter" action="/admin/leads">
+          <label><span>Search enquiries</span><input name="q" defaultValue={search} placeholder="Name, email, subject or reference" /></label>
+          <label><span>Status</span><select name="status" defaultValue={requestedStatus || ""}><option value="">All statuses</option>{leadStatuses.map(status => <option key={status} value={status}>{leadStatusLabels[status]}</option>)}</select></label>
+          <button className="admin-primary-button" type="submit">Filter</button>
+          {(search || requestedStatus) && <Link href="/admin/leads" className="admin-row-link">Clear filters</Link>}
+        </form>
+        <div className="admin-card-head"><h2>Enquiry inbox</h2><span>{leads.length} loaded · up to 100</span></div>
+        <div className="mat-admin-enquiry-list">
+          {leads.map(lead => (
+            <article key={lead.id}>
+              <div className="mat-admin-enquiry-name">
+                <Link href={`/admin/leads/${lead.id}`}><strong>{lead.name}</strong></Link>
+                <small>{lead.email}</small>
+                <small>{lead.reference}</small>
+              </div>
+              <div className="mat-admin-enquiry-request">
+                <strong>{lead.subject} · {lead.level}</strong>
+                <span>{lead.topic || lead.support_type}</span>
+                {lead.urgency && <small>{lead.urgency}</small>}
+                <small>{formatDate(lead.created_at)} (UK){lead.country ? ` · ${lead.country}` : ""}</small>
+              </div>
+              <div className="mat-admin-enquiry-actions">
+                <span className={`admin-status status-${lead.status}`}>{leadStatusLabels[lead.status]}</span>
+                <Link className="admin-row-link" href={`/admin/leads/${lead.id}`}>Open enquiry →</Link>
+              </div>
+            </article>
+          ))}
+          {!leads.length && <div className="admin-empty">No enquiries match this view.</div>}
         </div>
-
-
-        <div className="admin-table-wrap">
-
-          <table className="admin-table">
-
-            <thead>
-              <tr>
-                <th>
-                  Student
-                </th>
-
-                <th>
-                  Request
-                </th>
-
-                <th>
-                  Status
-                </th>
-
-                <th>
-                  Timing
-                </th>
-
-                <th>
-                  Received
-                </th>
-
-                <th />
-              </tr>
-            </thead>
-
-
-            <tbody>
-
-              {leads.map(
-                (lead) => (
-                  <tr
-                    key={
-                      lead.id
-                    }
-                  >
-
-                    <td>
-                      <strong>
-                        {
-                          lead.name
-                        }
-                      </strong>
-
-                      <span>
-                        {
-                          lead.email
-                        }
-                      </span>
-
-                      <small>
-                        {
-                          lead.reference
-                        }
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <strong>
-                        {
-                          lead.subject
-                        }
-                      </strong>
-
-                      <span>
-                        {
-                          lead.level
-                        }
-                      </span>
-
-                      <small>
-                        {lead.topic ||
-                          lead.support_type}
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <span
-                        className={`admin-status status-${lead.status}`}
-                      >
-                        {
-                          leadStatusLabels[
-                            lead.status
-                          ]
-                        }
-                      </span>
-                    </td>
-
-
-                    <td>
-                      <span>
-                        {lead.urgency ||
-                          "Flexible"}
-                      </span>
-
-                      <small>
-                        {lead.availability ||
-                          "No preference"}
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <span>
-                        {formatDate(
-                          lead.created_at
-                        )}
-                      </span>
-
-                      <small>
-                        {
-                          lead.country
-                        }
-                      </small>
-                    </td>
-
-
-                    <td>
-                      <Link
-                        className="admin-row-link"
-                        href={`/admin/leads/${lead.id}`}
-                      >
-                        Open →
-                      </Link>
-                    </td>
-
-                  </tr>
-                )
-              )}
-
-
-              {!leads.length && (
-                <tr>
-                  <td
-                    colSpan={
-                      6
-                    }
-                  >
-                    <div className="admin-empty">
-                      No leads match
-                      this view.
-                    </div>
-                  </td>
-                </tr>
-              )}
-
-            </tbody>
-
-          </table>
-
-        </div>
-
       </section>
-
+      <details className="admin-panel admin-detail-card mat-admin-enquiry-disclosure">
+        <summary>Student and tutor health</summary>
+        <AdminStudentHealth />
+        <AdminTutorHealth />
+      </details>
     </div>
   );
 }

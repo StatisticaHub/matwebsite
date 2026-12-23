@@ -5,11 +5,12 @@ import type { Tutor } from "@/lib/admin-data";
 import { deleteTutor, updateTutor } from "@/app/admin/actions";
 import { disableTutorPortal, sendTutorPortalInvite } from "@/app/admin/tutor-portal-actions";
 
-export const metadata = { title: "Edit tutor" };
+export const metadata = { title: "Tutor workspace" };
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<{
+  view?: string;
   updated?: string;
   delete?: string;
   portal?: string;
@@ -40,7 +41,7 @@ export default async function TutorDetailPage({
   ] = await Promise.all([
     supabase.from("tutors").select("*").eq("id", id).single(),
     supabase.from("tutoring_leads").select("id", { count: "exact", head: true }).eq("assigned_tutor_id", id),
-    supabase.from("tutoring_engagements").select("id", { count: "exact", head: true }).eq("tutor_id", id),
+    supabase.from("tutoring_engagements").select("id,student_id,subject,title,module,status,students(name)", { count: "exact" }).eq("tutor_id", id).order("created_at", { ascending: false }).limit(100),
     supabase.from("tutoring_sessions").select("id", { count: "exact", head: true }).eq("tutor_id", id),
   ]);
 
@@ -55,43 +56,27 @@ export default async function TutorDetailPage({
   const sessionCount = sessionsResult.count || 0;
   const linkedCount = leadCount + engagementCount + sessionCount;
 
-  const tutorActive = tutor.status === "active";
-
-  const portalReady =
-    tutor.portal_enabled === true &&
-    Boolean(tutor.auth_user_id);
-
-  const onboardingSubmitted =
-    tutorActive ||
-    tutor.onboarding_status === "submitted" ||
-    tutor.onboarding_status === "approved" ||
-    Boolean(tutor.onboarding_submitted_at);
-
-  const verificationComplete =
-    tutorActive || tutor.verified === true;
-
-  const currentOnboardingStep =
-    tutorActive
-      ? "complete"
-      : !portalReady
-        ? "portal"
-        : !onboardingSubmitted
-          ? "onboarding"
-          : !verificationComplete
-            ? "verification"
-            : "activation";
+  const assignedCourses = (engagementsResult.data || []) as unknown as {
+    id: string; student_id: string; subject: string; title: string; module: string | null; status: string;
+    students: { name: string } | { name: string }[] | null;
+  }[];
+  const portalReady = tutor.portal_enabled === true && Boolean(tutor.auth_user_id);
+  const view = query.view === "profile" || query.view === "access" || query.view === "students"
+    ? query.view
+    : query.activation || query.updated ? "profile" : query.portal || query.delete || tutor.status === "pending" ? "access" : "students";
+  const href = `/admin/tutors/${tutor.id}`;
 
   return (
-    <div className="admin-page">
-      <div className="admin-breadcrumb"><Link href="/admin/tutors">← Tutor records</Link><span>{tutor.name}</span></div>
+    <div className="admin-page mat-admin-tutor-workspace">
+      <div className="admin-breadcrumb"><Link href="/admin/tutors">← Tutors</Link><span>{tutor.name}</span></div>
 
       <header className="admin-page-head admin-lead-head">
         <div>
-          <span className="admin-eyebrow">Tutor profile</span>
           <h1>{tutor.name}</h1>
           <p>{tutor.email}</p>
         </div>
         <div className="admin-head-actions">
+          <Link className="admin-secondary-button" href={`/admin/safeguarding/tutor/${tutor.id}`}>Safeguarding</Link>
           <Link
             className="admin-secondary-button"
             href={`/admin/tutors/${tutor.id}/training`}
@@ -99,7 +84,7 @@ export default async function TutorDetailPage({
             Tutor Training
           </Link>
 
-          <span className={`admin-status tutor-${tutor.status}`}>
+          <span className="mat-admin-state" data-state={tutor.status}>
             {tutor.status}
           </span>
         </div>
@@ -135,12 +120,36 @@ export default async function TutorDetailPage({
         </div>
       )}
 
-      <div className="admin-tutor-layout">
+      <div className="mat-admin-course-facts">
+        <div><span>Assigned courses</span><strong>{engagementCount}</strong></div>
+        <div><span>Recorded sessions · all statuses</span><strong>{sessionCount}</strong></div>
+        <div><span>Default tutor hourly rate</span><strong>{tutor.hourly_rate == null ? "Not set" : `${tutor.currency} ${tutor.hourly_rate}/hr`}</strong></div>
+      </div>
+      <nav className="mat-admin-student-tabs" aria-label="Tutor workspace">
+        {([ ["students", "Assigned students"], ["profile", "Teaching profile"], ["access", "Account & access"] ] as const).map(([key, label]) => <Link key={key} href={`${href}?view=${key}`} className={view === key ? "is-active" : ""} aria-current={view === key ? "page" : undefined}>{label}</Link>)}
+      </nav>
+      {view === "students" && <section className="admin-panel admin-detail-card">
+        <div className="admin-card-head"><h2>Assigned courses</h2><span>{assignedCourses.length} of {engagementCount}</span></div>
+        <p className="admin-help">One record per tutoring engagement, including past courses.</p>
+        {assignedCourses.length < engagementCount && <p className="mat-admin-data-warning">Only the latest 100 assigned courses are displayed.</p>}
+        <div className="mat-admin-engagement-list">
+          {assignedCourses.map(course => {
+            const student = Array.isArray(course.students) ? course.students[0] : course.students;
+            return <Link key={course.id} className="mat-admin-engagement-row" href={`/admin/students/${course.student_id}?engagement=${encodeURIComponent(course.id)}`}>
+              <div><strong>{student?.name || "Student record"}</strong><small>{course.module || course.title || course.subject}</small></div>
+              <span className="mat-admin-state" data-state={course.status}>{course.status}</span><span aria-hidden="true">→</span>
+            </Link>;
+          })}
+          {!assignedCourses.length && <div className="admin-empty">No assigned courses.</div>}
+        </div>
+        <div className="mat-admin-head-actions mat-admin-tutor-links"><Link className="admin-secondary-button" href="/admin/students">Student directory</Link><Link className="admin-secondary-button" href={`/admin/finance?side=tutor&tutor=${encodeURIComponent(tutor.id)}`}>Tutor payouts</Link></div>
+      </section>}
+      {view === "profile" && (
         <section
           id="tutor-profile-review"
           className="admin-panel admin-detail-card admin-tutor-edit-card"
         >
-          <div className="admin-card-head"><h2>Edit tutor</h2><span>{tutor.verified ? "Verified" : "Not verified"}</span></div>
+          <div className="admin-card-head"><h2>Teaching profile</h2><span>{tutor.verified ? "Verified" : "Not verified"}</span></div>
           <form action={updateTutor} className="admin-tutor-edit-form">
             <input type="hidden" name="tutorId" value={tutor.id} />
 
@@ -157,7 +166,7 @@ export default async function TutorDetailPage({
                 defaultValue={(tutor.specialisms || []).join(", ")}
                 placeholder="Regression, Econometrics, R, Survival Analysis"
               />
-              <small>Comma-separated — used by smart matching</small>
+              <small>Comma-separated</small>
             </label>
 
             <label>
@@ -188,6 +197,8 @@ export default async function TutorDetailPage({
               <small>Comma-separated</small>
             </label>
 
+            <details className="mat-admin-tutor-preferences">
+            <summary>Availability and teaching preferences</summary>
             <label><span>Timezone</span><input name="timezone" defaultValue={tutor.timezone || ""} placeholder="Europe/London" /></label>
             <label><span>Availability notes</span><textarea name="availability" defaultValue={tutor.availability_notes || ""} placeholder="Tue/Thu evenings; weekends" /></label>
 
@@ -196,6 +207,7 @@ export default async function TutorDetailPage({
             <div className="admin-form-grid-2"><label><span>Weekly capacity (hours)</span><input name="weeklyCapacityHours" type="number" min="0" max="80" step="0.5" defaultValue={tutor.weekly_capacity_hours ?? ""} placeholder="10" /></label><label><span>Max active students</span><input name="maxActiveStudents" type="number" min="0" max="100" defaultValue={tutor.max_active_students ?? ""} placeholder="8" /></label></div>
             <label className="admin-check"><input type="checkbox" name="acceptsTrials" value="yes" defaultChecked={tutor.accepts_trials !== false} /><span>Accepting trial sessions</span></label>
 
+            </details>
             <div className="admin-form-grid-2">
               <label><span>Status</span><select name="status" defaultValue={tutor.status}><option value="active">Active</option><option value="inactive">Inactive</option><option value="pending">Pending</option></select></label>
               <label><span>Internal hourly rate</span><div className="admin-rate-row"><select name="currency" defaultValue={tutor.currency || "GBP"}><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select><input name="hourlyRate" type="number" min="0" step="0.01" defaultValue={tutor.hourly_rate ?? ""} /></div></label>
@@ -226,236 +238,20 @@ export default async function TutorDetailPage({
             </button>
           </form>
         </section>
-
-        <aside className="admin-detail-side">
-          <section className="admin-panel admin-action-card admin-tutor-onboarding-journey">
-            <div className="admin-action-card-head">
-              <div>
-                <span className="admin-eyebrow">
-                  Tutor onboarding
-                </span>
-                <h2>Activation journey</h2>
-              </div>
-
-              <span
-                className={`admin-onboarding-state is-${currentOnboardingStep}`}
-              >
-                {tutorActive
-                  ? "ACTIVE"
-                  : currentOnboardingStep === "portal"
-                    ? "SEND INVITE"
-                    : currentOnboardingStep === "onboarding"
-                      ? "WAITING"
-                      : currentOnboardingStep === "verification"
-                        ? "REVIEW"
-                        : "READY"}
-              </span>
-            </div>
-
-            <div className="admin-onboarding-steps">
-              <div className="admin-onboarding-step is-complete">
-                <span>✓</span>
-                <div>
-                  <strong>Tutor record created</strong>
-                  <p>
-                    Applicant approved into the MAT tutor workflow.
-                  </p>
-                </div>
-              </div>
-
-              <div
-                className={`admin-onboarding-step ${
-                  tutorActive || portalReady
-                    ? "is-complete"
-                    : currentOnboardingStep === "portal"
-                      ? "is-current"
-                      : "is-pending"
-                }`}
-              >
-                <span>
-                  {tutorActive || portalReady ? "✓" : "2"}
-                </span>
-                <div>
-                  <strong>Portal access</strong>
-                  <p>
-                    {portalReady
-                      ? "Tutor account is linked and portal access is enabled."
-                      : "Send the tutor their secure portal invitation."}
-                  </p>
-                </div>
-              </div>
-
-              <div
-                className={`admin-onboarding-step ${
-                  tutorActive || onboardingSubmitted
-                    ? "is-complete"
-                    : currentOnboardingStep === "onboarding"
-                      ? "is-current"
-                      : "is-pending"
-                }`}
-              >
-                <span>
-                  {tutorActive || onboardingSubmitted ? "✓" : "3"}
-                </span>
-                <div>
-                  <strong>Onboarding profile</strong>
-                  <p>
-                    {onboardingSubmitted
-                      ? "Tutor submitted their subjects, qualifications and availability."
-                      : tutor.onboarding_status === "draft"
-                        ? "Tutor has started onboarding but has not submitted it."
-                        : "Waiting for the tutor to complete onboarding."}
-                  </p>
-                </div>
-              </div>
-
-              <div
-                className={`admin-onboarding-step ${
-                  tutorActive || verificationComplete
-                    ? "is-complete"
-                    : currentOnboardingStep === "verification"
-                      ? "is-current"
-                      : "is-pending"
-                }`}
-              >
-                <span>
-                  {tutorActive || verificationComplete ? "✓" : "4"}
-                </span>
-                <div>
-                  <strong>Admin verification</strong>
-                  <p>
-                    {verificationComplete
-                      ? "Qualifications / identity verification confirmed."
-                      : "Review the submitted tutor profile and confirm verification."}
-                  </p>
-                </div>
-              </div>
-
-              <div
-                className={`admin-onboarding-step ${
-                  tutorActive
-                    ? "is-complete"
-                    : currentOnboardingStep === "activation"
-                      ? "is-current"
-                      : "is-pending"
-                }`}
-              >
-                <span>{tutorActive ? "✓" : "5"}</span>
-                <div>
-                  <strong>Activate tutor</strong>
-                  <p>
-                    {tutorActive
-                      ? "Tutor is active and available for MAT operations."
-                      : "Change tutor status to Active once all checks are complete."}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {currentOnboardingStep === "portal" && (
-              <form action={sendTutorPortalInvite}>
-                <input
-                  type="hidden"
-                  name="tutorId"
-                  value={tutor.id}
-                />
-                <button
-                  className="admin-primary-button"
-                  type="submit"
-                >
-                  Enable & send portal invite
-                </button>
-              </form>
-            )}
-
-            {currentOnboardingStep === "onboarding" && (
-              <div className="admin-inline-message warning">
-                Portal access is ready. Waiting for the tutor to submit onboarding.
-              </div>
-            )}
-
-            {currentOnboardingStep === "verification" && (
-              <a
-                href="#tutor-profile-review"
-                className="admin-primary-button"
-              >
-                Review & verify tutor ↓
-              </a>
-            )}
-
-            {currentOnboardingStep === "activation" && (
-              <a
-                href="#tutor-profile-review"
-                className="admin-primary-button"
-              >
-                Activate tutor ↓
-              </a>
-            )}
-
-            {tutorActive && (
-              <div className="admin-inline-message success">
-                Tutor onboarding is complete and the tutor is active.
-              </div>
-            )}
-          </section>
-
-          <section className="admin-panel admin-action-card admin-tutor-record-card">
-            <h2>Record summary</h2>
-            <dl className="admin-tutor-record-summary">
-              <div><dt>Created</dt><dd>{formatDate(tutor.created_at)}</dd></div>
-              <div><dt>Updated</dt><dd>{formatDate(tutor.updated_at)}</dd></div>
-              <div><dt>Assigned leads</dt><dd>{leadCount}</dd></div>
-              <div><dt>Engagements</dt><dd>{engagementCount}</dd></div>
-              <div><dt>Sessions</dt><dd>{sessionCount}</dd></div>
-            </dl>
-          </section>
-
-          <section className="admin-panel admin-action-card">
-            <h2>Onboarding review</h2>
-
-            <dl className="admin-tutor-record-summary">
-              <div>
-                <dt>Status</dt>
-                <dd>{tutor.onboarding_status.replaceAll("_", " ")}</dd>
-              </div>
-
-              <div>
-                <dt>Submitted</dt>
-                <dd>
-                  {tutor.onboarding_submitted_at
-                    ? formatDate(tutor.onboarding_submitted_at)
-                    : "Not submitted"}
-                </dd>
-              </div>
-
-              <div>
-                <dt>Last onboarding update</dt>
-                <dd>
-                  {tutor.onboarding_updated_at
-                    ? formatDate(tutor.onboarding_updated_at)
-                    : "Not recorded"}
-                </dd>
-              </div>
-            </dl>
-
-            {tutor.onboarding_status === "submitted" && (
-              <div className="admin-inline-message success">
-                Tutor profile is ready for review.
-              </div>
-            )}
-
-            {tutor.status === "pending" && (
-              <p className="admin-help">
-                Review qualifications, experience, subjects,
-                specialisms and availability above. When satisfied,
-                verify the tutor and change their status to
-                <strong> Active</strong>. Activation is blocked until
-                onboarding has been submitted and verification is
-                confirmed.
-              </p>
-            )}
-          </section>
-
+      )}
+      {view === "access" && <div className="mat-admin-tutor-access">
+        <section className="admin-panel admin-action-card">
+          <div className="admin-card-head"><h2>Account checklist</h2><span>{tutor.status}</span></div>
+          <dl className="admin-tutor-record-summary">
+            <div><dt>Portal access</dt><dd>{portalReady ? "Ready" : "Not ready"}</dd></div>
+            <div><dt>Onboarding</dt><dd>{tutor.onboarding_status.replaceAll("_", " ")}</dd></div>
+            <div><dt>Submitted</dt><dd>{tutor.onboarding_submitted_at ? formatDate(tutor.onboarding_submitted_at) : "Not recorded"}</dd></div>
+            <div><dt>Last onboarding update</dt><dd>{tutor.onboarding_updated_at ? formatDate(tutor.onboarding_updated_at) : "Not recorded"}</dd></div>
+            <div><dt>Qualifications / identity</dt><dd>{tutor.verified ? "Verified" : "Not verified"}</dd></div>
+          </dl>
+          {tutor.status === "pending" && <p className="admin-help">Review the onboarding profile and confirm verification before activating the tutor. Existing activation checks still apply.</p>}
+          <Link className="admin-secondary-button" href={`${href}?view=profile#tutor-profile-review`}>Review profile & status →</Link>
+        </section>
           <section className="admin-panel admin-action-card">
             <h2>Tutor portal</h2>
             <p className="admin-help">Give this tutor secure access to only their assigned students, trials, sessions and availability.</p>
@@ -470,13 +266,20 @@ export default async function TutorDetailPage({
             </form>
             {tutor.portal_enabled && <form action={disableTutorPortal} style={{ marginTop: 10 }}><input type="hidden" name="tutorId" value={tutor.id} /><button className="admin-secondary-button" type="submit">Disable portal access</button></form>}
           </section>
-
-          <section className="admin-panel admin-action-card admin-danger-zone">
-            <h2>Delete tutor</h2>
+        <section className="admin-panel admin-action-card">
+          <h2>Record details</h2>
+          <dl className="admin-tutor-record-summary">
+            <div><dt>Created</dt><dd>{formatDate(tutor.created_at)}</dd></div>
+            <div><dt>Updated</dt><dd>{formatDate(tutor.updated_at)}</dd></div>
+            <div><dt>Assigned enquiries</dt><dd>{leadCount}</dd></div>
+          </dl>
+        </section>
+          <details className="admin-panel admin-action-card admin-danger-zone mat-admin-tutor-delete">
+            <summary>Remove tutor profile</summary>
             {linkedCount > 0 ? (
               <>
                 <p>This tutor is connected to {linkedCount} CRM/session record{linkedCount === 1 ? "" : "s"}. Permanent deletion is disabled to preserve your history.</p>
-                <p className="admin-help">To remove the tutor from active matching, set their status to <strong>Inactive</strong> above.</p>
+                <p className="admin-help">To remove the tutor from active matching, set their status to <strong>Inactive</strong> in <Link href={`${href}?view=profile`}>Teaching profile</Link>.</p>
               </>
             ) : (
               <>
@@ -491,9 +294,8 @@ export default async function TutorDetailPage({
                 </form>
               </>
             )}
-          </section>
-        </aside>
-      </div>
+          </details>
+      </div>}
     </div>
   );
 }

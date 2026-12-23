@@ -3,6 +3,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { hasServerSupabaseConfig } from "@/lib/supabase/config";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
+import { readBoundedBody, RequestTooLargeError } from "@/lib/bounded-request";
+
 export const runtime = "nodejs";
 
 const MAX_CERTIFICATE_BYTES = 10 * 1024 * 1024;
@@ -76,20 +78,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const contentLength = Number(
-    request.headers.get("content-length") || 0,
-  );
-
-  if (
-    Number.isFinite(contentLength) &&
-    contentLength > MAX_APPLICATION_BODY_BYTES
-  ) {
-    return NextResponse.json(
-      { error: "Application submission is too large." },
-      { status: 413 },
-    );
-  }
-
   if (!hasServerSupabaseConfig()) {
     return NextResponse.json(
       { error: "Tutor applications are temporarily unavailable." },
@@ -100,8 +88,12 @@ export async function POST(request: NextRequest) {
   let form: FormData;
 
   try {
-    form = await request.formData();
-  } catch {
+    const bytes = await readBoundedBody(request, MAX_APPLICATION_BODY_BYTES);
+    form = await new Response(bytes, { headers: { "content-type": request.headers.get("content-type") || "" } }).formData();
+  } catch (error) {
+    if (error instanceof RequestTooLargeError) {
+      return NextResponse.json({ error: "Application submission is too large." }, { status: 413 });
+    }
     return NextResponse.json(
       { error: "Invalid application submission." },
       { status: 400 },
@@ -257,6 +249,7 @@ export async function POST(request: NextRequest) {
         ),
       expectedAction:
         "tutor_application",
+      expectedHostname: request.nextUrl.hostname,
     });
 
   if (!turnstile.ok) {

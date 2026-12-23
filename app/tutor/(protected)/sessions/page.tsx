@@ -5,6 +5,7 @@ import {
   scheduleTutorSessionFromPortal,
 } from "@/app/tutor/actions";
 
+import { needsLessonRecord } from "@/lib/tutor-workflow";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -238,7 +239,7 @@ function parseStudentSessionRequest(
 }
 
 
-export default async function TutorSessionsPage() {
+export default async function TutorSessionsPage({ searchParams }: { searchParams: Promise<{ engagement?: string; view?: string; scheduled?: string; change?: string; schedule?: string }> }) {
   const auth = await getTutorSession();
 
   if (!auth) return null;
@@ -256,22 +257,6 @@ export default async function TutorSessionsPage() {
       value,
       tutorTimeZone,
     );
-
-  const timeOnly = (
-    value: string | null,
-  ) => {
-    if (!value) return "—";
-
-    return new Intl.DateTimeFormat(
-      "en-GB",
-      {
-        timeStyle: "short",
-        timeZone: tutorTimeZone,
-      },
-    ).format(
-      new Date(value),
-    );
-  };
 
   const dayKey = (
     value: string | Date,
@@ -353,6 +338,10 @@ export default async function TutorSessionsPage() {
   const engagements =
     (engagementResult.data || []) as any[];
 
+  const query = await searchParams;
+  const requestedEngagement = query.engagement;
+  const view = query.view === "requests" || query.view === "history" ? query.view : "schedule";
+  const selectedEngagement = engagements.find(item => item.id === requestedEngagement);
   const engagementIds =
     engagements.map(
       (engagement) =>
@@ -436,90 +425,52 @@ export default async function TutorSessionsPage() {
   const nowMs = now.getTime();
   const todayKey = dayKey(now);
 
-  const today = rows
-    .filter(
-      (row) =>
-        row.status === "planned" &&
-        row.scheduled_for &&
-        dayKey(row.scheduled_for) === todayKey
-    )
-    .sort(
-      (a, b) =>
-        new Date(a.scheduled_for).getTime() -
-        new Date(b.scheduled_for).getTime()
-    );
-
-  const needsCloseout = rows
-    .filter(
-      (row) =>
-        row.status === "planned" &&
-        row.scheduled_for &&
-        (
-          row.zoom_ended_at ||
-          new Date(row.scheduled_for).getTime() < nowMs
-        )
-    )
-    .sort(
-      (a, b) =>
-        new Date(b.scheduled_for).getTime() -
-        new Date(a.scheduled_for).getTime()
-    );
-
-  const upcoming = rows
-    .filter(
-      (row) =>
-        row.status === "planned" &&
-        row.scheduled_for &&
-        new Date(row.scheduled_for).getTime() >= nowMs &&
-        dayKey(row.scheduled_for) !== todayKey
-    )
-    .sort(
-      (a, b) =>
-        new Date(a.scheduled_for).getTime() -
-        new Date(b.scheduled_for).getTime()
-    );
-
-  const completed = rows
-    .filter(
-      (row) =>
-        row.status === "completed"
-    )
-    .sort(
-      (a, b) =>
-        new Date(
-          b.completed_at ||
-            b.scheduled_for ||
-            0
-        ).getTime() -
-        new Date(
-          a.completed_at ||
-            a.scheduled_for ||
-            0
-        ).getTime()
-    );
+  const needsCloseout = rows.filter(row => needsLessonRecord(row, nowMs))
+    .sort((a, b) => Date.parse(b.scheduled_for || "") - Date.parse(a.scheduled_for || ""));
+  const scheduled = rows.filter(row => row.status === "planned" && row.scheduled_for && !needsLessonRecord(row, nowMs))
+    .sort((a, b) => Date.parse(a.scheduled_for) - Date.parse(b.scheduled_for));
+  const today = scheduled.filter(row => dayKey(row.scheduled_for) === todayKey || Date.parse(row.scheduled_for) < nowMs);
+  const upcoming = scheduled.filter(row => dayKey(row.scheduled_for) !== todayKey && Date.parse(row.scheduled_for) >= nowMs);
+  const unscheduled = rows.filter(row => row.status === "planned" && !row.scheduled_for && !needsLessonRecord(row, nowMs));
+  const history = rows.filter(row => row.status !== "planned")
+    .sort((a, b) => Date.parse(b.completed_at || b.scheduled_for || "1970-01-01") - Date.parse(a.completed_at || a.scheduled_for || "1970-01-01"));
+  const requestCount = requests.length + changeRequests.length;
+  const safeMeeting = (value: string | null) => {
+    try { const url = new URL(value || ""); return ["https:", "http:"].includes(url.protocol) ? url.toString() : null; }
+    catch { return null; }
+  };
+  function renderSessions(items: any[], empty: string, mode: "today" | "upcoming" | "review" | "history") {
+    if (!items.length) return <p className="mat-sessions-empty">{empty}</p>;
+    return <div className="mat-sessions-list">{items.map(row => {
+      const meeting = mode === "today" ? safeMeeting(row.meeting_url) : null;
+      const status = mode === "review" ? "Needs review" : ({planned:"Planned",completed:"Completed",cancelled:"Cancelled",no_show:"No show"} as Record<string,string>)[row.status] || row.status;
+      return <article key={row.id} className="mat-sessions-row">
+        <div className="mat-sessions-time"><strong>{fmt(mode === "history" ? row.completed_at || row.scheduled_for : row.scheduled_for)}</strong><small>{row.duration_minutes ? `${row.duration_minutes} min` : "Duration not recorded"}</small></div>
+        <div className="mat-sessions-topic"><strong>{row.topic || "Untitled session"}</strong><small>{row.tutoring_engagements?.students?.name || "Student"}{row.tutoring_engagements?.subject ? ` · ${row.tutoring_engagements.subject}` : ""}</small></div>
+        <span className={`mat-sessions-state ${mode === "review" ? "is-review" : row.status === "completed" ? "is-completed" : ""}`}>{status}</span>
+        <div className="mat-sessions-actions">
+          {meeting && <a className="tutor-primary-button" href={meeting} target="_blank" rel="noopener noreferrer">Join session ↗</a>}
+          <Link className="mat-sessions-link" href={`/tutor/sessions/${row.id}${mode === "review" ? "#session-record" : ""}`}>{mode === "review" ? "Review record" : mode === "upcoming" ? "Prepare" : "Open record"} →</Link>
+        </div>
+      </article>;
+    })}</div>;
+  }
 
   return (
-    <div className="tutor-page tutor-sessions-workspace">
-      <header className="tutor-page-head tutor-page-head-actions">
-        <div>
-          <span className="tutor-eyebrow">
-            Teaching
-          </span>
-          <h1>Sessions</h1>
-          <p>
-            View today's lessons, upcoming sessions and recent teaching records.
-          </p>
-        </div>
-
-        <Link
-          className="tutor-secondary-button"
-          href="/tutor/availability"
-        >
-          Update availability
-        </Link>
+    <div className="tutor-page tutor-sessions-workspace mat-sessions-desk">
+      <header className="tutor-page-head mat-sessions-head">
+        <div><h1>Sessions</h1><p>Schedule lessons, respond to requests and complete teaching records.</p><small>Times shown in {tutorTimeZone}</small></div>
+        <div className="mat-sessions-actions">{view !== "schedule" && <Link className="tutor-primary-button" href="/tutor/sessions?schedule=1#schedule-session">+ Schedule session</Link>}<Link className="mat-sessions-link" href="/tutor/availability">Availability</Link></div>
       </header>
-
-
+      <nav className="mat-student-desk-nav mat-sessions-nav" aria-label="Session views">
+        <Link href="/tutor/sessions" aria-current={view === "schedule" ? "page" : undefined}>Schedule</Link>
+        <Link href="/tutor/sessions?view=requests" aria-current={view === "requests" ? "page" : undefined}>Requests{requestCount > 0 ? ` (${requestCount})` : ""}</Link>
+        <Link href="/tutor/sessions?view=history" aria-current={view === "history" ? "page" : undefined}>History</Link>
+      </nav>
+      {query.scheduled === "1" && <p className="tutor-alert success" role="status">Session scheduled.</p>}
+      {(query.change === "cancelled" || query.change === "rescheduled") && <p className="tutor-alert success" role="status">Session change saved.</p>}
+      {view === "requests" && <div className="mat-sessions-content">
+        {requestCount === 0 && <p className="mat-sessions-empty">No student booking or change requests are waiting.</p>}
       {/* =====================================================
           SESSION CHANGE / CANCELLATION REQUESTS
           ===================================================== */}
@@ -1180,32 +1131,14 @@ export default async function TutorSessionsPage() {
       )}
 
 
-      {/* =====================================================
-          TUTOR CREATES NEXT SESSION
-          ===================================================== */}
-
-      <section className="tutor-panel tutor-session-section">
-        <div className="tutor-panel-head">
-          <div>
-            <span className="tutor-eyebrow">
-              Next lesson
-            </span>
-
-            <h2>
-              Schedule a session
-            </h2>
-
-            <p className="tutor-help">
-              Add the student's next lesson to the teaching schedule.
-            </p>
-          </div>
-        </div>
-
-
+      </div>}
+      {view === "schedule" && <div className="mat-sessions-content">
+        {requestCount > 0 && <Link className="mat-sessions-request-notice" href="/tutor/sessions?view=requests">{requestCount} student {requestCount === 1 ? "request needs" : "requests need"} a response →</Link>}
+      <section id="schedule-session" className="tutor-panel tutor-session-section mat-tutor-anchor">
         {engagements.length ? (
-          <details className="tutor-scheduling-details">
+          <details className="tutor-scheduling-details" open={selectedEngagement || query.schedule === "1" ? true : undefined}>
             <summary className="tutor-primary-button">
-              Schedule next session
+              + Schedule session
             </summary>
 
             <form
@@ -1228,7 +1161,7 @@ export default async function TutorSessionsPage() {
                 <select
                   name="engagementId"
                   required
-                  defaultValue=""
+                  defaultValue={selectedEngagement?.id || ""}
                 >
                   <option
                     value=""
@@ -1246,8 +1179,8 @@ export default async function TutorSessionsPage() {
                         {engagement.students?.name ||
                           "Student"}
                         {" — "}
-                        {engagement.subject ||
-                          engagement.title ||
+                        {engagement.title ||
+                          engagement.subject ||
                           "Tutoring"}
                       </option>
                     ),
@@ -1305,7 +1238,7 @@ export default async function TutorSessionsPage() {
 
                   <select
                     name="durationMinutes"
-                    defaultValue="60"
+                    defaultValue={String([30, 45, 60, 75, 90, 120].includes(selectedEngagement?.session_duration_minutes) ? selectedEngagement.session_duration_minutes : 60)}
                   >
                     <option value="30">
                       30 minutes
@@ -1360,7 +1293,7 @@ export default async function TutorSessionsPage() {
                 className="tutor-primary-button"
                 type="submit"
               >
-                Schedule session & notify student
+                Schedule & notify student
               </button>
             </form>
           </details>
@@ -1374,253 +1307,14 @@ export default async function TutorSessionsPage() {
 
       
 
-      {today.length > 0 && (
-        <section className="tutor-panel tutor-session-section">
-          <div className="tutor-panel-head">
-            <div>
-              <span className="tutor-eyebrow">Today</span>
-              <h2>Today's sessions</h2>
-            </div>
-          </div>
 
-          <div className="tutor-session-cards">
-            {today.map((row) => (
-              <article
-                className="tutor-session-card featured"
-                key={row.id}
-              >
-                <div className="tutor-session-card-time">
-                  <strong>{timeOnly(row.scheduled_for)}</strong>
-                  <span>{row.duration_minutes} min</span>
-                </div>
-
-                <div className="tutor-session-card-copy">
-                  <span className="tutor-eyebrow">
-                    {row.tutoring_engagements?.subject ||
-                      "Tutoring"}
-                  </span>
-
-                  <h3>{row.topic}</h3>
-
-                  <p>
-                    {row.tutoring_engagements?.students?.name ||
-                      "Student"}
-                  </p>
-                </div>
-
-                <div className="tutor-session-card-actions">
-                  {row.meeting_url && (
-                    <a
-                      className="tutor-primary-button"
-                      href={row.meeting_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Join lesson ↗
-                    </a>
-                  )}
-
-                  <Link
-                    className="tutor-secondary-button"
-                    href={`/tutor/sessions/${row.id}`}
-                  >
-                    Open record
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {needsCloseout.length > 0 && (
-        <section className="tutor-panel tutor-session-section tutor-closeout-section">
-          <div className="tutor-panel-head">
-            <div>
-              <span className="tutor-eyebrow">
-                Lesson record
-              </span>
-
-              <h2>Complete lesson records</h2>
-            </div>
-
-            <span>
-              {needsCloseout.length} waiting
-            </span>
-          </div>
-
-          <div className="tutor-session-cards">
-            {needsCloseout.map((row) => (
-              <article
-                className="tutor-session-card"
-                key={row.id}
-              >
-                <div className="tutor-session-card-copy">
-                  <span className="tutor-eyebrow">
-                    {row.tutoring_engagements?.subject ||
-                      "Tutoring"}
-                  </span>
-
-                  <h3>{row.topic}</h3>
-
-                  <p>
-                    {row.tutoring_engagements?.students?.name ||
-                      "Student"}{" "}
-                    · {fmt(row.scheduled_for)}
-                  </p>
-                </div>
-
-                <Link
-                  className="tutor-primary-button"
-                  href={`/tutor/sessions/${row.id}`}
-                >
-                  Complete record
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="tutor-panel tutor-session-section">
-        <div className="tutor-panel-head">
-          <div>
-            <span className="tutor-eyebrow">
-              Calendar
-            </span>
-            <h2>Upcoming sessions</h2>
-          </div>
-
-          <span>{upcoming.length} booked</span>
-        </div>
-
-        <div className="tutor-table-wrap">
-          <table className="tutor-table tutor-session-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Student</th>
-                <th>Lesson</th>
-                <th>Duration</th>
-                <th></th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {upcoming.slice(0, 30).map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <strong>{fmt(row.scheduled_for)}</strong>
-                  </td>
-
-                  <td>
-                    {row.tutoring_engagements?.students?.name ||
-                      "Student"}
-                    <small>
-                      {row.tutoring_engagements?.subject || ""}
-                    </small>
-                  </td>
-
-                  <td>{row.topic}</td>
-
-                  <td>
-                    {row.duration_minutes} min
-                  </td>
-
-                  <td>
-                    <Link
-                      href={`/tutor/sessions/${row.id}`}
-                    >
-                      Prepare →
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-
-              {!upcoming.length && (
-                <tr>
-                  <td colSpan={5}>
-                    <div className="tutor-empty">
-                      No future lessons are booked.
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="tutor-panel tutor-session-section">
-        <div className="tutor-panel-head">
-          <div>
-            <span className="tutor-eyebrow">
-              History
-            </span>
-            <h2>Recent sessions</h2>
-          </div>
-
-          <span>{completed.length} completed</span>
-        </div>
-
-        <div className="tutor-table-wrap">
-          <table className="tutor-table tutor-session-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Student</th>
-                <th>Lesson</th>
-                <th>Outcome</th>
-                <th></th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {completed.slice(0, 30).map((row) => (
-                <tr key={row.id}>
-                  <td>{fmt(row.completed_at || row.scheduled_for)}</td>
-
-                  <td>
-                    {row.tutoring_engagements?.students?.name ||
-                      "Student"}
-                    <small>
-                      {row.tutoring_engagements?.subject || ""}
-                    </small>
-                  </td>
-
-                  <td>{row.topic}</td>
-
-                  <td>
-                    {row.understanding_rating
-                      ? `Understanding ${row.understanding_rating}/5`
-                      : row.next_topic
-                        ? `Next: ${row.next_topic}`
-                        : "Recorded"}
-                  </td>
-
-                  <td>
-                    <Link
-                      href={`/tutor/sessions/${row.id}`}
-                    >
-                      Open →
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-
-              {!completed.length && (
-                <tr>
-                  <td colSpan={5}>
-                    <div className="tutor-empty">
-                      Completed lessons will appear here.
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <section className="mat-sessions-group" aria-labelledby="sessions-today-title"><h2 id="sessions-today-title">Today &amp; earlier planned sessions <small>{today.length}</small></h2>{renderSessions(today, "No sessions on today's schedule.", "today")}</section>
+        <section id="session-records" className="mat-sessions-group mat-tutor-anchor" aria-labelledby="sessions-review-title"><h2 id="sessions-review-title">Needs review <small>{needsCloseout.length}</small></h2>{renderSessions(needsCloseout, "No session records need review.", "review")}{needsCloseout.length > 0 && <p className="mat-sessions-note">Confirm the outcome before marking a lesson complete.</p>}</section>
+        <section className="mat-sessions-group" aria-labelledby="sessions-upcoming-title"><h2 id="sessions-upcoming-title">Upcoming <small>{upcoming.length}</small></h2>{renderSessions(upcoming, "No upcoming sessions booked.", "upcoming")}</section>
+        {unscheduled.length > 0 && <section className="mat-sessions-group"><h2>Without a scheduled time</h2>{renderSessions(unscheduled, "", "upcoming")}</section>}
+      </div>}
+      {view === "history" && <section className="mat-sessions-group"><h2>Session history <small>{history.length}</small></h2>{renderSessions(history, "Completed and cancelled session records will appear here.", "history")}</section>}
+      {rows.length === 500 && <p className="mat-sessions-note">Showing sessions from the latest 500 records returned by the current query.</p>}
     </div>
   );
 }

@@ -1,0 +1,45 @@
+.page { max-width: 1150px; min-width: 0; }
+.selection { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin: 0 0 24px; padding: 18px 20px; background: #fff; border: 1px solid #bdcec6; border-radius: 12px; }
+.picker { display: grid; gap: 7px; flex: 1 1 420px; min-width: 0; max-width: 720px; }
+.picker label { font-size: .82rem; font-weight: 700; color: #425b5b; }
+.pickerControls { display: flex; gap: 8px; min-width: 0; }
+.pickerControls select { flex: 1; min-width: 0; width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid #829c90; border-radius: 8px; background: #fff; color: #102f36; font: inherit; font-size: .9rem; }
+.secondary { flex: 0 0 auto; background: #edf3ed; border: 1px solid #829c90; border-radius: 8px; min-height: 44px; padding: 10px 16px; font: inherit; font-size: .85rem; font-weight: 700; color: #0c5b50; cursor: pointer; }
+.secondary:hover { background: #d9ebe1; }
+.textLink { display: inline-flex; align-items: center; min-height: 44px; font-size: .85rem; color: #0c5b50; font-weight: 700; text-decoration: none; }
+.textLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.library { background: #fff; border: 1px solid #bdcec6; border-radius: 14px; min-width: 0; }
+.libraryHead { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 10px; padding: clamp(18px, 3vw, 28px); }
+.libraryHead h2 { font-family: var(--mat-font-serif), Georgia, serif; font-size: clamp(1.45rem, 2.4vw, 1.9rem); line-height: 1.25; font-weight: 550; color: #102f36; margin: 0 0 5px; overflow-wrap: anywhere; }
+.libraryHead p { color: #425b5b; font-size: .9rem; margin: 0; overflow-wrap: anywhere; }
+.privateLabel { font-size: .75rem; color: #425b5b; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 22px; padding: 0 clamp(18px, 3vw, 28px); border-bottom: 1px solid #bdcec6; }
+.tabs a { display: inline-flex; gap: 8px; align-items: center; min-height: 48px; padding: 8px 2px; border-bottom: 3px solid transparent; color: #425b5b; font-size: .88rem; font-weight: 700; text-decoration: none; }
+.tabs a[aria-current="page"] { color: #0c5b50; border-bottom-color: #0c5b50; }
+.tabs a:hover { color: #0c5b50; text-decoration: underline; text-underline-offset: 4px; }
+.tabs span { padding: 2px 7px; border-radius: 6px; background: #edf3ed; color: #0c5b50; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.content { padding: clamp(18px, 3vw, 28px); display: grid; gap: 20px; min-width: 0; }
+.upload { min-width: 0; }
+.uploadToggle { width: fit-content; max-width: 100%; list-style: none; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 10px 17px; min-height: 44px; border-radius: 8px; background: #0c5b50; color: #fff; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.uploadToggle::-webkit-details-marker { display: none; }
+.uploadToggle::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -3px; }
+.upload[open] .uploadToggle::after { transform: rotate(225deg); margin-top: 3px; }
+.uploadToggle:hover { background: #08483e; }
+.uploadBody { margin-top: 14px; max-width: 780px; padding: 16px; border: 1px solid #bdcec6; border-radius: 10px; background: #f6f8f4; }
+.uploadBody > p { margin: 0 0 12px; font-size: .85rem; color: #425b5b; }
+.empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: clamp(24px, 5vw, 50px) 16px; background: #f6f8f4; border: 1px dashed #bdcec6; border-radius: 10px; color: #0c5b50; }
+.empty h2,.empty h3 { color: #102f36; margin: 0; font-family: var(--mat-font-serif), Georgia, serif; font-size: 1.2rem; font-weight: 550; }
+.empty p { margin: 0; color: #425b5b; font-size: .85rem; max-width: 45ch; }
+.page :is(a, button, select, summary):focus-visible { outline: 2px solid #0c5b50; outline-offset: 3px; }
+@media (max-width: 600px) {
+ .selection { padding: 14px; gap: 8px; }
+ .picker { flex-basis: 100%; }
+ .pickerControls { flex-wrap: wrap; }
+ .pickerControls select { flex-basis: 100%; }
+ .secondary { width: 100%; }
+ .libraryHead, .content { padding: 16px; }
+ .tabs { padding: 0 16px; gap: 0 14px; }
+ .tabs a { font-size: .82rem; }
+ .uploadToggle { width: 100%; }
+ .uploadBody { padding: 10px; }
+}

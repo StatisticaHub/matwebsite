@@ -144,6 +144,7 @@ export type BusinessIntelligence = {
   range: AttributionRange;
   rangeLabel: string;
   facts: LeadAttributionFact[];
+  loadedCompletedSessions: number;
   totals: AttributionGroup;
   trialCompleted: number;
   activeStudents: number;
@@ -675,6 +676,7 @@ export async function loadBusinessIntelligence(range: AttributionRange = "90"): 
     range,
     rangeLabel: range === "all" ? "All time" : `Last ${range} days`,
     facts,
+    loadedCompletedSessions: sessions.filter((session) => session.status === "completed").length,
     totals: allTotals(facts),
     trialCompleted,
     activeStudents,

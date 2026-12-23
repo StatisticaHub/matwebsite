@@ -19,9 +19,9 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  color: #334155;
-  background: #f8fafc;
-  border: 1px solid #dbe2ea;
+  color: #2a453e;
+  background: #f8fafa;
+  border: 1px solid #d6e4e1;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 750;
@@ -58,12 +58,12 @@
   display: grid;
   gap: 17px;
   padding: 22px;
-  border-color: #cfd9e7;
+  border-color: #c9dcd8;
   background:
     linear-gradient(
       180deg,
       #ffffff,
-      #fbfcfe
+      #fbfcfc
     );
 }
 
@@ -85,13 +85,13 @@
 .sectionHead p {
   max-width: 690px;
   margin: 6px 0 0;
-  color: #64748b;
+  color: #587a70;
   font-size: 13px;
   line-height: 1.5;
 }
 
 .kicker {
-  color: #64748b;
+  color: #587a70;
   font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.09em;
@@ -100,8 +100,8 @@
 
 .commandMode {
   padding: 6px 9px;
-  color: #64748b;
-  background: #f1f5f9;
+  color: #587a70;
+  background: #f0f6f4;
   border-radius: 8px;
   font-size: 11px;
   font-weight: 750;
@@ -116,7 +116,7 @@
 .commandForm label {
   display: grid;
   gap: 7px;
-  color: #334155;
+  color: #2a453e;
   font-size: 13px;
   font-weight: 750;
 }
@@ -128,7 +128,7 @@
 }
 
 .commandForm label small {
-  color: #94a3b8;
+  color: #80aa9f;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -138,9 +138,9 @@
 .textarea {
   width: 100%;
   box-sizing: border-box;
-  color: #0f172a;
+  color: #0b1a17;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c3d9d3;
   border-radius: 10px;
   font: inherit;
 }
@@ -159,9 +159,9 @@
 
 .input:focus,
 .textarea:focus {
-  outline: 2px solid #d6e2ff;
+  outline: 2px solid #d6e5e3;
   outline-offset: 1px;
-  border-color: #7d9bd0;
+  border-color: #3eab95;
 }
 
 .commandFooter {
@@ -174,7 +174,7 @@
 .commandFooter p {
   max-width: 720px;
   margin: 0;
-  color: #718096;
+  color: #63867c;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -190,13 +190,13 @@
   min-width: 0;
   padding: 16px;
   background: #ffffff;
-  border: 1px solid #e1e7ef;
+  border: 1px solid #dde9e6;
   border-radius: 11px;
 }
 
 .metric span {
   display: block;
-  color: #6c7a8e;
+  color: #617f76;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -206,7 +206,7 @@
 .metric strong {
   display: block;
   margin-top: 8px;
-  color: #17243a;
+  color: #102823;
   font-size: 25px;
   line-height: 1;
 }
@@ -214,7 +214,7 @@
 .metric small {
   display: block;
   margin-top: 7px;
-  color: #8290a2;
+  color: #72968c;
   font-size: 11px;
 }
 
@@ -249,8 +249,8 @@
   align-items: center;
   min-height: 23px;
   padding: 2px 8px;
-  color: #526174;
-  background: #f1f4f8;
+  color: #48665d;
+  background: #eff5f4;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
@@ -267,18 +267,18 @@
   gap: 7px;
   margin-top: 17px;
   padding: 15px;
-  background: #f7f9fc;
-  border: 1px solid #e4e9f0;
+  background: #f6f9f9;
+  border: 1px solid #e0ebe8;
   border-radius: 10px;
 }
 
 .briefSummary span {
-  color: #7a8798;
+  color: #6d8c83;
   font-size: 11px;
 }
 
 .briefSummary strong {
-  color: #17243a;
+  color: #102823;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -295,7 +295,7 @@
   gap: 10px;
   align-items: start;
   padding: 10px 0;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #eaf1ef;
 }
 
 .actionItem > span {
@@ -303,8 +303,8 @@
   place-items: center;
   width: 23px;
   height: 23px;
-  color: #31598d;
-  background: #edf3fb;
+  color: #226255;
+  background: #edf4f3;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 850;
@@ -312,7 +312,7 @@
 
 .actionItem p {
   margin: 1px 0 0;
-  color: #435268;
+  color: #38574f;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -320,13 +320,13 @@
 .reportDetails,
 .taskDetails {
   margin-top: 14px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #eaf1ef;
 }
 
 .reportDetails summary,
 .taskDetails summary {
   padding: 12px 0 0;
-  color: #2458cf;
+  color: #156d5e;
   cursor: pointer;
   font-size: 12px;
   font-weight: 750;
@@ -339,8 +339,8 @@
   overflow: auto;
   margin: 12px 0 0;
   padding: 14px;
-  color: #334155;
-  background: #f8fafc;
+  color: #2a453e;
+  background: #f8fafa;
   border-radius: 9px;
   font-family: inherit;
   font-size: 12px;
@@ -352,8 +352,8 @@
 .countBadge {
   min-width: 26px;
   padding: 4px 7px;
-  color: #58667a;
-  background: #f1f4f8;
+  color: #4d6b62;
+  background: #eff5f4;
   border-radius: 999px;
   text-align: center;
   font-size: 11px;
@@ -371,8 +371,8 @@
 
 .compactTask {
   padding: 12px;
-  background: #f9fbfd;
-  border: 1px solid #e6ebf2;
+  background: #f9fbfb;
+  border: 1px solid #e3edea;
   border-radius: 9px;
 }
 
@@ -380,7 +380,7 @@
 .queueItem strong,
 .completedTask strong {
   display: block;
-  color: #17243a;
+  color: #102823;
   font-size: 12px;
 }
 
@@ -390,7 +390,7 @@
 .completedTask span {
   display: block;
   margin-top: 5px;
-  color: #7b8798;
+  color: #6e8c83;
   font-size: 11px;
   line-height: 1.4;
 }
@@ -402,15 +402,15 @@
   min-height: 105px;
   margin-top: 15px;
   padding: 18px;
-  color: #728095;
-  background: #f9fbfd;
-  border: 1px dashed #d8e0e9;
+  color: #65867c;
+  background: #f9fbfb;
+  border: 1px dashed #d3e3de;
   border-radius: 10px;
   text-align: center;
 }
 
 .clearState strong {
-  color: #466078;
+  color: #3b655a;
   font-size: 12px;
 }
 
@@ -439,7 +439,7 @@
 
 .decision strong {
   display: block;
-  color: #3d4654;
+  color: #354a44;
   font-size: 12px;
 }
 
@@ -453,7 +453,7 @@
 .completedTask {
   padding: 14px;
   background: #ffffff;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e1ece9;
   border-radius: 10px;
 }
 
@@ -471,7 +471,7 @@
 .noOutput {
   display: block;
   margin-top: 11px;
-  color: #8995a5;
+  color: #7b9a91;
   font-size: 11px;
 }
 
@@ -485,7 +485,7 @@
 .advanced {
   overflow: hidden;
   background: #ffffff;
-  border: 1px solid #dfe5ed;
+  border: 1px solid #dae7e4;
   border-radius: 11px;
 }
 
@@ -506,12 +506,12 @@
 .advanced > summary strong {
   display: block;
   margin-top: 4px;
-  color: #27364c;
+  color: #1e3a34;
   font-size: 13px;
 }
 
 .advanced > summary > span {
-  color: #7b8798;
+  color: #6e8c83;
   font-size: 11px;
 }
 
@@ -521,7 +521,7 @@
     repeat(2, minmax(0, 1fr));
   gap: 14px;
   padding: 0 18px 18px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #eaf1ef;
 }
 
 .advancedBody > section {
@@ -535,22 +535,22 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px;
-  background: #f3f6fb;
-  border: 1px solid #dce4ef;
+  background: #f2f7f6;
+  border: 1px solid #d8e6e3;
   border-radius: 9px;
 }
 
 .managerCard div > span,
 .managerCard small {
   display: block;
-  color: #77859a;
+  color: #678b81;
   font-size: 10px;
 }
 
 .managerCard strong {
   display: block;
   margin: 4px 0;
-  color: #17243a;
+  color: #102823;
   font-size: 13px;
 }
 
@@ -565,8 +565,8 @@
 .agent {
   min-width: 0;
   padding: 11px;
-  background: #fbfcfe;
-  border: 1px solid #e7ebf1;
+  background: #fbfcfc;
+  border: 1px solid #e3edea;
   border-radius: 8px;
 }
 
@@ -577,26 +577,26 @@
 }
 
 .agent strong {
-  color: #26364d;
+  color: #1d3b33;
   font-size: 11px;
 }
 
 .agent span {
   margin-top: 4px;
-  color: #748297;
+  color: #66887e;
   font-size: 10px;
 }
 
 .agent small {
   margin-top: 5px;
-  color: #929cac;
+  color: #84a199;
   font-size: 9px;
 }
 
 .queueItem {
   padding: 12px;
-  background: #fbfcfe;
-  border: 1px solid #e6ebf2;
+  background: #fbfcfc;
+  border: 1px solid #e3edea;
   border-radius: 9px;
 }
 
@@ -611,7 +611,7 @@
   grid-template-columns:
     18px 1fr;
   gap: 8px;
-  color: #536176;
+  color: #48665d;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -623,7 +623,7 @@
 
 .auditTask {
   overflow: hidden;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e1ece9;
   border-radius: 9px;
 }
 
@@ -643,20 +643,20 @@
 
 .auditTask > summary strong {
   display: block;
-  color: #27364c;
+  color: #1e3a34;
   font-size: 11px;
 }
 
 .auditTask > summary div > span {
   display: block;
   margin-top: 4px;
-  color: #8490a1;
+  color: #75968c;
   font-size: 10px;
 }
 
 .auditBody {
   padding: 0 12px 12px;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid #ebf2f0;
 }
 
 @media (max-width: 1050px) {
@@ -714,8 +714,8 @@
   gap: 18px;
   align-items: start;
   padding: 14px;
-  background: #fbfcfe;
-  border: 1px solid #e3e9f0;
+  background: #fbfcfc;
+  border: 1px solid #dfebe8;
   border-radius: 10px;
 }
 
@@ -730,7 +730,7 @@
 }
 
 .backlogTitleRow strong {
-  color: #1f3047;
+  color: #17342e;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -742,8 +742,8 @@
   min-width: 26px;
   height: 20px;
   padding: 0 5px;
-  color: #31598d;
-  background: #eaf1fb;
+  color: #226255;
+  background: #ebf2f1;
   border-radius: 999px;
   font-size: 9px;
   font-weight: 850;
@@ -752,7 +752,7 @@
 .backlogMain > p {
   max-width: 850px;
   margin: 7px 0 0;
-  color: #5d6c80;
+  color: #527168;
   font-size: 11px;
   line-height: 1.55;
 }
@@ -766,8 +766,8 @@
 
 .backlogMeta span {
   padding: 3px 6px;
-  color: #7a8798;
-  background: #f0f3f7;
+  color: #6d8c83;
+  background: #eef4f3;
   border-radius: 5px;
   font-size: 9px;
   text-transform: capitalize;
@@ -780,7 +780,7 @@
 }
 
 .backlogState small {
-  color: #8490a1;
+  color: #75968c;
   font-size: 9px;
   white-space: nowrap;
 }
@@ -809,7 +809,7 @@
   gap: 10px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #deeae7;
 }
 
 .approvalNote {
@@ -819,7 +819,7 @@
 
 .approvalNote > span {
   margin: 0;
-  color: #475569;
+  color: #3d5a52;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -831,20 +831,20 @@
   width: 100%;
   min-height: 78px;
   resize: vertical;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c3d9d3;
   border-radius: 9px;
   padding: 9px 10px;
   background: #ffffff;
-  color: #0f172a;
+  color: #0b1a17;
   font: inherit;
   font-size: 12px;
   line-height: 1.45;
 }
 
 .approvalNote textarea:focus {
-  outline: 2px solid #bfdbfe;
+  outline: 2px solid #c9dcd9;
   outline-offset: 1px;
-  border-color: #93c5fd;
+  border-color: #a8c7c2;
 }
 
 .approvalActions {
@@ -890,7 +890,7 @@
 
 .approvalBoundary {
   margin: 0;
-  color: #64748b;
+  color: #587a70;
   font-size: 11px;
   line-height: 1.45;
 }
@@ -914,9 +914,9 @@
   gap: 10px;
   margin-top: 12px;
   padding: 13px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #c9dcd9;
   border-radius: 9px;
-  background: #eff6ff;
+  background: #f1f6f5;
 }
 
 .executionForm strong,
@@ -935,11 +935,11 @@
 
 .runPreparationButton {
   min-height: 38px;
-  border: 1px solid #93c5fd;
+  border: 1px solid #a8c7c2;
   border-radius: 9px;
   padding: 8px 12px;
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #e0ebe9;
+  color: #14675a;
   font: inherit;
   font-size: 12px;
   font-weight: 850;
@@ -947,16 +947,16 @@
 }
 
 .runPreparationButton:hover {
-  background: #bfdbfe;
+  background: #c9dcd9;
 }
 
 .preparationState {
   margin-top: 12px;
   padding: 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #deeae7;
   border-radius: 9px;
-  background: #f8fafc;
-  color: #475569;
+  background: #f8fafa;
+  color: #3d5a52;
 }
 
 .decisionHistory {
@@ -964,8 +964,8 @@
   gap: 4px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #e2e8f0;
-  color: #64748b;
+  border-top: 1px solid #deeae7;
+  color: #587a70;
 }
 
 .decisionHistory > span {

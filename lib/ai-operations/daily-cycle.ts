@@ -1,3 +1,5 @@
+import { assertMatAiExecutionEnabled } from "./disabled";
+
 import "server-only";
 
 import {
@@ -454,6 +456,8 @@ async function existingDailyTask(
 }
 
 export async function runDailyMatOperationsCycle() {
+  assertMatAiExecutionEnabled();
+
   const schedule =
     await ensureSchedule();
 

@@ -1,3 +1,5 @@
+import { assertMatAiExecutionEnabled } from "./disabled";
+
 import "server-only";
 
 import {
@@ -837,6 +839,8 @@ export async function recordPreparedMatAction(
 export async function runManagedMatTask(
   input: ManagedTaskInput,
 ) {
+  assertMatAiExecutionEnabled();
+
   const title =
     input.title.trim();
 

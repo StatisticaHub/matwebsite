@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   student?: string;
   blocked?: string;
+  status?: string;
 }>;
 type StudentRow = {
   id: string;
@@ -62,18 +63,19 @@ export default async function OnboardingPage({ searchParams }: { searchParams: S
   );
   const tutorById = new Map(tutors.map((row) => [row.id, row.name]));
 
-  const awaiting = onboardingRows.filter((row) => row.status === "awaiting_intake").length;
-  const review = onboardingRows.filter((row) => row.status === "review").length;
-  const ready = onboardingRows.filter((row) => row.status === "ready").length;
-  const complete = onboardingRows.filter((row) => row.status === "complete").length;
+  const statusFor = (id: string) => onboardingByStudent.get(id)?.status || "awaiting_intake";
+  const counts = Object.fromEntries(onboardingStatuses.map(status => [status, students.filter(student => statusFor(student.id) === status).length]));
+  const selectedStatus = params.student ? "all" : params.status === "all" || onboardingStatuses.some(status => status === params.status) ? params.status : "pending";
+  const visibleStudents = students.filter(student => params.student ? student.id === params.student : selectedStatus === "all" || (selectedStatus === "pending" ? statusFor(student.id) !== "complete" : statusFor(student.id) === selectedStatus));
+  const incomplete = [studentsResult, onboardingResult, intakeLinkResult, engagementResult, sessionResult, tutorResult].some(result => Boolean(result.error));
 
   return (
-    <div className="admin-page">
+    <div className="admin-page mat-admin-onboarding">
       <header className="admin-page-head">
         <div>
-          <span className="admin-eyebrow">Lead → learner</span>
+
           <h1>Student onboarding</h1>
-          <p>Collect academic context, review learning needs, prepare the tutor, activate Student Portal login and confirm the first session from one place.</p>
+          <p>Prepare students for their first lesson. Review intake, tutor assignment and portal access.</p>
         </div>
       </header>
 
@@ -91,21 +93,21 @@ export default async function OnboardingPage({ searchParams }: { searchParams: S
         </div>
       )}
 
-      <section className="admin-metrics admin-metrics-4">
-        <div><span>Awaiting intake</span><strong>{awaiting}</strong></div>
-        <div><span>Needs review</span><strong>{review}</strong></div>
-        <div><span>Ready</span><strong>{ready}</strong></div>
-        <div><span>Complete</span><strong>{complete}</strong></div>
-      </section>
-
-      <section className="admin-panel admin-detail-card">
-        <div className="admin-card-head"><div><h2>Secure intake links</h2><span>Resend email enabled</span></div></div>
-        <p className="admin-portal-intro">Generate a secure link or create and email it directly through Resend. The raw token is shown only when generated; only a hash is stored in Supabase.</p>
+      {incomplete && <div className="admin-inline-message warning">Some onboarding records could not be loaded. Check the student record before making changes.</div>}
+      <nav className="mat-admin-student-tabs" aria-label="Onboarding filters">
+        {[["pending", "To onboard", students.length - (counts.complete || 0)], ...onboardingStatuses.map(status => [status, onboardingStatusLabels[status], counts[status]]), ["all", "All students", students.length]].map(([key, label, count]) => (
+          <Link key={key} href={`/admin/onboarding?status=${key}`} className={!params.student && selectedStatus === key ? "active" : ""} aria-current={!params.student && selectedStatus === key ? "page" : undefined}>{label} <small>({count})</small></Link>
+        ))}
+      </nav>
+      {params.student && <Link href="/admin/onboarding" className="admin-row-link">← All pending onboarding</Link>}
+      <details className="admin-panel admin-detail-card mat-admin-enquiry-disclosure">
+        <summary>Create or manage intake links</summary>
+        <p className="admin-portal-intro">Generate a secure learning intake link or email it to the student. The raw token is shown only when generated.</p>
         <IntakeAccessManager students={students.map(({ id, name, email, status }) => ({ id, name, email, status }))} links={intakeLinks} focusStudentId={params.student} />
-      </section>
+      </details>
 
       <section className="admin-onboarding-list">
-        {students.map((student) => {
+        {visibleStudents.map((student) => {
           const onboarding = onboardingByStudent.get(student.id);
           const engagement = engagementByStudent.get(student.id);
           const hasPortal = Boolean(
@@ -132,7 +134,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: S
           return (
             <article key={student.id} className={student.id === params.student ? "is-focus" : ""}>
               <div className="admin-onboarding-head">
-                <div><span className="admin-eyebrow">{engagement?.subject || "Student onboarding"}</span><h2>{student.name}</h2><p>{student.email} · {student.programme || student.academic_level || student.institution || "Academic context not set"}</p></div>
+                <div>{engagement?.subject && <span className="admin-eyebrow">{engagement.subject}</span>}<h2>{student.name}</h2><p>{student.email} · {student.programme || student.academic_level || student.institution || ""}</p></div>
                 <div className={`admin-onboarding-status status-${status}`}>{onboardingStatusLabels[status]}</div>
               </div>
 
@@ -140,11 +142,11 @@ export default async function OnboardingPage({ searchParams }: { searchParams: S
                 <div className={hasIntake ? "is-done" : ""}><span>1</span><strong>Intake</strong><small>{hasIntake ? `Submitted ${formatDateTime(onboarding?.intake_completed_at || null)}` : "Waiting for student"}</small></div>
                 <div className={hasTutor ? "is-done" : ""}><span>2</span><strong>Tutor</strong><small>{hasTutor ? tutorById.get(engagement?.tutor_id || "") || "Assigned" : "Not assigned"}</small></div>
                 <div className={hasPortal ? "is-done" : ""}><span>3</span><strong>Student login</strong><small>{hasPortal ? "Portal account enabled" : "Not activated"}</small></div>
-                <div className={hasFirstSession ? "is-done" : ""}><span>4</span><strong>First session</strong><small>{hasFirstSession ? "Planned" : "Not booked"}</small></div>
+                <div className={hasFirstSession ? "is-done" : ""}><span>4</span><strong>First session</strong><small>{hasFirstSession ? "Recorded" : "Not booked"}</small></div>
               </div>
 
               {onboarding?.intake_completed_at ? (
-                <details className="admin-intake-review" open={status === "review" || student.id === params.student}>
+                <details className="admin-intake-review" open={student.id === params.student}>
                   <summary>Review submitted learning intake</summary>
                   <div className="admin-intake-review-grid">
                     <div><span>Target outcome</span><p>{onboarding.target_outcome || "Not provided"}</p></div>
@@ -163,7 +165,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: S
                 </details>
               ) : <div className="admin-empty compact">No learning intake submitted yet.</div>}
 
-              <div className="admin-onboarding-footer">
+              <details className="admin-onboarding-footer mat-admin-onboarding-review" open={student.id === params.student}><summary>Update onboarding status or notes</summary>
                 <form action={saveOnboardingReview} className="admin-onboarding-review-form">
                   <input type="hidden" name="studentId" value={student.id} />
                   <select name="status" defaultValue={status}>
@@ -191,12 +193,12 @@ export default async function OnboardingPage({ searchParams }: { searchParams: S
                   <input name="adminNotes" defaultValue={onboarding?.admin_notes || ""} placeholder="Internal onboarding note" />
                   <button type="submit">Save review</button>
                 </form>
-                <div className="admin-onboarding-links"><Link href={`/admin/students/${student.id}`}>Student record →</Link><Link href={`/admin/student-access?student=${student.id}`}>Student login →</Link></div>
-              </div>
+              </details>
+              <div className="admin-onboarding-links"><Link href={`/admin/students/${student.id}`}>Student record →</Link><Link href={`/admin/student-access?student=${student.id}`}>Student login →</Link></div>
             </article>
           );
         })}
-        {!students.length && <div className="admin-panel admin-empty">No students to onboard yet.</div>}
+        {!visibleStudents.length && <div className="admin-panel admin-empty">No students match this view.</div>}
       </section>
     </div>
   );

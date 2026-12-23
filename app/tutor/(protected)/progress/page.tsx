@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ProgressReport } from "@/lib/progress";
-import { riskLabel } from "@/lib/progress";
+import { reportPeriodLabel, riskLabel } from "@/lib/progress";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Student progress" };
 export default async function TutorProgressPage() {
@@ -15,7 +15,22 @@ export default async function TutorProgressPage() {
   if (error) throw new Error(error.message);
   const latest = new Map<string, ProgressReport>();
   for (const report of (reports || []) as ProgressReport[]) if (!latest.has(report.engagement_id)) latest.set(report.engagement_id, report);
-  return <div className="tutor-page"><header className="tutor-page-head"><div><span className="tutor-eyebrow">Learning outcomes</span><h1>Student progress</h1><p>Assess topic mastery and create clear monthly progress reports.</p></div></header>
-    <div className="tutor-card-grid">{(engagements || []).map((row: any) => { const report = latest.get(row.id) || null; const label = report ? riskLabel(report) : "No report"; return <article className="tutor-student-card" key={row.id}><div className="tutor-student-card-head"><div><span className="tutor-eyebrow">{row.subject}</span><h2>{row.students?.name || "Student"}</h2><p>{row.students?.academic_level || "Level not recorded"}</p></div><span className={`progress-risk-badge ${label.toLowerCase().replaceAll(" ", "-")}`}>{label}</span></div><dl className="tutor-details"><div><dt>Current focus</dt><dd>{row.current_focus || row.title}</dd></div><div><dt>Latest progress</dt><dd>{report?.overall_score == null ? "Not reported" : `${report.overall_score}%`}</dd></div><div><dt>Attendance</dt><dd>{report?.attendance_rate == null ? "—" : `${Math.round(report.attendance_rate)}%`}</dd></div><div><dt>Homework</dt><dd>{report?.homework_completion_rate == null ? "—" : `${Math.round(report.homework_completion_rate)}%`}</dd></div></dl><Link className="tutor-primary-link" href={`/tutor/progress/${row.id}`}>Manage progress →</Link></article>; })}{!(engagements || []).length && <div className="tutor-panel tutor-empty">No active students are assigned to you.</div>}</div>
+  const rows = engagements || [];
+  return <div className="tutor-page mat-progress-desk">
+    <header className="tutor-page-head"><div><h1>Student progress</h1><p>Review learning and prepare progress reports.</p></div></header>
+    <div className="mat-progress-directory">
+      {rows.map((row: any) => {
+        const report = latest.get(row.id);
+        const label = report ? riskLabel(report) : "No report";
+        return <article className="mat-progress-person" key={row.id}>
+          <div className="mat-progress-person-name"><span>{row.subject}</span><h2>{row.students?.name || "Student"}</h2><p>{row.title || row.current_focus}</p></div>
+          <div className="mat-progress-person-summary">
+            {report ? <><span className={`progress-risk-badge ${label.toLowerCase().replaceAll(" ", "-")}`}>{label}</span><small>{reportPeriodLabel(report.period_start, report.period_end)} · {report.student_visible ? "Published" : "Draft"}</small>{report.overall_score != null && <strong>{Math.round(report.overall_score)}% recorded progress</strong>}</> : <small>No report yet</small>}
+          </div>
+          <Link className="tutor-primary-link" href={`/tutor/progress/${row.id}`}>Open progress →</Link>
+        </article>;
+      })}
+      {!rows.length && <p className="mat-progress-empty">No active students are assigned to you.</p>}
+    </div>
   </div>;
 }

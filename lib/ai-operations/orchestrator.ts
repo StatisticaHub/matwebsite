@@ -1,3 +1,5 @@
+import { assertMatAiExecutionEnabled } from "./disabled";
+
 import "server-only";
 
 import {
@@ -193,6 +195,8 @@ export async function runMatOperationsTask(
   task: string,
   authority: MatOperationsAuthority = {},
 ): Promise<MatOperationsResult> {
+  assertMatAiExecutionEnabled();
+
   const taskInput =
     task.trim();
 

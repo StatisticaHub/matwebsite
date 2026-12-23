@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { additionalAdminTools, academicResourceTools, otherAdminTools } from "@/lib/admin-tool-links";
 
 type Props = { openSessionRequests: number; openGeneralSupport: number };
 type Item = { href: string; label: string; badge?: number };
@@ -17,46 +18,32 @@ export default function AdminSidebarNav({ openSessionRequests, openGeneralSuppor
   const [open, setOpen] = useState(false);
   const sections: Section[] = [
     { main: { href: "/admin", label: "Overview" }, links: [] },
-    { main: { href: "/admin/students", label: "Students" }, links: [
-      { href: "/admin/leads", label: "Enquiries" },
-      { href: "/admin/onboarding", label: "Onboarding" },
+    { main: { href: "/admin/leads", label: "Enquiries" }, links: [
       { href: "/admin/matching", label: "Tutor assignment" },
+      { href: "/admin/follow-ups", label: "Enquiry follow-ups" },
+    ] },
+    { main: { href: "/admin/students", label: "Students" }, links: [
+      { href: "/admin/onboarding", label: "Onboarding" },
       { href: "/admin/student-access", label: "Student access" },
-      { href: "/admin/portals", label: "Portal management" },
-      { href: "/admin/requests", label: "Student support", badge: openGeneralSupport },
-      { href: "/admin/follow-ups", label: "Follow-ups" },
       { href: "/admin/retention", label: "Student follow-up" },
     ] },
     { main: { href: "/admin/tutors", label: "Tutors" }, links: [
       { href: "/admin/tutor-applications", label: "Applications" },
-      { href: "/admin/tutor-academy", label: "Tutor training" },
     ] },
     { main: { href: "/admin/sessions", label: "Sessions", badge: openSessionRequests }, links: [
       { href: "/admin/progress", label: "Progress reports" },
     ] },
-    { main: { href: "/admin/academic", label: "Academics" }, links: [
-      { href: "/admin/academic-courses", label: "Courses" },
-      { href: "/admin/academic-knowledge", label: "Knowledge library" },
-      { href: "/admin/question-bank", label: "Assessments" },
-      { href: "/admin/academic-publishing", label: "Publishing" },
-    ] },
-    { main: { href: "/admin/finance", label: "Finance" }, links: [{ href: "/admin/business-intelligence", label: "Business reports" }] },
+    { main: { href: "/admin/academic-courses", label: "Academic courses" }, links: [] },
+    { main: { href: "/admin/finance", label: "Finance" }, links: [] },
+    { main: { href: "/admin/requests", label: "Student support", badge: openGeneralSupport }, links: [] },
   ];
   const secondary: Item[] = [
     { href: "/admin/settings", label: "Settings" },
     { href: "/admin/notifications", label: "Notifications" },
-    { href: "/admin/system-health", label: "System health" },
   ];
-  const advanced: Item[] = [
-    { href: "/admin/testimonials", label: "Testimonials" },
-    { href: "/admin/analytics", label: "Analytics" },
-    { href: "/admin/ga4-lifecycle", label: "Website analytics lifecycle" },
-    { href: "/admin/content-growth", label: "Content & SEO" },
-    { href: "/admin/nurture", label: "Lead nurture" },
-    { href: "/admin/teaching-intelligence", label: "Teaching intelligence" },
-    { href: "/admin/ai-tutor", label: "AI tutor" },
-    { href: "/admin/ai-operations", label: "AI operations" },
-  ];
+  const academicActive = academicResourceTools.some(item => matches(pathname, item.href));
+  const otherActive = otherAdminTools.some(item => matches(pathname, item.href));
+  const additionalActive = academicActive || additionalAdminTools.some(item => matches(pathname, item.href));
   function renderLink(item: Item, sectionActive = false) {
     const active = matches(pathname, item.href);
     return (
@@ -89,10 +76,10 @@ export default function AdminSidebarNav({ openSessionRequests, openGeneralSuppor
         </div>
         <div className="admin-nav-group mat-admin-secondary-nav">
           <div className="admin-nav-group-title">Account & system</div>
-          {secondary.map(item => renderLink(item))}
-          <details key={pathname} className="mat-admin-more" open={advanced.some(item => matches(pathname, item.href)) || undefined}>
+          {secondary.map(item => renderLink(item, item.href === "/admin/settings" && otherActive))}
+          <details key={pathname} className="mat-admin-more" open={additionalActive || undefined}>
             <summary>Additional tools</summary>
-            <div className="mat-admin-subnav">{advanced.map(item => renderLink(item))}</div>
+            <div className="mat-admin-subnav">{additionalAdminTools.map(item => renderLink(item, item.href === "/admin/academic" && academicActive))}</div>
           </details>
         </div>
       </nav>

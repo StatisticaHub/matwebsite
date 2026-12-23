@@ -1,4 +1,5 @@
 import Link from "next/link";
+import styles from "./materials.module.css";
 
 import LearningMaterialUploadForm from "@/components/LearningMaterialUploadForm";
 
@@ -10,7 +11,7 @@ import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata = {
-  title: "Resources",
+  title: "Teaching library",
 };
 
 export const dynamic =
@@ -18,6 +19,7 @@ export const dynamic =
 
 type SearchParams = Promise<{
   engagement?: string;
+  view?: string;
 }>;
 
 export default async function TutorMaterialsPage({
@@ -162,305 +164,118 @@ export default async function TutorMaterialsPage({
         "student",
     );
 
+  const view = query.view === "uploads" ? "uploads" : "teaching";
+  const selectedMaterials = view === "uploads" ? studentUploads : tutorMaterials;
+  const studentGroups = new Map<string, typeof engagements>();
+  for (const item of engagements) {
+    const key = item.student_id || item.id;
+    const group = studentGroups.get(key) || [];
+    group.push(item);
+    studentGroups.set(key, group);
+  }
+
+  function courseLabel(item: (typeof engagements)[number]) {
+    return item.title || item.module || item.current_focus || item.subject || "Tutoring";
+  }
+
+  function libraryUrl(tab: "teaching" | "uploads") {
+    return `/tutor/materials?engagement=${encodeURIComponent(selected.id)}&view=${tab}`;
+  }
+
   return (
-    <div className="tutor-page tutor-materials-page">
+    <div className={`tutor-page ${styles.page}`}>
       <header className="tutor-page-head">
         <div>
-          <span className="tutor-eyebrow">
-            Learning workspace
-          </span>
-
-          <h1>
-            Materials & files
-          </h1>
-
-          <p>
-            Share private learning
-            material with students and
-            review files they upload for
-            your feedback.
-          </p>
+          <h1>Teaching library</h1>
+          <p>Share learning files and review student uploads.</p>
         </div>
-
-        <Link
-          href="/tutor/students"
-          className="tutor-secondary-link"
-        >
-          View students
-        </Link>
+        <Link className={styles.textLink} href="/tutor/students">← My students</Link>
       </header>
 
-      {engagements.length ? (
+      {selected ? (
         <>
-          <section className="tutor-panel tutor-material-selector">
-            <div className="tutor-material-selector-copy">
-              <span className="tutor-panel-kicker">
-                Student workspace
-              </span>
+          <section className={styles.selection} aria-label="Choose student and course">
+            <form className={styles.picker} action="/tutor/materials" method="get">
+              <label htmlFor="library-engagement">Student / course</label>
+              <div className={styles.pickerControls}>
+                <select key={selected.id} id="library-engagement" name="engagement" defaultValue={selected.id}>
+                  {Array.from(studentGroups.entries()).map(([id, group]) => (
+                    <optgroup key={id} label={group[0].students?.name || "Student"}>
+                      {group.map(item => (
+                        <option key={item.id} value={item.id}>
+                          {`${item.students?.name || "Student"} — ${courseLabel(item)}`}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <input type="hidden" name="view" value={view} />
+                <button type="submit" className={styles.secondary}>Open</button>
+              </div>
+            </form>
+            <Link className={styles.textLink} href={`/tutor/students/${selected.id}`}>Student workspace →</Link>
+          </section>
 
-              <h2>
-                Choose learner
-              </h2>
-
-              <p>
-                Materials are stored
-                against the student's
-                tutoring engagement.
-              </p>
-            </div>
-
-            <div className="tutor-material-student-tabs">
-              {engagements.map(
-                (item) => (
-                  <Link
-                    key={
-                      item.id
-                    }
-                    href={`/tutor/materials?engagement=${encodeURIComponent(
-                      item.id,
-                    )}`}
-                    className={
-                      selected?.id ===
-                      item.id
-                        ? "is-active"
-                        : undefined
-                    }
-                  >
-                    <strong>
-                      {item.students
-                        ?.name ||
-                        "Student"}
-                    </strong>
-
-                    <span>
-                      {
-                        item.subject
-                      }
-                    </span>
-                  </Link>
-                ),
+          <section className={styles.library} aria-labelledby="library-title">
+            <header className={styles.libraryHead}>
+              <div>
+                <h2 id="library-title">{selected.students?.name || "Student"}</h2>
+                <p>{courseLabel(selected)}</p>
+              </div>
+              <span className={styles.privateLabel}>Private to this tutoring workspace</span>
+            </header>
+            <nav className={styles.tabs} aria-label="File collections">
+              <Link href={libraryUrl("teaching")} aria-current={view === "teaching" ? "page" : undefined}>
+                Teaching files <span>{tutorMaterials.length}</span>
+              </Link>
+              <Link href={libraryUrl("uploads")} aria-current={view === "uploads" ? "page" : undefined}>
+                Student uploads <span>{studentUploads.length}</span>
+              </Link>
+            </nav>
+            <div className={styles.content} key={`${selected.id}:${view}`}>
+              {view === "teaching" && (
+                <details className={styles.upload}>
+                  <summary className={styles.uploadToggle}>+ Upload material</summary>
+                  <div className={styles.uploadBody}>
+                    <p>Uploaded materials will be visible to this student.</p>
+                    <LearningMaterialUploadForm
+                      key={selected.id}
+                      role="tutor"
+                      endpoint="/api/tutor/materials"
+                      engagementId={selected.id}
+                      studentId={selected.student_id}
+                      embedded
+                    />
+                  </div>
+                </details>
+              )}
+              {selectedMaterials.length ? (
+                <LearningMaterialsList
+                  searchable
+                  materials={selectedMaterials}
+                  viewerRole="tutor"
+                  timeZone={auth.tutor.timezone}
+                  downloadBaseUrl="/api/tutor/materials"
+                />
+              ) : (
+                <div className={styles.empty}>
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <path d="M8 13h8" />
+                  </svg>
+                  <h3>{view === "uploads" ? "No student uploads" : "No teaching files yet"}</h3>
+                  <p>{view === "uploads" ? "Files submitted by this student will appear here." : "Use Upload material to share notes, worksheets or datasets."}</p>
+                </div>
               )}
             </div>
           </section>
-
-          {selected && (
-            <>
-              <section className="tutor-material-workspace-head">
-                <div>
-                  <span className="tutor-eyebrow">
-                    {
-                      selected.subject
-                    }
-                  </span>
-
-                  <h2>
-                    {selected.students
-                      ?.name ||
-                      "Student"}
-                  </h2>
-
-                  <p>
-                    {selected.current_focus ||
-                      selected.module ||
-                      selected.title}
-                  </p>
-                </div>
-
-                <div className="tutor-material-summary">
-                  <div>
-                    <span>
-                      Shared
-                    </span>
-
-                    <strong>
-                      {
-                        tutorMaterials.length
-                      }
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>
-                      Student uploads
-                    </span>
-
-                    <strong>
-                      {
-                        studentUploads.length
-                      }
-                    </strong>
-                  </div>
-                </div>
-              </section>
-
-              <div className="tutor-material-main-grid">
-                <div className="tutor-material-primary">
-                  <section className="tutor-panel">
-                    <div className="tutor-panel-head">
-                      <div>
-                        <span className="tutor-panel-kicker">
-                          Shared learning
-                        </span>
-
-                        <h2>
-                          Materials
-                        </h2>
-                      </div>
-
-                      <span>
-                        {
-                          tutorMaterials.length
-                        }{" "}
-                        files
-                      </span>
-                    </div>
-
-                    <LearningMaterialsList
-                      searchable
-                      materials={
-                        tutorMaterials
-                      }
-                      viewerRole="tutor"
-                      timeZone={auth.tutor.timezone}
-                      downloadBaseUrl="/api/tutor/materials"
-                      emptyText="Upload the first worksheet, notes, slides or dataset for this student."
-                    />
-                  </section>
-
-                  <section className="tutor-panel">
-                    <div className="tutor-panel-head">
-                      <div>
-                        <span className="tutor-panel-kicker">
-                          Student → tutor
-                        </span>
-
-                        <h2>
-                          Student uploads
-                        </h2>
-                      </div>
-
-                      <span>
-                        {
-                          studentUploads.length
-                        }{" "}
-                        files
-                      </span>
-                    </div>
-
-                    <LearningMaterialsList
-                      searchable
-                      materials={
-                        studentUploads
-                      }
-                      viewerRole="tutor"
-                      timeZone={auth.tutor.timezone}
-                      downloadBaseUrl="/api/tutor/materials"
-                      emptyText="Files the student uploads from their Learning Portal will appear here."
-                    />
-                  </section>
-                </div>
-
-                <aside className="tutor-material-side">
-                  <LearningMaterialUploadForm
-                    role="tutor"
-                    endpoint="/api/tutor/materials"
-                    engagementId={
-                      selected.id
-                    }
-                    studentId={
-                      selected.student_id
-                    }
-                  />
-
-                  <section className="tutor-panel tutor-material-context">
-                    <span className="tutor-panel-kicker">
-                      Student context
-                    </span>
-
-                    <h2>
-                      {
-                        selected.students
-                          ?.name
-                      }
-                    </h2>
-
-                    <dl className="tutor-details">
-                      <div>
-                        <dt>
-                          Subject
-                        </dt>
-
-                        <dd>
-                          {
-                            selected.subject
-                          }
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>
-                          Level
-                        </dt>
-
-                        <dd>
-                          {selected.students
-                            ?.academic_level ||
-                            "—"}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>
-                          Institution
-                        </dt>
-
-                        <dd>
-                          {selected.students
-                            ?.institution ||
-                            "—"}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>
-                          Focus
-                        </dt>
-
-                        <dd>
-                          {selected.current_focus ||
-                            selected.module ||
-                            "—"}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <Link
-                      className="tutor-secondary-link"
-                      href={`/tutor/progress/${selected.id}`}
-                    >
-                      Open progress record →
-                    </Link>
-                  </section>
-                </aside>
-              </div>
-            </>
-          )}
         </>
       ) : (
-        <section className="tutor-panel tutor-empty-state">
-          <span className="tutor-eyebrow">
-            Learning materials
-          </span>
-
-          <h2>
-            No student workspace yet
-          </h2>
-
-          <p>
-            Materials can be shared once
-            a tutoring engagement has
-            been assigned to you.
-          </p>
+        <section className={styles.library}>
+          <div className={styles.empty}>
+            <h2>No students assigned</h2>
+            <p>Materials can be shared once you have a tutoring engagement.</p>
+          </div>
         </section>
       )}
     </div>

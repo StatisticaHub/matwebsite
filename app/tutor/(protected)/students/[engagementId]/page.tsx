@@ -3,6 +3,8 @@ import TutorStudentCommunicationTimeline from "@/components/TutorStudentCommunic
 import TutorStudentSupportRequests from "@/components/TutorStudentSupportRequests";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { needsLessonRecord } from "@/lib/tutor-workflow";
+import { sessionStatusLabels, type SessionStatus } from "@/lib/delivery-data";
 
 import LearningMaterialUploadForm from "@/components/LearningMaterialUploadForm";
 import TutorWeeklyHomework from "@/components/TutorWeeklyHomework";
@@ -87,6 +89,7 @@ type SessionRow = {
     | null;
 
   duration_minutes: number;
+  zoom_ended_at: string | null;
 
   status: string;
 
@@ -159,10 +162,12 @@ function weekStatusLabel(
 }
 
 
-export default async function TutorStudentWeeklyWorkspace({
+export default async function TutorStudentWorkspace({
   params,
+  searchParams,
 }: {
   params: Params;
+  searchParams: Promise<{ view?: string }>;
 }) {
   const auth =
     await getTutorSession();
@@ -189,6 +194,9 @@ export default async function TutorStudentWeeklyWorkspace({
     engagementId,
   } = await params;
 
+  const { view } = await searchParams;
+  const showPlanning = view === "planning";
+  const showSupport = view === "support";
   const supabase =
     createAdminClient();
 
@@ -265,6 +273,7 @@ export default async function TutorStudentWeeklyWorkspace({
           scheduled_for,
           completed_at,
           duration_minutes,
+          zoom_ended_at,
           status,
           topic,
           lesson_notes,
@@ -405,96 +414,45 @@ export default async function TutorStudentWeeklyWorkspace({
       : 1;
 
 
-  const activeWeek =
-    weeks.find(
-      (week) =>
-        week.status ===
-        "published",
-    ) ||
-    weeks.find(
-      (week) =>
-        week.status ===
-        "draft",
-    ) ||
-    null;
-
+  const studentHref = `/tutor/students/${engagement.id}`;
+  const selected = encodeURIComponent(engagement.id);
+  const now = Date.now();
+  const reviewSessions = sessions.filter(session => needsLessonRecord(session, now));
+  const reviewIds = new Set(reviewSessions.map(session => session.id));
+  const plannedSessions = sessions.filter(session => session.status === "planned" && !reviewIds.has(session.id));
+  const pastSessions = sessions.filter(session => session.status !== "planned").sort((a, b) => {
+    const date = (session: SessionRow) => Date.parse(session.completed_at || session.scheduled_for || "") || 0;
+    return date(b) - date(a);
+  });
+  const sessionGroups = [
+    { title: "Needs review", description: "Check the outcome of these sessions.", items: reviewSessions.slice().reverse() },
+    { title: "Scheduled sessions", description: "Prepare for upcoming lessons.", items: plannedSessions },
+    { title: "Session history", description: "Open a lesson to review notes and follow-up work.", items: pastSessions },
+  ];
+  const canSchedule = engagement.status === "active";
+  const statusLabel = (status: string) => sessionStatusLabels[status as SessionStatus] || status.replaceAll("_", " ");
 
   return (
-    <div className="tutor-page">
-
-      <div className="tutor-breadcrumb">
-
-        <Link href="/tutor/students">
-          ← Students
-        </Link>
-
-        <span>
-          {student?.name ||
-            "Student"}
-        </span>
-
-      </div>
-
-
-      <header className="tutor-page-head">
-
+    <div className="tutor-page mat-student-desk">
+      <div className="tutor-breadcrumb"><Link href="/tutor/students">← Students</Link></div>
+      <header className="tutor-page-head mat-student-desk-head">
         <div>
-
-          <span className="tutor-eyebrow">
-            Student workspace
-          </span>
-
-          <h1>
-            {student?.name ||
-              "Student"}
-          </h1>
-
-          <p>
-            {engagement.subject}
-            {engagement.module
-              ? ` · ${engagement.module}`
-              : ""}
-          </p>
-
+          <h1>{student?.name || "Student"}</h1>
+          <p>{[engagement.subject, engagement.module].filter(Boolean).join(" · ")}</p>
         </div>
-
-
-        <div className="tutor-head-actions">
-
-          <Link
-            className="tutor-secondary-button"
-            href="/tutor/sessions"
-          >
-            All sessions
-          </Link>
-
-          <Link
-            className="tutor-secondary-button"
-            href={`/tutor/materials?engagement=${encodeURIComponent(
-              engagement.id,
-            )}`}
-          >
-            All materials
-          </Link>
-
-        </div>
-
+        {canSchedule && <Link className="tutor-primary-button" href={`/tutor/sessions?engagement=${selected}#schedule-session`}>+ Schedule session</Link>}
       </header>
-
-
-      <nav className="mat-tutor-student-nav" aria-label="Student learning space">
-        <a href="#student-learning-plan">Weekly learning plan</a>
-        <a href="#student-support">Support & history</a>
-        <Link href={`/tutor/materials?engagement=${encodeURIComponent(engagement.id)}`}>Learning materials</Link>
-        <Link href={`/tutor/progress/${engagement.id}`}>Progress reports</Link>
+      <nav className="mat-student-desk-nav" aria-label="Student workspace">
+        <Link aria-current={!showPlanning && !showSupport ? "page" : undefined} href={studentHref}>Sessions</Link>
+        <Link href={`/tutor/assignments?engagement=${selected}`}>Assignments</Link>
+        <Link href={`/tutor/materials?engagement=${selected}`}>Materials</Link>
+        <Link href={`/tutor/progress/${selected}`}>Progress</Link>
+        <Link aria-current={showSupport ? "page" : undefined} href={`${studentHref}?view=support`}>Support & history</Link>
       </nav>
-      <div id="student-support" className="mat-tutor-anchor" />
-      <TutorStudentSupportRequests
-        engagementId={engagement.id}
-      />
-
-
-      <details className="tutor-student-history">
+      {showSupport ? (
+        <div className="mat-student-desk-content" id="student-support">
+          <TutorStudentSupportRequests engagementId={engagement.id} />
+          <details className="tutor-student-history">
 
         <summary>
           <span>
@@ -521,8 +479,10 @@ export default async function TutorStudentWeeklyWorkspace({
         </div>
 
       </details>
-
-
+        </div>
+      ) : showPlanning ? (
+        <div className="mat-student-desk-content">
+          <div className="mat-student-desk-legacy-head"><div><h2>Teaching plans</h2><p>Existing weekly plans, objectives and notes. Sessions do not need to be assigned to a week.</p></div><Link href={studentHref}>Back to sessions</Link></div>
       <details id="student-learning-plan" className="tutor-panel tutor-week-create mat-tutor-anchor">
 
         <summary>
@@ -1835,6 +1795,33 @@ export default async function TutorStudentWeeklyWorkspace({
         </section>
       )}
 
+        </div>
+      ) : (
+        <div className="mat-student-desk-content">
+          <div className="mat-student-desk-summary" aria-label="Session summary">
+            <div><strong>{plannedSessions.length}</strong><span>Scheduled</span></div>
+            <div><strong>{reviewSessions.length}</strong><span>Needs review</span></div>
+            <div><strong>{sessions.filter(session => session.status === "completed").length}</strong><span>Completed</span></div>
+          </div>
+          {sessionGroups.map(group => group.items.length > 0 && (
+            <section key={group.title} className="mat-student-session-group">
+              <header><h2>{group.title}</h2><p>{group.description}</p></header>
+              <div className="mat-student-session-list">
+                {group.items.map(session => (
+                  <Link key={session.id} href={`/tutor/sessions/${session.id}`} className="mat-student-session-row">
+                    <div className="mat-student-session-date"><span>{formatDateTime(session.scheduled_for || session.completed_at)}</span><small>{session.duration_minutes} min</small></div>
+                    <div className="mat-student-session-topic"><strong>{session.topic || "Tutoring session"}</strong>{session.next_topic && session.status === "completed" && <small>Next: {session.next_topic}</small>}</div>
+                    <span className={`mat-student-session-status ${reviewIds.has(session.id) ? "is-review" : session.status === "completed" ? "is-completed" : ""}`}>{reviewIds.has(session.id) ? "Needs review" : statusLabel(session.status)}</span>
+                    <span className="mat-student-session-open">Open record →</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ))}
+          {sessions.length === 0 && <section className="tutor-panel tutor-empty"><h2>No sessions yet</h2><p>{canSchedule ? "Schedule the first lesson when you're ready." : "There are no session records for this student."}</p></section>}
+          <footer className="mat-student-desk-legacy"><Link href={`${studentHref}?view=planning`}>Teaching plans{weeks.length ? ` (${weeks.length})` : ""} →</Link><span>Optional weekly planning and previous notes</span></footer>
+        </div>
+      )}
     </div>
   );
 }

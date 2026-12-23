@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { availabilityWeekDates, isAvailabilityDate, parseAvailabilityRows } from '../lib/tutor-availability.ts';
+const dates = availabilityWeekDates('2026-12-21');
+const day = dates[0];
+const parse = (fields) => { const form = new FormData(); for (const [key, value] of Object.entries(fields)) form.append(key, value); return parseAvailabilityRows(form, 'test-tutor', dates); };
+const start = `slot_${day}_0_start`, end = `slot_${day}_0_end`;
+test('valid dates and Monday boundaries', () => { assert.equal(dates[6], '2026-12-27'); assert.equal(isAvailabilityDate('2026-02-30'), false); assert.throws(()=>availabilityWeekDates('2026-12-22')); });
+test('normal time slot is parsed and scoped to tutor', () => assert.deepEqual(parse({[start]:'09:00',[end]:'10:00'}), [{tutor_id:'test-tutor',availability_date:day,mode:'available',start_time:'09:00',end_time:'10:00'}]));
+test('multiple slots', () => assert.equal(parse({[start]:'09:00',[end]:'10:00',[`slot_${day}_1_start`]:'11:00',[`slot_${day}_1_end`]:'12:00'}).length,2));
+test('explicit unavailable day', () => assert.deepEqual(parse({[`unavailable_${day}`]:'yes'}),[{tutor_id:'test-tutor',availability_date:day,mode:'unavailable',start_time:null,end_time:null}]));
+test('empty days have no overrides', () => assert.deepEqual(parse({}),[]));
+test('incomplete or reversed times fail', () => { assert.throws(()=>parse({[start]:'09:00'})); assert.throws(()=>parse({[start]:'10:00',[end]:'09:00'})); });
+test('invalid clock time fails', () => assert.throws(()=>parse({[start]:'09:70',[end]:'24:00'})));
+test('out-of-week fields are ignored', () => assert.deepEqual(parse({'slot_2026-12-28_0_start':'09:00','slot_2026-12-28_0_end':'10:00'}),[]));

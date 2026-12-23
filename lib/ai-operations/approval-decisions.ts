@@ -1,3 +1,5 @@
+import { assertMatAiExecutionEnabled } from "./disabled";
+
 import "server-only";
 
 import {
@@ -545,6 +547,8 @@ export async function decideMatWorkPreparationApproval(
 ): Promise<
   MatPreparationApprovalDecisionResult
 > {
+  assertMatAiExecutionEnabled();
+
   const approvalId =
     cleanRequired(
       input.approvalId,

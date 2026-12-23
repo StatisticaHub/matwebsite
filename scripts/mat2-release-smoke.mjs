@@ -18,11 +18,15 @@ async function check(path, validate) {
     results.push({path,status:'ERROR',ms:Math.round(performance.now()-started),result:'FAIL',issues:'Request failed or timed out'});
   }
 }
-const publicPages=['/','/about','/subjects','/subjects/statistics','/subjects/mathematics','/subjects/biostatistics','/subjects/bioinformatics','/subjects/biotechnology','/courses','/tutoring','/find-a-tutor','/tutors'];
+const publicPages=['/','/about','/subjects','/subjects/statistics','/subjects/mathematics','/subjects/data-science','/subjects/biostatistics','/subjects/bioinformatics','/subjects/biotechnology','/courses','/tutoring','/find-a-tutor','/tutors','/pricing','/how-it-works','/faq','/contact','/learn','/learn/statistics','/learn/understanding-p-values','/learn/editorial-policy',...['uk','us','ca'].flatMap(region=>['','/statistics','/r-spss-data-analysis'].map(suffix=>`/${region}${suffix}`))];
 for (const path of publicPages) await check(path,(r,b)=>[
   ...(r.status===200?[]:['Expected HTTP 200']),
   ...(/noindex/i.test(r.headers.get('x-robots-tag')||'')?['Unexpected private indexing header']:[]),
   ...(/https?:\/\/www\.googletagmanager\.com\/gtag\/js/i.test(b)?['Browser analytics script found']:[]),
+]);
+await check('/find-a-tutor?level=Undergraduate&subject=Statistics',(r,b)=>[
+  ...(r.status===200?[]:['Expected HTTP 200']),
+  ...(['tutoring-enquiry-form','name="subject"','name="level"','name="supportType"','name="requirements"','name="ageConfirmation"','name="consent"'].every(t=>b.includes(t))?[]:['Expected enquiry form fields']),
 ]);
 function privateHeaders(r) {
   return [
@@ -37,7 +41,7 @@ for (const [path,destination] of [['/admin','/admin/login'],['/admin/finance','/
 });
 for (const path of ['/admin/login','/tutor/login','/portal/login']) await check(path,(r)=>[...privateHeaders(r),...(r.status===200?[]:['Expected HTTP 200'])]);
 for (const path of ['/api/admin/business-intelligence/export','/api/cron/ai-operations','/api/cron/reminders']) await check(path,(r)=>[...privateHeaders(r),...(r.status===401||r.status===403?[]:['Expected unauthenticated rejection'])]);
-await check('/sitemap.xml',(r,b)=>[...(r.status===200?[]:['Expected HTTP 200']),...(['statistics','mathematics','biostatistics','bioinformatics','biotechnology'].every(s=>b.includes('/subjects/'+s))?[]:['Missing core subject URL']),...(/<loc>[^<]*\/(admin|portal|tutor|intake|api)(\/|<)/i.test(b)?['Private URL in sitemap']:[])]);
+await check('/sitemap.xml',(r,b)=>[...(r.status===200?[]:['Expected HTTP 200']),...(['statistics','mathematics','data-science','biostatistics','bioinformatics','biotechnology'].every(s=>b.includes('/subjects/'+s))?[]:['Missing core subject URL']),...(/<loc>[^<]*\/(admin|portal|tutor|intake|api)(\/|<)/i.test(b)?['Private URL in sitemap']:[])]);
 console.table(results);
 console.log(`${results.length-failures}/${results.length} checks passed; ${failures} need review.`);
 console.log('Timings are local response samples, not Lighthouse scores. No authenticated or cross-account testing performed.');

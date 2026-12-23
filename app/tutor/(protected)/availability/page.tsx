@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import TutorAvailabilityWeekEditor from "@/components/TutorAvailabilityWeekEditor";
 import { saveTutorWeeklyAvailability } from "@/app/tutor/actions";
+import { isAvailabilityDate } from "@/lib/tutor-availability";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -81,12 +82,11 @@ function mondayOf(dateString: string) {
 
 function formatWeekDate(
   dateString: string,
-  timezone: string,
 ) {
   const date = new Date(`${dateString}T12:00:00Z`);
 
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone: timezone,
+    timeZone: "UTC",
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -96,19 +96,18 @@ function formatWeekDate(
 function formatWeekRange(
   start: string,
   end: string,
-  timezone: string,
 ) {
   const startDate = new Date(`${start}T12:00:00Z`);
   const endDate = new Date(`${end}T12:00:00Z`);
 
   const startLabel = new Intl.DateTimeFormat("en-GB", {
-    timeZone: timezone,
+    timeZone: "UTC",
     day: "numeric",
     month: "short",
   }).format(startDate);
 
   const endLabel = new Intl.DateTimeFormat("en-GB", {
-    timeZone: timezone,
+    timeZone: "UTC",
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -139,7 +138,7 @@ export default async function TutorAvailabilityPage({
 
   const requestedWeek =
     query.week &&
-    /^\d{4}-\d{2}-\d{2}$/.test(query.week)
+    isAvailabilityDate(query.week)
       ? query.week
       : today;
 
@@ -199,10 +198,7 @@ export default async function TutorAvailabilityPage({
 
       return {
         date,
-        label: formatWeekDate(
-          date,
-          timezone,
-        ),
+        label: formatWeekDate(date),
         unavailable,
         slots,
       };
@@ -210,169 +206,46 @@ export default async function TutorAvailabilityPage({
   );
 
   return (
-    <div className="tutor-page">
+    <div className="tutor-page mat-availability-page">
       <header className="tutor-page-head">
         <div>
-          <span className="tutor-eyebrow">
-            Teaching schedule
-          </span>
-
           <h1>Availability</h1>
-
-          <p>
-            Set the exact times you can teach for each
-            week. Times below are shown in{" "}
-            <strong>{timezone}</strong>.
-          </p>
+          <p>Set the times you can teach. All times use {timezone}.</p>
         </div>
+        <Link className="tutor-secondary-button" href="/tutor/sessions">View sessions</Link>
       </header>
 
-      {query.saved === "1" && (
-        <div className="tutor-alert success">
-          Availability saved for this week.
-        </div>
-      )}
+      {query.saved === "1" && <p className="mat-availability-success" role="status">Availability saved.</p>}
 
-      <section className="tutor-panel tutor-availability-calendar">
-        <div className="tutor-availability-week-nav">
-          <Link
-            href={`/tutor/availability?week=${previousWeek}`}
-            className="tutor-secondary-button"
-          >
-            ← Previous week
-          </Link>
-
+      <section className="mat-availability-card">
+        <nav className="mat-availability-navigation" aria-label="Availability week">
+          <Link href={`/tutor/availability?week=${previousWeek}`} className="tutor-secondary-button" aria-label="Previous week">← Previous</Link>
           <div>
-            <span>Week</span>
-            <strong>
-              {formatWeekRange(
-                weekStart,
-                weekEnd,
-                timezone,
-              )}
-            </strong>
+            <h2>{formatWeekRange(weekStart, weekEnd)}</h2>
+            {weekStart === currentWeek ? <small>Current week</small> : <Link href={`/tutor/availability?week=${currentWeek}`}>Return to current week</Link>}
           </div>
-
-          <Link
-            href={`/tutor/availability?week=${nextWeek}`}
-            className="tutor-secondary-button"
-          >
-            Next week →
-          </Link>
-        </div>
-
-        {weekStart !== currentWeek && (
-          <div className="tutor-availability-current-link">
-            <Link
-              href={`/tutor/availability?week=${currentWeek}`}
-            >
-              Return to current week
-            </Link>
-          </div>
-        )}
-
-        <form
-          action={saveTutorWeeklyAvailability}
-          className="tutor-form"
-        >
-          <input
-            type="hidden"
-            name="weekStart"
-            value={weekStart}
-          />
-
-          <div className="tutor-availability-settings">
-            <label>
-              <span>Timezone</span>
-
-              <input
-                name="timezone"
-                defaultValue={timezone}
-                placeholder="Europe/London"
-                required
-              />
-
-              <small>
-                Use an IANA timezone such as
-                Europe/London, Asia/Kolkata or
-                America/New_York.
-              </small>
-            </label>
-
-            <div className="tutor-form-grid">
-              <label>
-                <span>
-                  Weekly teaching capacity (hours)
-                </span>
-
-                <input
-                  name="weeklyCapacityHours"
-                  type="number"
-                  min="0"
-                  max="80"
-                  step="0.5"
-                  defaultValue={
-                    tutor.weekly_capacity_hours ?? ""
-                  }
-                />
-              </label>
-
-              <label>
-                <span>
-                  Maximum active students
-                </span>
-
-                <input
-                  name="maxActiveStudents"
-                  type="number"
-                  min="0"
-                  max="100"
-                  defaultValue={
-                    tutor.max_active_students ?? ""
-                  }
-                />
-              </label>
+          <Link href={`/tutor/availability?week=${nextWeek}`} className="tutor-secondary-button" aria-label="Next week">Next →</Link>
+        </nav>
+        <form action={saveTutorWeeklyAvailability} className="tutor-form mat-availability-form">
+          <input type="hidden" name="weekStart" value={weekStart} />
+          <p className="mat-availability-hint">Add teaching times for individual dates, or mark a day unavailable. A day with no times has no availability override. Time slots apply to this week; teaching preferences apply to your account.</p>
+          <TutorAvailabilityWeekEditor key={weekStart} days={days} />
+          <details className="mat-availability-settings">
+            <summary>Teaching preferences <span>Timezone, capacity and trial sessions</span></summary>
+            <div className="mat-availability-settings-body">
+              <label><span>Timezone</span><input name="timezone" defaultValue={timezone} required placeholder="Europe/London" /><small>Use an IANA timezone, e.g. Europe/London or Asia/Kolkata.</small></label>
+              <div className="tutor-form-grid">
+                <label><span>Weekly teaching capacity (hours)</span><input name="weeklyCapacityHours" type="number" min="0" max="80" step="0.5" defaultValue={tutor.weekly_capacity_hours ?? ""} /></label>
+                <label><span>Maximum active students</span><input name="maxActiveStudents" type="number" min="0" max="100" defaultValue={tutor.max_active_students ?? ""} /></label>
+              </div>
+              <label><span>Availability notes</span><textarea name="availabilityNotes" defaultValue={tutor.availability_notes || ""} placeholder="Scheduling preferences for the MAT team." /></label>
+              <label className="tutor-check-single"><input type="checkbox" name="acceptsTrials" value="yes" defaultChecked={tutor.accepts_trials !== false} /><span>Available for trial sessions</span></label>
             </div>
+          </details>
+          <div className="mat-availability-save">
+            <small>Save before navigating to another week. Existing bookings are not rescheduled.</small>
+            <button className="tutor-primary-button" type="submit">Save availability</button>
           </div>
-
-          <TutorAvailabilityWeekEditor
-            days={days}
-          />
-
-          <label>
-            <span>Availability notes</span>
-
-            <textarea
-              name="availabilityNotes"
-              defaultValue={
-                tutor.availability_notes || ""
-              }
-              placeholder="Anything the MAT team should know about your availability."
-            />
-          </label>
-
-          <label className="tutor-check-single">
-            <input
-              type="checkbox"
-              name="acceptsTrials"
-              value="yes"
-              defaultChecked={
-                tutor.accepts_trials !== false
-              }
-            />
-
-            <span>
-              I am currently available for trial
-              sessions
-            </span>
-          </label>
-
-          <button
-            className="tutor-primary-button"
-            type="submit"
-          >
-            Save this week
-          </button>
         </form>
       </section>
     </div>

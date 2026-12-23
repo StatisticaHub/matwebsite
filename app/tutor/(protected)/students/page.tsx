@@ -1,4 +1,3 @@
-import TutorStudentRecency from "@/components/TutorStudentRecency";
 import Link from "next/link";
 
 import {
@@ -533,388 +532,77 @@ export default async function TutorStudentsPage() {
 
 
   return (
-    <div className="tutor-page tutor-students-v2">
-
-      <header className="tutor-page-head tutor-students-v2-head">
-
+    <div className="tutor-page mat-student-directory">
+      <header className="tutor-page-head">
         <div>
-
-          <span className="tutor-eyebrow">
-            Teaching
-          </span>
-
-          <h1>
-            My students
-          </h1>
-
-          <p>
-            Open a student to manage lessons, homework, sessions and resources.
-          </p>
-
+          <h1>My students</h1>
+          <p>{students.length} {students.length === 1 ? "student" : "students"} · {rows.length} {rows.length === 1 ? "tutoring engagement" : "tutoring engagements"}</p>
         </div>
-
       </header>
-
-
-      <div className="tutor-students-v2-list">
-
-        {students.map(
-          ({
-            student,
-            courses,
-          }) => {
-
-            const initials =
-              student.name
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map(
-                  (part) =>
-                    part
-                      .slice(0, 1)
-                      .toUpperCase(),
-                )
-                .join("");
-
-            return (
-              <article
-                className="tutor-students-v2-card"
-                key={
-                  student.id
-                }
-              >
-
-                <header className="tutor-students-v2-student">
-
-                  <div className="tutor-students-v2-identity">
-
-                    <div className="tutor-students-v2-avatar">
-                      {
-                        initials ||
-                        "S"
-                      }
-                    </div>
-
-
-                    <div>
-
-                      <div className="tutor-students-v2-name-row">
-
-                        <h2>
-                          {
-                            student.name
-                          }
-                        </h2>
-
-
-                      </div>
-
-
-                      <p>
-                        {student.academic_level ||
-                          "Level not recorded"}
-
-                        {student.programme
-                          ? ` · ${student.programme}`
-                          : ""}
-
-                        {student.institution
-                          ? ` · ${student.institution}`
-                          : ""}
-                      </p>
-
-                    </div>
-
-                  </div>
-
-
-                  <a
-                    className="tutor-students-v2-email"
-                    href={`mailto:${student.email}`}
-                  >
-                    Email student
-                  </a>
-
-                </header>
-
-
-                <div className="tutor-students-v2-courses">
-
-                  {courses.map(
-                    (
-                      course,
-                    ) => {
-
-                      const courseTitle =
-                        course.module ||
-                        course.title;
-
-                      const focus =
-                        course.current_focus ||
-                        course.module ||
-                        course.title ||
-                        "Not set";
-
-                      const schedule =
-                        [
-                          course.frequency,
-                          course.session_duration_minutes
-                            ? `${course.session_duration_minutes} min`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ");
-
-                      const goal =
-                        course.target ||
-                        course.goal;
-
-
-                      const nextSession =
-                        nextSessionByEngagement.get(
-                          course.id,
-                        ) ||
-                        null;
-
-
-                      const awaitingReview =
-                        awaitingReviewByEngagement.get(
-                          course.id,
-                        ) ||
-                        0;
-
-
-                      const latestProgress =
-                        latestProgressByEngagement.get(
-                          course.id,
-                        ) ||
-                        null;
-
-
-                      return (
-                        <section
-                          className="tutor-students-v2-course"
-                          key={
-                            course.id
-                          }
-                        >
-
-                          <div className="tutor-students-v2-course-main">
-
-                            <div className="tutor-students-v2-course-heading">
-
-                              <div>
-
-                                <span className="tutor-students-v2-subject">
-                                  {
-                                    course.subject
-                                  }
-                                </span>
-
-                                <h3>
-                                  {
-                                    courseTitle
-                                  }
-                                </h3>
-
-                              </div>
-
-
-                              <span
-                                className={`tutor-status ${course.status}`}
-                              >
-                                {
-                                  course.status
-                                }
-                              </span>
-
-                            </div>
-
-
-                            <div className="tutor-students-v2-focus">
-
-                              <span>
-                                Current focus
-                              </span>
-
-                              <strong>
-                                {
-                                  focus
-                                }
-                              </strong>
-
-                            </div>
-
-                          </div>
-
-
-                          <div className="tutor-students-v2-course-info">
-
-                            <div>
-
-                              <span>
-                                Schedule
-                              </span>
-
-                              <strong>
-                                {schedule ||
-                                  "Not set"}
-                              </strong>
-
-                            </div>
-
-
-                            <div>
-
-                              <span>
-                                Deadline
-                              </span>
-
-                              <strong
-                                className={deadlineTone(
-                                  course.upcoming_deadline,
-                                )}
-                              >
-                                {formatDeadline(
-                                  course.upcoming_deadline,
-                                )}
-                              </strong>
-
-                            </div>
-
-
-                            <div>
-
-                              <span>
-                                Learning goal
-                              </span>
-
-                              <strong>
-                                {goal ||
-                                  "Not set"}
-                              </strong>
-
-                            </div>
-
-
-                            <div>
-
-                              <span>
-                                Next lesson
-                              </span>
-
-                              <strong>
-                                {nextSession
-                                  ? formatDateTimeInTimeZone(
-                                      nextSession.scheduled_for,
-                                      tutorTimeZone,
-                                    )
-                                  : "Not scheduled"}
-                              </strong>
-
-                            </div>
-
-
-                            <div>
-
-                              <span>
-                                Homework
-                              </span>
-
-                              <strong
-                                className={
-                                  awaitingReview
-                                    ? "is-attention"
-                                    : undefined
-                                }
-                              >
-                                {awaitingReview
-                                  ? `${awaitingReview} awaiting review`
-                                  : "Nothing to review"}
-                              </strong>
-
-                            </div>
-
-
-                            <div>
-
-                              <span>
-                                Latest progress
-                              </span>
-
-                              <strong>
-                                {latestProgress?.overall_score ==
-                                null
-                                  ? "No report yet"
-                                  : `${Math.round(
-                                      latestProgress.overall_score,
-                                    )}% overall`}
-                              </strong>
-
-                            </div>
-
-                          </div>
-
-
-                          <div className="tutor-students-v2-actions">
-
-                            <Link
-                              className="tutor-primary-button"
-                              href={`/tutor/students/${course.id}`}
-                            >
-                              Open workspace →
-                            </Link>
-
-
-                            <Link
-                              className="tutor-secondary-button"
-                              href={`/tutor/progress/${course.id}`}
-                            >
-                              Progress
-                            </Link>
-
-
-                            <Link
-                              className="tutor-students-v2-resource-link"
-                              href={`/tutor/materials?engagement=${encodeURIComponent(
-                                course.id,
-                              )}`}
-                            >
-                              Resources
-                            </Link>
-
-                          </div>
-
-                        </section>
-                      );
-                    },
-                  )}
-
+      <div className="mat-directory-list">
+        {students.map(({ student, courses }) => {
+          const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part.slice(0, 1).toUpperCase()).join("") || "S";
+          const education = [student.academic_level, student.programme, student.institution]
+            .filter(value => value && !/^(n\/a|not set|unknown)$/i.test(value.trim()))
+            .join(" · ");
+          return (
+            <article className="mat-directory-person" key={student.id}>
+              <header className="mat-directory-person-head">
+                <div className="mat-directory-avatar" aria-hidden="true">{initials}</div>
+                <div className="mat-directory-identity">
+                  <h2>{student.name}</h2>
+                  {education && <p>{education}</p>}
                 </div>
-
-              </article>
-            );
-          },
-        )}
-
-
-        {!students.length && (
-          <section className="tutor-panel tutor-empty">
-
-            <h2>
-              No students assigned
-            </h2>
-
-            <p>
-              Students will appear here when an active tutoring engagement is assigned to you.
-            </p>
-
-          </section>
-        )}
-
+                {student.email && <a className="mat-directory-link" href={`mailto:${student.email}`}>Email student</a>}
+              </header>
+              {courses.map(course => {
+                const title = course.module || course.title;
+                const focus = course.current_focus?.trim();
+                const schedule = [course.frequency, course.session_duration_minutes ? `${course.session_duration_minutes} min` : null].filter(Boolean).join(" · ");
+                const goal = course.target || course.goal;
+                const next = nextSessionByEngagement.get(course.id);
+                const awaiting = awaitingReviewByEngagement.get(course.id) || 0;
+                const progress = latestProgressByEngagement.get(course.id);
+                const hasDetails = Boolean((focus && focus.toLowerCase() !== title.trim().toLowerCase()) || goal || course.upcoming_deadline || progress?.overall_score != null || schedule);
+                return (
+                  <section className="mat-directory-course" key={course.id}>
+                    <div className="mat-directory-course-head">
+                      <div>
+                        {course.subject && course.subject.trim().toLowerCase() !== title.trim().toLowerCase() && <span className="mat-directory-subject">{course.subject}</span>}
+                        <h3>{title}</h3>
+                      </div>
+                      <span className={`tutor-status ${course.status}`}>{course.status.replace(/_/g, " ")}</span>
+                    </div>
+                    <div className="mat-directory-course-body">
+                      <div className="mat-directory-next">
+                        <span>Next session</span>
+                        {next ? <strong>{formatDateTimeInTimeZone(next.scheduled_for, tutorTimeZone)}</strong> : <span>Not scheduled</span>}
+                        {awaiting > 0 && <Link className="mat-directory-review" href={`/tutor/assignments?engagement=${encodeURIComponent(course.id)}`}>{awaiting} {awaiting === 1 ? "submission" : "submissions"} to review</Link>}
+                      </div>
+                      <div className="mat-directory-actions">
+                        <Link className="mat-directory-primary" href={`/tutor/students/${course.id}`}>Open workspace <span aria-hidden="true">→</span></Link>
+                        <Link className="mat-directory-link" href={`/tutor/progress/${course.id}`}>Progress</Link>
+                        <Link className="mat-directory-link" href={`/tutor/materials?engagement=${encodeURIComponent(course.id)}`}>Materials</Link>
+                      </div>
+                    </div>
+                    {hasDetails && <details className="mat-directory-details">
+                      <summary>Course details</summary>
+                      <dl>
+                        {schedule && <div><dt>Schedule</dt><dd>{schedule}</dd></div>}
+                        {focus && focus.toLowerCase() !== title.trim().toLowerCase() && <div><dt>Current focus</dt><dd>{focus}</dd></div>}
+                        {goal && <div><dt>Learning goal</dt><dd>{goal}</dd></div>}
+                        {course.upcoming_deadline && <div><dt>Deadline</dt><dd className={deadlineTone(course.upcoming_deadline)}>{formatDeadline(course.upcoming_deadline)}</dd></div>}
+                        {progress?.overall_score != null && <div><dt>Latest progress</dt><dd>{Math.round(progress.overall_score)}% overall</dd></div>}
+                      </dl>
+                    </details>}
+                  </section>
+                );
+              })}
+            </article>
+          );
+        })}
+        {!students.length && <section className="tutor-panel tutor-empty"><h2>No students assigned</h2><p>Your tutoring engagements will appear here.</p></section>}
       </div>
-
     </div>
   );
 }

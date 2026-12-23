@@ -1,3 +1,5 @@
+import { getAuthenticatedPortalStudent } from "@/lib/student-portal-auth";
+import { isVerifiedAdult } from "@/lib/safeguarding-access";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type RecordingRow = {
@@ -48,7 +50,10 @@ export default async function PortalSessionRecordings({
   sessionId: string;
   embedded?: boolean;
 }) {
+  const auth = await getAuthenticatedPortalStudent(token);
+  if (!auth) return null;
   const supabase = createAdminClient();
+  if (!await isVerifiedAdult(supabase, auth.student.id)) return null;
 
   const { data, error } = await supabase
     .from("session_recordings")
@@ -57,6 +62,7 @@ export default async function PortalSessionRecordings({
     )
     .eq("session_id", sessionId)
     .eq("student_visible", true)
+    .eq("release_student_id", auth.student.id)
     .eq("status", "completed")
     .in("file_type", ["MP4", "M4A", "VTT", "TRANSCRIPT"])
     .order("created_at", { ascending: true });
