@@ -1,3 +1,4 @@
+import { formatAcademicDisplayMath } from "@/lib/mat-academic-format";
 import "katex/dist/katex.min.css";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
@@ -171,7 +172,7 @@ export default function AcademicMarkdown({
     );
 
   return (
-    <div className={classes}>
+    <div className={`${classes} mat-academic-prose`}>
       <ReactMarkdown
         skipHtml
         remarkPlugins={[
@@ -190,7 +191,7 @@ export default function AcademicMarkdown({
           ],
         ]}
       >
-        {normalizedContent}
+        {formatAcademicDisplayMath(normalizedContent)}
       </ReactMarkdown>
     </div>
   );

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AcademicMarkdown from "@/components/AcademicMarkdown";
+import AcademicProbabilityLab from "@/components/AcademicProbabilityLab";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { courseArea, courseLevel } from "@/lib/public-course-catalogue";
@@ -296,27 +298,34 @@ export default async function CoursePage(
   });
   const enquiryHref = `/find-a-tutor?${enquiry.toString()}`;
 
-  return <div className="mat-courses-page">
+  const isProbability = course.code === "STAT-UG-101-V2";
+  const timedLessons = lessons.filter(l => l.estimated_minutes != null && l.estimated_minutes > 0);
+  const totalMinutes = timedLessons.reduce((sum,l)=>sum+(l.estimated_minutes ?? 0),0);
+  return <div className="mat-courses-page mat-flagship-course">
     <section className="mat-course-hero"><div className="shell">
       <nav className="mat-course-breadcrumb" aria-label="Breadcrumb"><Link href="/courses">Courses</Link><span aria-hidden="true">/</span><span>{area.label}</span></nav>
       <div className="mat-course-detail-top">
-        <div><p className="mat-course-kicker">{course.code} · {level}</p><h1>{course.title}</h1>{course.description && <p className="mat-course-lead">{course.description}</p>}</div>
-        <aside className="mat-course-at-glance" aria-label="Course at a glance"><h2>At a glance</h2><dl><div><dt>Level</dt><dd>{level}</dd></div><div><dt>Published modules</dt><dd>{modules.length}</dd></div><div><dt>Published lessons</dt><dd>{lessons.length}</dd></div></dl><Link className="button button-primary" href={enquiryHref}>Enquire about enrolment</Link><Link className="mat-course-text-link" href="/portal/login">Already enrolled? Sign in</Link></aside>
+        <div><p className="mat-course-kicker">{course.code} · {level}</p><h1>{course.title}</h1>{course.description && <div className="mat-course-lead"><AcademicMarkdown content={course.description}/></div>}
+          <dl className="mat-flagship-facts"><div><dt>Modules</dt><dd>{modules.length}</dd></div><div><dt>Lessons</dt><dd>{lessons.length}</dd></div>{timedLessons.length===lessons.length&&lessons.length>0&&<div><dt>Estimated lesson time</dt><dd>{Math.round(totalMinutes/60)} h</dd></div>}</dl>
+          <div className="mat-flagship-actions"><Link className="button button-primary" href={enquiryHref}>Enquire about enrolment</Link><Link className="button button-secondary" href="/portal/login">Student sign in</Link></div>
+        </div>
+        <aside className="mat-flagship-hero-note"><span>My Academic Tutor · Academic courses</span><h2>Learn the reasoning, not just the formula.</h2><p>Explore the curriculum, build concepts in sequence and develop your mathematical understanding through examples and practice.</p><a href="#curriculum">Explore curriculum ↓</a></aside>
       </div>
     </div></section>
+    <div className="shell mat-flagship-jump"><nav aria-label="On this page"><a href="#outcomes">Learning outcomes</a><a href="#curriculum">Curriculum</a>{isProbability&&<a href="#learning-preview">Interactive preview</a>}<a href="#before-you-begin">Before you begin</a></nav></div>
     <section className="mat-course-section"><div className="shell mat-course-detail-grid">
       <div className="mat-course-detail-content">
-        {outcomes.length > 0 && <section id="outcomes"><h2>Learning outcomes</h2><ul className="mat-course-outcomes">{outcomes.map((outcome) => <li key={outcome.id}>{outcome.outcome}</li>)}</ul></section>}
-        <section id="curriculum"><h2>Curriculum</h2><p>Expand a module to see its published lessons.</p>
-          {modules.length ? <div className="mat-course-modules">{modules.map((module, index) => {
-            const moduleLessons = lessons.filter((lesson) => lesson.module_id === module.id);
-            return <details key={module.id} open={index === 0 || undefined}><summary><span className="mat-course-module-number">{String(index + 1).padStart(2, "0")}</span><span className="mat-course-module-title"><strong>{module.title}</strong><small>{moduleLessons.length} {moduleLessons.length === 1 ? "lesson" : "lessons"}</small></span><span className="mat-course-chevron" aria-hidden="true" /></summary>
-              <div className="mat-course-module-body">{module.description && <p>{module.description}</p>}{moduleLessons.length ? <ol>{moduleLessons.map((lesson, lessonIndex) => <li key={lesson.id}><span className="mat-course-lesson-number">{lesson.lesson_number ?? lessonIndex + 1}</span><div><strong>{lesson.title}</strong>{lesson.summary && <p>{lesson.summary}</p>}</div>{lesson.estimated_minutes != null && lesson.estimated_minutes > 0 && <small>{lesson.estimated_minutes} min</small>}</li>)}</ol> : <p>No lessons published for this module yet.</p>}</div>
-            </details>;
-          })}</div> : <p>No modules published yet.</p>}
+        <section id="outcomes"><p className="mat-course-kicker">01 · Course outcomes</p><h2>What you will learn</h2>{outcomes.length>0?<ul className="mat-course-outcomes">{outcomes.map(outcome=><li key={outcome.id}><AcademicMarkdown content={outcome.outcome}/></li>)}</ul>:<p>Explore the published lessons below.</p>}</section>
+        {isProbability&&<section id="learning-preview"><p className="mat-course-kicker">02 · Try it yourself</p><h2>Explore the mathematics</h2><p>Change the parameters and observe what happens. This public preview does not require a student account.</p><AcademicProbabilityLab allowSwitch/></section>}
+        <section id="curriculum"><p className="mat-course-kicker">{isProbability?"03":"02"} · Curriculum</p><h2>Your learning path</h2><p>{modules.length} modules · {lessons.length} published lessons. Expand each module to explore the topics and estimated lesson times.</p>
+          {modules.length ? <div className="mat-course-modules">{modules.map((module,index)=>{
+            const moduleLessons=lessons.filter(lesson=>lesson.module_id===module.id);
+            return <details key={module.id} open={index===0||undefined}><summary><span className="mat-course-module-number">{String(index+1).padStart(2,"0")}</span><span className="mat-course-module-title"><strong>{module.title}</strong><small>{moduleLessons.length} {moduleLessons.length===1?"lesson":"lessons"}</small></span><span className="mat-course-chevron" aria-hidden="true"/></summary>
+            <div className="mat-course-module-body">{module.description&&<AcademicMarkdown content={module.description}/>} {module.learning_purpose&&<div className="mat-flagship-purpose"><strong>Learning purpose</strong><AcademicMarkdown content={module.learning_purpose}/></div>}{moduleLessons.length?<ol>{moduleLessons.map((lesson,lessonIndex)=><li key={lesson.id}><span className="mat-course-lesson-number">{lesson.lesson_number??lessonIndex+1}</span><div><strong>{lesson.title}</strong>{lesson.summary&&<AcademicMarkdown content={lesson.summary}/>}</div>{lesson.estimated_minutes!=null&&lesson.estimated_minutes>0&&<small>{lesson.estimated_minutes} min</small>}</li>)}</ol>:<p>No lessons published for this module yet.</p>}</div></details>;
+          })}</div>:<p>No modules published yet.</p>}
         </section>
       </div>
-      <aside className="mat-course-before"><h2>Before you begin</h2><h3>Who it is for</h3><p>{course.audience_note || `${level} learners.`}</p><h3>Prerequisites</h3><p>{course.prerequisites_note || "Ask about the recommended background before enrolling."}</p><h3>Course access</h3><p>Full lessons and progress tracking are available to enrolled students in the learning workspace.</p></aside>
+      <aside id="before-you-begin" className="mat-course-before"><h2>Before you begin</h2><h3>Who it is for</h3><AcademicMarkdown content={course.audience_note||`${level} learners.`}/><h3>Prerequisites</h3><AcademicMarkdown content={course.prerequisites_note||"Ask about the recommended background before enrolling."}/><h3>Course access</h3><p>Full lessons and progress tracking are available in the enrolled student workspace.</p><Link className="button button-primary" href={enquiryHref}>Enquire about enrolment</Link></aside>
     </div></section>
   </div>;
 }

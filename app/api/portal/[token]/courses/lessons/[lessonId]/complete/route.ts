@@ -1,3 +1,4 @@
+import { isLessonCompletionOrigin } from "@/lib/mat-lesson-completion-origin";
 import {
   NextRequest,
   NextResponse,
@@ -22,24 +23,8 @@ const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
-function sameOrigin(
-  request: NextRequest,
-) {
-  const origin =
-    request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    return (
-      new URL(origin).host ===
-      request.headers.get("host")
-    );
-  } catch {
-    return false;
-  }
+function sameOrigin(request: NextRequest) {
+  return isLessonCompletionOrigin(request);
 }
 
 
@@ -459,22 +444,9 @@ export async function POST(
     );
   }
 
-  const destination =
-    nextLesson
-      ? `/portal/${encodeURIComponent(
-          token,
-        )}?view=courses&lesson=${encodeURIComponent(
-          nextLesson.id,
-        )}`
-      : `/portal/${encodeURIComponent(
-          token,
-        )}?view=courses`;
-
-  return NextResponse.redirect(
-    new URL(
-      destination,
-      request.url,
-    ),
-    303,
-  );
+  return NextResponse.json({
+    success: true,
+    completedLessonId: lesson.id,
+    nextLessonId: nextLesson?.id ?? null,
+  });
 }
