@@ -100,7 +100,7 @@ export async function moderateTestimonial(formData: FormData) {
   const decision = text(formData, "decision", 30);
   const featured = formData.get("featured") === "on";
   const adminNote = text(formData, "adminNote", 3000) || null;
-  if (!testimonialId || !["approve", "reject", "unpublish"].includes(decision)) return;
+  if (!testimonialId || !["approve", "reject", "unpublish", "save"].includes(decision)) return;
 
   const { data: testimonial, error: loadError } = await supabase
     .from("testimonials")
@@ -109,7 +109,17 @@ export async function moderateTestimonial(formData: FormData) {
     .single();
   if (loadError || !testimonial) redirect(`/admin/testimonials?error=${encodeURIComponent(loadError?.message || "Feedback not found")}`);
 
-  if (decision === "approve") {
+  if (decision === "save") {
+    if (testimonial.status !== "approved" || !testimonial.consent_to_publish || !testimonial.rating || !testimonial.review_text) {
+      redirect("/admin/testimonials?error=Only+approved+feedback+with+publication+consent+can+be+updated");
+    }
+    const { data: saved, error } = await supabase.from("testimonials").update({
+      featured,
+      admin_note: adminNote,
+      updated_at: new Date().toISOString(),
+    }).eq("id", testimonialId).eq("status", "approved").eq("consent_to_publish", true).select("id").maybeSingle();
+    if (error || !saved) redirect(`/admin/testimonials?error=${encodeURIComponent(error?.message || "Feedback changed; reload and try again")}`);
+  } else if (decision === "approve") {
     if (!testimonial.consent_to_publish || !testimonial.rating || !testimonial.review_text) {
       redirect("/admin/testimonials?error=Only+complete+feedback+with+publication+consent+can+be+approved");
     }
