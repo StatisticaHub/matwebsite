@@ -104,8 +104,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={`${matSans.variable} ${matSerif.variable}`}>
+    <html lang="en" className={`${matSans.variable} ${matSerif.variable}`}>
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

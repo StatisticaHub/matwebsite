@@ -88,3 +88,13 @@
 @media(max-width:900px){.mat-home-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;}.mat2-public .mat-home-hero h1{font-size:clamp(2.5rem,5vw,3.8rem);}.mat-home-explorer{gap:28px;}}
 @media(max-width:700px){.mat-home-hero{padding:30px 0 26px;}.mat-home-hero-grid,.mat-home-explorer{grid-template-columns:minmax(0,1fr);}.mat-home-hero-grid{gap:24px;}.mat-home-hero-copy{padding:0;}.mat2-public .mat-home-hero h1{font-size:clamp(2.6rem,8.8vw,3.8rem);text-wrap:initial;}.mat-home-art{width:100%;aspect-ratio:16/10;max-height:320px;margin:0 auto;}.mat-home-art img{object-position:center 46%;}.mat-home-subject-list button{min-height:55px;}.mat-home-subject-detail{padding:0;}.mat-home-subject-content ul{grid-template-columns:1fr;}.mat-home-subject-content .mat2-actions{gap:10px;}}
 @media(prefers-reduced-motion:reduce){.mat-home-subject-content,.mat-home-subject-list button{animation:none!important;transition:none!important;}}
+
+/* Shared editorial typography. Existing component-specific heading sizes,
+   weights and layout rules retain priority. Keep compact workspace UI in
+   Manrope and reserve Source Serif for display and reading headings. */
+:where(h1,h2) { font-family: var(--font-serif); }
+:where(h3,h4,h5,h6) { font-family: var(--font-sans); }
+:where(button,input,select,textarea) { font-family: var(--font-sans); }
+:where(pre,code,kbd,samp) { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace; }
+/* Dense operational panels and tables are easier to scan in the UI face. */
+:where(.admin-app,.tutor-app,.student-portal-shell) :where(table,button,input,select,textarea) { font-family: var(--font-sans); }
