@@ -1,146 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import MatPolicyPage from "@/components/MatPolicyPage";
 
-
-export const metadata: Metadata = {
-  title: "Safeguarding and Age Eligibility",
-  description:
-    "Current age eligibility for My Academic Tutor services and our approach to safeguarding before any under-18 tutoring is introduced.",
-};
-
+export const metadata: Metadata = { title: "Safeguarding and learner safety", description: "Our approach to respectful tutoring, professional boundaries and protecting children and adults who use MAT." };
 
 export default function Page() {
-  return (
-    <>
-      <section className="page-hero compact-hero">
-        <div className="shell narrow">
-
-          <div className="eyebrow">
-            SAFEGUARDING
-          </div>
-
-          <h1>
-            Tutoring bookings are currently limited to learners aged 18 and over.
-          </h1>
-
-          <p className="page-lead">
-            My Academic Tutor is currently operating personalised tutoring for
-            adult learners. We are not currently accepting tutoring bookings for
-            students under the age of 18.
-          </p>
-
-        </div>
-      </section>
-
-
-      <section className="section">
-
-        <div className="shell article-shell">
-
-          <section>
-
-            <h2>
-              Current tutoring eligibility
-            </h2>
-
-            <p>
-              Students requesting personalised tutoring must currently be aged
-              18 or over.
-            </p>
-
-            <p>
-              Our public Learning Hub may contain educational material relevant
-              to school-level subjects or qualifications. The presence of those
-              resources does not mean that tutoring services for under-18
-              students are currently being offered.
-            </p>
-
-          </section>
-
-
-          <section>
-
-            <h2>
-              Why we are taking this approach
-            </h2>
-
-            <p>
-              Supporting children and young people requires safeguarding
-              arrangements that are appropriate to the countries, age groups,
-              communication channels and tutoring model involved.
-            </p>
-
-            <p>
-              MAT will not present under-18 tutoring as an available service
-              until the relevant safeguarding processes have been formally
-              documented and implemented.
-            </p>
-
-          </section>
-
-
-          <section>
-
-            <h2>
-              Before under-18 tutoring is introduced
-            </h2>
-
-            <p>
-              Any future service involving students under 18 will require a
-              documented safeguarding framework covering areas such as tutor
-              suitability checks where applicable, appropriate communication
-              arrangements, parental or guardian involvement, professional
-              boundaries, reporting and escalation procedures.
-            </p>
-
-            <p>
-              Those requirements will be reviewed against the actual operating
-              model before such services are made available. Parents and guardians can find the current status on our <Link href="/parent-enquiries">parent and guardian information page</Link>.
-            </p>
-
-          </section>
-
-
-          <section>
-            <h2>Reporting a concern</h2>
-            <p>If you are worried about conduct, inappropriate contact or safety involving MAT, contact <a href="mailto:contact@myacademictutor.com">contact@myacademictutor.com</a>. Do not send confidential evidence or identifying information about a child in an initial email; ask for a safe way to provide necessary details. This inbox is not an emergency service.</p>
-            <p>If a child is in immediate danger in the UK, call 999. For other child protection concerns, contact the relevant local authority children’s services or police. Outside the UK, use the appropriate local safeguarding and emergency services.</p>
-            <p>Young visitors can read our <Link href="/child-privacy">privacy information for younger learners</Link> and ask a trusted adult for help.</p>
-          </section>
-
-          <section>
-            <h2>Conditions for a future child service</h2>
-            <p>Before accepting child bookings, MAT intends to require verified parent or guardian arrangements, role-appropriate tutor suitability checks and training, controlled teaching communications and a documented reporting process. Child lessons and recordings remain unavailable. A register entry or parent enquiry is not authorisation to begin teaching.</p>
-          </section>
-
-          <section>
-
-            <h2>
-              Current adult tutoring
-            </h2>
-
-            <p>
-              Adult learners can currently request personalised one-to-one
-              tutoring through MAT. Academic-integrity and professional conduct
-              expectations apply to all tutoring arrangements.
-            </p>
-
-            <p>
-              See our{" "}
-              <Link href="/academic-integrity">
-                Academic Integrity policy
-              </Link>{" "}
-              or{" "}
-              <Link href="/find-a-tutor">
-                request tutoring
-              </Link>.
-            </p>
-
-          </section>
-
-        </div>
-
-      </section>
-    </>
-  );
+  return <MatPolicyPage title="Safeguarding and learner safety" description="Our approach to respectful tutoring, professional boundaries and protecting children and adults who use MAT." sections={[
+    { id: "eligibility", title: "Current eligibility", content: <>
+      <p>Personalised tutoring is currently limited to learners aged 18 or over. We are not currently accepting tutoring bookings or opening learning accounts for under-18 students. Public resources may cover school-level topics. Parents and guardians can read our <Link href="/parent-enquiries">parent information page</Link>; an expression of interest is not a booking or approval to start lessons.</p>
+    </> },
+    { id: "commitment", title: "Safety and professional conduct", content: <>
+      <p>Everyone using MAT should be treated with dignity and respect. Harassment, bullying, discrimination, sexual misconduct, exploitation, intimidation and inappropriate requests are unacceptable. Tutors must maintain professional boundaries, use approved communication arrangements and respect learner privacy. Learners may stop a session if they feel unsafe.</p>
+    </> },
+    { id: "children", title: "Requirements before child tuition opens", content: <>
+      <p>Before accepting children, MAT must appoint and train a safeguarding lead and deputy, establish reporting arrangements, complete the relevant risk and privacy assessments, and verify the suitability of tutors. We will assess role-appropriate background and barred-list checks where legally eligible, overseas checks where relevant, identity, qualifications, references and safeguarding training. A completed register is not by itself approval to teach.</p><p>Parent or guardian responsibility and agreements must be verified before a child can be matched to a suitable tutor. Access and eligibility controls must be tested. Child tuition will remain unavailable until these arrangements are approved.</p>
+    </> },
+    { id: "online", title: "Online teaching boundaries", content: <>
+      <p>For future child tutoring, sessions must use approved meeting arrangements. Personal social media contact, secret communication, unauthorised meetings, sharing of private contact details and unauthorised recordings or screenshots are not permitted. Parents or guardians must receive appropriate booking information and a route to raise concerns. Recording is separate from permission to teach; under-18 recording access is currently unavailable.</p>
+    </> },
+    { id: "report", title: "How to report a concern", content: <>
+      <p>If something involving MAT makes you feel unsafe, stop the interaction and seek help. Contact <a href="mailto:contact@myacademictutor.com">contact@myacademictutor.com</a> with a brief description and request a secure way to share necessary details. Do not send sensitive child records or evidence in an initial email. This inbox is not an emergency service. Younger visitors can read our <Link href="/child-privacy">privacy information for younger learners</Link> and seek help from a trusted adult.</p><p>If anyone is in immediate danger in the UK, call 999. For non-emergency child protection concerns, contact local authority children’s services or the police; outside the UK use local safeguarding and emergency services. Concerns about MAT staff can also be raised directly with appropriate external authorities.</p>
+    </> },
+    { id: "response", title: "Responding to concerns", content: <>
+      <p>Concerns should be taken seriously and handled sensitively. Relevant details should be recorded securely, shared only as necessary, and referred to appropriate authorities when required. Tutors should not investigate suspected abuse themselves, promise secrecy, or confront someone alleged to have caused harm. MAT may suspend access or teaching arrangements to protect learners while a concern is reviewed. Safety takes priority over commercial considerations.</p>
+    </> },
+    { id: "review", title: "Review and accountability", content: <>
+      <p>We will review safeguarding arrangements as services develop and after significant incidents or changes in guidance. Our future child-service framework is informed by the <a href="https://www.gov.uk/government/publications/keeping-children-safe-in-out-of-school-settings-code-of-practice">Department for Education’s guidance for out-of-school settings</a>. Read our <Link href="/privacy">privacy notice</Link> for information on personal data.</p>
+    </> },
+  ]} />;
 }

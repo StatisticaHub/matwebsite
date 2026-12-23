@@ -358,7 +358,13 @@
   white-space: nowrap;
 }
 .mat2-brand img {
+  width: 42px;
+  height: 42px;
+  aspect-ratio: 1;
+  flex: 0 0 42px;
+  border-radius: 50%;
   object-fit: contain;
+  background: #fff;
 }
 .mat2-brand small {
   display: block;

@@ -1,28 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import MatPolicyPage from "@/components/MatPolicyPage";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = { title: "Privacy notice", description: "How My Academic Tutor handles personal information when you visit our website, request tuition or use a learning workspace." };
 
-export default function PrivacyPage() {
-  return (
-    <>
-      <section className="page-hero compact-hero">
-        <div className="shell narrow"><div className="eyebrow">PRIVACY</div><h1>Privacy notice.</h1><p className="page-lead">How My Academic Tutor uses information submitted through tutoring enquiries, student onboarding and learning delivery.</p></div>
-      </section>
-      <section className="section">
-        <div className="shell article-shell">
-          <section><h2>Information we collect</h2><p>Depending on how you use the service, we may collect your name, contact details, country, academic level, institution or programme, subject and topic information, learning goals, availability, tutoring notes, homework, progress information and messages you send to us.</p></section>
-          <section><h2>Why we use it</h2><p>We use this information to respond to enquiries, arrange and deliver tutoring, prepare learning plans, maintain student progress records, provide secure student portal access, communicate about sessions and homework, and operate and improve the service.</p></section>
-          <section><h2>Parent and guardian interest</h2><p>When the separate parent interest form is open, we ask an adult parent or guardian for their own email, country, the learner’s broad age band, curriculum and subject. We use this information only to review interest and contact the adult about future availability; it does not create a student account or booking. Please do not provide a child’s identifying details or documents. We schedule a review after 90 days and remove records when they are no longer needed. Contact us using the details below to withdraw your request.</p></section>
-          <section><h2>Younger visitors and privacy</h2><p>Public learning resources can be read without creating a student account. Technical information, such as IP addresses, may be processed to deliver and protect the website. Under-18 tutoring and learning account admissions are not open. Younger visitors can read our <Link href="/child-privacy">plain-language privacy information</Link>.</p></section>
-          <section><h2>Recording arrangements</h2><p>Automatic recording of new MAT meetings is disabled in the updated application. Access to recordings requires a documented release decision and appropriate account permissions. Please contact us with any recording concerns or requests to withdraw permission. Restricting access in MAT does not automatically invalidate an external Zoom sharing link; we also need to review the relevant provider settings.</p></section>
-          <section><h2>Service providers</h2><p>We use specialist service providers to operate the website and tutoring workflow. These currently include Vercel for website hosting, Supabase for application database and authentication infrastructure, Resend for transactional email delivery, and Zoom for live online tutoring sessions. Providers process information only as needed to provide their services to us.</p></section>
-          <section><h2>Student portal and intake links</h2><p>Secure intake and learning-portal links are intended only for the student they are issued to. We store cryptographic hashes of access tokens rather than the raw token itself. Students should not forward these links to other people.</p></section>
-          <section><h2>Retention and security</h2><p>We keep information only for as long as reasonably required for tutoring delivery, administration, legal or accounting obligations, and legitimate business records. We use access controls and server-side processing for private student and administrative information.</p></section>
-          <section><h2>Your choices and questions</h2><p>You can contact My Academic Tutor if you want to ask about the personal information we hold, correct inaccurate details, request deletion or restriction, object to certain uses, or raise a privacy question. These rights depend on the circumstances and applicable law. You can also raise a concern with the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>. Contact us at <a href="mailto:Contact@myacademictutor.com">Contact@myacademictutor.com</a>.</p></section>
-          <section><h2>Updates</h2><p>This notice may be updated as the service, legal requirements or our technology providers change. The version displayed on this website is the current version.</p></section>
-        </div>
-      </section>
-    </>
-  );
+export default function Page() {
+  return <MatPolicyPage title="Privacy notice" description="How My Academic Tutor handles personal information when you visit our website, request tuition or use a learning workspace." sections={[
+    { id: "who", title: "Who is responsible", content: <>
+      <p>My Academic Tutor (MAT) is the trading name under which the service operates. The person or organisation operating MAT is responsible for decisions about its use of personal information. For privacy questions, requests or confirmation of the current operator’s identity and contact details, email <a href="mailto:contact@myacademictutor.com">contact@myacademictutor.com</a>. The contracting trader’s details must be provided before a paid tutoring agreement is formed. This notice does not represent MAT as an incorporated company.</p>
+    </> },
+    { id: "information", title: "Information we handle", content: <>
+      <ul><li>Enquiries and accounts: names, contact details, country, academic level, subjects, availability, preferences, account identifiers and correspondence.</li><li>Learning delivery: bookings, lesson notes, homework, progress, uploaded materials, feedback and recordings where made.</li><li>Finance: agreed rates, currency, payment and payout status, references and related correspondence. Do not send card details or banking credentials through the portal or email.</li><li>Tutor recruitment: application details, qualifications, references, onboarding and suitability records where relevant.</li><li>Website security and operation: IP addresses, browser/device information, authentication events, logs, requested pages, enquiry referral information and legacy analytics identifiers if supplied by a browser or submitted with an enquiry.</li></ul><p>Information may come from you, your authorised representative, tutors, recruitment referees, or the systems used to deliver the service. Provide only information necessary for the stated purpose. Some details are required to arrange tuition or provide account access; without them we may not be able to provide those services.</p>
+    </> },
+    { id: "purposes", title: "Purposes and lawful bases", content: <>
+      <p>We use information necessary to respond to requests for tuition, form and perform tutoring agreements, arrange lessons, maintain learning records and administer payments. The relevant basis is contractual necessity or steps requested before a contract, where applicable. For other operational purposes, such as security, preventing abuse, managing recruitment and resolving complaints, we rely on legitimate interests where appropriate after considering individuals’ rights.</p><p>We process information to comply with applicable legal obligations, including accounting and lawful disclosures. Where we rely on consent, for example for optional publicity or a recording requiring consent, it must be freely given and can be withdrawn. We must identify an additional lawful condition before processing special-category information or criminal-offence data where required. Avoid providing sensitive information unless an appropriate process has been agreed.</p>
+    </> },
+    { id: "children", title: "Children and guardian information", content: <>
+      <p>Our public resources can be viewed without a learning account. Under-18 tutoring admissions are closed. If the separate parent interest form is enabled, it asks an adult guardian for their own contact email, country, broad learner age band, level and subject. We use this information to respond to the requested future-service contact, not to create a child account or book a lesson. Contact permission can be withdrawn. A review is scheduled after 90 days; records should be removed when no longer needed. Do not send identifying details about a child through that form. See our <Link href="/child-privacy">plain-language notice for younger learners</Link>.</p>
+    </> },
+    { id: "recordings", title: "Online lessons and recordings", content: <>
+      <p>Automatic recording is disabled for newly created meetings in the updated application. A recording should only be made where the purpose, lawful basis, participants’ notice and relevant permissions have been established. Access through MAT requires a documented release decision and account authorisation. A participant may raise concerns or withdraw consent where that is the basis. Removal of MAT access does not itself invalidate a Zoom link; provider sharing settings must also be reviewed. Under-18 recording access is not available.</p>
+    </> },
+    { id: "sharing", title: "Who may receive information", content: <>
+      <p>Access should be limited to authorised administrators, assigned tutors and others who need information to deliver the agreed service. Infrastructure and service providers include Vercel (hosting), Supabase (database and authentication), Resend (transactional email), Zoom (meetings) and Cloudflare Turnstile (abuse prevention). Payment providers, advisers and authorities may receive necessary information where relevant. We may disclose information where required by law or to protect safety and legitimate rights. Service providers may have separate responsibilities under their own privacy notices.</p>
+    </> },
+    { id: "transfers", title: "International processing", content: <>
+      <p>Our online services and tutors may operate across countries. A transfer of personal data outside the UK must have an appropriate legal basis and, when required, a valid international transfer mechanism. This may involve adequacy regulations or appropriate contractual safeguards and a transfer risk assessment. Ask us for details of the safeguards applying to a particular service or transfer. We must verify these arrangements before permitting new overseas access to personal information, especially child data.</p>
+    </> },
+    { id: "cookies", title: "Cookies and similar technologies", content: <>
+      <p>Authentication, security, preferences and form functionality may use cookies or browser storage. For example, the portal can remember time-zone and scheduling preferences. Browser analytics loading is paused in this application, but the existing enquiry workflow can receive historic analytics identifiers and referral information. We must assess applicable storage/access rules before enabling non-essential tracking and provide any required consent or objection controls. You can manage stored information in your browser; disabling essential technologies may prevent login or other functionality.</p>
+    </> },
+    { id: "retention", title: "Retention and information security", content: <>
+      <p>We retain enquiry records, account information, learning materials, recordings and financial information only for as long as needed for the relevant purpose, legal obligations or legitimate dispute handling. Retention depends on the type of record, service duration, agreed recording arrangements and applicable legal requirements. A legal or safeguarding hold may require longer retention. We restrict access to private records and use server-side authorisation; no internet service can guarantee absolute security.</p>
+    </> },
+    { id: "rights", title: "Your rights and choices", content: <>
+      <p>Subject to applicable conditions, you can request access, correction, deletion, restriction or portability of personal information and withdraw consent at any time without affecting prior lawful processing. <strong>You have the right to object to processing based on legitimate interests, and to object to direct marketing at any time.</strong> We may need to verify your identity and will respond within applicable legal time limits. Contact <a href="mailto:contact@myacademictutor.com">contact@myacademictutor.com</a>. You can also complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office (ICO)</a>.</p>
+    </> },
+    { id: "updates", title: "Changes to this notice", content: <>
+      <p>We will review this notice when our services, legal identity or processing arrangements change and communicate material changes as appropriate. See our <Link href="/safeguarding">safeguarding policy</Link> and <Link href="/terms">terms of service</Link>.</p>
+    </> },
+  ]} />;
 }
