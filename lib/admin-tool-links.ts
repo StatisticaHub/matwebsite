@@ -17,7 +17,7 @@ export const academicResourceTools = [
 export const otherAdminTools = [
   { href: "/admin/tutor-academy", label: "Tutor training", description: "Existing training material; further development deferred." },
   { href: "/admin/analytics", label: "Analytics", description: "Existing analytics tools and reports." },
-  { href: "/admin/ga4-lifecycle", label: "Website analytics lifecycle", description: "Existing website analytics configuration and reports." },
+  { href: "/admin/ga4-lifecycle", label: "Website analytics lifecycle", description: "Google Analytics paused; historical records retained for review." },
   { href: "/admin/teaching-intelligence", label: "Teaching intelligence", description: "Existing academic tools; further development deferred." },
   { href: "/admin/nurture", label: "Enquiry email archive", description: "Historical email records; automated nurture disabled." },
   { href: "/admin/ai-tutor", label: "AI tutor (paused)", description: "Experimental AI tutor execution disabled." },
