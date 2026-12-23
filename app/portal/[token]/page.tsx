@@ -1,4 +1,5 @@
-import MatCourseLibrary from "@/components/MatCourseLibrary";
+import MatLearningHierarchy, { MatLearningLesson, learningHref } from "@/components/MatLearningHierarchy";
+import MatInferenceReader, { INFERENCE_COURSE_ID, inferenceLesson } from "@/components/MatInferenceReader";
 import "../mat-focus-reader.css";
 import { resolveProbabilitySectionKind, probabilitySectionLabel } from "@/lib/mat-probability-section-kind";
 import AcademicCourseStudyVisual from "@/components/AcademicCourseStudyVisual";
@@ -91,6 +92,8 @@ type SearchParams = Promise<{
   lesson?: string;
   academicCourse?: string;
   plans?: string;
+
+  academicModule?: string;
 }>;
 
 
@@ -712,6 +715,7 @@ export default async function StudentPortalPage({
     title: string | null;
     body: string | null;
     sort_order: number;
+    section_type?: string | null;
   }> = [];
 
   let selectedAcademicLessonExercises: Array<{
@@ -774,7 +778,7 @@ export default async function StudentPortalPage({
           await lessonReaderClient
             .from("academic_lesson_sections")
             .select(
-              "id,lesson_id,title,body,sort_order",
+              "id,lesson_id,title,body,sort_order,section_type",
             )
             .eq(
               "lesson_id",
@@ -793,6 +797,7 @@ export default async function StudentPortalPage({
           selectedAcademicLessonSections =
             (sectionRows || []).map(
               (section) => ({
+                section_type: section.section_type || null,
                 id: section.id,
                 lesson_id: section.lesson_id,
                 title:
@@ -1811,7 +1816,39 @@ export default async function StudentPortalPage({
 
         {portalView === "courses" && (
           <section className="portal-courses-view">
-            {selectedAcademicLesson ? (
+            {query.lesson && selectedAcademicLesson ? (
+ <MatLearningLesson homeHref={`/portal/${encodeURIComponent(token)}?view=courses`} courseId={matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id} courseTitle={selectedAcademicCourse?.title} moduleId={selectedAcademicLesson.module_id} moduleTitle={selectedAcademicModule?.title}>
+ {(
+ selectedAcademicCourse?.id === INFERENCE_COURSE_ID && inferenceLesson(selectedAcademicLesson.id) ? (
+   <MatInferenceReader
+                assessmentHref={`/portal/${encodeURIComponent(token)}/inference-assessments`}
+     key={selectedAcademicLesson.id}
+     lessonId={selectedAcademicLesson.id}
+     sections={selectedAcademicLessonSections}
+     courseTitle={selectedAcademicCourse.title}
+     moduleTitle={selectedAcademicModule?.title}
+     position={selectedLessonIndex + 1}
+     total={selectedCourseLessons.length}
+     done={selectedCourseLessons.filter(lesson => completedMatLessonIds.has(lesson.id)).length}
+     completed={selectedLessonCompleted}
+     homeHref={learningHref(`/portal/${encodeURIComponent(token)}?view=courses`, matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id, selectedAcademicLesson.module_id)}
+     curriculum={<>{matCourseModules.filter(module => module.course_id === selectedAcademicCourse.id).sort((a,b)=>a.sort_order-b.sort_order).map(module => (
+       <details key={module.id} open={module.id === selectedAcademicModule?.id}>
+         <summary>{module.module_key} · {module.title}</summary>
+         {selectedCourseLessons.filter(lesson => lesson.module_id === module.id).map(lesson => (
+           <a key={lesson.id} href={`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(lesson.id)}`} aria-current={lesson.id === selectedAcademicLesson.id ? "page" : undefined}>
+             <span aria-hidden="true">{completedMatLessonIds.has(lesson.id)?"✓":lesson.lesson_number}</span><span>{lesson.title}{completedMatLessonIds.has(lesson.id)&&<span className="mat-lms-sr-only"> Completed</span>}</span>
+           </a>
+         ))}
+       </details>
+     ))}</>}
+     footer={<nav className="portal-lesson-navigation" aria-label="Lesson navigation">
+       <div>{previousAcademicLesson?<a href={`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(previousAcademicLesson.id)}`}>← Previous</a>:<span/>}</div>
+       <div className="portal-lesson-completion">{selectedLessonCompleted?<span className="is-complete">✓ Completed</span>:<MatLessonCompleteButton key={selectedAcademicLesson.id} endpoint={`/api/portal/${encodeURIComponent(token)}/courses/lessons/${encodeURIComponent(selectedAcademicLesson.id)}/complete`}/>}</div>
+       <div>{nextAcademicLesson?<a href={`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(nextAcademicLesson.id)}`}>Next →</a>:<a href={learningHref(`/portal/${encodeURIComponent(token)}?view=courses`, matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id, selectedAcademicLesson.module_id)}>Back to module →</a>}</div>
+     </nav>}
+   />
+ ) : (
               <div className="mat-focus-reader">
                 <details className="mat-reader-course-menu">
                   <summary>Browse lessons</summary>
@@ -1839,7 +1876,7 @@ export default async function StudentPortalPage({
               <div className="portal-lesson-reader mat-flagship-reader">
                 <a
                   className="portal-lesson-back"
-                  href={`/portal/${encodeURIComponent(token)}?view=courses`}>&#8592; My courses</a>
+                  href={learningHref(`/portal/${encodeURIComponent(token)}?view=courses`, matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id, selectedAcademicLesson.module_id)}>← Back to module</a>
 
                 <header className="portal-lesson-reader-header">
                   <span className="portal-kicker">
@@ -2034,43 +2071,24 @@ export default async function StudentPortalPage({
                         Next →
                       </a>
                     ) : (
-                      <a href={`/portal/${encodeURIComponent(token)}?view=courses`}>My courses &#8594;</a>
+                      <a href={learningHref(`/portal/${encodeURIComponent(token)}?view=courses`, matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id, selectedAcademicLesson.module_id)}>Back to module →</a>
                     )}
                   </div>
                 </nav>
               </div>
               </div>
-            ) : (
-              <MatCourseLibrary
-                homeHref={`/portal/${encodeURIComponent(token)}?view=courses`}
-                selectedId={query.academicCourse}
-                courses={matCourseEnrollments.flatMap(enrollment => {
-                  const course = matAcademicCourses.find(item => item.id === enrollment.course_id);
-                  if (!course || String(enrollment.status) === "withdrawn") return [];
-                  const lessons = orderedLessonsForCourse(course.id);
-                  return [{
-                    id: course.id,
-                    title: course.title,
-                    code: course.code || "Academic course",
-                    level: course.academic_level || "University",
-                    status: String(enrollment.status || "assigned"),
-                    resumeId: resumeForCourse(course.id)?.id ?? null,
-                    href: `/portal/${encodeURIComponent(token)}?view=courses&academicCourse=${encodeURIComponent(course.id)}`,
-                    modules: matCourseModules.filter(module => module.course_id === course.id).sort((a,b) => a.sort_order - b.sort_order).map(module => ({
-                      id: module.id,
-                      title: module.title,
-                                            lessons: lessons.filter(lesson => lesson.module_id === module.id).map((lesson,index) => ({
-                        id: lesson.id,
-                        title: lesson.title,
-                        completed: completedMatLessonIds.has(lesson.id),
-                        number: lesson.lesson_number || index + 1,
-                        href: `/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(lesson.id)}`,
-                      })),
-                    })),
-                  }];
-                })}
-              />
-            )}
+            )
+)}
+ </MatLearningLesson>
+)
+ : (
+ <MatLearningHierarchy homeHref={`/portal/${encodeURIComponent(token)}?view=courses`} selectedId={query.academicCourse} selectedModuleId={query.academicModule} assessmentHref={`/portal/${encodeURIComponent(token)}/inference-assessments`} courses={matCourseEnrollments.flatMap(enrollment => {
+ const course=matAcademicCourses.find(item=>item.id===enrollment.course_id);
+ if(!course||String(enrollment.status)==="withdrawn")return [];
+ const lessons=orderedLessonsForCourse(course.id);
+ return [{id:course.id,title:course.title,code:course.code||"Academic course",level:course.academic_level||"University",status:String(enrollment.status||"assigned"),modules:matCourseModules.filter(m=>m.course_id===course.id).sort((a,b)=>a.sort_order-b.sort_order).map(m=>({id:m.id,title:m.title,code:m.module_key||"Module",lessons:lessons.filter(l=>l.module_id===m.id).map((l,i)=>({id:l.id,title:l.title,number:l.lesson_number||i+1,completed:completedMatLessonIds.has(l.id),href:`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(l.id)}`}))}))}];
+ })}/>
+)}
           </section>
         )}
 

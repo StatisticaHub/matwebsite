@@ -1,0 +1,962 @@
+{
+  "1": {
+    "title": "Identifiability from an experiment",
+    "proof": "For independent Bernoulli observations, $P_p(X=x)=p^k(1-p)^{n-k}$. Suppose $P_p=P_q$ as measures on the entire sample space. Marginalising the last $n-1$ coordinates gives $P_p(X_1=1)=P_q(X_1=1)$, hence $p=q$. This establishes identifiability, not accurate estimation from one sample. If only the parity of two successes is recorded, $P_p(\\text{odd})=2p(1-p)$, so $p$ and $1-p$ cannot be distinguished.",
+    "limitation": "An identifiable full-data model can become non-identifiable after coarsening.",
+    "worked": {
+      "question": "A laboratory records whether at least one of three independent tests succeeds. Derive the recorded-data probability and show identifiability.",
+      "solution": "The probability of zero successes is $(1-p)^3$. Thus $r=1-(1-p)^3$ is strictly increasing on $[0,1]$ and $p=1-(1-r)^{1/3}$. The binary recorded experiment is identifiable, even though it loses information."
+    },
+    "challenge": {
+      "question": "Compare recording only the parity of three successes. Is the resulting probability injective?",
+      "hint": "Start with parameter p. Use the mathematical development above to connect it to sampling mechanism.",
+      "solution": "Expand $P(K\\text{ odd})=3p(1-p)^2+p^3=[1-(1-2p)^3]/2$. Since the cube is strictly increasing, this expression is strictly increasing. Two and three trials therefore differ in identifiability."
+    },
+    "experiment": "Change n and p; distinguish a probability law from a realised count.",
+    "diagram": [
+      "Parameter p",
+      "Sampling mechanism",
+      "Observed statistic"
+    ]
+  },
+  "2": {
+    "title": "The covariance terms that independence removes",
+    "proof": "For $\\bar X=n^{-1}\\sum_i X_i$, bilinearity gives $$\\operatorname{Var}(\\bar X)=n^{-2}\\left[\\sum_i\\operatorname{Var}(X_i)+2\\sum_{i<j}\\operatorname{Cov}(X_i,X_j)\\right].$$ With common variance $\\sigma^2$ and common pairwise correlation $\\rho$, this is $\\sigma^2[1+(n-1)\\rho]/n$. For independent observations it reduces to $\\sigma^2/n$.",
+    "limitation": "Repeated measurements of the same object need not provide independent information.",
+    "worked": {
+      "question": "For $n=10,\\sigma^2=4,\\rho=.2$, calculate the exact variance and compare it with independence.",
+      "solution": "$4(1+9\\times.2)/10=1.12$ versus $0.4$. The independence-based standard error is too small."
+    },
+    "challenge": {
+      "question": "If $\\rho=.1$ remains fixed as n increases, determine the limiting variance and explain the implication for consistency in mean square.",
+      "hint": "Start with sample observations. Use the mathematical development above to connect it to sum and covariance.",
+      "solution": "The variance is $\\sigma^2[.1+.9/n]\\to .1\\sigma^2$. For an unbiased mean with nonzero variance, mean-square consistency fails. This alone does not establish failure of consistency in probability without additional conditions."
+    },
+    "experiment": "Compare the binomial spread at different n; the independence assumption is what permits this model.",
+    "diagram": [
+      "Sample observations",
+      "Sum and covariance",
+      "Sampling distribution"
+    ]
+  },
+  "3": {
+    "title": "Estimating a nonlinear target",
+    "proof": "For Bernoulli sampling, the target $p(1-p)$ is not p. Put $T=\\bar X(1-\\bar X)$. Using $E\\bar X^2=p^2+p(1-p)/n$, $$ET=p-p^2-p(1-p)/n=\\frac{n-1}{n}p(1-p).$$ Multiplying by $n/(n-1)$ yields an unbiased estimator for $n>1$.",
+    "limitation": "Unbiasedness of an estimator does not imply unbiasedness after a nonlinear transformation.",
+    "worked": {
+      "question": "For $n=8,k=3$, compute the plug-in estimate and its unbiased correction.",
+      "solution": "Plug-in $15/64=.234375$; correction $(8/7)(15/64)=15/56\\approx .2679$."
+    },
+    "challenge": {
+      "question": "Prove that no unbiased estimator of $p(1-p)$ exists with a single Bernoulli observation.",
+      "hint": "Start with population target. Use the mathematical development above to connect it to estimator rule.",
+      "solution": "Any deterministic statistic has values $a,b$ at 0,1, and expectation $a+(b-a)p$, an affine function. It cannot equal the quadratic target on an interval. Randomisation independent of p does not change this argument after conditioning."
+    },
+    "experiment": "Inspect how smoothing changes a point estimate; name the target before discussing bias.",
+    "diagram": [
+      "Population target",
+      "Estimator rule",
+      "Observed numerical estimate"
+    ]
+  },
+  "4": {
+    "title": "Orthogonal normal decomposition",
+    "proof": "Let $Z=(X-\\mu\\mathbf 1)/\\sigma\\sim N_n(0,I)$. Choose an orthogonal matrix with first row $\\mathbf1^T/\\sqrt n$. The transformed coordinates remain independent standard normals because their joint density depends only on squared Euclidean length. The first coordinate is $\\sqrt n(\\bar X-\\mu)/\\sigma$; the sum of the remaining squares is $(n-1)S^2/\\sigma^2\\sim\\chi^2_{n-1}$. This proves independence of the mean and variance.",
+    "limitation": "For nonnormal iid data, this exact independence is not generally valid.",
+    "worked": {
+      "question": "For n=6 normal observations with sample variance 9, write the pivotal statistic for variance and its degrees of freedom.",
+      "solution": "$5\\times9/\\sigma^2=45/\\sigma^2\\sim\\chi^2_5$."
+    },
+    "challenge": {
+      "question": "Show that $E(S^2)=\\sigma^2$ even without normality, assuming iid finite second moments.",
+      "hint": "Start with normal sample. Use the mathematical development above to connect it to orthogonal projection.",
+      "solution": "Use $\\sum(X_i-\\bar X)^2=\\sum(X_i-\\mu)^2-n(\\bar X-\\mu)^2$. Expectations give $n\\sigma^2-\\sigma^2=(n-1)\\sigma^2$; divide by n-1."
+    },
+    "experiment": "Change sigma and n; compare the sampling law of a mean rather than the original population.",
+    "diagram": [
+      "Normal sample",
+      "Orthogonal projection",
+      "Independent mean and residual"
+    ]
+  },
+  "5": {
+    "title": "Risk dominance and incomparable procedures",
+    "proof": "For $X\\sim N(\\theta,\\sigma^2)$, consider $\\delta_a=aX$. Squared-error risk is $$R(\\theta,\\delta_a)=a^2\\sigma^2+(a-1)^2\\theta^2.$$ If $0<a<1$, this is smaller than $\\sigma^2$ exactly when $\\theta^2<\\sigma^2(1+a)/(1-a)$. Shrinkage may improve risk near zero while worsening it far away.",
+    "limitation": "An estimator with lower risk at one parameter value need not dominate another uniformly.",
+    "worked": {
+      "question": "For $a=1/2,\\sigma=2$, find the range where shrinkage wins.",
+      "solution": "$\\theta^2<12$, so $\\vert \\theta\\vert <\\sqrt{12}$."
+    },
+    "challenge": {
+      "question": "Minimise the risk over a for fixed theta; explain why this is an oracle rule.",
+      "hint": "Start with estimator. Use the mathematical development above to connect it to loss at theta.",
+      "solution": "Differentiate: $2a\\sigma^2+2(a-1)\\theta^2=0$, so $a^*=\\theta^2/(\\theta^2+\\sigma^2)$. The second derivative is positive. The unknown theta makes direct implementation impossible."
+    },
+    "experiment": "Move the shrinkage multiplier and locate where the risk curves cross.",
+    "diagram": [
+      "Estimator",
+      "Loss at theta",
+      "Expected risk curve"
+    ]
+  },
+  "6": {
+    "title": "Unbiased estimation of a squared mean",
+    "proof": "For iid data of mean $\\mu$ and variance $\\sigma^2$, $E\\bar X^2=\\mu^2+\\sigma^2/n$. With unbiased $S^2$, $T=\\bar X^2-S^2/n$ has expectation $\\mu^2$. Equivalently, $T=[(\\sum X_i)^2-\\sum X_i^2]/[n(n-1)]$ because cross-products of independent variables have expectation $\\mu^2$.",
+    "limitation": "An unbiased estimator of a nonnegative quantity need not itself be nonnegative.",
+    "worked": {
+      "question": "For observations -1 and 1, compute T.",
+      "solution": "Mean zero, $S^2=2$, so $T=-1$."
+    },
+    "challenge": {
+      "question": "For iid Bernoulli data derive an unbiased estimator of $p^3$ for $n\\ge3$.",
+      "hint": "Start with statistic. Use the mathematical development above to connect it to expectation over samples.",
+      "solution": "Each product of three distinct observations has mean $p^3$. Average over all triples: $\\binom K3/\\binom n3=K(K-1)(K-2)/[n(n-1)(n-2)]$."
+    },
+    "experiment": "Compare bias under smoothing at probabilities close to zero and one.",
+    "diagram": [
+      "Statistic",
+      "Expectation over samples",
+      "Bias relative to target"
+    ]
+  },
+  "7": {
+    "title": "The bias-variance identity with units",
+    "proof": "Write $T-\\theta=(T-ET)+(ET-\\theta)$. Squaring and taking expectation, the cross term vanishes because $E(T-ET)=0$. Thus $$\\operatorname{MSE}(T)=\\operatorname{Var}(T)+[ET-\\theta]^2.$$ Both terms have squared target units; standard error is the square root of variance, not of MSE unless bias is zero.",
+    "limitation": "A tiny standard error does not guarantee accurate estimation.",
+    "worked": {
+      "question": "An estimator has bias 2 and standard error 3. Compare it with an unbiased estimator having standard error 4.",
+      "solution": "MSEs $4+9=13$ and $16$. The biased estimator is better under squared-error risk at this parameter."
+    },
+    "challenge": {
+      "question": "For independent unbiased estimators A and B with variances 4 and 9, find the minimum variance linear combination $wA+(1-w)B$.",
+      "hint": "Start with squared error. Use the mathematical development above to connect it to variance term.",
+      "solution": "Minimise $4w^2+9(1-w)^2$; derivative zero yields $w=9/13$, variance $36/13$. If dependent, include $2w(1-w)\\operatorname{Cov}(A,B)$."
+    },
+    "experiment": "Use the risk plot to identify a bias-variance compromise.",
+    "diagram": [
+      "Squared error",
+      "Variance term",
+      "Squared bias term"
+    ]
+  },
+  "8": {
+    "title": "Consistency without unbiasedness",
+    "proof": "If $E T_n\\to\\theta$ and $\\operatorname{Var}(T_n)\\to0$, MSE tends to zero. Markov's inequality applied to squared error gives $P(\\vert T_n-\\theta\\vert >\\epsilon)\\le\\operatorname{MSE}(T_n)/\\epsilon^2\\to0$. Conversely, convergence in probability need not force convergence of moments.",
+    "limitation": "Let $T_n=n$ with probability $1/n$, otherwise 0. Then $T_n\\to_p0$ but $ET_n=1$ and $ET_n^2=n$.",
+    "worked": {
+      "question": "For $T_n=\\bar X+1/\\sqrt n$, with iid variance 4, calculate MSE and prove consistency.",
+      "solution": "Bias $1/\\sqrt n$, variance $4/n$, MSE $5/n$. Apply the preceding inequality."
+    },
+    "challenge": {
+      "question": "Give a consistent but asymptotically biased at root-n scale estimator and its limiting distribution in a normal model.",
+      "hint": "Start with mean-square error. Use the mathematical development above to connect it to probability bound.",
+      "solution": "The same T has $\\sqrt n(T_n-\\mu)=\\sqrt n(\\bar X-\\mu)+1\\sim N(1,4)$ exactly. It is consistent but the limiting root-n distribution is not centred at zero."
+    },
+    "experiment": "Increase n and compare contraction of sampling distributions.",
+    "diagram": [
+      "Mean-square error",
+      "Probability bound",
+      "Consistency"
+    ]
+  },
+  "9": {
+    "title": "Best linear unbiased weights",
+    "proof": "Let independent $X_i$ have common mean and known positive variances $v_i$. Under $\\sum w_i=1$, Cauchy-Schwarz gives $$1=(\\sum w_i\\sqrt{v_i}/\\sqrt{v_i})^2\\le (\\sum w_i^2v_i)(\\sum v_i^{-1}).$$ Equality requires $w_i\\propto v_i^{-1}$. The minimum variance equals $(\\sum_i v_i^{-1})^{-1}$.",
+    "limitation": "This is optimal only within linear unbiased estimators under the stated covariance model.",
+    "worked": {
+      "question": "For variances 1,4,9, compute weights and minimum variance.",
+      "solution": "Inverse variances proportional to 36,9,4; weights $36/49,9/49,4/49$; variance $36/49$."
+    },
+    "challenge": {
+      "question": "For correlated unbiased estimators with covariance matrix $\\Sigma$ positive definite, derive the optimal weights.",
+      "hint": "Start with unbiasedness constraint. Use the mathematical development above to connect it to variance minimisation.",
+      "solution": "Minimise $w^T\\Sigma w$ subject to $\\mathbf1^Tw=1$. Lagrange equations give $2\\Sigma w=\\lambda\\mathbf1$ and $w=\\Sigma^{-1}\\mathbf1/(\\mathbf1^T\\Sigma^{-1}\\mathbf1)$. Positive definiteness ensures a unique minimiser."
+    },
+    "experiment": "Compare precision of sampling laws before ranking estimators.",
+    "diagram": [
+      "Unbiasedness constraint",
+      "Variance minimisation",
+      "Precision weights"
+    ]
+  },
+  "10": {
+    "title": "Moment equations may have multiple roots",
+    "proof": "If $X\\sim N(\\mu,\\sigma^2)$, equating sample raw moments to $\\mu$ and $\\mu^2+\\sigma^2$ yields $\\hat\\mu=\\bar X$, $\\hat\\sigma^2=n^{-1}\\sum X_i^2-\\bar X^2$. This is the variance with divisor n. It is not the unbiased variance. Identifying moments must be sufficient to distinguish parameter values.",
+    "limitation": "The equation $E X^2=\\mu^2+1$ alone cannot distinguish positive and negative mu.",
+    "worked": {
+      "question": "For 1,2,6 calculate both moment estimates.",
+      "solution": "Mean 3; second raw moment $41/3$; variance $41/3-9=14/3$."
+    },
+    "challenge": {
+      "question": "For $X\\sim\\operatorname{Gamma}(a,b)$ with rate b and variance $a/b^2$, derive moment estimators and state when they exist in the interior.",
+      "hint": "Start with population moments. Use the mathematical development above to connect it to sample moments.",
+      "solution": "With $m=\\bar X$ and $v=n^{-1}\\sum(X_i-m)^2$, solve $a/b=m,a/b^2=v$: $\\hat b=m/v,\\hat a=m^2/v$, requiring positive m and v."
+    },
+    "experiment": "Compare moment matching with maximising likelihood; they need not coincide.",
+    "diagram": [
+      "Population moments",
+      "Sample moments",
+      "Solve parameter equations"
+    ]
+  },
+  "11": {
+    "title": "Estimating the endpoint of a uniform law",
+    "proof": "For iid $U(0,\\theta)$, $M=\\max X_i$ has CDF $(m/\\theta)^n$ on $[0,\\theta]$, density $nm^{n-1}/\\theta^n$. Integrating gives $E M^r=n\\theta^r/(n+r)$ for $r>0$. Thus $(n+1)M/n$ is unbiased with variance $\\theta^2/[n(n+2)]$.",
+    "limitation": "Using regular Fisher-information arguments for this support-dependent model is invalid.",
+    "worked": {
+      "question": "For n=4 and M=8, calculate corrected estimate.",
+      "solution": "$(5/4)8=10$."
+    },
+    "challenge": {
+      "question": "Compare the MSE of raw maximum and corrected maximum for n=4.",
+      "hint": "Start with order statistic. Use the mathematical development above to connect it to exact moments.",
+      "solution": "Raw MSE $E(M-\\theta)^2=2\\theta^2/[(n+1)(n+2)]=\\theta^2/15$. Corrected MSE $\\theta^2/24$, smaller."
+    },
+    "experiment": "Compare bias and sampling variation; use the endpoint model as a counterexample to regularity.",
+    "diagram": [
+      "Order statistic",
+      "Exact moments",
+      "Bias correction"
+    ]
+  },
+  "12": {
+    "title": "Likelihood ratios, not data probabilities",
+    "proof": "For k successes in n ordered Bernoulli observations, $L(p)=p^k(1-p)^{n-k}$. If only the count is reported, the likelihood is multiplied by $\\binom nk$, constant in p. The ratio $L(p_1)/L(p_0)$ is unchanged. Logarithms turn products into sums and preserve ordering for positive likelihoods.",
+    "limitation": "Likelihood is not generally a normalised density over parameters.",
+    "worked": {
+      "question": "For n=10,k=7 compare likelihoods at p=.7 and p=.5.",
+      "solution": "Ratio $(.7/.5)^7(.3/.5)^3\\approx2.277$."
+    },
+    "challenge": {
+      "question": "Show that normalising a likelihood over p is not invariant to nonlinear reparameterisation.",
+      "hint": "Start with observed data. Use the mathematical development above to connect it to likelihood curve.",
+      "solution": "If $q=p^2$, $\\int L(\\sqrt q)dq=\\int L(p)2p\\,dp$, not the original normalising integral. A probability measure requires a density and its Jacobian, or an explicit prior."
+    },
+    "experiment": "Vary observed fraction and compare relative likelihood at different candidates.",
+    "diagram": [
+      "Observed data",
+      "Likelihood curve",
+      "Relative evidence"
+    ]
+  },
+  "13": {
+    "title": "Reparameterisation changes curvature",
+    "proof": "Let $\\eta=g(\\theta)$ be a smooth one-to-one transformation with inverse $h$. Then $\\ell_\\eta'(\\eta)=\\ell_\\theta'(h(\\eta))h'(\\eta)$ and $\\ell_\\eta''=\\ell_\\theta''(h)(h')^2+\\ell_\\theta'(h)h''$. At an interior stationary point the second term vanishes. The maximum location transforms, but raw curvature depends on the scale.",
+    "limitation": "Comparing observed information numerically across parameter units without transformation is meaningless.",
+    "worked": {
+      "question": "For Bernoulli logit $\\eta=\\log[p/(1-p)]$, derive score and negative curvature.",
+      "solution": "$dp/d\\eta=p(1-p)$; score $k-np$, negative Hessian $np(1-p)$."
+    },
+    "challenge": {
+      "question": "Derive the Fisher information transformation from the score identity.",
+      "hint": "Start with parameter scale. Use the mathematical development above to connect it to transformed score.",
+      "solution": "$U_\\eta=U_\\theta h'$, so $I_\\eta=E U_\\eta^2=(h')^2 I_\\theta$. At a nonsingular transformation this is consistent with the inverse variance transformation."
+    },
+    "experiment": "Observe likelihood concentration; the horizontal coordinate is the chosen parameter scale.",
+    "diagram": [
+      "Parameter scale",
+      "Transformed score",
+      "Curvature at maximum"
+    ]
+  },
+  "14": {
+    "title": "Maximum likelihood is a global optimisation problem",
+    "proof": "For Poisson observations with sum S, $\\ell(\\lambda)=S\\log\\lambda-n\\lambda+C$. If S>0 the derivative is $S/\\lambda-n$, second derivative $-S/\\lambda^2<0$, and limits at 0 and infinity are negative infinity; the unique global maximum is S/n. If S=0, the maximum on $[0,\\infty)$ is 0.",
+    "limitation": "On the open space $(0,\\infty)$ and S=0 the supremum is not attained.",
+    "worked": {
+      "question": "Counts 0,2,4,2 yield which estimate and observed information?",
+      "solution": "$\\hat\\lambda=2$; $J(2)=8/4=2$."
+    },
+    "challenge": {
+      "question": "If the parameter is restricted to $\\lambda\\ge3$, find the MLE for these observations and justify it.",
+      "hint": "Start with parameter domain. Use the mathematical development above to connect it to log-likelihood derivative.",
+      "solution": "Since the log-likelihood decreases for $\\lambda>2$, its constrained maximum is 3. Solving a zero score alone would give an infeasible point."
+    },
+    "experiment": "Move the observed fraction and explain why the likelihood peak moves.",
+    "diagram": [
+      "Parameter domain",
+      "Log-likelihood derivative",
+      "Global maximiser"
+    ]
+  },
+  "15": {
+    "title": "Score expectation and covariance",
+    "proof": "For a differentiable model with common support and integrable derivatives, $E U_\\theta=\\int\\partial_\\theta f_\\theta=0$. Differentiating $E T$ for a statistic T gives $\\partial_\\theta ET=E(TU_\\theta)=\\operatorname{Cov}(T,U_\\theta)$. This identity connects local sensitivity to stochastic variation.",
+    "limitation": "For $U(0,\\theta)$ the interior score of n observations equals $-n/\\theta$ almost surely, not zero; boundary differentiation was omitted.",
+    "worked": {
+      "question": "For Poisson n observations show the score variance.",
+      "solution": "$U=S/\\lambda-n$; $\\operatorname{Var}S=n\\lambda$, so $\\operatorname{Var}U=n/\\lambda$."
+    },
+    "challenge": {
+      "question": "For Bernoulli data, derive $\\operatorname{Cov}(\\bar X,U)$ and verify the derivative of $E\\bar X$.",
+      "hint": "Start with log density. Use the mathematical development above to connect it to score random variable.",
+      "solution": "$U=(K-np)/[p(1-p)]$; covariance $\\operatorname{Var}K/[np(1-p)]=1$, matching $d p/dp=1$."
+    },
+    "experiment": "Investigate information as the parameter approaches a boundary.",
+    "diagram": [
+      "Log density",
+      "Score random variable",
+      "Expected sensitivity"
+    ]
+  },
+  "16": {
+    "title": "Two information identities",
+    "proof": "Under common support and integrable second derivatives, $\\partial_\\theta^2 f=f(U^2+\\ell'')$. Integrating gives $0=EU^2+E\\ell''$, hence $I=-E\\ell''$. Independent scores add, and zero means eliminate cross-products: $I_n=nI_1$.",
+    "limitation": "Observed information and expected Fisher information are different quantities at a given sample.",
+    "worked": {
+      "question": "For n exponential observations of rate lambda, derive both information measures.",
+      "solution": "$\\ell=n\\log\\lambda-\\lambda S$, $J=n/\\lambda^2$ deterministic, hence $I=n/\\lambda^2$."
+    },
+    "challenge": {
+      "question": "For Poisson data, derive J at the MLE for S>0 and compare to I there.",
+      "hint": "Start with score variance. Use the mathematical development above to connect it to expected curvature.",
+      "solution": "$J=S/\\lambda^2$, $I=n/\\lambda$. At $\\hat\\lambda=S/n$, both equal $n^2/S$; equality is not true for arbitrary candidate lambda."
+    },
+    "experiment": "Change n and p and compare the information scaling.",
+    "diagram": [
+      "Score variance",
+      "Expected curvature",
+      "Information addition"
+    ]
+  },
+  "17": {
+    "title": "A nonregular maximum and rate",
+    "proof": "For iid uniform $(0,\\theta)$ observations, likelihood is $\\theta^{-n}1\\{\\theta\\ge M\\}$, decreasing on its feasible region, so $\\hat\\theta=M$. For t>=0, $P(n(\\theta-M)/\\theta>t)=(1-t/n)^n$ for $t<n$, tending to $e^{-t}$. The endpoint error is order $1/n$, with exponential rather than normal limit.",
+    "limitation": "The MLE need not solve a score equation or have a root-n normal limit.",
+    "worked": {
+      "question": "For n=5, compute $P(M<.8\\theta)$.",
+      "solution": "$.8^5=.32768$."
+    },
+    "challenge": {
+      "question": "Derive the exact equal-tail confidence interval using $M/\\theta$.",
+      "hint": "Start with support constraint. Use the mathematical development above to connect it to endpoint maximum.",
+      "solution": "Quantiles of $M/\\theta$ are $q_u=u^{1/n}$. The event $q_{.025}\\le M/\\theta\\le q_{.975}$ inverts to $[M/q_{.975},M/q_{.025}]$, coverage .95."
+    },
+    "experiment": "Change the observed maximum; identify the discontinuity in the likelihood support.",
+    "diagram": [
+      "Support constraint",
+      "Endpoint maximum",
+      "Nonregular limit"
+    ]
+  },
+  "18": {
+    "title": "The biased-estimator information inequality",
+    "proof": "If $m(\\theta)=E_\\theta T$, the score covariance identity gives $m'=\\operatorname{Cov}(T,U)$. Hence $\\operatorname{Var}(T)\\ge (m')^2/I$. With bias $b=m-\\theta$, the MSE satisfies $$\\operatorname{MSE}(T)\\ge b^2+(1+b')^2/I.$$ This uses differentiability, common support and finite positive information.",
+    "limitation": "The unbiased bound is not an unconditional lower bound on MSE.",
+    "worked": {
+      "question": "For $X\\sim N(\\theta,4)$ and T=X/2, compute the bound and variance.",
+      "solution": "$m'=1/2$, $I=1/4$, variance bound 1, attained. MSE $1+\\theta^2/4$."
+    },
+    "challenge": {
+      "question": "For Bernoulli n observations prove that $\\bar X$ attains the bound for p.",
+      "hint": "Start with score covariance. Use the mathematical development above to connect it to cauchy-schwarz.",
+      "solution": "$I=n/[p(1-p)]$ and $m'=1$. The variance is $p(1-p)/n=1/I$, so equality holds."
+    },
+    "experiment": "Compare information and its reciprocal with sample size.",
+    "diagram": [
+      "Score covariance",
+      "Cauchy-Schwarz",
+      "Variance bound"
+    ]
+  },
+  "19": {
+    "title": "Equality characterises efficiency",
+    "proof": "Cauchy-Schwarz is equality exactly when centred T is proportional to the score almost surely. For an unbiased scalar estimator of theta with positive information, the covariance is 1, so $T-\\theta=U/I$ is necessary and sufficient for attaining the bound. The proportionality coefficient may depend on theta, but T itself may not.",
+    "limitation": "Having small variance in a simulation does not establish exact efficiency.",
+    "worked": {
+      "question": "In the known-variance normal model show the equality relation.",
+      "solution": "$U=n(\\bar X-\\mu)/\\sigma^2$, $I=n/\\sigma^2$; $U/I=\\bar X-\\mu$."
+    },
+    "challenge": {
+      "question": "For an unbiased estimator of $p^2$ in a Bernoulli sample of n>=2, argue why the regular bound cannot be attained simultaneously for all interior p.",
+      "hint": "Start with score. Use the mathematical development above to connect it to centred estimator.",
+      "solution": "Equality would require $T-p^2=(2p/I)U=2p(K/n-p)$, so $T=2pK/n-p^2$. For fixed K with positive probability at every p this cannot be independent of p. Thus no uniformly attaining statistic exists."
+    },
+    "experiment": "Locate the bound and interpret equality rather than mere closeness.",
+    "diagram": [
+      "Score",
+      "Centred estimator",
+      "Equality condition"
+    ]
+  },
+  "20": {
+    "title": "Sufficiency by conditional distributions",
+    "proof": "For iid Poisson, joint mass is $e^{-n\\lambda}\\lambda^S/\\prod x_i!$. The sum has mass $e^{-n\\lambda}(n\\lambda)^S/S!$. Dividing for fixed S=s yields conditional mass $s!/(n^s\\prod x_i!)$, a multinomial allocation independent of lambda. This proves sufficiency directly.",
+    "limitation": "Sufficiency is model-dependent; the same summary need not be sufficient under another family.",
+    "worked": {
+      "question": "For n=2,S=3 compute conditional probability of (1,2).",
+      "solution": "$3!/(2^3 1!2!)=3/8$."
+    },
+    "challenge": {
+      "question": "For iid geometric failures before success with mass $p(1-p)^x$, prove sufficiency of S by factorisation.",
+      "hint": "Start with full sample. Use the mathematical development above to connect it to sufficient statistic.",
+      "solution": "Joint mass $p^n(1-p)^S$ times support indicator independent of p. The factorisation theorem applies to this dominated discrete family."
+    },
+    "experiment": "Use the conditional allocation experiment; distinguish information about p from order.",
+    "diagram": [
+      "Full sample",
+      "Sufficient statistic",
+      "Parameter-free conditional law"
+    ]
+  },
+  "21": {
+    "title": "Minimal sufficient partitions",
+    "proof": "For dominated models with common positive support, the likelihood-ratio criterion identifies equivalence classes: x and y are equivalent exactly when $f_\\theta(x)/f_\\theta(y)$ is constant in theta. For normal mean and unknown variance, the log ratio has terms $[2\\mu(\\sum x-\\sum y)-(\\sum x^2-\\sum y^2)]/(2\\sigma^2)$. Constancy for all mu and sigma requires equality of both sums.",
+    "limitation": "The sample mean alone is not sufficient when normal variance is unknown.",
+    "worked": {
+      "question": "Compare samples (0,2) and (1,1).",
+      "solution": "Both sums 2, squared sums 4 and 2, so their likelihood ratio varies with sigma. They are not in the same minimal sufficient class."
+    },
+    "challenge": {
+      "question": "For normal known variance, prove the sum alone is minimal sufficient.",
+      "hint": "Start with likelihood equivalence. Use the mathematical development above to connect it to partition of samples.",
+      "solution": "The squared-sum difference contributes a parameter-independent constant. The remaining coefficient of mu is $(\\sum x-\\sum y)/\\sigma^2$, zero exactly for equal sums."
+    },
+    "experiment": "Explore compression of observations and identify which features must be retained.",
+    "diagram": [
+      "Likelihood equivalence",
+      "Partition of samples",
+      "Minimal sufficient statistic"
+    ]
+  },
+  "22": {
+    "title": "Conditional variance and completeness",
+    "proof": "For unbiased T with finite variance and sufficient S, $T^*=E(T\\mid S)$ can be chosen parameter-free. The tower property preserves its mean, while $$\\operatorname{Var}T=\\operatorname{Var}T^*+E\\operatorname{Var}(T\\mid S).$$ If S is also complete, any two unbiased functions of S for the same target coincide almost surely, proving uniqueness of the UMVU estimator.",
+    "limitation": "Sufficiency alone does not imply completeness.",
+    "worked": {
+      "question": "For iid Bernoulli, Rao-Blackwellise $X_1$ using K.",
+      "solution": "Conditional on K=k, exchangeability gives $E(X_1\\mid K=k)=k/n$. The variance falls from $p(1-p)$ to $p(1-p)/n$."
+    },
+    "challenge": {
+      "question": "Show binomial completeness for fixed n and p in (0,1).",
+      "hint": "Start with initial estimator. Use the mathematical development above to connect it to conditional expectation.",
+      "solution": "If $E_pg(K)=0$, divide by $(1-p)^n$ to get polynomial $\\sum_k g(k)\\binom nk [p/(1-p)]^k=0$ on $(0,\\infty)$. Every coefficient vanishes."
+    },
+    "experiment": "Compare unconditional estimator variation with conditional averaging.",
+    "diagram": [
+      "Initial estimator",
+      "Conditional expectation",
+      "Variance reduction"
+    ]
+  },
+  "23": {
+    "title": "Natural exponential family derivatives",
+    "proof": "Let $f_\\eta(x)=h(x)e^{\\eta T(x)-A(\\eta)}$, where $A=\\log\\int h e^{\\eta T}$. On an open natural-parameter interval with justified differentiation, $A'=ET$ and $A''=E T^2-(ET)^2=\\operatorname{Var}T$. The score is $T-A'$; information equals $A''$.",
+    "limitation": "Strict convexity requires a nondegenerate T; a constant statistic provides no information.",
+    "worked": {
+      "question": "For Bernoulli logit derive A and its first two derivatives.",
+      "solution": "$A=\\log(1+e^\\eta)$, $A'=p$, $A''=p(1-p)$."
+    },
+    "challenge": {
+      "question": "For a Poisson observation use $\\eta=\\log\\lambda$ to derive the mean and variance from A.",
+      "hint": "Start with normalising function. Use the mathematical development above to connect it to moment derivatives.",
+      "solution": "$\\sum_x e^{\\eta x}/x!=\\exp(e^\\eta)$, so $A=e^\\eta$. Both derivatives equal $e^\\eta=\\lambda$."
+    },
+    "experiment": "Relate curvature of A to information and parameter scale.",
+    "diagram": [
+      "Normalising function",
+      "Moment derivatives",
+      "Information"
+    ]
+  },
+  "24": {
+    "title": "Coverage is a property of the procedure",
+    "proof": "A confidence procedure C(X) has coverage function $c(\\theta)=P_\\theta(\\theta\\in C(X))$. For normal known sigma, $P(-z\\le\\sqrt n(\\bar X-\\mu)/\\sigma\\le z)=1-\\alpha$ yields interval $\\bar X\\pm z\\sigma/\\sqrt n$ exactly. After sampling, its endpoints are fixed and frequentist coverage is not a posterior probability.",
+    "limitation": "A method with 95% coverage need not have 95% conditional coverage after selective reporting.",
+    "worked": {
+      "question": "For mean 12, sigma 3, n=36, give a 95% interval.",
+      "solution": "$12\\pm1.96(.5)=[11.02,12.98]$."
+    },
+    "challenge": {
+      "question": "Suppose only intervals excluding zero are published when the true mean is zero. What is coverage among published intervals?",
+      "hint": "Start with repeated data. Use the mathematical development above to connect it to interval procedure.",
+      "solution": "Zero is excluded by the selection rule, so conditional coverage is 0, although the unconditional procedure has 95% coverage."
+    },
+    "experiment": "Track which intervals cover the true mean in repeated sampling.",
+    "diagram": [
+      "Repeated data",
+      "Interval procedure",
+      "Coverage event"
+    ]
+  },
+  "25": {
+    "title": "Pivots and asymmetric intervals",
+    "proof": "For exponential rate lambda, $2\\lambda S\\sim\\chi^2_{2n}$. Let $q_l,q_u$ be .025 and .975 chi-square quantiles. Then $P(q_l\\le2\\lambda S\\le q_u)=.95$, and inversion gives $[q_l/(2S),q_u/(2S)]$. For mean lifetime $1/\\lambda$, invert and reverse endpoints.",
+    "limitation": "Transforming an interval by a decreasing function requires reversing the endpoints.",
+    "worked": {
+      "question": "For n=5 and S=20, use the chi-square 10 df quantiles 3.247 and 20.483 to calculate rate and lifetime intervals.",
+      "solution": "Rate $[3.247/40,20.483/40]\\approx[.0812,.5121]$; lifetime $[40/20.483,40/3.247]\\approx[1.953,12.319]$."
+    },
+    "challenge": {
+      "question": "For a known-variance normal model derive a one-sided lower 95% bound.",
+      "hint": "Start with parameter-free pivot. Use the mathematical development above to connect it to probability statement.",
+      "solution": "$P(Z\\le z_{.95})=.95$ implies $P(\\mu\\ge\\bar X-z_{.95}\\sigma/\\sqrt n)=.95$. Bound is $\\bar X-1.645\\sigma/\\sqrt n$."
+    },
+    "experiment": "Vary confidence level; distinguish pivot quantiles from observed endpoints.",
+    "diagram": [
+      "Parameter-free pivot",
+      "Probability statement",
+      "Invert inequalities"
+    ]
+  },
+  "26": {
+    "title": "Why Student t has heavier tails",
+    "proof": "Under iid normal sampling, Z and $V=(n-1)S^2/\\sigma^2$ are independent with $Z\\sim N(0,1)$ and $V\\sim\\chi^2_{n-1}$. Their ratio $T=Z/\\sqrt{V/(n-1)}$ has t distribution. The random denominator occasionally becomes small, producing heavier tails; for $\\nu>2$, $ET^2=\\nu/(\\nu-2)$ using independence and $E(1/V)=1/(\\nu-2)$.",
+    "limitation": "Replacing the t quantile by z is not exact for unknown variance in small samples.",
+    "worked": {
+      "question": "For n=9, mean 10, S=3 and t critical 2.306, compute interval.",
+      "solution": "$10\\pm2.306(1)=[7.694,12.306]$."
+    },
+    "challenge": {
+      "question": "Derive an exact normal-variance interval and explain the asymmetric endpoints.",
+      "hint": "Start with normal mean pivot. Use the mathematical development above to connect it to independent chi-square.",
+      "solution": "With V chi-square, invert $q_l\\le(n-1)S^2/\\sigma^2\\le q_u$ to get $[(n-1)S^2/q_u,(n-1)S^2/q_l]$. Chi-square quantiles are asymmetric and reciprocals reverse order."
+    },
+    "experiment": "Compare coverage as sample size and confidence change.",
+    "diagram": [
+      "Normal mean pivot",
+      "Independent chi-square",
+      "Student ratio"
+    ]
+  },
+  "27": {
+    "title": "Wilson interval by quadratic inversion",
+    "proof": "The score-test acceptance inequality is $(\\hat p-p)^2\\le z^2p(1-p)/n$. Multiply by n and rearrange: $(n+z^2)p^2-(2n\\hat p+z^2)p+n\\hat p^2\\le0$. Its roots yield centre $(\\hat p+z^2/(2n))/(1+z^2/n)$ and half-width $z\\sqrt{\\hat p(1-\\hat p)/n+z^2/(4n^2)}/(1+z^2/n)$.",
+    "limitation": "The Wald interval collapses at zero or all successes; Wilson avoids that defect but does not guarantee exact coverage.",
+    "worked": {
+      "question": "For k=0,n=10,z=1.96, find Wilson endpoints.",
+      "solution": "Lower 0; upper $z^2/(n+z^2)=3.8416/13.8416\\approx .2775$."
+    },
+    "challenge": {
+      "question": "Derive the exact one-sided 95% upper bound after zero successes in n trials.",
+      "hint": "Start with binomial count. Use the mathematical development above to connect it to score inequality.",
+      "solution": "Solve $(1-p)^n=.05$, giving $1-.05^{1/n}$. For n=10 it is about .2589. It is a one-sided bound, not the two-sided Wilson endpoint."
+    },
+    "experiment": "Inspect the actual coverage of Wald and Wilson intervals near boundaries.",
+    "diagram": [
+      "Binomial count",
+      "Score inequality",
+      "Confidence set roots"
+    ]
+  },
+  "28": {
+    "title": "Confidence sets by inversion of tests",
+    "proof": "Given level-alpha tests of each simple null $\\theta=\\theta_0$, define $C(x)=\\{\\theta_0:\\text{test does not reject at }x\\}$. For true theta, $P_\\theta(\\theta\\in C)=1-P_\\theta(\\text{reject true null})\\ge1-\\alpha$. This proof does not require connected intervals or smooth likelihoods.",
+    "limitation": "A likelihood-ratio confidence set using asymptotic chi-square thresholds is not necessarily exact.",
+    "worked": {
+      "question": "Invert the known-variance two-sided z test.",
+      "solution": "$\\vert \\bar X-\\mu_0\\vert \\le z_{1-\\alpha/2}\\sigma/\\sqrt n$ is equivalent to the standard symmetric confidence interval."
+    },
+    "challenge": {
+      "question": "If every null test has actual size .03 or less at nominal .05, establish a lower bound on coverage.",
+      "hint": "Start with family of null tests. Use the mathematical development above to connect it to nonrejected values.",
+      "solution": "At every theta, the true null is rejected with probability <=.03, so coverage >=.97. Discreteness can produce conservative confidence sets."
+    },
+    "experiment": "Move the observed fraction and compare the inverted acceptance region.",
+    "diagram": [
+      "Family of null tests",
+      "Nonrejected values",
+      "Confidence set"
+    ]
+  },
+  "29": {
+    "title": "Conditional bootstrap variance",
+    "proof": "For empirical resampling from observed $x_1,\\ldots,x_n$, a bootstrap draw has mean $\\bar x$ and variance $v_n=n^{-1}\\sum(x_i-\\bar x)^2$. Conditional on data, the bootstrap mean of n independent draws has variance $v_n/n$. This is close to but not identical to $S^2/n$.",
+    "limitation": "Resampling individuals ignores clustered dependence; use a justified design-aware resampling scheme.",
+    "worked": {
+      "question": "For data 1,2,3, calculate bootstrap mean and conditional variance.",
+      "solution": "Mean 2; $v_n=2/3$; variance $2/9$."
+    },
+    "challenge": {
+      "question": "For a continuous iid distribution, what is the conditional probability that an n-out-of-n bootstrap sample includes the original maximum? Explain the endpoint issue.",
+      "hint": "Start with empirical distribution. Use the mathematical development above to connect it to resample with replacement.",
+      "solution": "Probability $1-(1-1/n)^n\\to1-e^{-1}$. The bootstrap maximum equals the observed maximum with nonvanishing probability and cannot exceed it; this highlights the nonregular endpoint bootstrap failure."
+    },
+    "experiment": "Change the fifth observation and inspect how the resampling law changes.",
+    "diagram": [
+      "Empirical distribution",
+      "Resample with replacement",
+      "Bootstrap statistic"
+    ]
+  },
+  "30": {
+    "title": "Randomised test functions",
+    "proof": "A test function $\\phi(x)\\in[0,1]$ specifies conditional rejection probability. Its power is $E_\\theta\\phi(X)$. A nonrandomised test is an indicator. For Bernoulli one observation under p0=.5, rejecting with probability .1 only when X=1 yields size .05.",
+    "limitation": "A test that never rejects has zero size but no power, so size control alone is insufficient.",
+    "worked": {
+      "question": "For the randomised test above, find power at p=.8.",
+      "solution": "$.1\\times.8=.08$."
+    },
+    "challenge": {
+      "question": "Find a size-.05 randomised test based on one Bernoulli observation most powerful for p>.5.",
+      "hint": "Start with data. Use the mathematical development above to connect it to test function.",
+      "solution": "Let rejection probabilities r0,r1 obey $.5(r0+r1)\\le.05$. Power $(1-p)r0+pr1$ is maximised by r1=.1,r0=0 since p>.5. This is the NP rule."
+    },
+    "experiment": "Investigate discrete rejection thresholds and why actual size can differ from nominal.",
+    "diagram": [
+      "Data",
+      "Test function",
+      "Power expectation"
+    ]
+  },
+  "31": {
+    "title": "Derive power and sample size",
+    "proof": "For one-sided known-variance normal testing, reject when $\\sqrt n(\\bar X-\\mu_0)/\\sigma>z_{1-\\alpha}$. Under $\\delta=(\\mu-\\mu_0)/\\sigma$, the statistic is $N(\\sqrt n\\delta,1)$. Hence $\\pi(\\delta)=1-\\Phi(z_{1-\\alpha}-\\sqrt n\\delta)$. Solving $\\pi\\ge1-\\beta$ gives $n\\ge[(z_{1-\\alpha}+z_{1-\\beta})/\\delta]^2$ for positive delta.",
+    "limitation": "Power is evaluated at an alternative value, not as a single property independent of effect size.",
+    "worked": {
+      "question": "For alpha .05, power .8 and delta .4, compute n.",
+      "solution": "$((1.645+.842)/.4)^2\\approx38.66$; round up to 39."
+    },
+    "challenge": {
+      "question": "At fixed n, explain why a smaller alpha lowers power for every finite positive delta in this model.",
+      "hint": "Start with critical threshold. Use the mathematical development above to connect it to alternative distribution.",
+      "solution": "Smaller alpha increases the critical quantile. Since Phi is strictly increasing, $1-\\Phi$ decreases. This is the cost of more stringent Type I error control."
+    },
+    "experiment": "Move alpha and n and compare the entire power curve.",
+    "diagram": [
+      "Critical threshold",
+      "Alternative distribution",
+      "Power integral"
+    ]
+  },
+  "32": {
+    "title": "Exact size and discrete thresholds",
+    "proof": "For K binomial, choose the smallest integer c such that $P_{p_0}(K\\ge c)\\le\\alpha$; allow c=n+1. Then rejection K>=c controls size. If the preceding threshold is too liberal, randomise at c-1 with probability $r=[\\alpha-P_0(K\\ge c)]/P_0(K=c-1)$ to attain alpha.",
+    "limitation": "Rounding a continuous critical value without checking binomial probability can violate size.",
+    "worked": {
+      "question": "For n=4,p0=.5,alpha=.1, find the nonrandomised rejection region.",
+      "solution": "$P(K\\ge4)=1/16=.0625$; $P(K\\ge3)=5/16>.1$, so reject only K=4."
+    },
+    "challenge": {
+      "question": "Compute randomisation probability at K=3.",
+      "hint": "Start with null mass function. Use the mathematical development above to connect it to tail threshold.",
+      "solution": "$(.1-.0625)/(.25)=.15$. Exact size is $.0625+.15(.25)=.1$."
+    },
+    "experiment": "Inspect how exact attainable size changes discontinuously with alpha.",
+    "diagram": [
+      "Null mass function",
+      "Tail threshold",
+      "Randomised boundary"
+    ]
+  },
+  "33": {
+    "title": "Uniform and conservative p-values",
+    "proof": "For continuous null test statistic T with strictly increasing CDF F, upper-tail p-value $P=1-F(T)$ satisfies $P_0(P\\le u)=P_0(T\\ge F^{-1}(1-u))=u$. For discrete T, attainable tail probabilities are jumps, giving $P_0(P\\le u)\\le u$ for an exact upper-tail test.",
+    "limitation": "A p-value is neither the probability the null is true nor the probability the result was caused by chance.",
+    "worked": {
+      "question": "For n=3 binomial .5 and observed K=3, find upper-tail p-value.",
+      "solution": "$1/8=.125$."
+    },
+    "challenge": {
+      "question": "Prove a two-sided p-value $2\\min(U,1-U)$ is uniform when U is uniform.",
+      "hint": "Start with null statistic. Use the mathematical development above to connect it to tail probability.",
+      "solution": "For u in [0,1], event is $U\\le u/2$ or $U\\ge1-u/2$; disjoint intervals with total length u. The argument relies on continuous uniform U."
+    },
+    "experiment": "Compare the distribution of p-values under null and shifted alternative.",
+    "diagram": [
+      "Null statistic",
+      "Tail probability",
+      "P-value distribution"
+    ]
+  },
+  "34": {
+    "title": "Pairing changes the sampling variance",
+    "proof": "For paired observations, differences $D_i=X_i-Y_i$ have variance $\\sigma_X^2+\\sigma_Y^2-2\\operatorname{Cov}(X_i,Y_i)$. The paired t test is a one-sample t test on independent normal differences. Independent-sample methods instead assume no pairing covariance.",
+    "limitation": "Paired data cannot be made independent by rearranging observations.",
+    "worked": {
+      "question": "If variances are both 9 and within-pair correlation .6, find difference variance and SE for n=16.",
+      "solution": "$18-2(.6)(9)=7.2$; $\\sqrt{7.2/16}\\approx .671$."
+    },
+    "challenge": {
+      "question": "Derive the known-variance independent two-sample z statistic for testing equal means.",
+      "hint": "Start with study design. Use the mathematical development above to connect it to contrast variance.",
+      "solution": "The difference of independent normal means has mean $\\mu_X-\\mu_Y$ and variance $\\sigma_X^2/n_X+\\sigma_Y^2/n_Y$. Subtract null contrast and divide by square root to obtain standard normal under null."
+    },
+    "experiment": "Relate power to standardised effect and the correct standard error.",
+    "diagram": [
+      "Study design",
+      "Contrast variance",
+      "Test statistic"
+    ]
+  },
+  "35": {
+    "title": "Power and practical relevance",
+    "proof": "In a known-variance normal model, the estimate and its confidence interval answer a magnitude question while the test answers a null-compatibility question. For fixed nonzero delta, $\\pi_n\\to1$ as n increases. Statistical significance can therefore occur for a scientifically negligible effect.",
+    "limitation": "Failure to reject zero does not establish equivalence; an equivalence margin must be predeclared.",
+    "worked": {
+      "question": "For estimate .1, SE .02, calculate z and approximate 95% interval.",
+      "solution": "z=5; interval $[.0608,.1392]$. If a meaningful effect must exceed .5, this interval does not support such an effect."
+    },
+    "challenge": {
+      "question": "For symmetric equivalence margin m, describe the two one-sided tests at alpha .05.",
+      "hint": "Start with estimated effect. Use the mathematical development above to connect it to uncertainty interval.",
+      "solution": "Reject $H_{01}:\\theta\\le-m$ and $H_{02}:\\theta\\ge m$. Both must reject; equivalently, the two-sided 90% interval lies strictly inside $(-m,m)$ in the standard continuous normal setting."
+    },
+    "experiment": "Compare increasing sample size with a fixed negligible effect.",
+    "diagram": [
+      "Estimated effect",
+      "Uncertainty interval",
+      "Scientific threshold"
+    ]
+  },
+  "36": {
+    "title": "Neyman-Pearson comparison proof",
+    "proof": "For simple densities f0 and f1, choose $\\phi^*=1$ where $f_1>cf_0$, zero where $f_1<cf_0$, and suitable randomisation on equality. Pointwise $(\\phi^*-\\phi)(f_1-cf_0)\\ge0$. Integrating yields $E_1\\phi^*-E_1\\phi\\ge c(E_0\\phi^*-E_0\\phi)\\ge0$ for tests of no greater size. Thus $\\phi^*$ is most powerful at the specified alternative.",
+    "limitation": "Optimality against one simple alternative need not imply optimality against a two-sided composite alternative.",
+    "worked": {
+      "question": "For single $N(0,1)$ versus $N(2,1)$, compute the likelihood ratio and rejection direction.",
+      "solution": "$f_1/f_0=\\exp(2x-2)$, increasing, so reject for large x."
+    },
+    "challenge": {
+      "question": "At alpha .05 derive power of this NP test.",
+      "hint": "Start with likelihood ratio ordering. Use the mathematical development above to connect it to level constraint.",
+      "solution": "Reject x>1.645. Under alternative, power $1-\\Phi(1.645-2)=\\Phi(.355)\\approx.639$."
+    },
+    "experiment": "Change alternative mean; observe the null threshold and alternative rejection area.",
+    "diagram": [
+      "Likelihood ratio ordering",
+      "Level constraint",
+      "Optimal power"
+    ]
+  },
+  "37": {
+    "title": "Monotone likelihood ratios imply one-sided UMP",
+    "proof": "For binomial p1>p0, $f_{p_1}(k)/f_{p_0}(k)=C[p_1(1-p_0)/(p_0(1-p_1))]^k$ with base>1. The NP ordering is increasing for every p1>p0; a common level-alpha upper-tail rule is therefore most powerful against every such alternative. For composite null p<=p0, binomial coupling $K_p=\\sum 1\\{U_i\\le p\\}$ shows rejection probability maximised at p0 for increasing rules.",
+    "limitation": "A two-sided alternative usually requires different rejection orderings for opposite directions.",
+    "worked": {
+      "question": "For n=10 and p0=.5, explain how to choose the UMP threshold for p>.5.",
+      "solution": "Compute the binomial upper tails at .5 and choose c (with optional boundary randomisation). The threshold is independent of which p>.5 is considered."
+    },
+    "challenge": {
+      "question": "Explain why no single size-alpha test can generally be simultaneously NP-optimal for normal alternatives +d and -d with d>0 and 0<alpha<.5.",
+      "hint": "Start with monotone ratio. Use the mathematical development above to connect it to common critical region.",
+      "solution": "NP optimal upper-tail and lower-tail regions are disjoint and unique up to null sets in the continuous normal model. One rule cannot equal both regions almost surely."
+    },
+    "experiment": "Explore exact binomial tails and the common upper-tail order.",
+    "diagram": [
+      "Monotone ratio",
+      "Common critical region",
+      "Uniform optimality"
+    ]
+  },
+  "38": {
+    "title": "Likelihood ratio for a normal restriction",
+    "proof": "For normal known variance, $\\ell(\\mu)=C-\\sum(X_i-\\mu)^2/(2\\sigma^2)$. Decompose $\\sum(X_i-\\mu_0)^2=\\sum(X_i-\\bar X)^2+n(\\bar X-\\mu_0)^2$. Thus $-2\\log\\Lambda=n(\\bar X-\\mu_0)^2/\\sigma^2\\sim\\chi^2_1$ exactly under null.",
+    "limitation": "The asymptotic chi-square reference for a general likelihood ratio does not imply an exact chi-square law.",
+    "worked": {
+      "question": "With n=16,sigma=2,mean=3,mu0=2, compute the statistic.",
+      "solution": "$16(1)^2/4=4$; exceeds the .95 chi-square1 quantile about 3.841."
+    },
+    "challenge": {
+      "question": "For normal unknown variance derive the LR statistic for a fixed mean.",
+      "hint": "Start with restricted fit. Use the mathematical development above to connect it to unrestricted fit.",
+      "solution": "Maximised variances are RSS0/n and RSS1/n. The maximised log-likelihood difference gives $n\\log(RSS0/RSS1)=n\\log[1+t^2/(n-1)]$, with t the ordinary one-sample t statistic. Exact calibration may use t."
+    },
+    "experiment": "Compare LR discrepancy against its critical threshold.",
+    "diagram": [
+      "Restricted fit",
+      "Unrestricted fit",
+      "Likelihood ratio"
+    ]
+  },
+  "39": {
+    "title": "Asymptotic agreement of three tests",
+    "proof": "For regular scalar likelihood, expand score about unrestricted MLE: $U(\\theta_0)=J(\\tilde\\theta)(\\hat\\theta-\\theta_0)$ by mean-value theorem. If J/n converges to I1 and estimates are root-n consistent, score statistic $U_0^2/I_n(\\theta_0)$ and Wald statistic $I_n(\\hat\\theta)(\\hat\\theta-\\theta_0)^2$ have difference $o_p(1)$. Taylor expansion of log-likelihood gives the same leading term for LR. These are local asymptotic statements.",
+    "limitation": "Wald tests can be undefined or misleading at a boundary even when an LR statistic exists.",
+    "worked": {
+      "question": "For binomial n=100,k=60,p0=.5, compute score and Wald statistics.",
+      "solution": "Score $100(.1)^2/.25=4$; Wald $100(.1)^2/.24\\approx4.167$."
+    },
+    "challenge": {
+      "question": "For k=0,n=10, explain the failure of the usual plug-in Wald statistic.",
+      "hint": "Start with score at null. Use the mathematical development above to connect it to distance from estimate.",
+      "solution": "Estimated variance $\\hat p(1-\\hat p)/n=0$. Division by zero makes the statistic undefined for an interior null. Exact binomial tests remain available."
+    },
+    "experiment": "Compare all three statistics as the observed proportion changes.",
+    "diagram": [
+      "Score at null",
+      "Distance from estimate",
+      "Likelihood loss"
+    ]
+  },
+  "40": {
+    "title": "Profile likelihood and information loss",
+    "proof": "For normal data, fixed mu has profile variance estimate $v(\\mu)=RSS(\\mu)/n$, provided RSS>0. Substitution gives $\\ell_p(\\mu)=C-(n/2)\\log v(\\mu)$. It is a maximised likelihood, not a marginal likelihood. More generally the efficient information for scalar interest with nuisance block is the Schur complement $I_{11}-I_{12}I_{22}^{-1}I_{21}$, obtained by minimising the quadratic information loss over nuisance displacement.",
+    "limitation": "Integrating likelihood over nuisance parameters is a different operation and needs a measure.",
+    "worked": {
+      "question": "For data 1,2,3 compute v(2) and v(3).",
+      "solution": "RSS(2)=2, v=2/3; RSS(3)=5,v=5/3. Profile log likelihood difference $\\ell_p(2)-\\ell_p(3)=(3/2)\\log(5/2)$."
+    },
+    "challenge": {
+      "question": "For information matrix [[5,2],[2,2]], compute efficient information.",
+      "hint": "Start with interest parameter. Use the mathematical development above to connect it to optimise nuisance.",
+      "solution": "$5-2(1/2)2=3$. Information loss relative to known nuisance is 2; corresponding asymptotic variance factor is 1/3 rather than 1/5."
+    },
+    "experiment": "Move the nuisance-variance setting and compare profile with fixed-nuisance geometry.",
+    "diagram": [
+      "Interest parameter",
+      "Optimise nuisance",
+      "Profile likelihood"
+    ]
+  },
+  "41": {
+    "title": "From moment bounds to convergence",
+    "proof": "If $E\\vert X_n-X\\vert ^r\\to0$ for r>0, Markov gives $P(\\vert X_n-X\\vert >\\epsilon)\\le E\\vert X_n-X\\vert ^r/\\epsilon^r\\to0$. Convergence in probability implies convergence in distribution; at continuity point x of F_X, bound $P(X_n\\le x)$ between $P(X\\le x-\\epsilon)-P(\\vert X_n-X\\vert >\\epsilon)$ and $P(X\\le x+\\epsilon)+P(\\vert X_n-X\\vert >\\epsilon)$. Take limits then epsilon down to zero.",
+    "limitation": "Convergence in distribution does not generally imply convergence in probability on the same probability space.",
+    "worked": {
+      "question": "For iid mean mu variance 9, bound $P(\\vert \\bar X-\\mu\\vert >.5)$ at n=100.",
+      "solution": "Chebyshev: $9/(100\\times.25)=.36$."
+    },
+    "challenge": {
+      "question": "Give a counterexample to distribution convergence implying probability convergence.",
+      "hint": "Start with moment convergence. Use the mathematical development above to connect it to probability convergence.",
+      "solution": "Let Z be symmetric Rademacher and $X_n=-Z$, $X=Z$. Laws are identical, but $\\vert X_n-X\\vert =2$ almost surely for all n."
+    },
+    "experiment": "Compare concentration with n; distinguish probability bounds from exact normal laws.",
+    "diagram": [
+      "Moment convergence",
+      "Probability convergence",
+      "Distribution convergence"
+    ]
+  },
+  "42": {
+    "title": "Slutsky and dependence",
+    "proof": "Suppose $X_n\\Rightarrow X$ and $Y_n\\to_p c$. The pair converges jointly to (X,c): for bounded Lipschitz f, the difference of expectations with f(X_n,c) is bounded by a constant times $E\\min(1,\\vert Y_n-c\\vert )\\to0$. Continuous mapping yields sums, products and quotients when denominator c is nonzero. Independence is unnecessary.",
+    "limitation": "If c=0, division is not continuous at the limit.",
+    "worked": {
+      "question": "Given $\\sqrt n(\\bar X-\\mu)\\Rightarrow N(0,\\sigma^2)$ and $S\\to_p\\sigma>0$, derive studentised limit.",
+      "solution": "Divide by S using Slutsky: $\\sqrt n(\\bar X-\\mu)/S\\Rightarrow N(0,1)$."
+    },
+    "challenge": {
+      "question": "Show why marginal convergence alone is insufficient for sums of two nonconstant sequences.",
+      "hint": "Start with distribution limit. Use the mathematical development above to connect it to constant probability limit.",
+      "solution": "Let X be symmetric Rademacher, $X_n=X$, $Y_n=(-1)^nX$. Both marginals have constant law; sums alternate between 0 and 2X, with different laws. No limiting sum law exists."
+    },
+    "experiment": "Vary sample size; explain why a consistent denominator is crucial.",
+    "diagram": [
+      "Distribution limit",
+      "Constant probability limit",
+      "Continuous combination"
+    ]
+  },
+  "43": {
+    "title": "First and second order delta method",
+    "proof": "If $\\sqrt n(T_n-\\theta)\\Rightarrow Z$ and g differentiable at theta, Taylor gives $\\sqrt n[g(T_n)-g(\\theta)]=g'(\\theta)\\sqrt n(T_n-\\theta)+o_p(1)$ because $T_n\\to_p\\theta$ and the scaled error is tight. If $g'=0$ and g twice differentiable, $n[g(T_n)-g(\\theta)]\\Rightarrow g''(\\theta)Z^2/2$ by second-order Taylor.",
+    "limitation": "At stationary points first-order asymptotic variance may be zero, not a useful normal approximation.",
+    "worked": {
+      "question": "For $T_n$ estimating positive theta with asymptotic variance factor $v$, derive the limiting variance of log T.",
+      "solution": "Derivative 1/theta; limit $N(0,v/\\theta^2)$ for the root-n difference, assuming probability of positive T tends to one."
+    },
+    "challenge": {
+      "question": "For iid $N(0,1)$ and $g(x)=x^2$, derive exact distribution of $n g(\\bar X)$.",
+      "hint": "Start with estimator limit. Use the mathematical development above to connect it to taylor expansion.",
+      "solution": "$\\sqrt n\\bar X\\sim N(0,1)$, so $n\\bar X^2\\sim\\chi^2_1$ exactly. The first-order root-n limit is degenerate zero."
+    },
+    "experiment": "Move theta through zero; compare tangent-line approximation and curvature.",
+    "diagram": [
+      "Estimator limit",
+      "Taylor expansion",
+      "Transformed limit"
+    ]
+  },
+  "44": {
+    "title": "Asymptotic normality via score expansion",
+    "proof": "Assume interior true theta, consistent interior MLE, iid finite score variance I1>0, differentiability, and $J_n(\\tilde\\theta)/n\\to_p I_1$ along intermediate points. Taylor gives $0=U_n(\\theta)-J_n(\\tilde\\theta)(\\hat\\theta-\\theta)$. Rearrange to $\\sqrt n(\\hat\\theta-\\theta)=[J_n/n]^{-1}U_n/\\sqrt n$. Score CLT and Slutsky give $N(0,I_1^{-1})$. Consistency and curvature convergence are hypotheses to establish, not automatic.",
+    "limitation": "Endpoint models and nonidentifiable models can violate this argument.",
+    "worked": {
+      "question": "For Poisson lambda>0 derive the asymptotic variance factor.",
+      "solution": "$I_1=1/\\lambda$, hence $\\sqrt n(\\hat\\lambda-\\lambda)\\Rightarrow N(0,\\lambda)$, also directly by CLT."
+    },
+    "challenge": {
+      "question": "For exponential mean m, use invariance and delta method from the rate estimator.",
+      "hint": "Start with score clt. Use the mathematical development above to connect it to hessian consistency.",
+      "solution": "Rate lambda=1/m has variance factor $\\lambda^2$. Derivative of inverse rate is $-1/\\lambda^2$, so mean variance factor $1/\\lambda^2=m^2$."
+    },
+    "experiment": "Vary n and parameter; compare precision with inverse information.",
+    "diagram": [
+      "Score CLT",
+      "Hessian consistency",
+      "Asymptotic normal MLE"
+    ]
+  },
+  "45": {
+    "title": "Wilks at a one-sided boundary",
+    "proof": "For normal known variance and restricted $\\mu\\ge0$, test $\\mu=0$. The MLE is $\\max(0,\\bar X)$ and LR statistic is $[\\max(0,Z)]^2$, $Z=\\sqrt n\\bar X/\\sigma$. Under null, negative Z produces point mass 1/2 at zero; positive Z gives half of the chi-square1 law. Hence limiting (here exact) null law is $\\tfrac12\\delta_0+\\tfrac12\\chi^2_1$.",
+    "limitation": "Using ordinary chi-square1 critical value at this boundary yields a conservative test with size .025 at nominal .05.",
+    "worked": {
+      "question": "Compute the correct .95 threshold using the mixture.",
+      "solution": "For c>0, $P(W>c)=.5P(\\chi^2_1>c)$. Set chi-square upper tail .10; c about 2.706."
+    },
+    "challenge": {
+      "question": "Explain why parameter dimension difference alone cannot establish a chi-square law.",
+      "hint": "Start with null at boundary. Use the mathematical development above to connect it to constrained projection.",
+      "solution": "Wilks relies on smooth local quadratic likelihood and interior regular tangent spaces. A boundary gives a cone, so projection of a Gaussian onto the feasible set replaces the usual unconstrained quadratic form."
+    },
+    "experiment": "Compare mixture and ordinary chi-square tail probabilities.",
+    "diagram": [
+      "Null at boundary",
+      "Constrained projection",
+      "Mixture reference law"
+    ]
+  },
+  "46": {
+    "title": "Bayes rules under squared loss",
+    "proof": "Given data x, conditional expected squared loss $E[(\\theta-a)^2\\mid x]=\\operatorname{Var}(\\theta\\mid x)+(E[\\theta\\mid x]-a)^2$. The posterior mean minimises it. Integrating this conditional risk over the prior predictive law gives the integrated Bayes risk minimum. For beta(a,b) prior and binomial k/n, posterior is beta(a+k,b+n-k).",
+    "limitation": "A Bayes rule under squared loss is not necessarily optimal under absolute or 0-1 loss.",
+    "worked": {
+      "question": "Prior beta(2,3), n=10,k=7: calculate posterior mean and variance.",
+      "solution": "Posterior beta(9,6); mean .6; variance $9\\times6/(15^2\\times16)=.015$."
+    },
+    "challenge": {
+      "question": "For a posterior with density on the real line, show why a median minimises absolute loss.",
+      "hint": "Start with prior and likelihood. Use the mathematical development above to connect it to posterior.",
+      "solution": "Derivative of $E\\vert \\theta-a\\vert $ at a continuity point is $P(\\theta<a)-P(\\theta>a)=2F(a)-1$. Convexity makes a median a minimiser; with atoms use the subgradient condition."
+    },
+    "experiment": "Move prior concentration and successes; compare posterior mean with observed fraction.",
+    "diagram": [
+      "Prior and likelihood",
+      "Posterior",
+      "Loss-minimising action"
+    ]
+  },
+  "47": {
+    "title": "Multiplicity and error control",
+    "proof": "For m true nulls, family-wise error $P(\\cup_i A_i)\\le\\sum_iP(A_i)\\le m\\alpha_*$ by union bound, with no independence needed. Bonferroni uses $\\alpha_*=\\alpha/m$. Under independent continuous null p-values, equal unadjusted alpha produces FWER $1-(1-\\alpha)^m$. FDR is $E[V/\\max(R,1)]$, a different target.",
+    "limitation": "An FDR level of .05 does not imply each declared result has 95% probability of being true.",
+    "worked": {
+      "question": "For m=20 independent true nulls at .05 compute FWER.",
+      "solution": "$1-.95^{20}\\approx.6415$. Bonferroni threshold .0025 gives FWER<=.05."
+    },
+    "challenge": {
+      "question": "Apply Benjamini-Hochberg at q=.05 to ordered p-values .003,.018,.040,.20,.50.",
+      "hint": "Start with multiple hypotheses. Use the mathematical development above to connect it to rejection count.",
+      "solution": "Thresholds .01,.02,.03,.04,.05. Largest passing index 2; reject first two. Its FDR guarantee requires independence or suitable positive dependence among null p-values."
+    },
+    "experiment": "Increase m and alpha; compare the unadjusted FWER with correction.",
+    "diagram": [
+      "Multiple hypotheses",
+      "Rejection count",
+      "Error criterion"
+    ]
+  },
+  "48": {
+    "title": "Synthesis: from sampling model to conclusion",
+    "proof": "For two independent binomial groups, observed risks $\\hat p_1,\\hat p_0$ estimate the risk difference $\\Delta=p_1-p_0$. Independence gives variance $p_1(1-p_1)/n_1+p_0(1-p_0)/n_0$. With both group sizes increasing, interior probabilities and stable sample-size proportions, CLT and consistent plug-in variance yield an approximate normal interval. Causal interpretation additionally requires randomisation or justified identification assumptions.",
+    "limitation": "A well-calculated confidence interval cannot repair confounding, selection bias or an ill-defined estimand.",
+    "worked": {
+      "question": "In two groups of 100 with 30 and 20 events, estimate difference and approximate 95% interval.",
+      "solution": "Difference .10; SE $\\sqrt{.21/100+.16/100}\\approx.0608$; interval about [-.019,.219]."
+    },
+    "challenge": {
+      "question": "Compare with a pooled null test, and state what a non-significant result means.",
+      "hint": "Start with define estimand and design. Use the mathematical development above to connect it to estimate and quantify.",
+      "solution": "Pooled p=.25; null SE $\\sqrt{.25(.75)(.02)}\\approx.06124$; z=1.633, two-sided p about .102. Evidence is insufficient to reject equal risks at .05; neither equivalence nor no effect is established."
+    },
+    "experiment": "Examine binomial coverage before selecting a procedure; justify assumptions in the final report.",
+    "diagram": [
+      "Define estimand and design",
+      "Estimate and quantify",
+      "Interpret limitations"
+    ]
+  }
+}
