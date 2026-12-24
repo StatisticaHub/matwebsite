@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { currentMonthRange, masteryLabel, progressDeliverySummary, reportPeriodLabel, topicMastery, type ProgressPlanItem, type ProgressReport } from "@/lib/progress";
+import { masteryLabel, progressDeliverySummary, reportPeriodLabel, topicMastery, type ProgressPlanItem, type ProgressReport } from "@/lib/progress";
+import { completeProgressRows, progressMonth, reportMatchesEngagement } from "@/lib/tutor-progress-overview";
+import { dateKeyInTimeZone, normalizeTimeZone } from "@/lib/time-zone";
 import { progressStatusLabels, progressStatuses } from "@/lib/delivery-data";
 import { generateTutorProgressReport, updateTutorTopicProgress } from "@/app/tutor/progress-actions";
 export const dynamic = "force-dynamic";
@@ -10,28 +12,38 @@ type Params = Promise<{ engagementId: string }>;
 export default async function TutorStudentProgressPage({ params }: { params: Params }) {
   const auth = await getTutorSession(); if (!auth) return null;
   const { engagementId } = await params; const supabase = createAdminClient();
-  const [{ data: engagement, error }, { data: plan }, { data: reports }] = await Promise.all([
-    supabase.from("tutoring_engagements").select("id,student_id,tutor_id,subject,title,current_focus,students(name,academic_level)").eq("id", engagementId).eq("tutor_id", auth.tutor.id).maybeSingle(),
-    supabase.from("learning_plan_items").select("id,engagement_id,topic,objective,priority,progress_status,mastery_percent,last_assessed_at,strength_note,next_step").eq("engagement_id", engagementId).order("sort_order").order("created_at"),
-    supabase.from("progress_reports").select("*").eq("engagement_id", engagementId).eq("tutor_id", auth.tutor.id).order("period_end", { ascending: false }),
+  const { data: engagement, error } = await supabase.from("tutoring_engagements").select("id,student_id,tutor_id,subject,title,current_focus,students(name,academic_level)").eq("id", engagementId).eq("tutor_id", auth.tutor.id).maybeSingle();
+  if (error || !engagement || engagement.tutor_id !== auth.tutor.id) notFound();
+  const [planResult, reportsResult] = await Promise.all([
+    supabase.from("learning_plan_items").select("id,engagement_id,topic,objective,priority,progress_status,mastery_percent,last_assessed_at,strength_note,next_step", { count: "exact" }).eq("engagement_id", engagementId).order("sort_order").order("created_at").order("id"),
+    supabase.from("progress_reports").select("*", { count: "exact" }).eq("engagement_id", engagementId).eq("tutor_id", auth.tutor.id).eq("student_id", engagement.student_id).order("period_end", { ascending: false }).order("updated_at", { ascending: false }).order("id"),
   ]);
-  if (error || !engagement) notFound();
-  const topics = (plan || []) as ProgressPlanItem[]; const history = (reports || []) as ProgressReport[]; const month = currentMonthRange(); const student = (engagement as any).students;
+  const topics = completeProgressRows(planResult) as ProgressPlanItem[];
+  const history = completeProgressRows(reportsResult) as ProgressReport[];
+  if (topics.some(t => t.engagement_id !== engagementId) || history.some(r => !reportMatchesEngagement(r, engagement, auth.tutor.id))) throw new Error("Progress ownership mismatch.");
+  const month = progressMonth(dateKeyInTimeZone(new Date(), normalizeTimeZone(auth.tutor.timezone)));
+  const student = (engagement as any).students;
+  const assessed = topics.filter(t => t.last_assessed_at).length;
   return <div className="tutor-page mat-progress-desk">
     <div className="tutor-breadcrumb"><Link href="/tutor/progress">← Progress</Link></div>
     <header className="tutor-page-head mat-progress-head"><div><h1>{student?.name || "Student"}</h1><p>{engagement.subject} · {engagement.title || engagement.current_focus}</p></div><Link className="tutor-secondary-button" href={`/tutor/students/${engagementId}`}>Student workspace</Link></header>
+    <div className="mat-progress-summary" aria-label="Student progress summary">
+      <div><strong>{topics.length}</strong><span>Learning-plan topics</span></div><div><strong>{assessed}</strong><span>Topics assessed</span></div><div><strong>{history.filter(r => r.student_visible).length}</strong><span>Published reports</span></div><div><strong>{history.filter(r => !r.student_visible).length}</strong><span>Draft reports</span></div>
+    </div>
+    <p className="mat-progress-note">Report indicators reflect available tutoring records and current learning-plan estimates, not formal grades.</p>
     <details className="mat-progress-disclosure" id="new-report">
       <summary>Create progress report <span>Choose a reporting period</span></summary>
       <form action={generateTutorProgressReport} className="tutor-form mat-progress-form">
         <input type="hidden" name="engagementId" value={engagementId}/>
         <div className="tutor-form-grid"><label><span>Period start</span><input name="periodStart" type="date" defaultValue={month.start} required/></label><label><span>Period end</span><input name="periodEnd" type="date" defaultValue={month.end} required/></label></div>
-        <p className="mat-progress-note">Saving a report for an existing reporting period updates that report.</p>
+        <p className="mat-progress-note">Reports are private drafts unless publication is selected. Replacing an existing period overwrites its contents and visibility; verify your choices before saving.</p>
+        <label className="tutor-check-single"><input type="checkbox" name="replaceExisting"/><span>Allow replacement of my existing report for this exact period</span></label>
         <label><span>Title</span><input name="title" defaultValue={`${engagement.subject} progress report`}/></label>
         <label><span>Learning summary</span><textarea name="summary" rows={4} placeholder="What has the student learned during this period?"/></label>
         <div className="tutor-form-grid"><label><span>Strengths</span><textarea name="strengths" rows={3}/></label><label><span>Areas to develop</span><textarea name="areasForImprovement" rows={3}/></label></div>
         <label><span>Next learning focus</span><textarea name="nextFocus" rows={2} defaultValue={engagement.current_focus || ""}/><small>Also updates the student's current learning focus when saved.</small></label>
         <details className="mat-progress-extra"><summary>Additional tutor comment (optional)</summary><label><span>Tutor comment</span><textarea name="tutorComment" rows={3}/></label></details>
-        <div className="mat-progress-publish"><label className="tutor-check-single"><input type="checkbox" name="studentVisible" defaultChecked/><span>Publish to student portal</span></label><label className="tutor-check-single"><input type="checkbox" name="emailStudent"/><span>Email student when published</span></label></div>
+        <div className="mat-progress-publish"><label className="tutor-check-single"><input type="checkbox" name="studentVisible"/><span>Publish to student portal</span></label><label className="tutor-check-single"><input type="checkbox" name="emailStudent"/><span>Email student when published</span></label></div>
         <button className="tutor-primary-button" type="submit">Save report</button>
       </form>
     </details>

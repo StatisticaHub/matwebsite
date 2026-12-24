@@ -1,3 +1,4 @@
+import { completeRows, uniqueIds } from "@/lib/tutor-student-directory";
 import TutorStudentActivityTimeline from "@/components/TutorStudentActivityTimeline";
 import TutorStudentCommunicationTimeline from "@/components/TutorStudentCommunicationTimeline";
 import TutorStudentSupportRequests from "@/components/TutorStudentSupportRequests";
@@ -201,14 +202,7 @@ export default async function TutorStudentWorkspace({
     createAdminClient();
 
 
-  const [
-    engagementResult,
-    weekResult,
-    sessionResult,
-    materialResult,
-  ] =
-    await Promise.all([
-      supabase
+  const engagementResult = await supabase
         .from(
           "tutoring_engagements",
         )
@@ -243,13 +237,15 @@ export default async function TutorStudentWorkspace({
           "tutor_id",
           auth.tutor.id,
         )
-        .maybeSingle(),
+        .maybeSingle();
+  if (engagementResult.error || !engagementResult.data || engagementResult.data.tutor_id !== auth.tutor.id) notFound();
 
+  const [weekResult, sessionResult, materialResult] = await Promise.all([
       supabase
         .from(
           "tutoring_weeks",
         )
-        .select("*")
+        .select("*", { count: "exact" })
         .eq(
           "engagement_id",
           engagementId,
@@ -279,7 +275,7 @@ export default async function TutorStudentWorkspace({
           lesson_notes,
           homework_summary,
           next_topic
-        `)
+        `, { count: "exact" })
         .eq(
           "engagement_id",
           engagementId,
@@ -308,7 +304,7 @@ export default async function TutorStudentWorkspace({
           size_bytes,
           week_id,
           session_id
-        `)
+        `, { count: "exact" })
         .eq(
           "engagement_id",
           engagementId,
@@ -330,35 +326,6 @@ export default async function TutorStudentWorkspace({
     ]);
 
 
-  if (
-    engagementResult.error ||
-    !engagementResult.data
-  ) {
-    notFound();
-  }
-
-
-  if (weekResult.error) {
-    throw new Error(
-      weekResult.error.message,
-    );
-  }
-
-
-  if (sessionResult.error) {
-    throw new Error(
-      sessionResult.error.message,
-    );
-  }
-
-
-  if (materialResult.error) {
-    throw new Error(
-      materialResult.error.message,
-    );
-  }
-
-
   const engagement =
     engagementResult.data as any;
 
@@ -375,26 +342,10 @@ export default async function TutorStudentWorkspace({
       : rawStudent;
 
 
-  const weeks =
-    (
-      weekResult.data ||
-      []
-    ) as WeekRow[];
-
-
-  const sessions =
-    (
-      sessionResult.data ||
-      []
-    ) as SessionRow[];
-
-
-  const materials =
-    (
-      materialResult.data ||
-      []
-    ) as MaterialRow[];
-
+  const weeks = completeRows(weekResult) as WeekRow[];
+  const sessions = completeRows(sessionResult) as SessionRow[];
+  const materials = completeRows(materialResult) as MaterialRow[];
+  uniqueIds(weeks); uniqueIds(sessions); uniqueIds(materials);
 
   const unassignedSessions =
     sessions.filter(
@@ -442,11 +393,19 @@ export default async function TutorStudentWorkspace({
         </div>
         {canSchedule && <Link className="tutor-primary-button" href={`/tutor/sessions?engagement=${selected}#schedule-session`}>+ Schedule session</Link>}
       </header>
+      <section className="mat-tutor-student-context" aria-label="Academic profile">
+        <div><strong>Engagement</strong><span>{engagement.status.replaceAll("_", " ")}</span></div>
+        <div><strong>Course</strong><span>{engagement.title || engagement.subject || "Tutoring"}</span></div>
+        <div><strong>Academic level</strong><span>{student?.academic_level || "Not recorded"}</span></div>
+        <div><strong>Current focus</strong><span>{engagement.current_focus || "Not recorded"}</span></div>
+        {(engagement.target || engagement.goal) && <div><strong>Learning goal</strong><span>{engagement.target || engagement.goal}</span></div>}
+      </section>
       <nav className="mat-student-desk-nav" aria-label="Student workspace">
         <Link aria-current={!showPlanning && !showSupport ? "page" : undefined} href={studentHref}>Sessions</Link>
         <Link href={`/tutor/assignments?engagement=${selected}`}>Assignments</Link>
         <Link href={`/tutor/materials?engagement=${selected}`}>Materials</Link>
         <Link href={`/tutor/progress/${selected}`}>Progress</Link>
+        <Link aria-current={showPlanning ? "page" : undefined} href={`${studentHref}?view=planning`}>Teaching plans</Link>
         <Link aria-current={showSupport ? "page" : undefined} href={`${studentHref}?view=support`}>Support & history</Link>
       </nav>
       {showSupport ? (

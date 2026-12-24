@@ -77,7 +77,7 @@ export default async function TutorProtectedLayout({
         />
       </aside>
 
-      <main className="tutor-main" id="mat-tutor-content">
+      <main className="tutor-main" id="mat-tutor-content" tabIndex={-1}>
         {children}
       </main>
     </div>

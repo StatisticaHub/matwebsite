@@ -1,3 +1,4 @@
+import { completeProgressRows, validProgressPeriod } from "@/lib/tutor-progress-overview";
 import {
   DEFAULT_TIME_ZONE,
   dateKeyInTimeZone,
@@ -118,6 +119,7 @@ function progressReportWindow(
   periodEnd: string,
   requestedTimeZone: string | null | undefined,
 ) {
+  if (!validProgressPeriod(periodStart, periodEnd)) throw new Error("Invalid reporting period.");
   const timeZone =
     normalizeTimeZone(
       requestedTimeZone,
@@ -177,23 +179,21 @@ export async function calculateProgressMetrics(
 
   const [sessionsResult, homeworkResult, planResult] = await Promise.all([
     supabase.from("tutoring_sessions")
-      .select("id,status,scheduled_for,completed_at,understanding_rating")
+      .select("id,status,scheduled_for,completed_at,understanding_rating", { count: "exact" })
       .eq("engagement_id", engagementId)
       .gte("scheduled_for", startIso)
       .lt("scheduled_for", endExclusiveIso),
     supabase.from("homework")
-      .select("id,status,due_date,created_at")
+      .select("id,status,due_date,created_at", { count: "exact" })
       .eq("engagement_id", engagementId),
     supabase.from("learning_plan_items")
-      .select("id,progress_status,mastery_percent")
+      .select("id,progress_status,mastery_percent", { count: "exact" })
       .eq("engagement_id", engagementId),
   ]);
 
-  if (sessionsResult.error) throw new Error(sessionsResult.error.message);
-  if (homeworkResult.error) throw new Error(homeworkResult.error.message);
-  if (planResult.error) throw new Error(planResult.error.message);
-
-  const sessions = (sessionsResult.data || []) as any[];
+  const sessions = completeProgressRows(sessionsResult) as any[];
+  const allHomework = completeProgressRows(homeworkResult) as any[];
+  const allPlan = completeProgressRows(planResult);
   const attendanceSessions = sessions.filter((item) => item.status === "completed" || item.status === "no_show");
   const completedSessions = attendanceSessions.filter((item) => item.status === "completed");
   const missedSessions = attendanceSessions.filter((item) => item.status === "no_show");
@@ -203,7 +203,7 @@ export async function calculateProgressMetrics(
   const averageUnderstanding = ratings.length ? round(ratings.reduce((a, b) => a + b, 0) / ratings.length, 2) : null;
 
   const homework =
-    ((homeworkResult.data || []) as any[])
+    allHomework
       .filter((item) => {
         const key =
           item.due_date
@@ -225,7 +225,7 @@ export async function calculateProgressMetrics(
   ).length;
   const homeworkCompletionRate = homework.length ? round((homeworkCompleted / homework.length) * 100, 1) : null;
 
-  const plan = (planResult.data || []) as Array<{ progress_status: ProgressPlanItem["progress_status"]; mastery_percent: number | null }>;
+  const plan = allPlan as Array<{ progress_status: ProgressPlanItem["progress_status"]; mastery_percent: number | null }>;
   const masteryValues = plan.map((item) => item.mastery_percent ?? masteryFromStatus[item.progress_status]);
   const topicMasteryAverage = masteryValues.length ? round(masteryValues.reduce((a, b) => a + b, 0) / masteryValues.length, 1) : null;
 
@@ -383,6 +383,7 @@ export function currentMonthRange(now = new Date()) {
 }
 
 export function reportPeriodLabel(start: string, end: string) {
+  if (!validProgressPeriod(start, end)) return "Reporting dates need checking";
   const format = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   return `${format.format(new Date(`${start}T12:00:00Z`))} – ${format.format(new Date(`${end}T12:00:00Z`))}`;
 }

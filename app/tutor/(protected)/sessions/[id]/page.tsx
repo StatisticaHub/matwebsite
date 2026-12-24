@@ -4,6 +4,8 @@ import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sessionStatuses, sessionStatusLabels, type SessionStatus } from "@/lib/delivery-data";
 import { updateTutorSessionRecord } from "@/app/tutor/actions";
+import { mayEditSession } from "@/lib/tutor-session-overview";
+import { uuidPattern } from "@/lib/learning-materials";
 
 import TutorLessonContinuityRecord from "@/components/TutorLessonContinuityRecord";
 import {
@@ -34,13 +36,15 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
     );
 
   const { id } = await params; const query = await searchParams;
+  if (!uuidPattern.test(id)) notFound();
   const { data, error } = await createAdminClient().from("tutoring_sessions")
     .select("engagement_id,id,scheduled_for,completed_at,duration_minutes,status,topic,lesson_notes,understanding_rating,next_topic,homework_summary,meeting_url,tutor_id,tutoring_engagements(id,tutor_id,subject,title,current_focus,students(name,academic_level))")
     .eq("id", id).single();
   if (error || !data) notFound();
   const row = data as any;
   if (row.tutor_id !== auth.tutor.id && row.tutoring_engagements?.tutor_id !== auth.tutor.id) notFound();
-  const meeting = safeUrl(row.meeting_url);
+  const canEdit = mayEditSession(auth.tutor.id, row.tutor_id);
+  const meeting = canEdit ? safeUrl(row.meeting_url) : null;
 
   // A lesson-specific tutor assignment does not grant access to the entire course.
   const ownsEngagement = row.tutoring_engagements?.tutor_id === auth.tutor.id;
@@ -133,20 +137,24 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
       <div className="mat-sessions-actions"><span className={`tutor-status ${row.status}`}>{sessionStatusLabels[row.status as SessionStatus]}</span>{row.status === "planned" && meeting && <a className="tutor-primary-button" href={meeting} target="_blank" rel="noopener noreferrer">Join session ↗</a>}</div>
     </header>
     {query.saved === "1" && <div className="tutor-alert success" role="status" aria-live="polite">Session record saved.</div>}
-    {row.status === "planned" && ownsEngagement && <details className="mat-lesson-prep tutor-panel">
+    <nav aria-label="Lesson sections" className="mat-lesson-jump">
+      {row.status === "planned" && ownsEngagement && <a href="#lesson-preparation">Preparation</a>}
+      <a href="#session-record">Lesson record</a><a href="#lesson-assignments">Linked assignments</a>
+    </nav>
+    {row.status === "planned" && ownsEngagement && <details id="lesson-preparation" className="mat-lesson-prep tutor-panel mat-tutor-anchor" open>
       <summary>Preparation notes</summary>
       <div className="mat-lesson-prep-content">
         {row.tutoring_engagements?.current_focus && row.tutoring_engagements.current_focus !== row.topic && <p><strong>Current focus:</strong> {row.tutoring_engagements.current_focus}</p>}
         {previousSession && <div><strong>Latest completed lesson</strong><p><Link href={`/tutor/sessions/${previousSession.id}`}>{previousSession.topic}</Link></p>{previousSession.next_topic && <p>Next topic recorded: {previousSession.next_topic}</p>}{previousSession.lesson_notes && <p>{previousSession.lesson_notes}</p>}</div>}
-        {outstandingHomework.length > 0 && <div><strong>Outstanding assignments</strong><ul>{outstandingHomework.map(item => <li key={item.id}>{item.title}</li>)}</ul></div>}
+        {outstandingHomework.length > 0 && <div><strong>Outstanding assignments (up to 3)</strong><ul>{outstandingHomework.map(item => <li key={item.id}>{item.title}</li>)}</ul></div>}
         {!previousSession && !outstandingHomework.length && <p>No previous completed lesson or outstanding assignment found.</p>}
       </div>
     </details>}
     <div className="mat-lesson-columns">
       <section id="session-record" className="tutor-panel tutor-session-workspace-panel mat-tutor-anchor">
         <h2>Lesson record</h2>
-        <p className="tutor-help">Save the outcome and next steps for this lesson.</p>
-        <form action={updateTutorSessionRecord} className="tutor-form"><input type="hidden" name="sessionId" value={row.id} />
+        <p className="tutor-help">Record what was covered, learner understanding and next steps. {row.completed_at && `Completed ${fmt(row.completed_at)}.`}</p>
+        {!canEdit ? <div className="mat-readonly-session"><p>This lesson was assigned to another tutor. The record is read-only.</p><p><strong>Lesson notes:</strong> {row.lesson_notes || "Not recorded"}</p><p><strong>Next topic:</strong> {row.next_topic || "Not recorded"}</p><p><strong>Homework summary:</strong> {row.homework_summary || "Not recorded"}</p></div> : <form action={updateTutorSessionRecord} className="tutor-form"><input type="hidden" name="sessionId" value={row.id} />
           <label><span>Status</span><select name="status" defaultValue={row.status}>{sessionStatuses.map(s => <option value={s} key={s}>{sessionStatusLabels[s]}</option>)}</select></label>
           <details className="mat-lesson-options" open={row.meeting_url && !meeting ? true : undefined}><summary>Meeting link</summary><label><span>Meeting URL</span><input name="meetingUrl" type="url" defaultValue={row.meeting_url || ""} placeholder="https://meet.google.com/…" /></label></details>
           <label><span>Lesson notes</span><textarea name="lessonNotes" defaultValue={row.lesson_notes || ""} placeholder="Concepts covered, misconceptions, progress, teaching notes…" /></label>
@@ -154,7 +162,7 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
           <label><span>Homework / practice summary</span><textarea name="homeworkSummary" defaultValue={row.homework_summary || ""} /></label>
 
           <details className="mat-lesson-options">
-            <summary>Assign homework (optional)</summary>
+            <summary>Post-lesson assignment (optional)</summary>
 
             <label className="tutor-check-single">
               <input
@@ -207,7 +215,7 @@ export default async function TutorSessionDetailPage({ params, searchParams }: {
           <button className="tutor-primary-button" type="submit">
             Save session record
           </button>
-        </form>
+        </form>}
       </section>
 
       <aside className="mat-lesson-side">

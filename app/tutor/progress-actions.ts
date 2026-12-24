@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateProgressMetrics, reportPeriodLabel } from "@/lib/progress";
+import { validProgressPeriod, reportMatchesEngagement } from "@/lib/tutor-progress-overview";
 import { sendProgressReportEmail } from "@/lib/email/student";
 import { recordStudentCommunication } from "@/lib/student-communications";
 
@@ -15,7 +16,7 @@ async function tutorContext() {
 }
 function text(formData: FormData, key: string, max = 8000) { return String(formData.get(key) || "").trim().slice(0, max); }
 function nullable(formData: FormData, key: string, max = 8000) { return text(formData, key, max) || null; }
-function clamp(value: string) { const n = Number(value); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; }
+function clamp(value: string) { if (!value.trim()) return null; const n = Number(value); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; }
 
 async function ownedEngagement(supabase: any, tutorId: string, engagementId: string) {
   const { data, error } = await supabase.from("tutoring_engagements")
@@ -50,8 +51,15 @@ export async function generateTutorProgressReport(formData: FormData) {
   const engagementId = text(formData, "engagementId", 100);
   const periodStart = text(formData, "periodStart", 20);
   const periodEnd = text(formData, "periodEnd", 20);
-  if (!engagementId || !periodStart || !periodEnd) return;
+  if (!engagementId || !validProgressPeriod(periodStart, periodEnd)) throw new Error("Select a valid reporting period.");
   const engagement = await ownedEngagement(supabase, session.tutor.id, engagementId);
+  const { data: existing, error: existingError } = await supabase.from("progress_reports")
+    .select("id,engagement_id,student_id,tutor_id,updated_at")
+    .eq("engagement_id", engagementId).eq("period_start", periodStart).eq("period_end", periodEnd).maybeSingle();
+  if (existingError) throw new Error("Could not check existing report.");
+  if (existing && (!reportMatchesEngagement(existing, engagement, session.tutor.id) || formData.get("replaceExisting") !== "on")) {
+    throw new Error("This period already has a report. Only its assigned tutor may explicitly replace it; contact MAT if necessary.");
+  }
   const metrics =
     await calculateProgressMetrics(
       supabase,
@@ -105,8 +113,13 @@ export async function generateTutorProgressReport(formData: FormData) {
     created_by: "tutor",
     updated_at: new Date().toISOString(),
   };
-  const { data: report, error } = await supabase.from("progress_reports")
-    .upsert(payload, { onConflict: "engagement_id,period_start,period_end" }).select("*").single();
+  // Recheck assignment before writing; avoid a blind upsert over another tutor's report.
+  const current = await ownedEngagement(supabase, session.tutor.id, engagementId);
+  if (current.student_id !== engagement.student_id) throw new Error("Student assignment changed. Reload before saving.");
+  const { data: report, error } = existing
+    ? await supabase.from("progress_reports").update(payload).eq("id", existing.id).eq("engagement_id", engagement.id)
+      .eq("student_id", engagement.student_id).eq("tutor_id", session.tutor.id).eq("updated_at", existing.updated_at).select("*").single()
+    : await supabase.from("progress_reports").insert(payload).select("*").single();
   if (error || !report) throw new Error(error?.message || "Could not save progress report.");
 
   /*

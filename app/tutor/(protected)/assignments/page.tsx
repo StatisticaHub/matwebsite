@@ -1,3 +1,4 @@
+import { completeHomeworkRows, homeworkBatches, safeHomeworkUrl, homeworkDueLabel, validHomeworkDate, latestOwnedSubmissions } from "@/lib/tutor-homework-overview";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isAssignmentOverdue } from "@/lib/tutor-workflow";
@@ -34,39 +35,6 @@ export const metadata = {
 export const dynamic =
   "force-dynamic";
 
-function dueLabel(
-  value:
-    | string
-    | null,
-) {
-  if (!value) {
-    return "No due date";
-  }
-
-  const date =
-    new Date(
-      `${value}T12:00:00`,
-    );
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat(
-    "en-GB",
-    {
-      dateStyle:
-        "medium",
-    },
-  ).format(
-    date,
-  );
-}
-
 export default async function TutorAssignmentsPage({ searchParams }: { searchParams: Promise<{ engagement?: string; view?: string; assignment?: string }> }) {
   const auth =
     await getTutorSession();
@@ -83,7 +51,7 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
 
   const todayKey = dateKeyInTimeZone(new Date(), tutorTimeZone);
   const isOverdue = (dueDate: string | null, status: string) =>
-    isAssignmentOverdue(dueDate, status, todayKey);
+    validHomeworkDate(dueDate) && isAssignmentOverdue(dueDate, status, todayKey);
 
   const fmt =
     (
@@ -99,12 +67,7 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
   const supabase =
     createAdminClient();
 
-  const {
-    data:
-      engagementData,
-    error:
-      engagementError,
-  } =
+  const engagementResult =
     await supabase
       .from(
         "tutoring_engagements",
@@ -117,7 +80,7 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
         module,
         status,
         students(id,name,academic_level)
-      `)
+      `, { count: "exact" })
       .eq(
         "tutor_id",
         auth.tutor.id,
@@ -130,13 +93,7 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
         },
       );
 
-  if (engagementError) {
-    throw new Error(
-      engagementError.message,
-    );
-  }
-
-  const allEngagements = (engagementData || []) as any[];
+  const allEngagements = completeHomeworkRows(engagementResult) as any[];
   const { engagement: requestedEngagement, view: requestedView, assignment: requestedAssignment } = await searchParams;
   const selectedEngagement = requestedEngagement ? allEngagements.find(item => item.id === requestedEngagement) : undefined;
   if (requestedEngagement && !selectedEngagement) notFound();
@@ -177,120 +134,27 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
     );
   }
 
-  const {
-    data:
-      homeworkData,
-    error:
-      homeworkError,
-  } =
-    await supabase
-      .from(
-        "homework",
-      )
-      .select(
-        "id,created_at,updated_at,engagement_id,title,description,due_date,status,tutor_feedback",
-      )
-      .in(
-        "engagement_id",
-        engagementIds,
-      )
-      .order(
-        "created_at",
-        {
-          ascending:
-            false,
-        },
-      );
-
-  if (homeworkError) {
-    throw new Error(
-      homeworkError.message,
-    );
+  const homework: any[] = [];
+  for (const batch of homeworkBatches(engagementIds)) {
+    const result = await supabase.from("homework")
+      .select("id,created_at,updated_at,engagement_id,title,description,due_date,status,tutor_feedback", { count: "exact" })
+      .in("engagement_id", batch).order("created_at", { ascending: false });
+    homework.push(...completeHomeworkRows(result));
   }
-
-  const homework =
-    (
-      homeworkData ||
-      []
-    ) as any[];
-
-  const homeworkIds =
-    homework.map(
-      (item) =>
-        item.id,
-    );
-
-  let submissions:
-    any[] = [];
-
-  if (
-    homeworkIds.length
-  ) {
-    const {
-      data,
-      error,
-    } =
-      await supabase
-        .from(
-          "homework_submissions",
-        )
-        .select(
-          "id,homework_id,student_id,note,submission_url,submitted_at,updated_at",
-        )
-        .in(
-          "homework_id",
-          homeworkIds,
-        )
-        .order(
-          "submitted_at",
-          {
-            ascending:
-              false,
-          },
-        );
-
-    if (error) {
-      throw new Error(
-        error.message,
-      );
-    }
-
-    submissions =
-      data ||
-      [];
+  const engagementMap = new Map<string, any>(engagements.map(item => [item.id, item]));
+  const owners = new Map<string, string>();
+  for (const item of homework) {
+    const owner = engagementMap.get(item.engagement_id)?.student_id;
+    if (typeof owner === "string" && owner) owners.set(item.id, owner);
   }
-
-  const engagementMap =
-    new Map(
-      engagements.map(
-        (item) => [
-          item.id,
-          item,
-        ],
-      ),
-    );
-
-  const submissionMap =
-    new Map<
-      string,
-      any
-    >();
-
-  for (
-    const item
-    of submissions
-  ) {
-    if (
-      !submissionMap.has(
-        item.homework_id,
-      )
-    ) {
-      submissionMap.set(
-        item.homework_id,
-        item,
-      );
-    }
+  const submissions: any[] = [];
+  for (const batch of homeworkBatches([...owners.keys()])) {
+    const result = await supabase.from("homework_submissions")
+      .select("id,homework_id,student_id,note,submission_url,submitted_at,updated_at", { count: "exact" })
+      .in("homework_id", batch).order("submitted_at", { ascending: false });
+    submissions.push(...completeHomeworkRows(result));
   }
+  const submissionMap = latestOwnedSubmissions(submissions, owners);
 
   const views = [
     { key: "all", label: "All assignments" },
@@ -306,8 +170,8 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
   const counts = { all: homework.length, review: review.length, assigned: assigned.length, history: history.length };
   const rank = (item: (typeof homework)[number]) => item.status === "submitted" ? 0 : isOverdue(item.due_date, item.status) ? 1 : item.status === "assigned" ? 2 : 3;
   const ordered = [...homework].sort((a, b) => rank(a) - rank(b) || (
-    rank(a) < 3 ? (a.due_date || "9999-12-31").localeCompare(b.due_date || "9999-12-31") : 0
-  ));
+    rank(a) < 3 ? (validHomeworkDate(a.due_date) ? a.due_date : "9999-12-31").localeCompare(validHomeworkDate(b.due_date) ? b.due_date : "9999-12-31") : 0
+  ) || String(b.created_at || "").localeCompare(String(a.created_at || "")) || String(a.id).localeCompare(String(b.id)));
   const visible = ordered.filter(item => view === "all" || (view === "review" && item.status === "submitted") || (view === "assigned" && item.status === "assigned") || (view === "history" && ["reviewed", "completed", "skipped"].includes(item.status)));
   const emptyMessages = { all: "No assignments yet.", review: "No submissions waiting for review.", assigned: "No assignments awaiting submission.", history: "No reviewed or closed assignments yet." };
 
@@ -346,6 +210,11 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
         <p>To assign new work, <Link href={studentUrl}>open a student’s lesson record</Link> and use its homework section.</p>
       </section>
 
+      <section className="mat-homework-summary" aria-label="Assignment workload">
+        {[["To review", counts.review], ["Awaiting submission", counts.assigned], ["Overdue", assigned.filter(item => isOverdue(item.due_date, item.status)).length], ["Reviewed or closed", counts.history]].map(([label, count]) => (
+          <div key={label}><strong>{count}</strong><span>{label}</span></div>
+        ))}
+      </section>
       <nav className="mat-assignment-tabs" aria-label="Assignment status">
         {views.map(item => <Link key={item.key} href={viewUrl(item.key)} aria-current={view === item.key ? "page" : undefined}>{item.label} <span>{counts[item.key]}</span></Link>)}
       </nav>
@@ -353,7 +222,8 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
       <section className="mat-assignment-collection" aria-label={views.find(item => item.key === view)?.label}>
         {visible.map(item => {
           const engagement = engagementMap.get(item.engagement_id);
-          const submission = submissionMap.get(item.id) || null;
+          const submission = submissionMap.get(item.id) as (typeof submissions)[number] | undefined;
+          const submissionUrl = safeHomeworkUrl(submission?.submission_url);
           const late = isOverdue(item.due_date, item.status);
           const statusLabel = homeworkStatusLabels[item.status as HomeworkStatus] || item.status;
           const student = studentName(engagement);
@@ -364,7 +234,7 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
                   <strong>{item.title}</strong>
                   <span>{student} · {engagement?.title || engagement?.module || engagement?.subject || "Tutoring"}</span>
                 </span>
-                <span className="mat-assignment-date">{item.due_date ? `Due ${dueLabel(item.due_date)}` : "No due date"}</span>
+                <span className="mat-assignment-date">{item.due_date ? `Due ${homeworkDueLabel(item.due_date)}` : "No due date"}</span>
                 <span className={`mat-assignment-state ${late ? "is-late" : item.status === "submitted" ? "is-review" : ["reviewed", "completed"].includes(item.status) ? "is-done" : ""}`}>{late ? "Overdue" : statusLabel}</span>
                 <span className="mat-assignment-expand" aria-hidden="true"/>
               </summary>
@@ -376,7 +246,7 @@ export default async function TutorAssignmentsPage({ searchParams }: { searchPar
                     {submission ? <>
                       <p className="mat-assignment-submitted-at">Submitted {fmt(submission.submitted_at)}</p>
                       {submission.note && <p>{submission.note}</p>}
-                      {submission.submission_url && <a href={submission.submission_url} target="_blank" rel="noopener noreferrer">Open submitted link ↗</a>}
+                      {submissionUrl && <a href={submissionUrl} target="_blank" rel="noopener noreferrer">Open submitted link ↗</a>}
                     </> : <p>No submission note or link recorded.</p>}
                     <Link href={`/tutor/materials?engagement=${encodeURIComponent(item.engagement_id)}&view=uploads`}>View student uploads →</Link>
                   </section>

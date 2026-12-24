@@ -1,3 +1,5 @@
+import { getTutorSession } from "@/lib/tutor-auth";
+import { completeHomeworkRows, homeworkBatches, safeHomeworkUrl, homeworkDueLabel, latestOwnedSubmissions } from "@/lib/tutor-homework-overview";
 import {
   createAdminClient,
 } from "@/lib/supabase/admin";
@@ -13,10 +15,6 @@ import {
   homeworkStatuses,
   type HomeworkStatus,
 } from "@/lib/delivery-data";
-
-import {
-  safeExternalUrl,
-} from "@/lib/student-portal";
 
 import {
   createTutorHomeworkInWeek,
@@ -74,6 +72,7 @@ type HomeworkRow = {
 type SubmissionRow = {
   id: string;
   homework_id: string;
+  student_id: string;
 
   note:
     | string
@@ -85,30 +84,6 @@ type SubmissionRow = {
 
   submitted_at: string;
 };
-
-
-function formatDate(
-  value:
-    | string
-    | null,
-) {
-  if (!value) {
-    return "No due date";
-  }
-
-
-  return new Intl.DateTimeFormat(
-    "en-GB",
-    {
-      dateStyle:
-        "medium",
-    },
-  ).format(
-    new Date(
-      `${value}T12:00:00`,
-    ),
-  );
-}
 
 
 export default async function TutorWeeklyHomework({
@@ -149,144 +124,29 @@ export default async function TutorWeeklyHomework({
       viewerTimeZone,
     );
   };
-  const supabase =
-    createAdminClient();
-
-
-  const {
-    data,
-    error,
-  } =
-    await supabase
-      .from(
-        "homework",
-      )
-      .select(`
-        id,
-        created_at,
-        engagement_id,
-        week_id,
-        session_id,
-        title,
-        description,
-        due_date,
-        status,
-        tutor_feedback
-      `)
-      .eq(
-        "engagement_id",
-        engagementId,
-      )
-      .eq(
-        "week_id",
-        weekId,
-      )
-      .order(
-        "created_at",
-        {
-          ascending:
-            false,
-        },
-      );
-
-
-  if (error) {
-    throw new Error(
-      error.message,
-    );
+  const auth = await getTutorSession();
+  if (!auth) return null;
+  const supabase = createAdminClient();
+  const engagementResult = await supabase.from("tutoring_engagements")
+    .select("id,student_id,tutor_id").eq("id", engagementId).eq("tutor_id", auth.tutor.id).maybeSingle();
+  if (engagementResult.error || !engagementResult.data || engagementResult.data.tutor_id !== auth.tutor.id || !engagementResult.data.student_id) return null;
+  const weekResult = await supabase.from("tutoring_weeks").select("id,engagement_id")
+    .eq("id", weekId).eq("engagement_id", engagementId).maybeSingle();
+  if (weekResult.error || !weekResult.data || weekResult.data.engagement_id !== engagementId) return null;
+  const homeworkResult = await supabase.from("homework")
+    .select("id,created_at,engagement_id,week_id,session_id,title,description,due_date,status,tutor_feedback", { count: "exact" })
+    .eq("engagement_id", engagementId).eq("week_id", weekId).order("created_at", { ascending: false });
+  const homework = completeHomeworkRows(homeworkResult) as HomeworkRow[];
+  const studentId = String(engagementResult.data.student_id);
+  const owners = new Map(homework.map(item => [item.id, studentId] as const));
+  const submissions: SubmissionRow[] = [];
+  for (const batch of homeworkBatches([...owners.keys()])) {
+    const result = await supabase.from("homework_submissions")
+      .select("id,homework_id,student_id,note,submission_url,submitted_at", { count: "exact" })
+      .in("homework_id", batch).eq("student_id", studentId).order("submitted_at", { ascending: false });
+    submissions.push(...completeHomeworkRows(result) as SubmissionRow[]);
   }
-
-
-  const homework =
-    (
-      data ||
-      []
-    ) as HomeworkRow[];
-
-
-  const homeworkIds =
-    homework.map(
-      (item) =>
-        item.id,
-    );
-
-
-  const {
-    data:
-      submissionData,
-
-    error:
-      submissionError,
-  } =
-    homeworkIds.length
-      ? await supabase
-          .from(
-            "homework_submissions",
-          )
-          .select(`
-            id,
-            homework_id,
-            note,
-            submission_url,
-            submitted_at
-          `)
-          .in(
-            "homework_id",
-            homeworkIds,
-          )
-          .order(
-            "submitted_at",
-            {
-              ascending:
-                false,
-            },
-          )
-      : {
-          data:
-            [] as SubmissionRow[],
-
-          error:
-            null,
-        };
-
-
-  if (submissionError) {
-    throw new Error(
-      submissionError.message,
-    );
-  }
-
-
-  const submissions =
-    (
-      submissionData ||
-      []
-    ) as SubmissionRow[];
-
-
-  const submissionByHomework =
-    new Map<
-      string,
-      SubmissionRow
-    >();
-
-
-  for (
-    const submission
-    of submissions
-  ) {
-    if (
-      !submissionByHomework.has(
-        submission.homework_id,
-      )
-    ) {
-      submissionByHomework.set(
-        submission.homework_id,
-        submission,
-      );
-    }
-  }
-
+  const submissionByHomework = latestOwnedSubmissions(submissions, owners);
 
   const sessionById =
     new Map(
@@ -499,7 +359,7 @@ export default async function TutorWeeklyHomework({
 
 
             const submissionUrl =
-              safeExternalUrl(
+              safeHomeworkUrl(
                 submission
                   ?.submission_url,
               );
@@ -566,7 +426,7 @@ export default async function TutorWeeklyHomework({
 
                 <small>
                   {item.due_date
-                    ? `Due ${formatDate(
+                    ? `Due ${homeworkDueLabel(
                         item.due_date,
                       )}`
                     : "No due date"}
