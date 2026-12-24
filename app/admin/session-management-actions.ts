@@ -1,6 +1,7 @@
 "use server";
 
-import { requireVerifiedAdult } from "@/lib/safeguarding-access";
+import { requirePlannedSessionSlot } from "@/lib/session-scheduling-access";
+import { parseManualReceipt, receiptIsLocked, parseManualPayout, payoutIsLocked } from "@/lib/session-finance";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -51,62 +52,9 @@ function safeUrl(value: string | null) {
   }
 }
 
-function timezoneOffsetMs(date: Date, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-
-  const map = Object.fromEntries(
-    parts
-      .filter((part) => part.type !== "literal")
-      .map((part) => [part.type, part.value])
-  );
-
-  const asUtc = Date.UTC(
-    Number(map.year),
-    Number(map.month) - 1,
-    Number(map.day),
-    Number(map.hour),
-    Number(map.minute),
-    Number(map.second)
-  );
-
-  return asUtc - date.getTime();
-}
-
 function ukLocalToIso(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
-  if (!match) return null;
-
-  const [, y, m, d, hh, mm] = match;
-
-  const provisional = new Date(
-    Date.UTC(
-      Number(y),
-      Number(m) - 1,
-      Number(d),
-      Number(hh),
-      Number(mm),
-      0
-    )
-  );
-
-  const firstOffset = timezoneOffsetMs(provisional, "Europe/London");
-  let resolved = new Date(provisional.getTime() - firstOffset);
-
-  const secondOffset = timezoneOffsetMs(resolved, "Europe/London");
-  if (secondOffset !== firstOffset) {
-    resolved = new Date(provisional.getTime() - secondOffset);
-  }
-
-  return Number.isNaN(resolved.getTime()) ? null : resolved.toISOString();
+  const result = zonedLocalDateTimeToUtc(value, "Europe/London");
+  return result.ok ? result.iso : null;
 }
 
 function formatUkDateTimeForError(
@@ -270,139 +218,25 @@ async function notifySession(args: {
 
 export async function convertBookedTrialToStudent(formData: FormData) {
   const { session, supabase } = await adminContext();
-
   const leadId = text(formData, "leadId", 100);
   if (!leadId) return;
-
-  const { data: lead, error: leadError } = await supabase
-    .from("tutoring_leads")
-    .select("*")
-    .eq("id", leadId)
-    .single();
-
-  if (leadError || !lead) {
-    throw new Error(leadError?.message || "Lead not found.");
-  }
-
-  const canConvert =
-    lead.status === "booked" ||
-    lead.trial_outcome === "Proceed with tutoring";
-
-  if (!canConvert) {
-    throw new Error(
-      "Record a successful trial outcome before using quick conversion."
-    );
-  }
-
-  const { data: existingStudent } = await supabase
-    .from("students")
-    .select("id")
-    .eq("source_lead_id", leadId)
-    .maybeSingle();
-
-  if (existingStudent?.id) {
-    redirect(`/admin/students/${existingStudent.id}`);
-  }
-
-  const { data: student, error: studentError } = await supabase
-    .from("students")
-    .insert({
-      source_lead_id: lead.id,
-      name: lead.name,
-      email: lead.email,
-      phone: lead.phone,
-      country: lead.country,
-      academic_level: lead.level,
-      institution: lead.curriculum || null,
-      curriculum: lead.curriculum || null,
-      status: "active",
-      notes: lead.trial_notes ? `Trial note: ${lead.trial_notes}` : null,
-    })
-    .select("id")
-    .single();
-
-  if (studentError || !student) {
-    throw new Error(studentError?.message || "Could not create student.");
-  }
-
-  const { error: onboardingError } = await supabase
-    .from("student_onboarding")
-    .insert({
-      student_id: student.id,
-      status: "awaiting_intake",
-    });
-
-  if (onboardingError && onboardingError.code !== "23505") {
-    throw new Error(onboardingError.message);
-  }
-
-  let tutorRate: number | null = null;
-
-  if (lead.assigned_tutor_id) {
-    const { data: tutor } = await supabase
-      .from("tutors")
-      .select("hourly_rate")
-      .eq("id", lead.assigned_tutor_id)
-      .maybeSingle();
-
-    tutorRate = tutor?.hourly_rate ?? null;
-  }
-
-  const { data: engagement, error: engagementError } = await supabase
-    .from("tutoring_engagements")
-    .insert({
-      student_id: student.id,
-      source_lead_id: lead.id,
-      tutor_id: null,
-      subject: lead.subject,
-      title: `${lead.subject} tutoring`,
-      module: lead.topic || null,
-      goal: lead.requirements,
-      start_date: new Date().toISOString().slice(0, 10),
-      status: "active",
-      session_duration_minutes: 60,
-      student_rate: lead.quoted_rate,
-      tutor_rate: tutorRate,
-      currency: lead.currency || "GBP",
-      current_focus: lead.topic || null,
-      assessment_summary: lead.trial_notes || null,
-    })
-    .select("id")
-    .single();
-
-  if (engagementError || !engagement) {
-    throw new Error(
-      engagementError?.message || "Could not create tutoring engagement."
-    );
-  }
-
-  const { error: updateError } = await supabase
-    .from("tutoring_leads")
-    .update({
-      status: "ongoing",
-      next_follow_up_at: null,
-      follow_up_note: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", leadId);
-
-  if (updateError) throw new Error(updateError.message);
-
-  await leadActivity({
-    supabase,
-    leadId,
-    eventType: "student_created",
-    note: "Successful trial converted to a student and unassigned engagement pending age review.",
-    userId: session.user.id,
-    userEmail: session.user.email || null,
+  const { data: studentId, error } = await supabase.rpc("mat_a04_convert_lead_v1", {
+    p_lead_id: leadId,
+    p_mode: "quick",
+    p_details: {},
+    p_actor_id: session.user.id,
+    p_actor_email: session.user.email || null,
   });
-
+  if (error || typeof studentId !== "string" || !studentId) {
+    throw new Error("Could not convert trial. Check its outcome and existing student record before retrying.");
+  }
   revalidatePath("/admin");
   revalidatePath("/admin/follow-ups");
   revalidatePath("/admin/students");
   revalidatePath("/admin/sessions");
-
-  redirect(`/admin/students/${student.id}`);
+  revalidatePath("/admin/onboarding");
+  revalidatePath(`/admin/leads/${leadId}`);
+  redirect(`/admin/students/${studentId}`);
 }
 
 export async function createTutoringSessionFromAdmin(formData: FormData) {
@@ -463,12 +297,16 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
     throw new Error(engagementError?.message || "Engagement not found.");
   }
 
-  if (status === "planned") await requireVerifiedAdult(supabase, engagement.student_id);
 
   const finalDuration =
     duration && duration >= 15 && duration <= 480
       ? Math.round(duration)
       : engagement.session_duration_minutes || 60;
+
+  const requestedTutorId = nullableText(formData, "tutorId", 100) || engagement.tutor_id;
+  const selectedTutorId = status === "planned" ? await requirePlannedSessionSlot(supabase, {
+    engagementId, tutorId: requestedTutorId, scheduledFor, durationMinutes: finalDuration,
+  }) : requestedTutorId;
 
   let zoomMeeting:
     | {
@@ -514,9 +352,7 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
     .from("tutoring_sessions")
     .insert({
       engagement_id: engagement.id,
-      tutor_id:
-        nullableText(formData, "tutorId", 100) ||
-        engagement.tutor_id,
+      tutor_id: selectedTutorId,
       scheduled_for: scheduledFor,
       completed_at:
         status === "completed"
@@ -692,7 +528,7 @@ export async function updateTutoringSession(formData: FormData) {
   const { data: current, error: currentError } = await supabase
     .from("tutoring_sessions")
     .select(
-      "id,engagement_id,completed_at,scheduled_for,status,payment_status,tutor_payout_status,tutor_rate,topic,duration_minutes,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,tutoring_engagements(student_id)"
+      "id,engagement_id,completed_at,scheduled_for,status,payment_status,tutor_payout_status,tutor_rate,tutor_id,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,topic,duration_minutes,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,tutoring_engagements(student_id)"
     )
     .eq("id", sessionId)
     .single();
@@ -710,12 +546,23 @@ export async function updateTutoringSession(formData: FormData) {
     throw new Error("Session student could not be resolved.");
   }
 
-  if (status === "planned") await requireVerifiedAdult(supabase, relation.student_id);
 
   const finalDuration =
     duration && duration >= 15 && duration <= 480
       ? Math.round(duration)
       : current.duration_minutes || 60;
+
+  const requestedTutorId = nullableText(formData, "tutorId", 100);
+  const selectedTutorId = status === "planned" ? await requirePlannedSessionSlot(supabase, {
+    engagementId: current.engagement_id, tutorId: requestedTutorId, scheduledFor,
+    durationMinutes: finalDuration, excludeSessionId: sessionId, expectedStudentId: relation.student_id,
+  }) : requestedTutorId;
+
+  if (payoutIsLocked(current) && (status !== current.status || selectedTutorId !== current.tutor_id || finalDuration !== current.duration_minutes || scheduledFor !== current.scheduled_for)) {
+    // Compare timestamps by instant, not serialization format.
+    const sameTime = scheduledFor === current.scheduled_for || (scheduledFor != null && current.scheduled_for != null && Date.parse(scheduledFor) === Date.parse(current.scheduled_for));
+    if (status !== current.status || selectedTutorId !== current.tutor_id || finalDuration !== current.duration_minutes || !sameTime) throw new Error("A tutor payout is recorded. Review it before changing the session tutor, date, duration or status.");
+  }
 
   const completedAt =
     status === "completed"
@@ -812,7 +659,7 @@ export async function updateTutoringSession(formData: FormData) {
     string,
     unknown
   > = {
-    tutor_id: nullableText(formData, "tutorId", 100),
+    tutor_id: selectedTutorId,
     scheduled_for: scheduledFor,
     completed_at: completedAt,
     payment_status: nextPaymentStatus,
@@ -848,6 +695,7 @@ export async function updateTutoringSession(formData: FormData) {
     .from("tutoring_sessions")
     .update(updatePayload)
     .eq("id", sessionId)
+    .eq("tutor_payout_status", current.tutor_payout_status)
     .select(
       "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url"
     )
@@ -901,7 +749,7 @@ export async function attachZoomMeetingToSession(
       "tutoring_sessions"
     )
     .select(
-      "id,engagement_id,scheduled_for,status,topic,duration_minutes,meeting_url,zoom_meeting_id,tutoring_engagements(student_id)"
+      "id,engagement_id,tutor_id,scheduled_for,status,topic,duration_minutes,meeting_url,zoom_meeting_id,tutoring_engagements(student_id)"
     )
     .eq(
       "id",
@@ -975,13 +823,17 @@ export async function attachZoomMeetingToSession(
     );
   }
 
-  await requireVerifiedAdult(supabase, relation.student_id);
 
   const durationMinutes =
     Number(
       current.duration_minutes ||
         60
     );
+
+  await requirePlannedSessionSlot(supabase, {
+    engagementId: current.engagement_id, tutorId: current.tutor_id, scheduledFor: current.scheduled_for,
+    durationMinutes, excludeSessionId: sessionId, expectedStudentId: relation.student_id,
+  });
 
   await assertZoomSlotAvailable({
     supabase,
@@ -1836,7 +1688,7 @@ async function sessionChangeContext(
         "tutoring_sessions"
       )
       .select(
-        "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,tutoring_engagements(student_id)"
+        "id,engagement_id,tutor_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,tutoring_engagements(student_id)"
       )
       .eq(
         "id",
@@ -1940,7 +1792,11 @@ export async function acceptSessionRescheduleRequest(
     );
   }
 
-  await requireVerifiedAdult(context.supabase, context.studentId);
+  await requirePlannedSessionSlot(context.supabase, {
+    engagementId: context.sessionRow.engagement_id, tutorId: context.sessionRow.tutor_id,
+    scheduledFor, durationMinutes: context.sessionRow.duration_minutes,
+    excludeSessionId: context.sessionId, expectedStudentId: context.studentId,
+  });
 
   const zoomMeetingId =
     context.sessionRow
@@ -2374,7 +2230,7 @@ export async function updateTutoringSessionPayment(
     error: sessionError,
   } = await supabase
     .from("tutoring_sessions")
-    .select("id,status")
+    .select("id,status,currency,payment_status,amount_paid,paid_at,payment_method,payment_reference,payment_note,student_rate,duration_minutes")
     .eq("id", sessionId)
     .single();
 
@@ -2394,66 +2250,23 @@ export async function updateTutoringSessionPayment(
     );
   }
 
-  const paidAtInput = text(
-    formData,
-    "paidAt",
-    10
-  );
-
-  const rawAmountPaid =
-    nullableNumber(
-      formData,
-      "amountPaid"
-    );
-
-  let amountPaid:
-    | number
-    | null = null;
-
-  if (paymentStatus === "paid") {
-    if (
-      rawAmountPaid === null ||
-      rawAmountPaid < 0 ||
-      rawAmountPaid > 99999999.99
-    ) {
-      throw new Error(
-        "Enter a valid amount received before marking the session paid."
-      );
-    }
-
-    amountPaid =
-      Math.round(
-        rawAmountPaid * 100
-      ) / 100;
+  if (receiptIsLocked(sessionRow)) {
+    throw new Error("A receipt is already recorded. Do not overwrite it; review the payment separately.");
+  }
+  if (String(formData.get("originalPaymentStatus") ?? "") !== sessionRow.payment_status) {
+    throw new Error("Payment state changed. Refresh the session before saving.");
   }
 
-  let paidAt: string | null = null;
-
-  if (paymentStatus === "paid") {
-    if (
-      /^\d{4}-\d{2}-\d{2}$/.test(
-        paidAtInput
-      )
-    ) {
-      const parsed = new Date(
-        `${paidAtInput}T12:00:00.000Z`
-      );
-
-      if (
-        !Number.isNaN(
-          parsed.getTime()
-        )
-      ) {
-        paidAt =
-          parsed.toISOString();
-      }
-    }
-
-    if (!paidAt) {
-      paidAt =
-        new Date().toISOString();
-    }
-  }
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => today.find(p => p.type === type)?.value ?? "";
+  const todayIso = `${part("year")}-${part("month")}-${part("day")}`;
+  const receipt = paymentStatus === "paid"
+    ? parseManualReceipt(formData.get("amountPaid"), sessionRow.currency, String(formData.get("paidAt") ?? "").trim(), todayIso)
+    : null;
+  const amountPaid = receipt?.amount ?? null;
+  const paidAt = receipt?.paidAt ?? null;
 
   const update = {
     payment_status:
@@ -2493,19 +2306,21 @@ export async function updateTutoringSessionPayment(
       ),
   };
 
-  const {
-    error,
-  } = await supabase
-    .from("tutoring_sessions")
-    .update(update)
-    .eq("id", sessionId);
-
-  if (error) {
-    throw new Error(
-      error.message ||
-        "Could not update session payment."
-    );
+  // Compare the loaded financial state in the same UPDATE, so two receipt
+  // submissions cannot both overwrite the same unpaid record.
+  let query = supabase.from("tutoring_sessions").update(update)
+    .eq("id", sessionId).eq("status", "completed");
+  for (const key of ["payment_status", "amount_paid", "paid_at", "payment_method", "payment_reference",
+    "payment_note", "currency", "student_rate", "duration_minutes"] as const) {
+    const previous = sessionRow[key];
+    query = previous === null ? query.is(key, null) : query.eq(key, previous);
   }
+  const { data: saved, error } = await query.select("id").maybeSingle();
+  if (error || !saved) {
+    throw new Error("Could not save receipt. The payment or session may have changed; refresh and review.");
+  }
+  revalidatePath("/admin/finance");
+  revalidatePath("/portal/payments");
 
   revalidatePath(
     "/admin/sessions"
@@ -2524,195 +2339,40 @@ export async function updateTutoringSessionPayment(
   );
 }
 
-export async function updateTutorSessionPayout(
-  formData: FormData
-) {
-  const { supabase } =
-    await adminContext();
-
-  const sessionId = text(
-    formData,
-    "sessionId",
-    100
-  );
-
-  const payoutStatus = text(
-    formData,
-    "tutorPayoutStatus",
-    30
-  );
-
-  const allowedStatuses =
-    new Set([
-      "untracked",
-      "unpaid",
-      "paid",
-      "not_applicable",
-    ]);
-
-  if (
-    !sessionId ||
-    !allowedStatuses.has(
-      payoutStatus
-    )
-  ) {
-    throw new Error(
-      "Invalid tutor payout update."
-    );
+export async function updateTutorSessionPayout(formData: FormData) {
+  const { supabase } = await adminContext();
+  const sessionId = text(formData, "sessionId", 100);
+  const payoutStatus = text(formData, "tutorPayoutStatus", 30);
+  if (!sessionId || !["untracked", "unpaid", "paid", "not_applicable"].includes(payoutStatus)) throw new Error("Invalid tutor payout update.");
+  const {data: sessionRow, error: sessionError} = await supabase.from("tutoring_sessions")
+    .select("id,status,tutor_id,currency,tutor_rate,duration_minutes,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutor_payment_note")
+    .eq("id", sessionId).single();
+  if (sessionError || !sessionRow) throw new Error("Session could not be loaded.");
+  if (sessionRow.status !== "completed") throw new Error("Tutor payouts can only be recorded for completed sessions.");
+  if (payoutIsLocked(sessionRow)) throw new Error("A payout is already recorded. Do not overwrite it; contact MAT administration for reconciliation.");
+  if (String(formData.get("originalTutorPayoutStatus") ?? "") !== sessionRow.tutor_payout_status) throw new Error("Payout state changed. Refresh before saving.");
+  if (payoutStatus === "paid" && !sessionRow.tutor_id) throw new Error("A session tutor must be recorded before saving a payout.");
+  const today = new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const part = (type: string) => today.find(p => p.type === type)?.value ?? "";
+  const payout = payoutStatus === "paid" ? parseManualPayout(formData.get("tutorPayoutAmount"), sessionRow.currency, String(formData.get("tutorPaidAt") ?? "").trim(), `${part("year")}-${part("month")}-${part("day")}`) : null;
+  const update = {
+    tutor_payout_status: payoutStatus,
+    tutor_payout_amount: payout?.amount ?? null,
+    tutor_paid_at: payout?.paidAt ?? null,
+    tutor_payment_method: payout ? nullableText(formData,"tutorPaymentMethod",80) : null,
+    tutor_payment_reference: payout ? nullableText(formData,"tutorPaymentReference",200) : null,
+    tutor_payment_note: nullableText(formData,"tutorPaymentNote",1000),
+  };
+  let query = supabase.from("tutoring_sessions").update(update).eq("id",sessionId).eq("status","completed");
+  for (const key of ["tutor_id","currency","tutor_rate","duration_minutes","tutor_payout_status","tutor_payout_amount","tutor_paid_at","tutor_payment_method","tutor_payment_reference","tutor_payment_note"] as const) {
+    const previous = sessionRow[key];
+    query = previous === null ? query.is(key,null) : query.eq(key,previous);
   }
-
-  const {
-    data: sessionRow,
-    error: sessionError,
-  } = await supabase
-    .from("tutoring_sessions")
-    .select("id,status")
-    .eq("id", sessionId)
-    .single();
-
-  if (
-    sessionError ||
-    !sessionRow
-  ) {
-    throw new Error(
-      sessionError?.message ||
-        "Session not found."
-    );
-  }
-
-  if (
-    sessionRow.status !==
-    "completed"
-  ) {
-    throw new Error(
-      "Tutor payout can only be recorded for completed sessions."
-    );
-  }
-
-  const rawAmount =
-    nullableNumber(
-      formData,
-      "tutorPayoutAmount"
-    );
-
-  let payoutAmount:
-    | number
-    | null = null;
-
-  if (payoutStatus === "paid") {
-    if (
-      rawAmount === null ||
-      rawAmount < 0 ||
-      rawAmount > 99999999.99
-    ) {
-      throw new Error(
-        "Enter a valid tutor payout amount before marking the payout paid."
-      );
-    }
-
-    payoutAmount =
-      Math.round(
-        rawAmount * 100
-      ) / 100;
-  }
-
-  const paidAtInput = text(
-    formData,
-    "tutorPaidAt",
-    10
-  );
-
-  let tutorPaidAt:
-    | string
-    | null = null;
-
-  if (payoutStatus === "paid") {
-    if (
-      /^\d{4}-\d{2}-\d{2}$/.test(
-        paidAtInput
-      )
-    ) {
-      const parsed =
-        new Date(
-          `${paidAtInput}T12:00:00.000Z`
-        );
-
-      if (
-        !Number.isNaN(
-          parsed.getTime()
-        )
-      ) {
-        tutorPaidAt =
-          parsed.toISOString();
-      }
-    }
-
-    if (!tutorPaidAt) {
-      tutorPaidAt =
-        new Date().toISOString();
-    }
-  }
-
-  const {
-    error,
-  } = await supabase
-    .from("tutoring_sessions")
-    .update({
-      tutor_payout_status:
-        payoutStatus,
-
-      tutor_payout_amount:
-        payoutStatus === "paid"
-          ? payoutAmount
-          : null,
-
-      tutor_paid_at:
-        tutorPaidAt,
-
-      tutor_payment_method:
-        payoutStatus === "paid"
-          ? nullableText(
-              formData,
-              "tutorPaymentMethod",
-              80
-            )
-          : null,
-
-      tutor_payment_reference:
-        payoutStatus === "paid"
-          ? nullableText(
-              formData,
-              "tutorPaymentReference",
-              200
-            )
-          : null,
-
-      tutor_payment_note:
-        nullableText(
-          formData,
-          "tutorPaymentNote",
-          1000
-        ),
-    })
-    .eq("id", sessionId);
-
-  if (error) {
-    throw new Error(
-      error.message ||
-        "Could not update tutor payout."
-    );
-  }
-
-  revalidatePath(
-    "/admin/sessions"
-  );
-
-  revalidatePath(
-    `/admin/sessions/${sessionId}`
-  );
-
-  revalidatePath(
-    "/admin/business-intelligence"
-  );
+  const {data: saved,error} = await query.select("id").maybeSingle();
+  if (error || !saved) throw new Error("Could not save payout. The session or payout may have changed; refresh and review.");
+  revalidatePath("/admin/finance");
+  revalidatePath("/tutor/earnings");
+  revalidatePath("/admin/sessions");
+  revalidatePath(`/admin/sessions/${sessionId}`);
+  revalidatePath("/admin/business-intelligence");
 }
-

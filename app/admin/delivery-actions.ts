@@ -1,6 +1,10 @@
 "use server";
 
+import { payoutIsLocked } from "@/lib/session-finance";
+
 import { requireVerifiedAdult, requireAdultEngagement } from "@/lib/safeguarding-access";
+import { requireEligibleTutor } from "@/lib/tutor-assignment-access";
+import { getSessionEngagement, requirePlannedSessionSlot } from "@/lib/session-scheduling-access";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -63,96 +67,40 @@ export async function convertLeadToStudent(formData: FormData) {
   const { session, supabase } = await adminContext();
   const leadId = text(formData, "leadId", 100);
   if (!leadId) return;
-
-  const { data: lead, error: leadError } = await supabase.from("tutoring_leads").select("*").eq("id", leadId).single();
-  if (leadError || !lead) throw new Error(leadError?.message || "Lead not found.");
-
-  const { data: existingStudent } = await supabase.from("students").select("id").eq("source_lead_id", leadId).maybeSingle();
-  if (existingStudent?.id) redirect(`/admin/students/${existingStudent.id}`);
-
-  const institution = nullableText(formData, "institution", 500) || lead.curriculum || null;
-  const programme = nullableText(formData, "programme", 500);
-
-  const { data: student, error: studentError } = await supabase
-    .from("students")
-    .insert({
-      source_lead_id: lead.id,
-      name: lead.name,
-      email: lead.email,
-      phone: lead.phone,
-      country: lead.country,
-      academic_level: lead.level,
-      institution,
-      programme,
-      curriculum: lead.curriculum,
-      status: "active",
-      notes: nullableText(formData, "studentNotes", 5000),
-    })
-    .select("id")
-    .single();
-  if (studentError || !student) throw new Error(studentError?.message || "Could not create student.");
-
-  const { error: onboardingError } = await supabase.from("student_onboarding").insert({ student_id: student.id, status: "awaiting_intake" });
-  if (onboardingError && onboardingError.code !== "23505") throw new Error(onboardingError.message);
-
-  let tutorRate: number | null = null;
-  if (lead.assigned_tutor_id) {
-    const { data: tutor } = await supabase.from("tutors").select("hourly_rate").eq("id", lead.assigned_tutor_id).maybeSingle();
-    tutorRate = tutor?.hourly_rate ?? null;
-  }
-
   const duration = nullableNumber(formData, "sessionDuration");
-  const title = nullableText(formData, "engagementTitle", 500) || `${lead.subject} tutoring`;
-  const { error: engagementError } = await supabase.from("tutoring_engagements").insert({
-    student_id: student.id,
-    source_lead_id: lead.id,
-    tutor_id: null,
-    subject: lead.subject,
-    title,
-    module: nullableText(formData, "module", 500) || lead.topic || null,
-    goal: nullableText(formData, "goal", 3000) || lead.requirements,
-    target: nullableText(formData, "target", 1000),
-    start_date: dateOrNull(formData, "startDate") || new Date().toISOString().slice(0, 10),
-    status: "active",
-    frequency: nullableText(formData, "frequency", 300),
-    session_duration_minutes: duration && duration >= 15 && duration <= 480 ? Math.round(duration) : 60,
-    student_rate: lead.quoted_rate,
-    tutor_rate: tutorRate,
-    currency: lead.currency || "GBP",
-    current_focus: lead.topic || null,
-    confidence: nullableNumber(formData, "confidence"),
-    upcoming_deadline: dateOrNull(formData, "upcomingDeadline"),
-    preferred_learning_style: nullableText(formData, "learningStyle", 1000),
-    weak_topics: csvList(formData, "weakTopics"),
-    assessment_summary: nullableText(formData, "assessmentSummary", 5000),
-    notes: nullableText(formData, "engagementNotes", 5000),
+  const { data: studentId, error } = await supabase.rpc("mat_a04_convert_lead_v1", {
+    p_lead_id: leadId,
+    p_mode: "manual",
+    p_details: {
+      institution: nullableText(formData, "institution", 500),
+      programme: nullableText(formData, "programme", 500),
+      studentNotes: nullableText(formData, "studentNotes", 5000),
+      duration: duration && duration >= 15 && duration <= 480 ? Math.round(duration) : 60,
+      title: nullableText(formData, "engagementTitle", 500),
+      module: nullableText(formData, "module", 500),
+      goal: nullableText(formData, "goal", 3000),
+      target: nullableText(formData, "target", 1000),
+      startDate: dateOrNull(formData, "startDate"),
+      frequency: nullableText(formData, "frequency", 300),
+      confidence: nullableNumber(formData, "confidence"),
+      upcomingDeadline: dateOrNull(formData, "upcomingDeadline"),
+      learningStyle: nullableText(formData, "learningStyle", 1000),
+      weakTopics: csvList(formData, "weakTopics"),
+      assessmentSummary: nullableText(formData, "assessmentSummary", 5000),
+      engagementNotes: nullableText(formData, "engagementNotes", 5000),
+    },
+    p_actor_id: session.user.id,
+    p_actor_email: session.user.email || null,
   });
-  if (engagementError) throw new Error(engagementError.message);
-
-  const { error: leadUpdateError } = await supabase
-    .from("tutoring_leads")
-    .update({
-      status: "ongoing",
-      next_follow_up_at: null,
-      follow_up_note: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", leadId);
-
-  if (leadUpdateError) throw new Error(leadUpdateError.message);
-
-  await supabase.from("lead_activity").insert({
-    lead_id: leadId,
-    event_type: "student_created",
-    note: "Converted to an active student and tutoring engagement.",
-    created_by: session.user.id,
-    created_by_email: session.user.email || null,
-  });
-
+  if (error || typeof studentId !== "string" || !studentId) {
+    throw new Error("Could not convert enquiry. Check its status and existing student record before retrying.");
+  }
   revalidatePath("/admin");
   revalidatePath("/admin/follow-ups");
   revalidatePath("/admin/students");
-  redirect(`/admin/students/${student.id}`);
+  revalidatePath("/admin/onboarding");
+  revalidatePath(`/admin/leads/${leadId}`);
+  redirect(`/admin/students/${studentId}`);
 }
 
 export async function createStudentEngagement(formData: FormData) {
@@ -219,10 +167,13 @@ export async function updateEngagement(formData: FormData) {
   if (!engagementId || !studentId || !engagementStatuses.includes(status)) return;
 
   const tutorId = nullableText(formData, "tutorId", 100);
-  if (tutorId) await requireAdultEngagement(supabase, engagementId);
+  if (tutorId) {
+    await requireAdultEngagement(supabase, engagementId);
+    await requireEligibleTutor(supabase, tutorId);
+  }
 
   const duration = nullableNumber(formData, "sessionDuration");
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("tutoring_engagements")
     .update({
       tutor_id: nullableText(formData, "tutorId", 100),
@@ -244,8 +195,11 @@ export async function updateEngagement(formData: FormData) {
       notes: nullableText(formData, "notes", 5000),
       updated_at: new Date().toISOString(),
     })
-    .eq("id", engagementId);
-  if (error) throw new Error(error.message);
+    .eq("id", engagementId)
+    .eq("student_id", studentId)
+    .select("id")
+    .single();
+  if (error || !updated) throw new Error("Could not update engagement for this student.");
 
   revalidatePath(`/admin/students/${studentId}`);
   revalidatePath("/admin/students");
@@ -364,11 +318,17 @@ export async function addTutoringSession(formData: FormData) {
       "tutorRate"
     );
 
-  if (status === "planned") await requireAdultEngagement(supabase, engagementId);
+  const actualEngagement = await getSessionEngagement(supabase, engagementId);
+  if (actualEngagement.student_id !== studentId) throw new Error("Session student does not match the engagement.");
+  const finalDuration = duration && duration >= 15 && duration <= 480 ? Math.round(duration) : 60;
+  const requestedTutorId = nullableText(formData, "tutorId", 100);
+  const selectedTutorId = status === "planned" ? await requirePlannedSessionSlot(supabase, {
+    engagementId, tutorId: requestedTutorId, scheduledFor, durationMinutes: finalDuration, expectedStudentId: studentId,
+  }) : requestedTutorId;
 
   const { data: created, error } = await supabase.from("tutoring_sessions").insert({
     engagement_id: engagementId,
-    tutor_id: nullableText(formData, "tutorId", 100),
+    tutor_id: selectedTutorId,
     scheduled_for: scheduledFor,
     completed_at: completedAt,
 
@@ -385,7 +345,7 @@ export async function addTutoringSession(formData: FormData) {
           : "not_applicable"
         : "untracked",
 
-    duration_minutes: duration && duration >= 15 && duration <= 480 ? Math.round(duration) : 60,
+    duration_minutes: finalDuration,
     status,
     topic,
     lesson_notes: nullableText(formData, "lessonNotes", 8000),
@@ -434,7 +394,7 @@ export async function updateTutoringSessionStatus(formData: FormData) {
   } = await supabase
     .from("tutoring_sessions")
     .select(
-      "payment_status,tutor_payout_status,tutor_rate,engagement_id"
+      "status,payment_status,tutor_payout_status,tutor_rate,engagement_id,tutor_id,scheduled_for,duration_minutes,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference"
     )
     .eq("id", sessionId)
     .single();
@@ -449,7 +409,14 @@ export async function updateTutoringSessionStatus(formData: FormData) {
     );
   }
 
-  if (status === "planned") await requireAdultEngagement(supabase, currentFinance.engagement_id);
+  if (payoutIsLocked(currentFinance)) throw new Error("A tutor payout is recorded. Review it before changing session status.");
+  const actualEngagement = await getSessionEngagement(supabase, currentFinance.engagement_id);
+  if (actualEngagement.student_id !== studentId) throw new Error("Session student does not match the engagement.");
+  const selectedTutorId = status === "planned" ? await requirePlannedSessionSlot(supabase, {
+    engagementId: currentFinance.engagement_id, tutorId: currentFinance.tutor_id,
+    scheduledFor: currentFinance.scheduled_for, durationMinutes: currentFinance.duration_minutes,
+    excludeSessionId: sessionId, expectedStudentId: studentId,
+  }) : null;
 
   const update: Record<
     string,
@@ -459,6 +426,8 @@ export async function updateTutoringSessionStatus(formData: FormData) {
     updated_at:
       new Date().toISOString(),
   };
+
+  if (status === "planned") update.tutor_id = selectedTutorId;
 
   if (status === "completed") {
     update.completed_at =
@@ -491,6 +460,7 @@ export async function updateTutoringSessionStatus(formData: FormData) {
       .from("tutoring_sessions")
       .update(update)
       .eq("id", sessionId)
+      .eq("tutor_payout_status", currentFinance.tutor_payout_status)
       .select(
         "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary"
       )
@@ -685,43 +655,10 @@ export async function addCourseToExistingStudent(
     );
 
 
-  /*
-   * Tutor is optional initially, but if supplied
-   * it must be a real active tutor.
-   */
+  // Tutor is optional, but new assignments require adult review and an eligible tutor.
   if (tutorId) {
     await requireVerifiedAdult(supabase, student.id);
-    const {
-      data: tutor,
-      error:
-        tutorError,
-    } =
-      await supabase
-        .from(
-          "tutors",
-        )
-        .select(
-          "id",
-        )
-        .eq(
-          "id",
-          tutorId,
-        )
-        .eq(
-          "status",
-          "active",
-        )
-        .maybeSingle();
-
-
-    if (
-      tutorError ||
-      !tutor
-    ) {
-      throw new Error(
-        "Selected tutor is not available.",
-      );
-    }
+    await requireEligibleTutor(supabase, tutorId);
   }
 
 

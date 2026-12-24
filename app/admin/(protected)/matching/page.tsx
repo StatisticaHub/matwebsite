@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { updateLeadAssignment } from "@/app/admin/actions";
 import type { Tutor, TutoringLead } from "@/lib/admin-data";
-import { rankTutorsForLead, type TutorWorkload } from "@/lib/tutor-matching";
+import { rankTutorsForLead, isTutorEligible, type TutorWorkload } from "@/lib/tutor-matching";
 
 export const metadata = { title: "Tutor matching" };
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
   const [leadsResult, tutorsResult, engagementsResult, sessionsResult] = await Promise.all([
     supabase.from("tutoring_leads").select("*").in("status", ["new", "contacted", "matching", "tutor_assigned", "booked"]).order("created_at", { ascending: false }),
     supabase.from("tutors").select("*").eq("status", "active").order("name"),
-    supabase.from("tutoring_engagements").select("id,tutor_id,status").eq("status", "active"),
+    supabase.from("tutoring_engagements").select("id,tutor_id,student_id,status").eq("status", "active"),
     supabase.from("tutoring_sessions").select("id,tutor_id,scheduled_for,duration_minutes,status").eq("status", "planned").gte("scheduled_for", now.toISOString()).lte("scheduled_for", weekEnd.toISOString()),
   ]);
 
@@ -37,10 +37,15 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
 
   const workloads: Record<string, TutorWorkload> = {};
   for (const tutor of tutors) workloads[tutor.id] = { activeStudents: 0, upcomingSessionHours: 0 };
+  const seenStudents = new Set<string>();
   for (const row of engagementsResult.data || []) {
     if (!row.tutor_id) continue;
     workloads[row.tutor_id] ||= { activeStudents: 0, upcomingSessionHours: 0 };
-    workloads[row.tutor_id].activeStudents += 1;
+    const key = `${row.tutor_id}:${row.student_id}`;
+    if (!seenStudents.has(key)) {
+      seenStudents.add(key);
+      workloads[row.tutor_id].activeStudents += 1;
+    }
   }
   for (const row of sessionsResult.data || []) {
     if (!row.tutor_id) continue;
@@ -53,7 +58,7 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
   return (
     <div className="admin-page">
       <header className="admin-page-head">
-        <div><span className="admin-eyebrow">Matching engine</span><h1>Tutor matching</h1><p>Rank active tutors using subject, academic level, availability, verification and current workload.</p></div>
+        <div><span className="admin-eyebrow">Matching engine</span><h1>Tutor matching</h1><p>Rank eligible tutors by subject, academic level, availability and current workload. Scores are advisory; check capacity and fit before assignment.</p></div>
       </header>
 
       <div className="admin-matching-layout">
@@ -81,6 +86,7 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
               </section>
 
               <section className="admin-match-results">
+                {tutors.some((tutor) => !isTutorEligible(tutor)) && <p className="admin-match-warning">{tutors.filter((tutor) => !isTutorEligible(tutor)).length} active tutor(s) excluded pending verification or onboarding approval.</p>}
                 {matches.map((match, index) => (
                   <article key={match.tutor.id} className="admin-panel admin-match-card">
                     <div className="admin-match-rank">#{index + 1}</div>
@@ -94,7 +100,7 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
                     </div>
                     <div className="admin-match-actions">
                       <form action={updateLeadAssignment}>
-              <label><input name="adultAgeVerified" type="checkbox" /> I have verified the learner is 18 or over (required to assign a tutor).</label>
+              <label><input name="adultAgeVerified" type="checkbox" required /> I have verified the learner is 18 or over (required to assign a tutor).</label>
                         <input type="hidden" name="leadId" value={selectedLead.id} />
                         <input type="hidden" name="tutorId" value={match.tutor.id} />
                         <input type="hidden" name="currency" value={selectedLead.currency || "GBP"} />
@@ -105,7 +111,7 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
                     </div>
                   </article>
                 ))}
-                {!matches.length && <section className="admin-panel admin-detail-card"><div className="admin-empty">No active tutors are available for ranking.</div></section>}
+                {!matches.length && <section className="admin-panel admin-detail-card"><div className="admin-empty">No active, verified tutors with approved onboarding are available for ranking.</div></section>}
               </section>
             </>
           )}

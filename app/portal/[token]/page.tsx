@@ -495,6 +495,8 @@ export default async function StudentPortalPage({
   }
 
 
+  let overviewLearningUnavailable = false;
+  let lessonContentUnavailable = false;
   let matCourseEnrollments: Array<{
     id: string;
     course_id: string;
@@ -543,6 +545,7 @@ export default async function StudentPortalPage({
       .maybeSingle();
 
   if (learnerProfileError) {
+          overviewLearningUnavailable = true;
     console.error(
       "Could not load learner profile:",
       learnerProfileError.message,
@@ -569,6 +572,7 @@ export default async function StudentPortalPage({
         });
 
     if (enrollmentError) {
+          overviewLearningUnavailable = true;
       console.error(
         "Could not load MAT course enrollments:",
         enrollmentError.message,
@@ -607,6 +611,7 @@ export default async function StudentPortalPage({
       ]);
 
       if (academicCourseResult.error) {
+          overviewLearningUnavailable = true;
         console.error(
           "Could not load MAT courses:",
           academicCourseResult.error.message,
@@ -617,6 +622,7 @@ export default async function StudentPortalPage({
       }
 
       if (academicModuleResult.error) {
+          overviewLearningUnavailable = true;
         console.error(
           "Could not load MAT course modules:",
           academicModuleResult.error.message,
@@ -650,6 +656,7 @@ export default async function StudentPortalPage({
             .order("lesson_number");
 
         if (lessonError) {
+          overviewLearningUnavailable = true;
           console.error(
             "Could not load MAT course lessons:",
             lessonError.message,
@@ -692,6 +699,7 @@ export default async function StudentPortalPage({
         );
 
     if (progressError) {
+          overviewLearningUnavailable = true;
       console.error(
         "Could not load MAT lesson progress:",
         progressError.message,
@@ -758,6 +766,7 @@ export default async function StudentPortalPage({
         .maybeSingle();
 
     if (lessonRowError) {
+      lessonContentUnavailable = true;
       console.error(
         "Could not load academic lesson:",
         lessonRowError.message,
@@ -799,6 +808,7 @@ export default async function StudentPortalPage({
             });
 
         if (sectionError) {
+      lessonContentUnavailable = true;
           console.error(
             "Could not load academic lesson sections:",
             sectionError.message,
@@ -850,6 +860,7 @@ export default async function StudentPortalPage({
         });
 
     if (exerciseError) {
+      lessonContentUnavailable = true;
       console.error(
         "Could not load academic coding exercises:",
         exerciseError.message,
@@ -981,7 +992,7 @@ export default async function StudentPortalPage({
   const continueLesson = resume?.lesson;
   const continueLessons = continueCourse ? orderedLessonsForCourse(continueCourse.id) : [];
   const continueDone = continueLessons.filter(lesson => completedMatLessonIds.has(lesson.id)).length;
-  const courseOutlineHref = (courseId: string) => `${portalHref("courses")}&academicCourse=${encodeURIComponent(courseId)}#course-${encodeURIComponent(courseId)}`;
+  const courseOutlineHref = (courseId: string) => `${portalHref("courses")}&academicCourse=${encodeURIComponent(courseId)}`;
   const lessonHref = (lessonId: string) => `${portalHref("courses")}&lesson=${encodeURIComponent(lessonId)}`;
 
   const selectedAcademicModule =
@@ -1207,6 +1218,7 @@ export default async function StudentPortalPage({
       );
 
 
+  let overviewRecordingsUnavailable = false;
   const recordingBySession = new Map<
     string,
     Array<{
@@ -1242,6 +1254,7 @@ export default async function StudentPortalPage({
         });
 
     if (recordingError) {
+      overviewRecordingsUnavailable = true;
       console.error(
         "Could not load student-visible lesson recordings:",
         recordingError
@@ -1540,6 +1553,7 @@ export default async function StudentPortalPage({
       <div
         className={`portal-page portal-view-${portalView}`}
         id="overview"
+        tabIndex={-1}
       >
 
         {portalView !== "courses" && engagement && (
@@ -1579,7 +1593,7 @@ export default async function StudentPortalPage({
                 />
 
                 <p>
-                  Your courses and tutoring, all in one place.
+                  Your next learning step, tutoring sessions and assignments.
                 </p>
               </div>
 
@@ -1592,7 +1606,11 @@ export default async function StudentPortalPage({
             </section>
 
 
-            {continueCourse && continueLesson && (
+            {overviewLearningUnavailable && <div className="mat-a05-notice" role="status">
+              <strong>Learning information is temporarily incomplete.</strong>
+              <p>Refresh before relying on course progress or the next lesson. Your saved records have not been changed.</p>
+            </div>}
+            {!overviewLearningUnavailable && continueCourse && continueLesson && (
               <section className="mat-resume-feature" aria-labelledby="mat-resume-title">
                 <div className="mat-resume-copy">
                   <span className="mat-resume-label">{continueDone ? "Continue learning" : "Ready to begin"}</span>
@@ -1612,7 +1630,7 @@ export default async function StudentPortalPage({
             )}
 
             {engagement && <section className="portal-simple-section portal-simple-upcoming">
-              <div className="portal-simple-section-head"><h2>Upcoming and outstanding</h2></div>
+              <div className="portal-simple-section-head"><div><h2>Upcoming and outstanding</h2><p>For {selectedSpaceName} · switch tutoring subject above to see other sessions and assignments.</p></div></div>
               <div className="portal-simple-upcoming-grid mat-student-priorities">
                 <article>
                   <span>Next session</span>
@@ -1632,7 +1650,7 @@ export default async function StudentPortalPage({
                 </article>
                 <article>
                   <span>Recordings</span>
-                  <strong>{recordingBySession.size} {recordingBySession.size === 1 ? "session" : "sessions"} with media</strong>
+                  <strong>{overviewRecordingsUnavailable ? "Recording information unavailable" : `${recordingBySession.size} ${recordingBySession.size === 1 ? "session" : "sessions"} with media`}</strong>
                   <p>Watch recordings or read transcripts.</p>
                   <div className="mat-student-actions"><a href={`/portal/${encodeURIComponent(token)}/recordings?course=${encodeURIComponent(engagement.id)}`}>Open recordings →</a></div>
                 </article>
@@ -1660,7 +1678,9 @@ export default async function StudentPortalPage({
                 )}
               </div>
 
-              {matCourseEnrollments.length ? (
+              {overviewLearningUnavailable ? (
+                <div className="portal-simple-empty"><strong>Course summary temporarily unavailable</strong><p>Please refresh to load your course information.</p></div>
+              ) : matCourseEnrollments.length ? (
                 <div className="portal-home-course-grid">
                   {matCourseEnrollments.map(
                     (enrollment) => {
@@ -1750,7 +1770,9 @@ export default async function StudentPortalPage({
                 </div>
               </div>
 
-              {portalTutoringSpaces.length ? (
+              {tutoringSpaceError ? (
+                <div className="portal-simple-empty" role="status"><strong>Tutoring subjects temporarily unavailable</strong><p>Please refresh to load your subjects.</p></div>
+              ) : portalTutoringSpaces.length ? (
                 <div className="portal-simple-tutoring-grid">
                   {portalTutoringSpaces.map((course) => (
                     <article
@@ -1829,8 +1851,12 @@ export default async function StudentPortalPage({
 
         {portalView === "courses" && (
           <section className="portal-courses-view">
-            {query.lesson && selectedAcademicLesson ? (
- <MatLearningLesson homeHref={`/portal/${encodeURIComponent(token)}?view=courses`} courseId={matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id} courseTitle={selectedAcademicCourse?.title} moduleId={selectedAcademicLesson.module_id} moduleTitle={selectedAcademicModule?.title}>
+            {overviewLearningUnavailable || lessonContentUnavailable ? (
+              <div className="mat-a05-notice" role="status"><strong>Learning workspace temporarily unavailable</strong><p>Some learning records or lesson materials could not be loaded. Please try again. Progress has not been changed.</p><a href={selectedAcademicLessonId ? lessonHref(selectedAcademicLessonId) : portalHref("courses")}>Try again</a></div>
+            ) : query.lesson && !selectedAcademicLesson ? (
+              <div className="mat-a05-notice" role="status"><strong>Lesson unavailable</strong><p>This lesson is not available in your assigned courses. Choose an available lesson from your curriculum.</p><a href={portalHref("courses")}>My learning</a></div>
+            ) : query.lesson && selectedAcademicLesson ? (
+ <MatLearningLesson homeHref={`/portal/${encodeURIComponent(token)}?view=courses`} courseId={matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id} courseTitle={selectedAcademicCourse?.title} moduleId={selectedAcademicLesson.module_id} moduleTitle={selectedAcademicModule?.title} position={selectedLessonIndex+1} total={selectedCourseLessons.length} previous={previousAcademicLesson?{href:lessonHref(previousAcademicLesson.id),title:previousAcademicLesson.title}:undefined} next={nextAcademicLesson?{href:lessonHref(nextAcademicLesson.id),title:nextAcademicLesson.title}:undefined}>
  {(
  selectedAcademicCourse?.id === INFERENCE_COURSE_ID && inferenceLesson(selectedAcademicLesson.id) ? (
    <MatInferenceReader
@@ -2065,6 +2091,7 @@ export default async function StudentPortalPage({
                       <span>Course paused</span>
                     ) : (
                       <MatLessonCompleteButton
+  key={selectedAcademicLesson.id}
   endpoint={`/api/portal/${encodeURIComponent(
                           token,
                         )}/courses/lessons/${encodeURIComponent(
@@ -2102,7 +2129,7 @@ export default async function StudentPortalPage({
  const course=matAcademicCourses.find(item=>item.id===enrollment.course_id);
  if(!course||String(enrollment.status)==="withdrawn")return [];
  const lessons=orderedLessonsForCourse(course.id);
- return [{id:course.id,title:course.title,code:course.code||"Academic course",level:course.academic_level||"University",status:String(enrollment.status||"assigned"),modules:matCourseModules.filter(m=>m.course_id===course.id).sort((a,b)=>a.sort_order-b.sort_order).map(m=>({id:m.id,title:m.title,code:m.module_key||"Module",lessons:lessons.filter(l=>l.module_id===m.id).map((l,i)=>({id:l.id,title:l.title,number:l.lesson_number||i+1,completed:completedMatLessonIds.has(l.id),href:`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(l.id)}`}))}))}];
+ return [{id:course.id,title:course.title,code:course.code||"Academic course",level:course.academic_level||"University",status:String(enrollment.status||"assigned"),resumeId:enrollment.current_lesson_id,modules:matCourseModules.filter(m=>m.course_id===course.id).sort((a,b)=>a.sort_order-b.sort_order||a.id.localeCompare(b.id)).map(m=>({id:m.id,title:m.title,code:m.module_key||"Module",lessons:lessons.filter(l=>l.module_id===m.id).map((l,i)=>({id:l.id,title:l.title,number:l.lesson_number||i+1,completed:completedMatLessonIds.has(l.id),href:`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(l.id)}`}))}))}];
  })}/>
 )}
           </section>

@@ -190,3 +190,28 @@
  .mat-lms .mat-history-record-content { padding:12px; }
  .mat-lms .mat-history-record-content .portal-lesson-continuity-top { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* MAT A05.2 — existing private workspace, focused navigation and overview. */
+.student-portal-shell.mat-lms .mat-a05-nav a.is-section-active {
+  border-color: #7ba99c !important; color: #e1f4eb !important;
+}
+.student-portal-shell.mat-lms .mat-a05-nav a { min-height: 42px; }
+.mat-lms .mat-a05-secondary-label { border-top: 1px solid #365250; margin-top: 8px; }
+.mat-lms .mat-a05-notice {
+  padding: 16px 20px; margin: 0 0 20px; border: 1px solid #c3a26a;
+  border-radius: 10px; background: #fff9ed; color: #644819;
+}
+.mat-lms .mat-a05-notice p { margin: 6px 0 0; line-height: 1.5; }
+.mat-lms .portal-view-dashboard .portal-simple-section-head p { max-width: 65ch; line-height: 1.5; color: var(--lms-muted); }
+.mat-lms .portal-view-dashboard .mat-lms-context { padding: 12px 16px; margin-bottom: 20px; }
+.mat-lms .portal-view-dashboard .mat-student-priorities article { min-height: 160px; }
+.mat-lms .portal-view-dashboard .mat-student-actions a { display: inline-flex; align-items: center; min-height: 40px; }
+@media (max-width: 900px) {
+  .student-portal-shell.mat-lms .mat-a05-nav { flex-wrap: wrap !important; overflow-x: visible !important; }
+  .student-portal-shell.mat-lms .mat-a05-nav a { min-width: 0; white-space: normal; }
+}
+@media (max-width: 600px) {
+  .mat-lms .portal-view-dashboard .mat-student-priorities { grid-template-columns: minmax(0,1fr); }
+  .mat-lms .portal-view-dashboard .mat-student-priorities article { min-height: 0; }
+}

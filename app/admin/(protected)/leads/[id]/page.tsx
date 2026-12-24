@@ -1,3 +1,4 @@
+import { isTutorEligible } from "@/lib/tutor-matching";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -169,7 +170,7 @@ export default async function LeadDetailPage({ params }: { params: Params }) {
             <form action={updateLeadAssignment}>
               <label><input name="adultAgeVerified" type="checkbox" /> I have verified the learner is 18 or over (required to assign a tutor).</label>
               <input type="hidden" name="leadId" value={lead.id} />
-              <label><span>Tutor</span><select name="tutorId" defaultValue={lead.assigned_tutor_id || ""}><option value="">Not assigned</option>{tutors.map((tutor) => <option key={tutor.id} value={tutor.id}>{tutor.name} — {tutor.subjects.slice(0,2).join(", ") || "General"}</option>)}</select></label>
+              <label><span>Tutor</span><select name="tutorId" defaultValue={lead.assigned_tutor_id || ""}><option value="">Not assigned</option>{lead.assigned_tutor_id && !tutors.some((tutor) => tutor.id === lead.assigned_tutor_id) && <option value={lead.assigned_tutor_id}>Current assignment (inactive or unavailable — review required)</option>}{tutors.map((tutor) => <option key={tutor.id} value={tutor.id} disabled={!isTutorEligible(tutor) && tutor.id !== lead.assigned_tutor_id}>{tutor.name} — {tutor.subjects.slice(0,2).join(", ") || "General"}{!isTutorEligible(tutor) ? " (review required)" : ""}</option>)}</select></label>
               <label><span>Quoted hourly rate</span><div className="admin-rate-row"><select name="currency" defaultValue={lead.currency || "GBP"}><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select><input name="quotedRate" type="number" min="0" step="0.01" defaultValue={lead.quoted_rate ?? ""} placeholder="45" /></div></label>
               <button type="submit" className="admin-primary-button">Save assignment</button>
             </form>

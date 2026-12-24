@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { reconcileStudentReceipt, receiptIsLocked, reconcileTutorPayout, payoutIsLocked } from "@/lib/session-finance";
 import { saveRecordingRelease } from "@/app/admin/recording-release-actions";
 import ViewerLocalDateTime from "@/components/ViewerLocalDateTime";
 import { notFound, redirect } from "next/navigation";
@@ -35,7 +36,7 @@ type PaymentStatus =
 const paymentStatusLabels: Record<PaymentStatus, string> = {
   untracked: "Untracked",
   unpaid: "Unpaid",
-  paid: "Paid",
+  paid: "Receipt recorded",
   waived: "Waived",
 };
 
@@ -122,8 +123,12 @@ function toDateTimeLocalUk(value: string | null) {
   return `${map.year}-${map.month}-${map.day}T${map.hour}:${map.minute}`;
 }
 
-function money(value: number | null, currency: string) {
-  return value === null ? "—" : `${currency} ${Number(value).toFixed(2)}`;
+function money(value: number | null, currency: string | null) {
+  if (value === null) return "—";
+  if (!currency || !/^[A-Z]{3}$/.test(currency)) {
+    return `${Number(value).toFixed(2)} (currency missing or invalid)`;
+  }
+  return `${currency} ${Number(value).toFixed(2)}`;
 }
 
 export default async function SessionDetailPage({ params }: { params: Params }) {
@@ -180,17 +185,13 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
     !session.scheduled_for &&
     !session.zoom_meeting_id;
 
-  const recordedSessionValue =
-    session.student_rate === null
-      ? null
-      : Number(session.student_rate) *
-        (session.duration_minutes / 60);
+  const receipt = reconcileStudentReceipt(session);
+  const recordedSessionValue = receipt.expected;
+  const lockedReceipt = receiptIsLocked(session);
 
-  const expectedTutorPayout =
-    session.tutor_rate === null
-      ? null
-      : Number(session.tutor_rate) *
-        (session.duration_minutes / 60);
+  const payout = reconcileTutorPayout(session);
+  const expectedTutorPayout = payout.expected;
+  const lockedPayout = payoutIsLocked(session);
 
   return (
     <div className="admin-page mat-admin-sessions mat-admin-session-detail">
@@ -512,6 +513,20 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                 automatically.
               </p>
 
+              <dl>
+                <div><dt>Recorded receipt</dt><dd>{money(receipt.received, session.currency)}</dd></div>
+                <div><dt>Estimated remaining fee</dt><dd>{money(receipt.balance, session.currency)}</dd></div>
+                {receipt.excess !== null && <div><dt>Receipt exceeds expected fee by</dt><dd>{money(receipt.excess, session.currency)}</dd></div>}
+              </dl>
+              {receipt.kind === "review" && <p className="admin-help">Fee or receipt details need review before settlement can be confirmed.</p>}
+              {receipt.kind === "partial" && <p className="admin-help">Partial receipt recorded. The difference is an estimate, not an invoice.</p>}
+              {lockedReceipt ? (
+                <div>
+                  <p className="admin-help">Recorded payment is protected from overwrite. Additional receipts, refunds and corrections require a separate reviewed adjustment workflow.</p>
+                  <p className="admin-muted">Reference: {session.payment_reference || "Not recorded"} · Method: {session.payment_method || "Not recorded"} · Date: {session.paid_at ? formatDateTime(session.paid_at) : "Not recorded"}</p>
+                  {session.payment_note && <p className="admin-muted">{session.payment_note}</p>}
+                </div>
+              ) : (
               <form
                 action={updateTutoringSessionPayment}
                 className="admin-compact-form"
@@ -521,6 +536,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   name="sessionId"
                   value={session.id}
                 />
+                <input type="hidden" name="originalPaymentStatus" value={session.payment_status} />
 
                 <label>
                   <span>Payment status</span>
@@ -535,7 +551,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                       Unpaid
                     </option>
                     <option value="paid">
-                      Paid
+                      Receipt recorded
                     </option>
                     <option value="waived">
                       Waived
@@ -597,18 +613,15 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                     max="99999999.99"
                     step="0.01"
                     inputMode="decimal"
-                    defaultValue={
-                      session.amount_paid ??
-                      recordedSessionValue ??
-                      ""
-                    }
+                    defaultValue=""
                     placeholder="0.00"
                   />
 
                   <small>
-                    Used when the payment status is Paid.
-                    Enter the amount actually received, even if it
-                    differs from the expected session value.
+                    Used when recording an actual receipt. Enter the amount
+                    and date from your payment evidence, not the expected fee.
+                    Only one receipt per session is supported at present.
+                    For free sessions choose Waived.
                   </small>
                 </label>
 
@@ -644,6 +657,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   Save payment
                 </button>
               </form>
+              )}
             </section>
           )}
 
@@ -692,6 +706,8 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                 . Record the actual tutor payout below.
               </p>
 
+              <p className="admin-help">This records a verified transfer only; it does not send money. {payout.kind === "partial" ? `Estimated remaining payout: ${money(payout.balance, payout.currency)}.` : payout.kind === "excess" ? `Recorded payout exceeds expected value by ${money(payout.excess, payout.currency)}.` : payout.kind === "review" ? "Payout details need review." : ""}</p>
+              {lockedPayout ? <div className="admin-help"><strong>Recorded payout: {money(payout.received, payout.currency)}</strong><p>Recorded on: {formatDateTime(session.tutor_paid_at)}</p><p>Reference: {session.tutor_payment_reference || "Not recorded"}</p><p>Method: {session.tutor_payment_method || "Not recorded"}</p><p>This record is locked against replacement in this form. Review any correction separately.</p></div> : (
               <form
                 action={updateTutorSessionPayout}
                 className="admin-compact-form"
@@ -702,6 +718,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   value={session.id}
                 />
 
+                <input type="hidden" name="originalTutorPayoutStatus" value={session.tutor_payout_status}/>
                 <label>
                   <span>Payout status</span>
 
@@ -737,15 +754,11 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   <input
                     name="tutorPayoutAmount"
                     type="number"
-                    min="0"
+                    min="0.01"
                     max="99999999.99"
                     step="0.01"
                     inputMode="decimal"
-                    defaultValue={
-                      session.tutor_payout_amount ??
-                      expectedTutorPayout ??
-                      ""
-                    }
+                    defaultValue=""
                     placeholder="0.00"
                   />
 
@@ -850,9 +863,10 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   className="admin-primary-button"
                   type="submit"
                 >
-                  Save tutor payout
+                  Record payout status
                 </button>
               </form>
+              )}
             </section>
           )}
 

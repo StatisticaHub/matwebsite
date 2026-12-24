@@ -36,6 +36,9 @@ export default function Page() {
     { id: "rights", title: "Your rights and choices", content: <>
       <p>Subject to applicable conditions, you can request access, correction, deletion, restriction or portability of personal information and withdraw consent at any time without affecting prior lawful processing. <strong>You have the right to object to processing based on legitimate interests, and to object to direct marketing at any time.</strong> We may need to verify your identity and will respond within applicable legal time limits. Contact <a href="mailto:contact@myacademictutor.com">contact@myacademictutor.com</a>. You can also complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office (ICO)</a>.</p>
     </> },
+    { id: "data-complaints", title: "Data protection complaints", content: <>
+      <p>If you believe we have mishandled your personal information, email <a href="mailto:contact@myacademictutor.com">contact@myacademictutor.com</a> and explain your concern. You may use the subject “Data protection complaint”. No particular wording is required. Please avoid sending sensitive evidence until a secure method has been agreed.</p><p>We must acknowledge your complaint within 30 days of receiving it, make appropriate enquiries without undue delay, keep you informed and communicate the outcome. This is separate from the time limits for exercising your data protection rights. You may also complain to the <a href="https://ico.org.uk/make-a-complaint/">ICO</a>.</p>
+    </> },
     { id: "updates", title: "Changes to this notice", content: <>
       <p>We will review this notice when our services, legal identity or processing arrangements change and communicate material changes as appropriate. See our <Link href="/safeguarding">safeguarding policy</Link> and <Link href="/terms">terms of service</Link>.</p>
     </> },

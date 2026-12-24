@@ -368,3 +368,76 @@
 .mat-policy-body ul { padding-left: 1.3rem; margin: .75rem 0; }
 .mat-policy-related { display: flex; flex-wrap: wrap; gap: 12px 20px; font-size: .9rem; }
 @media (max-width: 800px) { .mat-policy-layout { grid-template-columns: minmax(0, 1fr); } .mat-policy-contents { position: static; max-height: none; } }
+
+/* MAT A03.2: public homepage conversion and six-link navigation only. */
+.mat2-public .mat-home-hero h1 {font-size:clamp(2.7rem,4.1vw,4.35rem);}
+.mat-a03-hero-details {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:.86rem;line-height:1.6;}
+.mat-a03-hero-details a {color:#0c5b50;text-decoration:underline;text-underline-offset:3px;font-weight:700;}
+.mat-a03-principles {background:#edf3ed;border-bottom:1px solid #d8ddd3;}
+.mat-a03-principles-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:18px;gap:16px;}
+.mat-a03-principles-grid>div {min-width:0;display:grid;gap:4px;padding-inline:18px;border-left:1px solid #bdcec6;}
+.mat-a03-principles-grid>div:first-child {padding-left:0;border-left:0;}
+.mat-a03-principles-grid strong {font-size:.92rem;color:#102f36;}
+.mat-a03-principles-grid span {font-size:.82rem;line-height:1.55;color:#425b5b;}
+#mat-academic-leads {scroll-margin-top:100px;}
+.mat-a03-steps {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:0;margin:28px 0;}
+.mat-a03-steps li {min-width:0;border-top:2px solid #12695e;padding:18px 0 0;}
+.mat-a03-steps li>span {font-size:.8rem;font-weight:750;color:#0c5b50;letter-spacing:.08em;}
+.mat2-public .mat-a03-steps h3 {margin:12px 0 10px;font-size:1.15rem;letter-spacing:-.015em;}
+.mat2-public .mat-a03-steps p {margin:0;font-size:.94rem;}
+@media(min-width:1121px){.mat2-header .mat2-nav {gap:clamp(10px,1.1vw,16px);font-size:.82rem;white-space:nowrap;}.mat2-header-inner{gap:14px;}}
+@media(max-width:700px){.mat2-public .mat-home-hero h1 {font-size:clamp(2.25rem,7.5vw,3.5rem);}.mat-a03-principles-grid,.mat-a03-steps {grid-template-columns:minmax(0,1fr);gap:14px;}.mat-a03-principles-grid>div {border-left:0;padding:0 0 12px;border-bottom:1px solid #bdcec6;}.mat-a03-principles-grid>div:last-child{padding:0;border-bottom:0;}.mat-a03-steps li{padding-top:14px;}}
+@media(max-width:440px){.mat2-header .mat2-brand {min-width:0;white-space:normal;font-size:.86rem;}.mat2-header .mat2-brand img{width:36px;height:36px;flex-basis:36px;}.mat2-header .mat2-header-inner{gap:10px;}.mat2-header .mat2-menu-toggle{flex-shrink:0;}}
+
+/* MAT A03.3: academic profiles, limited to the public founder components. */
+.mat-a033-founders .mat2-founder {min-width:0;align-items:flex-start;}
+.mat-a033-founders .mat2-founder-body h3 {font-size:clamp(1.35rem,2.2vw,1.85rem);margin:0 0 6px;}
+.mat-a033-founders .mat2-founder-mark {border:1px solid #bdcec6;background:#edf3ed;color:#0c5b50;}
+.mat-a033-founders .mat-a033-qualification-label {font-size:.78rem;color:#425b5b;font-weight:700;margin:1rem 0 .5rem;}
+.mat-a033-founders .mat2-founder-education {font-size:.9rem;color:#102f36;font-weight:650;}
+.mat-a033-founders .mat2-founder p {font-size:.94rem;line-height:1.65;}
+.mat-a033-founders .mat2-founder-focus {font-size:.93rem;color:#102f36;}
+.mat-a033-detailed .mat2-founder {flex-direction:column;gap:16px;}
+.mat-a033-detailed .mat2-founder-mark {flex:0 0 auto;width:66px;height:66px;}
+.mat-a033-detailed .mat2-founder-body {width:100%;}
+.mat-a033-about #academic-leads {scroll-margin-top:110px;}
+.mat-a033-principles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:26px 0;}
+.mat-a033-principles article {min-width:0;border-top:2px solid #12695e;padding-top:16px;}
+.mat-a033-principles article h3 {font-size:1.15rem;line-height:1.4;}
+.mat-a033-principles article p {font-size:.94rem;line-height:1.7;}
+@media(max-width:700px){.mat-a033-principles{grid-template-columns:1fr;gap:12px;}.mat-a033-founders .mat2-founder-mark{flex-basis:44px;width:44px;height:44px;}.mat-a033-detailed .mat2-founder-mark{flex-basis:auto;}.mat-a033-founders .mat2-founder{gap:12px;}}
+
+/* MAT A03.4: public catalogue facts, assessment outlines and access guidance. */
+.mat-courses-page .mat-a034-card-facts {display:flex;flex-wrap:wrap;gap:14px 22px;margin:8px 0 16px;}
+.mat-courses-page .mat-a034-card-facts>div {display:flex;align-items:baseline;gap:6px;}
+.mat-courses-page .mat-a034-card-facts dt {font-size:.82rem;color:#425b5b;}
+.mat-courses-page .mat-a034-card-facts dd {margin:0;font-size:1rem;font-weight:700;color:#102f36;}
+.mat-courses-page .mat-a034-access {background:#edf3ed;}
+.mat-courses-page .mat-a034-process {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:24px 0;}
+.mat-courses-page .mat-a034-process article {border-top:2px solid #12695e;padding:16px 0 0;min-width:0;}
+.mat-courses-page .mat-a034-process h3 {font-size:1.1rem;margin:0 0 8px;}
+.mat-courses-page .mat-a034-process p {font-size:.94rem;line-height:1.65;}
+.mat-courses-page .mat-a034-assessment-list {list-style:none;padding:0;margin:16px 0;border-top:1px solid #d8ddd3;}
+.mat-courses-page .mat-a034-assessment-list li {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid #d8ddd3;}
+.mat-courses-page .mat-a034-assessment-list li span {font-size:.85rem;color:#425b5b;white-space:nowrap;}
+.mat-courses-page #assessment {scroll-margin-top:110px;}
+@media(max-width:700px){.mat-courses-page .mat-a034-process {grid-template-columns:minmax(0,1fr);gap:12px;}.mat-courses-page .mat-a034-assessment-list li {flex-direction:column;gap:4px;}}
+
+/* MAT A03.5: pricing and budget planner, scoped to the pricing page. */
+.mat-a035-pricing #guide-rates {scroll-margin-top:110px;}
+.mat-a035-pricing .mat-a035-links {display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:22px 0 0;}
+.mat-a035-pricing .mat2-price-card h3 {font-size:1.2rem;margin:0 0 10px;}
+.mat-a035-planner {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin:26px 0;border:1px solid #bdcec6;border-radius:12px;padding:clamp(18px,3vw,32px);background:#fff;}
+.mat-a035-controls {display:grid;gap:16px;align-content:start;min-width:0;}
+.mat-a035-controls label {display:grid;gap:6px;font-size:.88rem;font-weight:650;color:#102f36;}
+.mat-a035-controls select {width:100%;min-width:0;max-width:100%;background:#f8f6f0;color:#102f36;border:1px solid #a8bab3;border-radius:6px;padding:11px;font:inherit;}
+.mat-a035-controls select:focus-visible {outline:2px solid #12695e;outline-offset:3px;}
+.mat-a035-estimate {min-width:0;border-left:1px solid #bdcec6;padding-left:28px;}
+.mat-a035-total {display:block;font-size:clamp(2rem,5vw,3rem);color:#0c5b50;line-height:1.15;font-variant-numeric:tabular-nums;}
+.mat-a035-estimate p {font-size:.94rem;line-height:1.6;margin:10px 0 18px;}
+.mat-a035-estimate .mat-a035-note {font-size:.82rem;color:#425b5b;}
+.mat-a035-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:26px 0;}
+.mat-a035-options article {min-width:0;border-top:2px solid #12695e;padding:16px 0 10px;}
+.mat-a035-pricing .mat-a035-options h3 {font-size:1.15rem;margin:0 0 9px;}
+.mat-a035-options p {font-size:.94rem;line-height:1.65;}
+@media(max-width:760px){.mat-a035-planner,.mat-a035-options{grid-template-columns:minmax(0,1fr);gap:16px;}.mat-a035-estimate{border-left:0;border-top:1px solid #bdcec6;padding:20px 0 0;}}

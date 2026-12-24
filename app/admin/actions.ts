@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-auth";
 import { leadStatuses, type LeadStatus } from "@/lib/admin-data";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireEligibleTutor } from "@/lib/tutor-assignment-access";
 
 async function adminContext() {
   const session = await getAdminSession();
@@ -47,6 +48,8 @@ export async function updateLeadAssignment(formData: FormData) {
   if (!leadId || (quotedRate !== null && (!Number.isFinite(quotedRate) || quotedRate < 0))) return;
 
   if (tutorId && formData.get("adultAgeVerified") !== "on") throw new Error("Verify the learner is 18 or over before assigning an enquiry. Under-18 admissions are not yet enabled.");
+
+  if (tutorId) await requireEligibleTutor(supabase, tutorId);
 
   const status = tutorId ? "tutor_assigned" : "matching";
   const { error } = await supabase

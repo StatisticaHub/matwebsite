@@ -1,6 +1,7 @@
 "use server";
 
 import { requireVerifiedAdult } from "@/lib/safeguarding-access";
+import { requirePlannedSessionSlot } from "@/lib/session-scheduling-access";
 
 import { revalidatePath } from "next/cache";
 
@@ -9,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   DEFAULT_TIME_ZONE,
   normalizeTimeZone,
+  zonedLocalDateTimeToUtc,
 } from "@/lib/time-zone";
 
 import {
@@ -923,130 +925,10 @@ function tutorSessionSafeUrl(
 }
 
 
-function timezoneOffsetMs(
-  date: Date,
-  timeZone: string,
-) {
-  const parts =
-    new Intl.DateTimeFormat(
-      "en-GB",
-      {
-        timeZone,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23",
-      },
-    ).formatToParts(
-      date,
-    );
-
-  const map =
-    Object.fromEntries(
-      parts
-        .filter(
-          (part) =>
-            part.type !==
-            "literal",
-        )
-        .map(
-          (part) => [
-            part.type,
-            part.value,
-          ],
-        ),
-    );
-
-  const asUtc =
-    Date.UTC(
-      Number(map.year),
-      Number(map.month) - 1,
-      Number(map.day),
-      Number(map.hour),
-      Number(map.minute),
-      Number(map.second),
-    );
-
-  return (
-    asUtc -
-    date.getTime()
-  );
+function tutorLocalToIso(value: string, timeZone: string) {
+  const result = zonedLocalDateTimeToUtc(value, timeZone);
+  return result.ok ? result.iso : null;
 }
-
-
-function tutorLocalToIso(
-  value: string,
-  timeZone: string,
-) {
-  const match =
-    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(
-      value,
-    );
-
-  if (!match) {
-    return null;
-  }
-
-  const [
-    ,
-    year,
-    month,
-    day,
-    hour,
-    minute,
-  ] = match;
-
-  const provisional =
-    new Date(
-      Date.UTC(
-        Number(year),
-        Number(month) - 1,
-        Number(day),
-        Number(hour),
-        Number(minute),
-        0,
-      ),
-    );
-
-  const firstOffset =
-    timezoneOffsetMs(
-      provisional,
-      timeZone,
-    );
-
-  let resolved =
-    new Date(
-      provisional.getTime() -
-        firstOffset,
-    );
-
-  const secondOffset =
-    timezoneOffsetMs(
-      resolved,
-      timeZone,
-    );
-
-  if (
-    secondOffset !==
-    firstOffset
-  ) {
-    resolved =
-      new Date(
-        provisional.getTime() -
-          secondOffset,
-      );
-  }
-
-  return Number.isNaN(
-    resolved.getTime(),
-  )
-    ? null
-    : resolved.toISOString();
-}
-
 
 export async function createTutorSessionInWeek(
   formData: FormData,
@@ -1248,11 +1130,12 @@ export async function createTutorSessionInWeek(
     );
 
 
-  if (!scheduledFor) {
-    throw new Error(
-      "Please choose a valid date and time in your tutor timezone.",
-    );
+  if (!scheduledFor || Date.parse(scheduledFor) < Date.now() - 60_000) {
+    throw new Error("Please choose a valid future date and time in your tutor timezone.");
   }
+  await requirePlannedSessionSlot(supabase, {
+    engagementId: engagement.id, tutorId: auth.tutor.id, scheduledFor, durationMinutes: duration,
+  });
 
 
   /*
@@ -1800,11 +1683,12 @@ export async function createTutorSessionInWeekManaged(
     );
 
 
-  if (!scheduledFor) {
-    throw new Error(
-      "Please choose a valid date and time in your tutor timezone.",
-    );
+  if (!scheduledFor || Date.parse(scheduledFor) < Date.now() - 60_000) {
+    throw new Error("Please choose a valid future date and time in your tutor timezone.");
   }
+  await requirePlannedSessionSlot(supabase, {
+    engagementId: engagement.id, tutorId: auth.tutor.id, scheduledFor, durationMinutes: duration,
+  });
 
 
   /*

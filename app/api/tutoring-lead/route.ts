@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
     const consent = clean(raw.consent, 20);
     const ageConfirmation = clean(raw.ageConfirmation, 20);
 
-    if (!name || !email || !requirements || !country || !level || !subject || !supportType || consent !== "yes" || ageConfirmation !== "yes") {
+    if (!name || !email || !requirements || !country || !level || !subject || !supportType || consent !== "yes") {
       return NextResponse.json({ error: "Please complete all required fields." }, { status: 400 });
     }
     if (ageConfirmation !== "yes") {
@@ -183,64 +183,74 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "We could not save your request. Please try again." }, { status: 500 });
     }
 
-    await supabase.from("lead_activity").insert({
-      lead_id: data.id,
-      event_type: "lead_created",
-      note: "Tutoring request submitted from the website.",
-      created_by_email: "website",
-    });
-
-    // Email is intentionally non-blocking: the lead remains safely stored even if
-    // Resend is unavailable, misconfigured, or the recipient cannot be delivered to.
-    const emailLead = { ...lead, id: data.id, reference: data.reference };
-    const [teamEmail, studentEmail] = await Promise.all([
-      sendNewLeadNotification(emailLead),
-      sendStudentAcknowledgement(emailLead),
-    ]);
-
-    const emailActivity: Array<{
-      lead_id: string;
-      event_type: string;
-      note: string;
-      created_by_email: string;
-    }> = [];
-    if (teamEmail.ok) {
-      emailActivity.push({
+    // A saved enquiry must not be reported as failed because an activity write fails.
+    try {
+      const { error: activityError } = await supabase.from("lead_activity").insert({
         lead_id: data.id,
-        event_type: "team_notification_sent",
-        note: `New-lead email sent to MAT${teamEmail.id ? ` (Resend ${teamEmail.id})` : ""}.`,
-        created_by_email: "system",
+        event_type: "lead_created",
+        note: "Tutoring request submitted from the website.",
+        created_by_email: "website",
       });
-    } else {
-      emailActivity.push({
-        lead_id: data.id,
-        event_type: teamEmail.skipped ? "team_notification_skipped" : "team_notification_failed",
-        note: teamEmail.error || "Team notification was not sent.",
-        created_by_email: "system",
-      });
+      if (activityError) console.error("[MAT LEAD ACTIVITY FAILED]");
+    } catch {
+      console.error("[MAT LEAD ACTIVITY FAILED]");
     }
 
-    if (studentEmail.ok) {
-      emailActivity.push({
-        lead_id: data.id,
-        event_type: "student_acknowledgement_sent",
-        note: `Acknowledgement sent to ${email}${studentEmail.id ? ` (Resend ${studentEmail.id})` : ""}.`,
-        created_by_email: "system",
-      });
-    } else {
-      emailActivity.push({
-        lead_id: data.id,
-        event_type: studentEmail.skipped ? "student_acknowledgement_skipped" : "student_acknowledgement_failed",
-        note: studentEmail.error || "Student acknowledgement was not sent.",
-        created_by_email: "system",
-      });
+    try {
+      // Email is intentionally non-blocking: the lead remains safely stored even if
+      // Resend is unavailable, misconfigured, or the recipient cannot be delivered to.
+      const emailLead = { ...lead, id: data.id, reference: data.reference };
+      const [teamEmail, studentEmail] = await Promise.all([
+        Promise.resolve().then(() => sendNewLeadNotification(emailLead)).catch(() => ({ ok: false, error: "Team notification failed.", id: undefined, skipped: false })),
+        Promise.resolve().then(() => sendStudentAcknowledgement(emailLead)).catch(() => ({ ok: false, error: "Student acknowledgement failed.", id: undefined, skipped: false })),
+      ]);
+
+      const emailActivity: Array<{
+        lead_id: string;
+        event_type: string;
+        note: string;
+        created_by_email: string;
+      }> = [];
+      if (teamEmail.ok) {
+        emailActivity.push({
+          lead_id: data.id,
+          event_type: "team_notification_sent",
+          note: `New-lead email sent to MAT${teamEmail.id ? ` (Resend ${teamEmail.id})` : ""}.`,
+          created_by_email: "system",
+        });
+      } else {
+        emailActivity.push({
+          lead_id: data.id,
+          event_type: teamEmail.skipped ? "team_notification_skipped" : "team_notification_failed",
+          note: teamEmail.error || "Team notification was not sent.",
+          created_by_email: "system",
+        });
+      }
+
+      if (studentEmail.ok) {
+        emailActivity.push({
+          lead_id: data.id,
+          event_type: "student_acknowledgement_sent",
+          note: `Acknowledgement sent to ${email}${studentEmail.id ? ` (Resend ${studentEmail.id})` : ""}.`,
+          created_by_email: "system",
+        });
+      } else {
+        emailActivity.push({
+          lead_id: data.id,
+          event_type: studentEmail.skipped ? "student_acknowledgement_skipped" : "student_acknowledgement_failed",
+          note: studentEmail.error || "Student acknowledgement was not sent.",
+          created_by_email: "system",
+        });
+      }
+
+      const { error: emailActivityError } = await supabase.from("lead_activity").insert(emailActivity);
+      if (emailActivityError) console.error("[MAT EMAIL ACTIVITY ERROR]", emailActivityError);
+
+      if (!teamEmail.ok) console.error("[MAT TEAM EMAIL]", teamEmail.error || "Skipped");
+      if (!studentEmail.ok) console.error("[MAT STUDENT EMAIL]", studentEmail.error || "Skipped");
+    } catch {
+      console.error("[MAT POST-SAVE NOTIFICATION OR ACTIVITY FAILED]");
     }
-
-    const { error: emailActivityError } = await supabase.from("lead_activity").insert(emailActivity);
-    if (emailActivityError) console.error("[MAT EMAIL ACTIVITY ERROR]", emailActivityError);
-
-    if (!teamEmail.ok) console.error("[MAT TEAM EMAIL]", teamEmail.error || "Skipped");
-    if (!studentEmail.ok) console.error("[MAT STUDENT EMAIL]", studentEmail.error || "Skipped");
 
     return NextResponse.json({
       ok: true,

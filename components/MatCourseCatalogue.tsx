@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { courseArea, courseAreas, courseLevel, type PublicCourse } from "@/lib/public-course-catalogue";
+import { courseArea, courseAreas, courseLevel, publicCourseCode, type PublicCourseCard } from "@/lib/public-course-catalogue";
 
-export default function MatCourseCatalogue({ courses }: { courses: PublicCourse[] }) {
+export default function MatCourseCatalogue({ courses }: { courses: PublicCourseCard[] }) {
   const [query, setQuery] = useState("");
   const [area, setArea] = useState("all");
   const [level, setLevel] = useState("all");
@@ -27,9 +27,10 @@ export default function MatCourseCatalogue({ courses }: { courses: PublicCourse[
     <div className="mat-course-results"><p role="status">{visible.length} {visible.length === 1 ? "course" : "courses"}{visible.length !== courses.length ? ` of ${courses.length}` : ""}</p>{(query || area !== "all" || level !== "all") && <button type="button" onClick={reset}>Clear filters</button>}</div>
     {visible.length ? <div className="mat-course-grid">{visible.map((course) => <article className="mat-course-card" key={course.id}>
       <div className="mat-course-card-meta"><span>{courseArea(course.code).label}</span><span>{courseLevel(course.academic_level)}</span></div>
-      <small>{course.code}</small>
+      <small>{publicCourseCode(course)}</small>
       <h2>{course.title}</h2>
       {course.description && <p>{course.description}</p>}
+      {(course.moduleCount !== null || course.lessonCount !== null) && <dl className="mat-a034-card-facts">{course.moduleCount !== null && <div><dt>Modules</dt><dd>{course.moduleCount}</dd></div>}{course.lessonCount !== null && <div><dt>Lessons</dt><dd>{course.lessonCount}</dd></div>}</dl>}
       <Link className="mat-course-card-link" href={`/courses/${course.slug}`} aria-label={`View curriculum for ${course.title}`}>View curriculum <span aria-hidden="true">→</span></Link>
     </article>)}</div> : <div className="mat-course-empty"><h2>No matching courses</h2><p>Try another search term or clear your filters.</p><button className="button button-secondary" type="button" onClick={reset}>Clear filters</button></div>}
   </>;

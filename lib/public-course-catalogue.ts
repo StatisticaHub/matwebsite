@@ -73,3 +73,15 @@ export function publicCourseCanonicalSlug(course: PublicCourse, rows: readonly P
   return isPublicProbabilityV2(course) && !rows.some(c => c.slug === probabilityPublicSlug && !isLegacyProbability(c))
     ? probabilityPublicSlug : course.slug;
 }
+
+// Display labels only; preserve database codes and enrolment identities.
+export function publicCourseCode(course: PublicCourse): string {
+  return course.id === probabilityV2Id && course.code === "STAT-UG-101-V2" &&
+    (course.slug === probabilityV2Slug || course.slug === probabilityPublicSlug)
+    ? "STAT-UG-101" : course.code;
+}
+
+export type PublicCourseCard = PublicCourse & {
+  moduleCount: number | null;
+  lessonCount: number | null;
+};
