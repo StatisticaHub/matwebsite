@@ -16,6 +16,8 @@ import {
 } from "@/lib/time-zone";
 
 
+import { validTimeZoneBody } from "@/lib/student-account-overview";
+
 type Params = Promise<{
   token: string;
 }>;
@@ -102,28 +104,13 @@ export async function POST(
   }
 
 
-  let body: {
-    timeZone?: string;
-  };
-
-
-  try {
-    body =
-      await request.json();
-
-  } catch {
-    return NextResponse.json(
-      {
-        error:
-          "Invalid request.",
-      },
-      {
-        status:
-          400,
-      },
-    );
+  let body: unknown;
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
-
+  if (!validTimeZoneBody(body)) {
+    return NextResponse.json({ error: "Invalid time zone." }, { status: 400 });
+  }
 
   const timeZone =
     String(

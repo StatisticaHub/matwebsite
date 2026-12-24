@@ -1,4 +1,5 @@
 import { isVerifiedAdult } from "@/lib/safeguarding-access";
+import { hasRecordingRelease } from "@/lib/recording-release";
 import MatStudentNavigation from "@/components/MatStudentNavigation";
 import "../../mat-lms.css";
 import Link from "next/link";
@@ -180,19 +181,22 @@ export default async function StudentRecordingsPage({
   if (!selectedEngagement) {
     return (
       <div className="student-portal-shell mat-lms">
+        <a className="mat-student-skip" href="#mat-recordings-main">Skip to recordings</a>
         <header className="portal-topbar">
           <Link href="/" className="portal-brand">
             <strong>My Academic Tutor</strong>
             <span>Learning workspace</span>
           </Link>
 
+          <MatStudentNavigation token={token} active="recordings" />
           <div className="portal-topbar-meta">
             <span>Private learning record</span>
             <strong>{student.name}</strong>
+            <Link href="/portal/logout" className="portal-signout">Sign out</Link>
           </div>
         </header>
 
-        <main className="portal-recordings-page">
+        <div className="portal-recordings-page" id="mat-recordings-main" tabIndex={-1}>
           <div className="portal-recordings-toolbar">
             <Link href={`/portal/${encodeURIComponent(token)}`}>
               ← Back to dashboard
@@ -204,7 +208,7 @@ export default async function StudentRecordingsPage({
               No tutoring courses are available yet.
             </div>
           </section>
-        </main>
+        </div>
       </div>
     );
   }
@@ -233,12 +237,14 @@ export default async function StudentRecordingsPage({
   const sessionIds = sessions.map((item) => item.id);
 
   let recordingRows: RecordingRow[] = [];
+  let recordingsUnavailable = false;
+  const adultVerified = await isVerifiedAdult(supabase, link.student_id);
 
-  if (sessionIds.length && await isVerifiedAdult(supabase, link.student_id)) {
-    const { data, error } = await supabase
+  if (sessionIds.length && adultVerified) {
+    const { data, error, count } = await supabase
       .from("session_recordings")
       .select(
-        "id,session_id,file_type,file_extension,file_size_bytes"
+        "id,session_id,file_type,file_extension,file_size_bytes,release_student_id,release_reviewed_by,release_reviewed_at", { count: "exact" }
       )
       .in("session_id", sessionIds)
       .eq("student_visible", true)
@@ -254,7 +260,8 @@ export default async function StudentRecordingsPage({
         ascending: true,
       });
 
-    if (!error) recordingRows = (data || []) as RecordingRow[];
+    if (error || count !== (data || []).length) recordingsUnavailable = true;
+    else recordingRows = (data || []).filter((row: RecordingRow & { release_student_id?: string | null; release_reviewed_by?: string | null; release_reviewed_at?: string | null }) => hasRecordingRelease(row, "student", link.student_id)) as RecordingRow[];
   }
 
   const recordingsBySession = new Map<string, RecordingRow[]>();
@@ -280,6 +287,7 @@ export default async function StudentRecordingsPage({
 
   return (
     <div className="student-portal-shell mat-lms">
+        <a className="mat-student-skip" href="#mat-recordings-main">Skip to recordings</a>
       <header className="portal-topbar">
         <Link href="/" className="portal-brand">
           <strong>My Academic Tutor</strong>
@@ -302,7 +310,7 @@ export default async function StudentRecordingsPage({
         </div>
       </header>
 
-      <main className="portal-recordings-page">
+      <div className="portal-recordings-page" id="mat-recordings-main" tabIndex={-1}>
         <div className="portal-recordings-toolbar">
           <Link
             href={`/portal/${encodeURIComponent(
@@ -330,7 +338,7 @@ export default async function StudentRecordingsPage({
 
           <div className="portal-recordings-summary">
             <span>Available media files</span>
-            <strong>{recordingRows.length}</strong>
+            <strong>{recordingsUnavailable || !adultVerified ? "—" : recordingRows.length}</strong>
             <small>
               {selectedEngagement.subject}
               {tutor?.name ? ` · ${tutor.name}` : ""}
@@ -391,8 +399,7 @@ export default async function StudentRecordingsPage({
             </div>
 
             <span>
-              {sessionsWithRecordings.length} lesson
-              {sessionsWithRecordings.length === 1 ? "" : "s"}
+              {recordingsUnavailable || !adultVerified ? "Unavailable" : `${sessionsWithRecordings.length} ${sessionsWithRecordings.length === 1 ? "lesson" : "lessons"}`}
             </span>
           </div>
 
@@ -506,12 +513,12 @@ export default async function StudentRecordingsPage({
 
             {!sessionsWithRecordings.length && (
               <div className="portal-empty">
-                No recordings or transcripts are available for this subject yet.
+                {recordingsUnavailable ? "Recording information is temporarily unavailable. Please refresh to retry." : !adultVerified ? "Recording access is unavailable pending safeguarding review." : "No released recordings or transcripts are available for this subject yet."}
               </div>
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { progressSummary, completeResult, ratingChange } from "@/lib/student-progress-overview";
+import { assignmentSummary, assignmentDeadline, canSubmitAssignment } from "@/lib/student-assignment-status";
 import MatRegressionLab from "@/components/MatRegressionLab";
 import MatLearningHierarchy, { MatLearningLesson, learningHref } from "@/components/MatLearningHierarchy";
 import MatInferenceReader, { INFERENCE_COURSE_ID, inferenceLesson } from "@/components/MatInferenceReader";
@@ -9,11 +11,15 @@ import MatLessonCompleteButton from "@/components/MatLessonCompleteButton";
 import { AcademicLessonVisual } from "@/components/AcademicProbabilityLab";
 import { academicSectionKind } from "@/lib/mat-academic-format";
 import { isVerifiedAdult } from "@/lib/safeguarding-access";
+import { hasRecordingRelease } from "@/lib/recording-release";
+import { scheduledWindow, selectStudentSchedule, type StudentScheduleRow } from "@/lib/student-session-overview";
 import MatStudentNavigation from "@/components/MatStudentNavigation";
 import { redirect } from "next/navigation";
 import "../mat-lms.css";
 import type { Metadata } from "next";
 import { getStudentSession } from "@/lib/student-auth";
+import { getAuthenticatedPortalStudent } from "@/lib/student-portal-auth";
+import MatStudentAccount from "@/components/MatStudentAccount";
 
 import LearningMaterialUploadForm from "@/components/LearningMaterialUploadForm";
 
@@ -297,6 +303,15 @@ export default async function StudentPortalPage({
       ? requestedView as PortalView
       : "dashboard";
 
+  if (portalView === "help") {
+    const account = await getAuthenticatedPortalStudent(token);
+    if (!account) {
+      if (await getStudentSession()) redirect("/portal/open?view=help");
+      redirect("/portal/login?expired=1");
+    }
+    return <MatStudentAccount student={account.student} token={token}/>;
+  }
+
   const coursePart =
     query.course
       ? `&course=${encodeURIComponent(
@@ -393,6 +408,7 @@ export default async function StudentPortalPage({
    * getPortalContext() has already validated the student's
    * private portal token before this query is reached.
    */
+  let learningMaterialsUnavailable = false;
   let learningMaterials:
     LearningMaterialListItem[] =
       [];
@@ -556,10 +572,11 @@ export default async function StudentPortalPage({
     const {
       data: enrollmentRows,
       error: enrollmentError,
+      count: enrollmentCount,
     } =
       await learningOsClient
         .from("learner_course_enrollments")
-        .select("id,course_id,current_lesson_id,status")
+        .select("id,course_id,current_lesson_id,status", { count: "exact" })
         .eq("learner_id", learnerProfile.id)
         .in("status", [
           "assigned",
@@ -571,11 +588,11 @@ export default async function StudentPortalPage({
           ascending: true,
         });
 
-    if (enrollmentError) {
+    if (!completeResult({data: enrollmentRows, count: enrollmentCount, error: enrollmentError})) {
           overviewLearningUnavailable = true;
       console.error(
         "Could not load MAT course enrollments:",
-        enrollmentError.message,
+        enrollmentError?.message || "Incomplete result",
       );
     } else {
       matCourseEnrollments =
@@ -596,6 +613,7 @@ export default async function StudentPortalPage({
           .from("academic_courses")
           .select(
             "id,code,title,academic_level",
+            { count: "exact" },
           )
           .in("id", matCourseIds)
           .eq("lifecycle_status", "published")
@@ -604,28 +622,29 @@ export default async function StudentPortalPage({
           .from("academic_course_modules")
           .select(
             "id,course_id,module_key,title,sort_order",
+            { count: "exact" },
           )
           .in("course_id", matCourseIds)
           .eq("lifecycle_status", "published")
           .order("sort_order"),
       ]);
 
-      if (academicCourseResult.error) {
+      if (!completeResult(academicCourseResult)) {
           overviewLearningUnavailable = true;
         console.error(
           "Could not load MAT courses:",
-          academicCourseResult.error.message,
+          academicCourseResult.error?.message || "Incomplete result",
         );
       } else {
         matAcademicCourses =
           academicCourseResult.data || [];
       }
 
-      if (academicModuleResult.error) {
+      if (!completeResult(academicModuleResult)) {
           overviewLearningUnavailable = true;
         console.error(
           "Could not load MAT course modules:",
-          academicModuleResult.error.message,
+          academicModuleResult.error?.message || "Incomplete result",
         );
       } else {
         matCourseModules =
@@ -645,21 +664,23 @@ export default async function StudentPortalPage({
         const {
           data: lessonRows,
           error: lessonError,
+          count: lessonCount,
         } =
           await learningOsClient
             .from("academic_lessons")
             .select(
               "id,module_id,lesson_number,title,sort_order",
+              { count: "exact" },
             )
             .in("module_id", matModuleIds)
             .eq("lifecycle_status", "published")
             .order("lesson_number");
 
-        if (lessonError) {
+        if (!completeResult({data: lessonRows, count: lessonCount, error: lessonError})) {
           overviewLearningUnavailable = true;
           console.error(
             "Could not load MAT course lessons:",
-            lessonError.message,
+            lessonError?.message || "Incomplete result",
           );
         } else {
           matCourseLessons =
@@ -689,20 +710,21 @@ export default async function StudentPortalPage({
     const {
       data: progressRows,
       error: progressError,
+      count: progressCount,
     } =
       await learningOsClient
         .from("learner_lesson_progress")
-        .select("lesson_id,course_id")
+        .select("lesson_id,course_id", { count: "exact" })
         .eq(
           "learner_id",
           learnerProfile.id,
         );
 
-    if (progressError) {
+    if (!completeResult({data: progressRows, count: progressCount, error: progressError})) {
           overviewLearningUnavailable = true;
       console.error(
         "Could not load MAT lesson progress:",
-        progressError.message,
+        progressError?.message || "Incomplete result",
       );
     } else {
       completedMatLessonIds =
@@ -1098,6 +1120,7 @@ export default async function StudentPortalPage({
         );
 
     if (learningMaterialError) {
+      learningMaterialsUnavailable = true;
       console.error(
         "Could not load portal learning materials:",
         learningMaterialError.message,
@@ -1176,26 +1199,44 @@ export default async function StudentPortalPage({
     Date.now();
 
 
-  const upcomingSessions =
-    sessions
-      .filter(
-        (item) =>
-          item.status === "planned" &&
-          item.scheduled_for &&
-          new Date(
-            item.scheduled_for
-          ).getTime() >= now
-      )
-      .sort(
-        (a, b) =>
-          new Date(
-            a.scheduled_for || 0
-          ).getTime() -
-          new Date(
-            b.scheduled_for || 0
-          ).getTime()
-      );
+  const upcomingSessions = selectStudentSchedule(sessions, engagement ? [engagement.id] : [], now);
 
+  // Scope the overview to active engagements from the authenticated portal context.
+  // Never accept a requested course ID as authority for a database query.
+  let allSessionsUnavailable = false;
+  let allUpcomingSessions: StudentScheduleRow[] = [];
+  const scheduleCourseIds = courses.map(course => course.id);
+  if ((portalView === "dashboard" || portalView === "calendar") && scheduleCourseIds.length) {
+    try {
+      const { data, error, count } = await createAdminClient()
+        .from("tutoring_sessions")
+        .select("id,engagement_id,status,scheduled_for,duration_minutes,topic", { count: "exact" })
+        .in("engagement_id", scheduleCourseIds)
+        .eq("status", "planned")
+        .order("scheduled_for", { ascending: true })
+        .order("id", { ascending: true })
+        .limit(1000);
+      if (error || !data || count !== data.length) allSessionsUnavailable = true;
+      else allUpcomingSessions = selectStudentSchedule(data as StudentScheduleRow[], scheduleCourseIds, now);
+    } catch {
+      allSessionsUnavailable = true;
+    }
+  }
+
+  const allSessionsOverview = (compact: boolean) => (
+    <section className="mat-all-sessions" aria-label="All active tutoring subjects">
+      <div className="portal-simple-section-head"><div><h2>Across your tutoring subjects</h2><p>All active subjects · {studentTimeZone}</p></div></div>
+      {allSessionsUnavailable ? <p role="status">Your combined schedule is temporarily unavailable. Please refresh or use the subject-specific session controls.</p> : !allUpcomingSessions.length ? <p>No current or upcoming sessions across active subjects.</p> : (
+        <div className="mat-all-sessions-list">
+          {allUpcomingSessions.slice(0, compact ? 3 : 50).map(item => {
+            const subject = courses.find(course => course.id === item.engagement_id);
+            return <article key={item.id}><div><span>{subject?.subject || "Tutoring"} · {scheduledWindow(item, now) === "current" ? "Scheduled session window" : "Upcoming"}</span><strong>{item.topic}</strong><small>{studentFormatDateTime(item.scheduled_for)} · {item.duration_minutes} min</small></div><a href={`/portal/${encodeURIComponent(token)}?view=calendar&course=${encodeURIComponent(item.engagement_id)}#calendar`}>Open subject sessions →</a></article>;
+          })}
+        </div>
+      )}
+      {!allSessionsUnavailable && allUpcomingSessions.length > (compact ? 3 : 50) && <p>{allUpcomingSessions.length} current or upcoming sessions in total. {compact ? <a href={portalHref("calendar")}>View full session overview →</a> : "Use the subject selector to see additional bookings."}</p>}
+    </section>
+  );
 
   const completedSessions =
     sessions
@@ -1232,12 +1273,14 @@ export default async function StudentPortalPage({
   const completedSessionIds =
     completedSessions.map((item) => item.id);
 
-  if (completedSessionIds.length && await isVerifiedAdult(createAdminClient(), student.id)) {
-    const { data: recordingRows, error: recordingError } =
+  const recordingAccessVerified = completedSessionIds.length > 0 && await isVerifiedAdult(createAdminClient(), student.id);
+  if (completedSessionIds.length && !recordingAccessVerified) overviewRecordingsUnavailable = true;
+  if (recordingAccessVerified) {
+    const { data: recordingRows, error: recordingError, count: recordingCount } =
       await createAdminClient()
         .from("session_recordings")
         .select(
-          "id,session_id,file_type,file_extension,file_size_bytes"
+          "id,session_id,file_type,file_extension,file_size_bytes,release_student_id,release_reviewed_by,release_reviewed_at", { count: "exact" }
         )
         .in("session_id", completedSessionIds)
         .eq("student_visible", true)
@@ -1253,7 +1296,7 @@ export default async function StudentPortalPage({
           ascending: true,
         });
 
-    if (recordingError) {
+    if (recordingError || recordingCount !== (recordingRows || []).length) {
       overviewRecordingsUnavailable = true;
       console.error(
         "Could not load student-visible lesson recordings:",
@@ -1261,7 +1304,8 @@ export default async function StudentPortalPage({
       );
     }
 
-    for (const recording of recordingRows || []) {
+    for (const recording of overviewRecordingsUnavailable ? [] : (recordingRows || [])) {
+      if (!hasRecordingRelease(recording, "student", student.id)) continue;
       const sessionId =
         String(recording.session_id || "");
 
@@ -1292,8 +1336,10 @@ export default async function StudentPortalPage({
     return rank(a.status) - rank(b.status) ||
       (a.due_date || "9999-12-31").localeCompare(b.due_date || "9999-12-31");
   });
+  const assignmentCounts = assignmentSummary(orderedHomework);
+  const assignmentToday = new Intl.DateTimeFormat("en-CA", { timeZone: studentTimeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const todayKey = ["year", "month", "day"].map(part => assignmentToday.find(item => item.type === part)?.value || "").join("-");
   const nextAssignment = orderedHomework.find(item => item.status === "assigned");
-  const unfinishedCount = orderedHomework.filter(item => !["completed", "skipped"].includes(item.status)).length;
   const selectedSpaceName = engagement?.subject || "Tutoring";
 
 
@@ -1406,18 +1452,7 @@ export default async function StudentPortalPage({
               ]?.understanding_rating
             );
 
-          const change =
-            last - first;
-
-          if (change >= 0.5) {
-            return "Improving";
-          }
-
-          if (change <= -0.5) {
-            return "Needs attention";
-          }
-
-          return "Stable";
+          return ratingChange(first, last);
         })();
 
 
@@ -1629,8 +1664,9 @@ export default async function StudentPortalPage({
               </section>
             )}
 
+            {courses.length > 0 && allSessionsOverview(true)}
             {engagement && <section className="portal-simple-section portal-simple-upcoming">
-              <div className="portal-simple-section-head"><div><h2>Upcoming and outstanding</h2><p>For {selectedSpaceName} · switch tutoring subject above to see other sessions and assignments.</p></div></div>
+              <div className="portal-simple-section-head"><div><h2>Upcoming and outstanding</h2><p>For {selectedSpaceName} · subject-specific assignments, recordings and session controls.</p></div></div>
               <div className="portal-simple-upcoming-grid mat-student-priorities">
                 <article>
                   <span>Next session</span>
@@ -1645,7 +1681,7 @@ export default async function StudentPortalPage({
                   <span>Assignments</span>
                   <strong>{nextAssignment?.title || "No new assignments"}</strong>
                   {nextAssignment?.due_date && <p>Due {formatDate(nextAssignment.due_date)}</p>}
-                  <p>{unfinishedCount} unfinished {unfinishedCount === 1 ? "assignment" : "assignments"}</p>
+                  <p>{assignmentCounts.assigned} awaiting work · {assignmentCounts.submitted} submitted · {assignmentCounts.reviewed} reviewed</p>
                   <div className="mat-student-actions"><a href={`${portalHref("assignments")}${nextAssignment ? `#assignment-${encodeURIComponent(nextAssignment.id)}` : ""}`}>{nextAssignment ? "Open assignment" : "View assignments"} →</a></div>
                 </article>
                 <article>
@@ -2136,6 +2172,28 @@ export default async function StudentPortalPage({
         )}
 
 
+        {portalView === "progress" && (
+          <section className="mat-a056-progress" aria-labelledby="academic-progress-heading">
+            <div className="portal-simple-section-head"><div><h2 id="academic-progress-heading">Course completion</h2><p>Published lessons completed across your assigned academic courses. This is separate from tutor assessments.</p></div><a href={portalHref("courses")}>My learning →</a></div>
+            {overviewLearningUnavailable ? <p role="status">Course progress is temporarily unavailable. Refresh to load your saved records.</p> : !matAcademicCourses.length ? <p>No published academic courses assigned yet.</p> : (
+              <div className="mat-a056-course-grid">
+                {matAcademicCourses.map(course => {
+                  const lessons = orderedLessonsForCourse(course.id);
+                  const summary = progressSummary(lessons.map(lesson => lesson.id), completedMatLessonIds);
+                  const enrollment = matCourseEnrollments.find(item => item.course_id === course.id);
+                  const next = resumeForCourse(course.id);
+                  return <article key={course.id} className="mat-a056-course-card">
+                    <h3>{course.title}</h3>
+                    <p>{enrollment?.status === "paused" ? "Paused · read-only learning" : enrollment?.status === "completed" ? "Recorded enrolment status: completed" : "Assigned learning"}</p>
+                    {summary.percent === null ? <p>No published lessons yet.</p> : <><div className="mat-lms-progress-caption"><span>{summary.done} of {summary.total} lessons completed</span><strong>{summary.percent}%</strong></div><progress className="mat-lms-progress" value={summary.done} max={summary.total} aria-label={`${course.title} completion`} /><p>{summary.remaining} remaining</p></>}
+                    <div className="mat-course-card-actions">{next && <a href={lessonHref(next.id)} className="mat-course-primary">Continue learning</a>}<a href={courseOutlineHref(course.id)}>View curriculum →</a></div>
+                  </article>;
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
         {/* ==================================================================
             PRIMARY ACTIONS
            ================================================================== */}
@@ -2221,8 +2279,7 @@ export default async function StudentPortalPage({
                   </span>
 
                   <h2>
-                    Your learning
-                    progress
+                    Tutoring progress
                   </h2>
                 </div>
 
@@ -2256,8 +2313,7 @@ export default async function StudentPortalPage({
                     </h3>
 
                     <p>
-                      Your live learning plan updates as your tutor
-                      assesses topics, confidence and next steps.
+                      Your tutor assesses topics, confidence and next steps. The weighted topic score is an estimate, not course completion or a grade.
                     </p>
                   </div>
 
@@ -2270,7 +2326,7 @@ export default async function StudentPortalPage({
                     </strong>
 
                     <span>
-                      Plan progress
+                      Estimated topic score
                     </span>
                   </div>
 
@@ -2390,7 +2446,7 @@ export default async function StudentPortalPage({
                       </span>
 
                       <h3>
-                        Recent understanding trend
+                        Recent tutor understanding ratings
                       </h3>
                     </div>
 
@@ -2792,6 +2848,14 @@ export default async function StudentPortalPage({
               )}
 
 
+              {progressReports.length > 1 && (
+                <section className="mat-a056-report-history" aria-label="Earlier tutor reports">
+                  <h3>Earlier published tutor reports</h3>
+                  <p>Reports for the selected tutoring subject.</p>
+                  <ul>{progressReports.slice(1).map(report => <li key={report.id}><a href={`/portal/${encodeURIComponent(token)}/progress/${encodeURIComponent(report.id)}`} >{report.period_start} – {report.period_end}</a><span>{report.overall_score == null ? "No overall score" : `${report.overall_score}% reported score`}</span></li>)}</ul>
+                </section>
+              )}
+
               {plan.length > 0 && (
 
                 <div className="portal-topic-mastery-grid">
@@ -2925,13 +2989,15 @@ export default async function StudentPortalPage({
                   </div>
 
 
+                  {portalView === "calendar" && courses.length > 0 && allSessionsOverview(false)}
+
                   {nextSession ? (
                     <article className="portal-session-next-card">
 
                       <div className="portal-session-next-main">
 
                         <span className="portal-session-next-label">
-                          Next lesson
+                          {scheduledWindow(nextSession, now) === "current" ? "Scheduled session window" : "Next lesson"}
                         </span>
 
                         <h3>
@@ -3459,6 +3525,13 @@ export default async function StudentPortalPage({
                   </div>
 
 
+                  <div className="mat-assignment-summary" aria-label="Assignment status summary">
+                    <span><strong>{assignmentCounts.assigned}</strong> Awaiting work</span>
+                    <span><strong>{assignmentCounts.submitted}</strong> Submitted</span>
+                    <span><strong>{assignmentCounts.reviewed}</strong> Reviewed</span>
+                    <span><strong>{assignmentCounts.closed}</strong> Closed</span>
+                  </div>
+                  {learningMaterialsUnavailable && <p role="alert" className="portal-empty">Assignment files could not be loaded. Refresh before uploading another copy.</p>}
                   <div className="portal-homework-list">
 
                     {orderedHomework.map(
@@ -3470,6 +3543,7 @@ export default async function StudentPortalPage({
                           ] ||
                           null;
 
+                        const deadline = assignmentDeadline(item.status, item.due_date, todayKey);
                         return (
                           <article key={item.id} id={`assignment-${item.id}`}>
 
@@ -3504,6 +3578,7 @@ export default async function StudentPortalPage({
                                       item.due_date
                                     )}`
                                   : "No due date"}
+                                {deadline && <strong className="mat-assignment-deadline"> · {deadline}</strong>}
                               </small>
 
 
@@ -3549,20 +3624,15 @@ export default async function StudentPortalPage({
                             </div>
 
 
-                            {!(
-                              [
-                                "completed",
-                                "skipped",
-                              ] as string[]
-                            ).includes(
-                              item.status
-                            ) && (
+                            {(!learningMaterialsUnavailable || !canSubmitAssignment(item.status)) && (
 
                               <HomeworkAssignmentSubmission
                                 token={token}
                                 engagementId={engagement.id}
                                 homeworkId={item.id}
                                 homeworkTitle={item.title}
+                                readOnly={!canSubmitAssignment(item.status)}
+                                filesUnavailable={learningMaterialsUnavailable}
                                 existing={
                                   submission
                                     ? {
@@ -4122,7 +4192,7 @@ export default async function StudentPortalPage({
 
                         <strong>
                           {
-                            tutorSharedMaterials.length
+                            learningMaterialsUnavailable ? "—" : tutorSharedMaterials.length
                           }
                         </strong>
                       </div>
@@ -4134,7 +4204,7 @@ export default async function StudentPortalPage({
 
                         <strong>
                           {
-                            studentSharedMaterials.length
+                            learningMaterialsUnavailable ? "—" : studentSharedMaterials.length
                           }
                         </strong>
                       </div>
@@ -4163,7 +4233,7 @@ export default async function StudentPortalPage({
 
                         <span>
                           {
-                            generalLearningMaterials.length
+                            learningMaterialsUnavailable ? "—" : generalLearningMaterials.length
                           }{" "}
                           total
                         </span>
@@ -4171,7 +4241,7 @@ export default async function StudentPortalPage({
                       </div>
 
 
-                      <LearningMaterialsList
+                      {learningMaterialsUnavailable ? <p role="alert" className="portal-empty">Shared files could not be loaded. Refresh to try again.</p> : <LearningMaterialsList
                         searchable
                         materials={
                           generalLearningMaterials
@@ -4182,7 +4252,7 @@ export default async function StudentPortalPage({
                           token
                         )}/materials`}
                         emptyText="Your tutor can share worksheets, notes, slides, datasets and other learning material here."
-                      />
+                      />}
 
                     </div>
 

@@ -92,6 +92,7 @@ export default async function StudentPrintableProgressPage({
 
   const {
     data: engagement,
+    error: engagementError,
   } =
     await supabase
       .from(
@@ -110,6 +111,8 @@ export default async function StudentPrintableProgressPage({
       )
       .single();
 
+
+  if (engagementError || !engagement) notFound();
 
   const viewedAt =
     new Date()
@@ -149,7 +152,8 @@ export default async function StudentPrintableProgressPage({
       .eq(
         "student_id",
         link.student_id,
-      );
+      )
+      .eq("student_visible", true);
 
 
   if (viewError) {

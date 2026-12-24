@@ -832,6 +832,7 @@ export async function getPortalContext(
             "engagement_id",
             engagement.id
           )
+          .eq("student_id", link.student_id)
           .eq(
             "student_visible",
             true
@@ -1306,6 +1307,7 @@ export async function getPortalCourseContext(
           "engagement_id",
           selected.id,
         )
+        .eq("student_id", base.student.id)
         .eq(
           "student_visible",
           true,

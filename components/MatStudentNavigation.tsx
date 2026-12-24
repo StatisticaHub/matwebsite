@@ -17,7 +17,7 @@ export default function MatStudentNavigation({ token, courseId, active }: {
   const learningSection = ["courses", "progress"].includes(active);
   const activeClass = (view: string) => active === view ? "is-active" :
     ((view === "calendar" && sessionSection) || (view === "courses" && learningSection)) ? "is-section-active" : undefined;
-  return <MatWorkspaceNav className="portal-upgrade-nav mat-lms-nav mat-a05-nav" label="Student workspace">
+  return <MatWorkspaceNav className="portal-upgrade-nav mat-lms-nav mat-a05-nav" label="Student workspace" studentDisclosure>
     <span className="mat-lms-nav-label">Workspace</span>
     {destinations.map(([view, label]) => <a key={view} href={link(view)} aria-current={current(view)} className={activeClass(view)}>{label}</a>)}
     <a href="/portal/payments">Payments</a>
@@ -28,7 +28,7 @@ export default function MatStudentNavigation({ token, courseId, active }: {
     </>}
     {learningSection && <>
       <span className="mat-lms-nav-label mat-a05-secondary-label">Learning record</span>
-      <a href={link("progress")} aria-current={current("progress")} className={activeClass("progress")}>Tutor progress</a>
+      <a href={link("progress")} aria-current={current("progress")} className={activeClass("progress")}>Progress</a>
     </>}
     <span className="mat-lms-nav-label">Account &amp; support</span>
     <a href="/portal/me">My account</a>

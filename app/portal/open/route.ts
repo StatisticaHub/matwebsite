@@ -17,6 +17,8 @@ import {
   portalTokenPreview,
 } from "@/lib/student-portal";
 
+import { accountView } from "@/lib/student-account-overview";
+
 export const dynamic = "force-dynamic";
 
 export async function GET(
@@ -119,10 +121,8 @@ export async function GET(
     );
   }
 
-  return NextResponse.redirect(
-    new URL(
-      `/portal/${token}`,
-      request.url,
-    ),
-  );
+  const target = new URL(`/portal/${token}`, request.url);
+  const view = accountView(request.nextUrl.searchParams.get("view"));
+  if (view) target.searchParams.set("view", view);
+  return NextResponse.redirect(target);
 }

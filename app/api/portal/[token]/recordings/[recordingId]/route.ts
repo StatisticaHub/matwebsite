@@ -109,6 +109,7 @@ export async function GET(
     .from("tutoring_sessions")
     .select("id,engagement_id")
     .eq("id", recording.session_id)
+    .eq("status", "completed")
     .maybeSingle();
 
   if (

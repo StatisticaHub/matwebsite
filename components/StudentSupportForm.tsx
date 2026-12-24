@@ -13,8 +13,10 @@ import {
 export default function StudentSupportForm({
   token,
   engagementId,
+  accountWide = false,
 }: {
   token: string;
+  accountWide?: boolean;
 
   engagementId?:
     | string
@@ -95,6 +97,7 @@ export default function StudentSupportForm({
                   engagementId ||
                   null,
 
+                accountWide,
                 category,
 
                 message,
@@ -224,9 +227,7 @@ export default function StudentSupportForm({
       {status ===
         "sent" && (
         <p className="portal-form-success" role="status" aria-live="polite">
-          Request sent. Your
-          tutoring team can now
-          see it.
+          Request sent to MAT. You can check its status in your recent requests.
         </p>
       )}
 

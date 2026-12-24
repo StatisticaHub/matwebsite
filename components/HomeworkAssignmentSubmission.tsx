@@ -10,6 +10,8 @@ export default function HomeworkAssignmentSubmission({
   existing,
   materials,
   timeZone,
+  readOnly = false,
+  filesUnavailable = false,
 }: {
   token: string;
   engagementId: string;
@@ -23,13 +25,15 @@ export default function HomeworkAssignmentSubmission({
     | null;
   materials: any[];
   timeZone?: string | null;
+  readOnly?: boolean;
+  filesUnavailable?: boolean;
 }) {
   return (
     <div className="portal-assignment-submission-workspace">
       <div className="portal-assignment-submission-head">
         <div>
           <span className="portal-kicker">Your submission</span>
-          <strong>Upload your work for this assignment</strong>
+          <strong>{readOnly ? "Submission archive" : "Upload your work for this assignment"}</strong>
         </div>
 
         {materials.length > 0 && (
@@ -51,6 +55,12 @@ export default function HomeworkAssignmentSubmission({
         </div>
       )}
 
+      {readOnly ? <div className="portal-assignment-note-box">
+        <p>This assignment is closed. Your saved work remains available to review.</p>
+        {filesUnavailable ? <p role="alert">Attached files are temporarily unavailable.</p> : materials.length === 0 && <p>No attached files.</p>}
+        {existing?.note && <p style={{ whiteSpace: "pre-wrap" }}>{existing.note}</p>}
+        {existing?.submission_url && <p>Saved link: <span style={{ overflowWrap: "anywhere" }}>{existing.submission_url}</span></p>}
+      </div> : <>
       <div className="portal-assignment-upload-box">
         <LearningMaterialUploadForm
           role="student"
@@ -73,6 +83,7 @@ export default function HomeworkAssignmentSubmission({
           or external link only if it helps your tutor review the work.
         </small>
       </div>
+      </>}
     </div>
   );
 }

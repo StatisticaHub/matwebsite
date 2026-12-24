@@ -13,6 +13,8 @@ import {
 } from "@/lib/supabase/admin";
 
 
+import { validSupportBody } from "@/lib/student-account-overview";
+
 type Params = Promise<{
   token: string;
 }>;
@@ -116,32 +118,14 @@ export async function POST(
   }
 
 
-  let body: {
-    engagementId?:
-      | string
-      | null;
-
-    category?: string;
-    message?: string;
-  };
-
-
-  try {
-    body =
-      await request.json();
-
-  } catch {
-    return NextResponse.json(
-      {
-        error:
-          "Invalid request.",
-      },
-      {
-        status: 400,
-      },
-    );
+  let input: unknown;
+  try { input = await request.json(); } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
-
+  if (!validSupportBody(input)) {
+    return NextResponse.json({ error: "Please enter a valid request." }, { status: 400 });
+  }
+  const body = input;
 
   const requestedEngagementId =
     String(
@@ -247,8 +231,8 @@ export async function POST(
         },
       )
       .eq(
-        "portal_link_id",
-        link.id,
+        "student_id",
+        link.student_id,
       )
       .gte(
         "created_at",
@@ -261,6 +245,7 @@ export async function POST(
       "Could not count recent portal support requests:",
       recentCountError,
     );
+    return NextResponse.json({ error: "Support temporarily unavailable." }, { status: 503 });
   }
 
 
@@ -345,7 +330,7 @@ export async function POST(
     engagementId =
       engagement.id;
 
-  } else {
+  } else if (!body.accountWide) {
 
     /*
      * Backward-compatible fallback
