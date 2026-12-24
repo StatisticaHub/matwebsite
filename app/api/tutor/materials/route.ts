@@ -23,6 +23,7 @@ import {
   validCategory,
   validateLearningFile,
   verifiedLearningFile,
+  inspectStoredFilePrefix,
 } from "@/lib/learning-materials";
 
 export const dynamic = "force-dynamic";
@@ -469,6 +470,20 @@ export async function PUT(
       },
       { status: 400 },
     );
+  }
+
+  // Validate actual stored bytes before exposing the material to either party.
+  const { data: inspection, error: inspectionError } = await supabase.storage
+    .from(LEARNING_MATERIAL_BUCKET).createSignedUrl(storagePath, 60);
+  if (inspectionError || !inspection?.signedUrl) {
+    return NextResponse.json({ error: "File verification is temporarily unavailable." }, { status: 503 });
+  }
+  const contentCheck = await inspectStoredFilePrefix(inspection.signedUrl, filename, verified.sizeBytes);
+  if (contentCheck !== "valid") {
+    return NextResponse.json({ error: contentCheck === "invalid"
+      ? "The uploaded file contents do not match the selected file format."
+      : "File verification is temporarily unavailable. Please retry." },
+      { status: contentCheck === "invalid" ? 400 : 503 });
   }
 
   const title =

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import MatCourseCatalogue from "@/components/MatCourseCatalogue";
-import type { PublicCourse } from "@/lib/public-course-catalogue";
+import { publicCatalogueCourses, type PublicCourse } from "@/lib/public-course-catalogue";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ async function PublishedCourseCatalogue() {
     .order("academic_level", { ascending: true })
     .order("sort_order", { ascending: true });
   if (error) throw new Error("Unable to load the course catalogue.");
-  return <MatCourseCatalogue courses={(data || []) as PublicCourse[]} />;
+  return <MatCourseCatalogue courses={publicCatalogueCourses((data || []) as PublicCourse[])} />;
 }
 
 export default function CoursesPage() {

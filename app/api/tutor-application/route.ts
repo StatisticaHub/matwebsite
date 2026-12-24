@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasServerSupabaseConfig } from "@/lib/supabase/config";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { matchesFilePrefix } from "@/lib/learning-materials";
 
 import { readBoundedBody, RequestTooLargeError } from "@/lib/bounded-request";
 
@@ -241,6 +242,19 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const extension = allowedCertificateTypes.get(certificate.type);
+  const fileBuffer = Buffer.from(await certificate.arrayBuffer());
+  const originalExtension = certificate.name.split(".").pop()?.toLowerCase();
+  const extensionMatches = extension === "jpg"
+    ? originalExtension === "jpg" || originalExtension === "jpeg"
+    : originalExtension === extension;
+  if (!extension || !extensionMatches || !matchesFilePrefix(`certificate.${extension}`, fileBuffer)) {
+    return NextResponse.json(
+      { error: "The certificate contents do not match the selected PDF, JPG or PNG format." },
+      { status: 400 },
+    );
+  }
+
   const turnstile =
     await verifyTurnstileToken({
       token:
@@ -367,16 +381,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const extension =
-    allowedCertificateTypes.get(certificate.type) || "bin";
-
   const storagePath =
     `${application.id}/` +
     `${crypto.randomUUID()}.${extension}`;
-
-  const fileBuffer = Buffer.from(
-    await certificate.arrayBuffer(),
-  );
 
   const { error: uploadError } = await supabase.storage
     .from("tutor-application-documents")

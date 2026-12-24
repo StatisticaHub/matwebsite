@@ -25,8 +25,8 @@ type CourseDetails = {course:{description:string|null;prerequisites_note:string|
 async function courseDetails(course:Course):Promise<CourseDetails>{
  const db=createAdminClient();
  const [details,modules,outcomes]=await Promise.all([
-  db.from("academic_courses").select("description,prerequisites_note,audience_note").eq("id",course.id).maybeSingle(),
-  db.from("academic_course_modules").select("id,description,learning_purpose,prerequisites_note").eq("course_id",course.id),
+  db.from("academic_courses").select("description,prerequisites_note,audience_note").eq("id",course.id).eq("lifecycle_status","published").maybeSingle(),
+  db.from("academic_course_modules").select("id,description,learning_purpose,prerequisites_note").eq("course_id",course.id).eq("lifecycle_status","published"),
   db.from("academic_course_learning_outcomes").select("outcome").eq("course_id",course.id).order("sort_order"),
  ]);
  return {course:details.error?null:details.data,modules:modules.error?[]:modules.data??[],outcomes:outcomes.error?[]:outcomes.data??[],unavailable:!!(details.error||modules.error||outcomes.error)};

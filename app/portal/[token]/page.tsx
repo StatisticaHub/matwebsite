@@ -1,3 +1,4 @@
+import MatRegressionLab from "@/components/MatRegressionLab";
 import MatLearningHierarchy, { MatLearningLesson, learningHref } from "@/components/MatLearningHierarchy";
 import MatInferenceReader, { INFERENCE_COURSE_ID, inferenceLesson } from "@/components/MatInferenceReader";
 import "../mat-focus-reader.css";
@@ -593,6 +594,7 @@ export default async function StudentPortalPage({
             "id,code,title,academic_level",
           )
           .in("id", matCourseIds)
+          .eq("lifecycle_status", "published")
           .order("sort_order"),
         learningOsClient
           .from("academic_course_modules")
@@ -600,6 +602,7 @@ export default async function StudentPortalPage({
             "id,course_id,module_key,title,sort_order",
           )
           .in("course_id", matCourseIds)
+          .eq("lifecycle_status", "published")
           .order("sort_order"),
       ]);
 
@@ -623,6 +626,10 @@ export default async function StudentPortalPage({
           academicModuleResult.data || [];
       }
 
+      // MAT_A02: fail closed when the parent course is not published.
+      const publishedCourseIds = new Set(matAcademicCourses.map(course => course.id));
+      matCourseEnrollments = matCourseEnrollments.filter(row => publishedCourseIds.has(row.course_id));
+      matCourseModules = matCourseModules.filter(row => publishedCourseIds.has(row.course_id));
       const matModuleIds =
         matCourseModules.map(
           (item) => item.id,
@@ -639,6 +646,7 @@ export default async function StudentPortalPage({
               "id,module_id,lesson_number,title,sort_order",
             )
             .in("module_id", matModuleIds)
+            .eq("lifecycle_status", "published")
             .order("lesson_number");
 
         if (lessonError) {
@@ -677,7 +685,7 @@ export default async function StudentPortalPage({
     } =
       await learningOsClient
         .from("learner_lesson_progress")
-        .select("lesson_id")
+        .select("lesson_id,course_id")
         .eq(
           "learner_id",
           learnerProfile.id,
@@ -691,10 +699,10 @@ export default async function StudentPortalPage({
     } else {
       completedMatLessonIds =
         new Set(
-          (progressRows || []).map(
-            (item) =>
-              item.lesson_id,
-          ),
+          (progressRows || []).filter(item => {
+            const lesson = matCourseLessons.find(row => row.id === item.lesson_id);
+            return !!lesson && matCourseModules.some(module => module.id === lesson.module_id && module.course_id === item.course_id);
+          }).map(item => item.lesson_id),
         );
     }
   }
@@ -732,7 +740,7 @@ export default async function StudentPortalPage({
     sort_order: number;
   }> = [];
 
-  if (selectedAcademicLessonId) {
+  if (selectedAcademicLessonId && matCourseLessons.some(row => row.id === selectedAcademicLessonId)) {
     const lessonReaderClient =
       createAdminClient();
 
@@ -746,6 +754,7 @@ export default async function StudentPortalPage({
           "id,module_id,lesson_number,title",
         )
         .eq("id", selectedAcademicLessonId)
+        .eq("lifecycle_status", "published")
         .maybeSingle();
 
     if (lessonRowError) {
@@ -784,6 +793,7 @@ export default async function StudentPortalPage({
               "lesson_id",
               lessonRow.id,
             )
+            .in("lifecycle_status", ["approved", "published"])
             .order("sort_order", {
               ascending: true,
             });
@@ -834,6 +844,7 @@ export default async function StudentPortalPage({
           "lesson_id",
           selectedAcademicLesson.id,
         )
+        .in("lifecycle_status", ["approved", "published"])
         .order("sort_order", {
           ascending: true,
         });
@@ -845,7 +856,7 @@ export default async function StudentPortalPage({
       );
     } else {
       selectedAcademicLessonExercises =
-        (exerciseRows || []).map(
+        (exerciseRows || []).filter(exercise => !exercise.section_id || selectedAcademicLessonSections.some(section => section.id === exercise.section_id)).map(
           (exercise) => ({
             id: exercise.id,
             lesson_id:
@@ -911,7 +922,7 @@ export default async function StudentPortalPage({
         .sort(
           (a, b) =>
             a.sort_order -
-            b.sort_order,
+            b.sort_order || a.id.localeCompare(b.id),
         );
 
     const moduleOrder =
@@ -946,7 +957,7 @@ export default async function StudentPortalPage({
           a.sort_order -
             b.sort_order ||
           a.lesson_number -
-            b.lesson_number,
+            b.lesson_number || a.id.localeCompare(b.id),
       );
   }
 
@@ -954,7 +965,7 @@ export default async function StudentPortalPage({
   // Resume only unfinished lessons in an active/assigned enrolment.
   // All candidates are drawn from the existing learner-scoped course data.
   function resumeForCourse(courseId: string) {
-    const enrollment = matCourseEnrollments.find(item => item.course_id === courseId && ["active", "assigned"].includes(item.status));
+    const enrollment = matCourseEnrollments.find(item => item.course_id === courseId && ["active", "assigned", "completed"].includes(item.status));
     if (!enrollment) return null;
     const unfinished = orderedLessonsForCourse(courseId).filter(lesson => !completedMatLessonIds.has(lesson.id));
     return unfinished.find(lesson => lesson.id === enrollment.current_lesson_id) || unfinished[0] || null;
@@ -1024,6 +1035,8 @@ export default async function StudentPortalPage({
         ] || null
       : null;
 
+
+  const selectedEnrollmentPaused = matCourseEnrollments.some(row => row.course_id === selectedAcademicCourse?.id && row.status === "paused");
 
   const selectedLessonCompleted =
     selectedAcademicLesson
@@ -1844,7 +1857,7 @@ export default async function StudentPortalPage({
      ))}</>}
      footer={<nav className="portal-lesson-navigation" aria-label="Lesson navigation">
        <div>{previousAcademicLesson?<a href={`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(previousAcademicLesson.id)}`}>← Previous</a>:<span/>}</div>
-       <div className="portal-lesson-completion">{selectedLessonCompleted?<span className="is-complete">✓ Completed</span>:<MatLessonCompleteButton key={selectedAcademicLesson.id} endpoint={`/api/portal/${encodeURIComponent(token)}/courses/lessons/${encodeURIComponent(selectedAcademicLesson.id)}/complete`}/>}</div>
+       <div className="portal-lesson-completion">{selectedLessonCompleted?<span className="is-complete">✓ Completed</span>:selectedEnrollmentPaused?<span>Course paused</span>:<MatLessonCompleteButton key={selectedAcademicLesson.id} endpoint={`/api/portal/${encodeURIComponent(token)}/courses/lessons/${encodeURIComponent(selectedAcademicLesson.id)}/complete`}/>}</div>
        <div>{nextAcademicLesson?<a href={`/portal/${encodeURIComponent(token)}?view=courses&lesson=${encodeURIComponent(nextAcademicLesson.id)}`}>Next →</a>:<a href={learningHref(`/portal/${encodeURIComponent(token)}?view=courses`, matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id, selectedAcademicLesson.module_id)}>Back to module →</a>}</div>
      </nav>}
    />
@@ -2048,6 +2061,8 @@ export default async function StudentPortalPage({
                       <span className="is-complete">
                         ✓ Completed
                       </span>
+                    ) : selectedEnrollmentPaused ? (
+                      <span>Course paused</span>
                     ) : (
                       <MatLessonCompleteButton
   endpoint={`/api/portal/${encodeURIComponent(
@@ -2079,6 +2094,7 @@ export default async function StudentPortalPage({
               </div>
             )
 )}
+   <MatRegressionLab courseId={matCourseModules.find(m=>m.id===selectedAcademicLesson.module_id)?.course_id || selectedAcademicCourse?.id} lessonId={selectedAcademicLesson.id}/>
  </MatLearningLesson>
 )
  : (

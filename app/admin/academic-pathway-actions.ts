@@ -93,6 +93,7 @@ export async function assignLearnerAcademicCourse(
     .from("academic_courses")
     .select("id")
     .eq("id", courseId)
+    .eq("lifecycle_status", "published")
     .maybeSingle();
 
   if (courseError) {
@@ -100,7 +101,7 @@ export async function assignLearnerAcademicCourse(
   }
 
   if (!course) {
-    throw new Error("Academic course not found.");
+    throw new Error("Only published academic courses may be assigned.");
   }
 
   const learner = await getOrCreateLearnerProfile(
@@ -187,6 +188,7 @@ export async function setLearnerAcademicLesson(
     .from("academic_lessons")
     .select("id,module_id")
     .eq("id", lessonId)
+    .eq("lifecycle_status", "published")
     .maybeSingle();
 
   if (lessonError) {
@@ -201,6 +203,7 @@ export async function setLearnerAcademicLesson(
     .from("academic_course_modules")
     .select("id,course_id")
     .eq("id", lesson.module_id)
+    .eq("lifecycle_status", "published")
     .maybeSingle();
 
   if (moduleError) {
@@ -211,6 +214,19 @@ export async function setLearnerAcademicLesson(
     throw new Error(
       "The selected lesson does not belong to this MAT course.",
     );
+  }
+
+  const { data: publishedCourse, error: publicationError } = await supabase
+    .from("academic_courses")
+    .select("id")
+    .eq("id", enrollment.course_id)
+    .eq("lifecycle_status", "published")
+    .maybeSingle();
+  if (publicationError || !publishedCourse) {
+    throw new Error("Only published courses can receive lesson assignments.");
+  }
+  if (!["assigned", "active", "paused"].includes(enrollment.status)) {
+    throw new Error("This enrollment cannot receive a new lesson position.");
   }
 
   const now = new Date().toISOString();
@@ -226,7 +242,9 @@ export async function setLearnerAcademicLesson(
       started_at: enrollment.started_at || now,
       updated_at: now,
     })
-    .eq("id", enrollment.id);
+    .eq("id", enrollment.id)
+    .eq("learner_id", learner.id)
+    .eq("status", enrollment.status);
 
   if (updateError) {
     throw new Error(updateError.message);

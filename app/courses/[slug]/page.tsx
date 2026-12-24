@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AcademicMarkdown from "@/components/AcademicMarkdown";
 import AcademicProbabilityLab from "@/components/AcademicProbabilityLab";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { courseArea, courseLevel } from "@/lib/public-course-catalogue";
+import { courseArea, courseLevel, publicCourseLookupSlugs, selectPublicCourse, publicCourseCanonicalSlug, isPublicProbabilityV2 } from "@/lib/public-course-catalogue";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -72,7 +72,7 @@ const loadCourse = cache(async (slug: string) => {
     createAdminClient();
 
   const {
-    data: course,
+    data: courseRows,
     error: courseError,
   } = await supabase
     .from("academic_courses")
@@ -92,21 +92,17 @@ const loadCourse = cache(async (slug: string) => {
         benchmark_note
       `,
     )
-    .eq(
-      "slug",
-      slug,
-    )
+    .in("slug", publicCourseLookupSlugs(slug))
     .eq(
       "lifecycle_status",
       "published",
-    )
-    .maybeSingle();
+    );
 
   if (courseError) throw new Error("Unable to load the course.");
-  if (!course) return null;
-
-  const typedCourse =
-    course as Course;
+  const rows = (courseRows || []) as Course[];
+  const typedCourse = selectPublicCourse(slug, rows);
+  if (!typedCourse) return null;
+  const canonicalSlug = publicCourseCanonicalSlug(typedCourse, rows);
 
   const [
     modulesResult,
@@ -224,6 +220,7 @@ const loadCourse = cache(async (slug: string) => {
   return {
     course:
       typedCourse,
+    canonicalSlug,
 
     modules,
 
@@ -262,6 +259,7 @@ export async function generateMetadata(
     description:
       result.course.description ||
       `Study ${result.course.title} with My Academic Tutor.`,
+    alternates: { canonical: `/courses/${result.canonicalSlug}` },
   };
 }
 
@@ -282,6 +280,10 @@ export default async function CoursePage(
     notFound();
   }
 
+  if (slug !== result.canonicalSlug) {
+    redirect(`/courses/${result.canonicalSlug}`);
+  }
+
   const {
     course,
     modules,
@@ -298,7 +300,7 @@ export default async function CoursePage(
   });
   const enquiryHref = `/find-a-tutor?${enquiry.toString()}`;
 
-  const isProbability = course.code === "STAT-UG-101-V2";
+  const isProbability = isPublicProbabilityV2(course);
   const timedLessons = lessons.filter(l => l.estimated_minutes != null && l.estimated_minutes > 0);
   const totalMinutes = timedLessons.reduce((sum,l)=>sum+(l.estimated_minutes ?? 0),0);
   return <div className="mat-courses-page mat-flagship-course">

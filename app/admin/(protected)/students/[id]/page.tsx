@@ -203,6 +203,7 @@ export default async function StudentDetailPage({
         .from("academic_course_modules")
         .select("id,course_id,module_key,title,sort_order")
         .in("course_id", courseIds)
+        .eq("lifecycle_status", "published")
         .order("sort_order");
 
       if (moduleResult.error) {
@@ -222,6 +223,7 @@ export default async function StudentDetailPage({
             "id,module_id,lesson_number,title,lifecycle_status,sort_order",
           )
           .in("module_id", moduleIds)
+          .eq("lifecycle_status", "published")
           .order("lesson_number");
 
         if (lessonResult.error) {
@@ -850,7 +852,7 @@ export default async function StudentDetailPage({
                   </p>
                 </div>
 
-                <form
+                {course?.lifecycle_status === "published" && ["assigned", "active", "paused"].includes(enrollment.status) && <form
                   action={setLearnerAcademicLesson}
                   className="admin-inline-form"
                 >
@@ -898,7 +900,7 @@ export default async function StudentDetailPage({
                   <button type="submit">
                     Save lesson
                   </button>
-                </form>
+                </form>}
               </article>
             );
           })}
@@ -933,7 +935,7 @@ export default async function StudentDetailPage({
                 {academicCourses
                   .filter(
                     (course) =>
-                      !learnerCourseEnrollments.some(
+                      course.lifecycle_status === "published" && !learnerCourseEnrollments.some(
                         (enrollment) =>
                           enrollment.course_id === course.id,
                       ),
