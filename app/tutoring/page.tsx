@@ -24,6 +24,15 @@ const disciplineDetails: Record<string, { summary: string; topics: string[] }> =
   biotechnology: { summary: "Connect molecular and cellular mechanisms with experimental evidence.", topics: ["Genetics & biochemistry", "Plant biology & botany", "PCR & experimental principles"] },
 };
 
+const focusedTopics: Record<string, { topics: string[]; guides: string[] }> = {
+  statistics: { topics: ["Probability & inference", "Regression & econometrics", "R, SPSS & statistical software"], guides: ["statistics-tutor-online", "r-statistics-tutor", "spss-tutor", "econometrics-tutor"] },
+  mathematics: { topics: ["Calculus & analysis", "Linear algebra & matrices", "Differential equations"], guides: [] },
+  "data-science": { topics: ["Python, R & SQL", "Machine learning & clustering", "Data cleaning & visualisation"], guides: ["data-science-tutor"] },
+  biostatistics: { topics: ["Clinical trials & study design", "Epidemiology", "Survival & health-data analysis"], guides: ["medical-statistics-tutor"] },
+  bioinformatics: { topics: ["Genomics & sequencing", "RNA-seq & gene expression", "Computational workflows"], guides: [] },
+  biotechnology: { topics: ["Molecular biology & genetics", "Biochemistry & plant biology", "PCR & experimental principles"], guides: [] },
+};
+
 const serviceDescriptions: Record<string, string> = {
   "one-to-one-tutoring": "Build understanding with regular, personalised sessions in your chosen subject.",
   "exam-preparation": "Revise difficult concepts and practise exam-style questions with feedback.",
@@ -96,11 +105,19 @@ export default function Page() {
         <div className={styles.services}>{tutoringServices.map((service,index)=><Link key={service.slug} href={`/tutoring/${service.slug}`} className={styles.service}><span className={styles.number}>{String(index+1).padStart(2,"0")}</span><div><h3>{service.title}</h3><p>{serviceDescriptions[service.slug] || service.short}</p></div><span className={styles.more} aria-hidden="true">View details →</span></Link>)}</div>
       </div>
     </section>
-    <section className={styles.section}>
+    <section className={styles.section} aria-labelledby="focused-support-title">
       <div className={styles.wrap}>
-        <header className={styles.sectionHead}><div><p className={styles.eyebrow}>FOCUSED SUPPORT</p><h2>Explore specific methods and tools.</h2></div><p>Looking for a particular statistical method, research approach or software package? Browse our existing specialist tutoring pages below.</p></header>
-        <div className={styles.specialists}>{highIntentTutoringPages.map(page=><Link key={page.slug} href={`/tutoring/${page.slug}`}><span>{page.title}</span><span aria-hidden="true">→</span></Link>)}</div>
-        <p className={styles.topicNote}>For other mathematics, computing or life-science topics, <Link href="/subjects">browse all six disciplines</Link> or tell us what you are studying when requesting tutoring.</p>
+        <header className={styles.sectionHead}><div><p className={styles.eyebrow}>FOCUSED SUPPORT</p><h2 id="focused-support-title">Find support for the topic you need.</h2></div><p>Explore a method, scientific concept or software tool across all six disciplines. Choose a subject to see its learning topics and available tutoring pathways.</p></header>
+        <div className={styles.focusGrid}>
+          {coreSubjects.map(subject=>{const detail=focusedTopics[subject.slug];return <article className={styles.focusCard} key={subject.slug}>
+            <div className={styles.focusHeading}><div className={styles.focusVisual} data-discipline={subject.slug}><SubjectVisual slug={subject.slug}/></div><h3>{subject.name}</h3></div>
+            <ul className={styles.focusTopics}>{detail.topics.map(topic=><li key={topic}>{topic}</li>)}</ul>
+            <Link href={`/subjects/${subject.slug}`} className={styles.more}>Explore {subject.name.toLowerCase()} <span aria-hidden="true">→</span></Link>
+            {detail.guides.length>0 && <details className={styles.focusDisclosure}><summary>Specialist tutoring pages</summary><div className={styles.focusLinks}>{detail.guides.map(slug=>{const guide=highIntentTutoringPages.find(page=>page.slug===slug);return guide?<Link key={slug} href={`/tutoring/${guide.slug}`}>{guide.title} <span aria-hidden="true">→</span></Link>:null;})}</div></details>}
+          </article>;})}
+        </div>
+        <div className={styles.researchSupport}><div><p className={styles.eyebrow}>ACROSS DISCIPLINES</p><h3>Research methods & independent projects</h3><p>Understand study design, evidence, analysis choices and reproducible workflows. Your assessed work remains your own.</p></div><div className={styles.focusLinks}>{highIntentTutoringPages.filter(page=>page.slug==="research-methods-tutor"||page.slug==="dissertation-statistics-support").map(page=><Link key={page.slug} href={`/tutoring/${page.slug}`}>{page.title} <span aria-hidden="true">→</span></Link>)}<Link href="/tutoring/dissertation-research">Dissertation & research project support <span aria-hidden="true">→</span></Link></div></div>
+        <p className={styles.topicNote}>Not sure which topic fits? <Link href="/find-a-tutor">Tell us what you are studying</Link> and we can discuss suitable support. Tutor availability depends on your topic and level.</p>
       </div>
     </section>
     <section className={`${styles.section} ${styles.soft}`}>

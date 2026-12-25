@@ -106,3 +106,31 @@
 .page .service{border-left:3px solid #8caf9e}
 @media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.labStage{max-width:560px;width:100%;margin-inline:auto}}
 @media print{.lab{display:block;box-shadow:none}.labStage{max-width:420px}.labSection{background:white}.labControls select,.labControls fieldset{display:none}}
+
+/* R03: explicit SVG paint and balanced focused support. */
+.labPlot path[fill="none"]{fill:none}
+.labPlot text{fill:#355950}
+.focusGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.focusCard{display:flex;flex-direction:column;align-items:stretch;min-width:0;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,22px);background:#fff;gap:12px}
+.focusHeading{display:flex;align-items:center;gap:12px;min-width:0}
+.focusHeading h3{font-size:clamp(1.1rem,1.6vw,1.35rem);overflow-wrap:anywhere}
+.focusVisual{flex:0 0 60px;width:60px;height:48px;border-radius:8px;display:grid;place-items:center;background:#e7f0e9;color:#24675b}
+.focusVisual svg{width:54px;height:40px}
+.focusVisual[data-discipline=mathematics]{background:#f3eddd;color:#80632b}
+.focusVisual[data-discipline=data-science]{background:#e9eff6;color:#355d80}
+.focusVisual[data-discipline=biostatistics]{background:#f4e9ee;color:#875364}
+.focusVisual[data-discipline=bioinformatics]{background:#efedf6;color:#615887}
+.focusVisual[data-discipline=biotechnology]{background:#eaf1e2;color:#4a7041}
+.focusTopics{margin:0;padding-left:19px;color:var(--muted);font-size:.91rem;line-height:1.65}
+.focusTopics li+li{margin-top:5px}
+.focusCard>.more{margin-top:auto;align-self:flex-start}
+.focusDisclosure{border-top:1px solid var(--line)}
+.focusDisclosure summary{min-height:44px;padding-block:10px;cursor:pointer;color:#145d50;font-weight:650;font-size:.82rem}
+.focusLinks{display:grid;gap:0;min-width:0}
+.page .focusLinks a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 0;color:#145d50;text-decoration:none;font-size:.86rem;font-weight:650;border-bottom:1px solid var(--line)}
+.page .focusLinks a:hover{text-decoration:underline;text-underline-offset:3px}
+.researchSupport{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:20px 36px;background:#f4f7f1;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);margin-top:18px;align-items:center}
+.researchSupport h3{margin-bottom:10px}
+@media(max-width:900px){.focusGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.focusGrid,.researchSupport{grid-template-columns:minmax(0,1fr)}}
+@media print{.focusCard,.researchSupport{break-inside:avoid;box-shadow:none}}
