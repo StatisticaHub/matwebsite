@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import MatCourseArtwork from "@/components/MatCourseArtwork";
 import AcademicMarkdown from "@/components/AcademicMarkdown";
 import AcademicProbabilityLab from "@/components/AcademicProbabilityLab";
 import { notFound, redirect } from "next/navigation";
@@ -322,7 +323,7 @@ export default async function CoursePage(
           <dl className="mat-flagship-facts"><div><dt>Modules</dt><dd>{modules.length}</dd></div><div><dt>Lessons</dt><dd>{lessons.length}</dd></div>{timedLessons.length===lessons.length&&lessons.length>0&&<div><dt>Estimated study time</dt><dd>{Math.round(totalMinutes/60)} h</dd></div>}{assessmentCount !== null && assessmentCount > 0 && <div><dt>Assessment papers</dt><dd>{assessmentCount}</dd></div>}</dl>
           <div className="mat-flagship-actions"><Link className="button button-primary" href={enquiryHref}>Enquire about enrolment</Link><Link className="button button-secondary" href="/portal/login">Student sign in</Link></div>
         </div>
-        <aside className="mat-flagship-hero-note"><span>My Academic Tutor · Academic courses</span><h2>Learn the reasoning, not just the formula.</h2><p>Explore the curriculum, build concepts in sequence and develop your subject understanding through examples and practice.</p><a href="#curriculum">Explore curriculum ↓</a></aside>
+        <aside className="mat-flagship-hero-note"><MatCourseArtwork code={course.code}/><span>My Academic Tutor · Academic courses</span><h2>Learn the reasoning, not just the formula.</h2><p>Explore the curriculum, build concepts in sequence and develop your subject understanding through examples and practice.</p><a href="#curriculum">Explore curriculum ↓</a></aside>
       </div>
     </div></section>
     <div className="shell mat-flagship-jump"><nav aria-label="On this page"><a href="#outcomes">Learning outcomes</a><a href="#curriculum">Curriculum</a>{isProbability&&<a href="#learning-preview">Interactive preview</a>}<a href="#assessment">Assessment</a><a href="#before-you-begin">Before you begin</a></nav></div>

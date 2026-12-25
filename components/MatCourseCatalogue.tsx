@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MatCourseArtwork from "@/components/MatCourseArtwork";
 import { useState } from "react";
 import { courseArea, courseAreas, courseLevel, publicCourseCode, type PublicCourseCard } from "@/lib/public-course-catalogue";
 
@@ -26,7 +27,7 @@ export default function MatCourseCatalogue({ courses }: { courses: PublicCourseC
     </div>
     <div className="mat-course-results"><p role="status">{visible.length} {visible.length === 1 ? "course" : "courses"}{visible.length !== courses.length ? ` of ${courses.length}` : ""}</p>{(query || area !== "all" || level !== "all") && <button type="button" onClick={reset}>Clear filters</button>}</div>
     {visible.length ? <div className="mat-course-grid">{visible.map((course) => <article className="mat-course-card" key={course.id}>
-      <div className="mat-course-card-meta"><span>{courseArea(course.code).label}</span><span>{courseLevel(course.academic_level)}</span></div>
+      <MatCourseArtwork code={course.code}/><div className="mat-course-card-meta"><span>{courseArea(course.code).label}</span><span>{courseLevel(course.academic_level)}</span></div>
       <small>{publicCourseCode(course)}</small>
       <h2>{course.title}</h2>
       {course.description && <p>{course.description}</p>}

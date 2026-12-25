@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import MatCourseArtwork from "@/components/MatCourseArtwork";
 import type { Metadata } from "next";
 import TrackedLink from "@/components/TrackedLink";
 import TestimonialCard from "@/components/TestimonialCard";
@@ -77,7 +78,7 @@ async function FeaturedCourses() {
   return <section className="mat2-section" aria-labelledby="mat-featured-title"><div className="mat2-shell">
     <p className="mat2-kicker">Structured academic learning</p><h2 id="mat-featured-title">Build your knowledge, step by step.</h2>
     <p className="mat-home-section-intro">Explore published course outlines and enquire about access. Enrolled learners study in their private workspace.</p>
-    {courses.length > 0 && <ul className={styles.courseGrid} aria-label="Featured published courses">{courses.map((course,index)=><li key={course.id} className={styles.courseCard}><span className={styles.courseIndex} aria-hidden="true">{String(index+1).padStart(2,"0")} <span>CURRICULUM</span></span><span className={styles.courseEyebrow}>{courseLevel(course.academic_level)}</span><h3><Link href={`/courses/${course.slug}`} prefetch={false}>{course.title}</Link></h3><Link href={`/courses/${course.slug}`} className="mat2-text-link" prefetch={false} aria-label={`View ${course.title} curriculum`}>View curriculum <span aria-hidden="true">↗</span></Link></li>)}</ul>}
+    {courses.length > 0 && <ul className={styles.courseGrid} aria-label="Featured published courses">{courses.map((course,index)=><li key={course.id} className={styles.courseCard}><span className={styles.courseIndex} aria-hidden="true">{String(index+1).padStart(2,"0")} <span>CURRICULUM</span></span><MatCourseArtwork code={course.code}/><span className={styles.courseEyebrow}>{courseLevel(course.academic_level)}</span><h3><Link href={`/courses/${course.slug}`} prefetch={false}>{course.title}</Link></h3><Link href={`/courses/${course.slug}`} className="mat2-text-link" prefetch={false} aria-label={`View ${course.title} curriculum`}>View curriculum <span aria-hidden="true">↗</span></Link></li>)}</ul>}
     <Link href="/courses" className="mat2-text-link" prefetch={false}>Browse academic courses <span aria-hidden="true">↗</span></Link>
   </div></section>;
 }
