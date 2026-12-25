@@ -1,249 +1,114 @@
-import { tutoringStartingPrice } from "@/lib/public-pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
-
 import TrackedLink from "@/components/TrackedLink";
+import { tutoringStartingPrice } from "@/lib/public-pricing";
 import { tutoringServices } from "@/lib/tutoring-services";
 import { highIntentTutoringPages } from "@/lib/high-intent-tutoring";
+import { coreSubjects } from "@/lib/tutoring-data";
+import MatScienceShowcase from "./MatScienceShowcase";
+import styles from "./tutoring-release.module.css";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://www.myacademictutor.com";
-
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://www.myacademictutor.com";
 export const metadata: Metadata = {
-  title: "Personalised Online Tutoring",
-  description:
-    "Specialist one-to-one tutoring in quantitative and life sciences, from university study to research-level learning.",
-  alternates: {
-    canonical: `${siteUrl}/tutoring`,
-  },
+  title: "Personalised Online Tutoring | Quantitative & Life Sciences",
+  description: "Specialist one-to-one tutoring for adult learners in statistics, mathematics, data science, biostatistics, bioinformatics and biotechnology, from university study to research-level learning.",
+  alternates: { canonical: `${siteUrl}/tutoring` },
 };
 
+const disciplineDetails: Record<string, { summary: string; topics: string[] }> = {
+  statistics: { summary: "Reason with data, uncertainty and statistical models.", topics: ["Probability & inference", "Regression & design", "R, SPSS & Stata"] },
+  mathematics: { summary: "Develop intuition, mathematical reasoning and problem-solving skills.", topics: ["Algebra & calculus", "Linear algebra", "Analysis & differential equations"] },
+  "data-science": { summary: "Turn data into meaningful, reproducible analyses.", topics: ["Python, R & SQL", "Machine learning", "Data visualisation"] },
+  biostatistics: { summary: "Understand quantitative methods for health and medical research.", topics: ["Clinical trials", "Epidemiology", "Survival analysis"] },
+  bioinformatics: { summary: "Connect biological questions with computational methods.", topics: ["Genomics & NGS", "RNA-seq", "Reproducible workflows"] },
+  biotechnology: { summary: "Connect molecular and cellular mechanisms with experimental evidence.", topics: ["Genetics & biochemistry", "Plant biology & botany", "PCR & experimental principles"] },
+};
+
+const serviceDescriptions: Record<string, string> = {
+  "one-to-one-tutoring": "Build understanding with regular, personalised sessions in your chosen subject.",
+  "exam-preparation": "Revise difficult concepts and practise exam-style questions with feedback.",
+  "university-tutoring": "Work through lecture material, problem sheets, scientific concepts and practical methods.",
+  "masters-support": "Explore advanced theory, specialist methods, scientific computing and research preparation.",
+  "statistics-data-analysis": "Connect method choice, calculations, software and the interpretation of evidence.",
+  "dissertation-research": "Develop your understanding of research design, methodology and interpretation while keeping your work your own.",
+  "coding-software": "Understand programming, scientific software, errors and reproducible analytical workflows.",
+};
+
+function SubjectVisual({ slug }: { slug: string }) {
+  return <svg aria-hidden="true" focusable="false" viewBox="0 0 96 64" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    {slug === "statistics" ? <><path d="M8 53H88M10 49C28 49 27 11 48 11S68 49 86 49"/><path d="M48 11V53" strokeDasharray="3 4" opacity=".65"/></> :
+     slug === "mathematics" ? <><path d="M8 32H88M48 6V58" opacity=".4"/><path d="M13 9Q48 104 83 9"/><circle cx="48" cy="56" r="2" fill="currentColor"/></> :
+     slug === "data-science" ? <><path d="M10 8V54H88" opacity=".45"/><path d="M15 49L85 12" strokeDasharray="4 4"/>{[[20,42],[31,45],[36,32],[48,33],[56,21],[67,25],[80,13]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3" fill="currentColor" stroke="none"/>)}</> :
+     slug === "biostatistics" ? <><path d="M10 8V54H88" opacity=".45"/><path d="M11 13H28V20H44V28H65V34H85"/><path d="M11 13H23V29H42V39H60V47H85" strokeDasharray="3 3"/></> :
+     slug === "bioinformatics" ? <>{Array.from({length:35},(_,i)=><rect key={i} x={14+(i%7)*10} y={7+Math.floor(i/7)*10} width="8" height="8" rx="1" fill="currentColor" stroke="none" opacity={.16+((i*3+Math.floor(i/7))%5)*.18}/>)}</> :
+     <><ellipse cx="48" cy="32" rx="35" ry="24"/><ellipse cx="48" cy="32" rx="12" ry="10"/><path d="M21 27q8 -9 13 2t-8 8M67 18q12 7 0 13M65 44l8 -4M29 46l6 -5M44 29l8 6M52 29l-8 6"/></>}
+  </svg>;
+}
+
 export default function Page() {
-  return (
-    <>
-      {/* ============================================================
-          HERO
-          ============================================================ */}
-
-      <section className="tutoring-v3-hero">
-        <div className="shell tutoring-v3-hero-grid">
-          <div className="tutoring-v3-hero-copy">
-            <span className="eyebrow">
-              PERSONALISED ONE-TO-ONE TUTORING
-            </span>
-
-            <h1>
-              Specialist tutoring for your academic goals.
-            </h1>
-
-            <p>
-              Bring a difficult concept, module or research method. We match you with a tutor who can help you understand it and practise independently.
-            </p>
-
-            <div className="button-row">
-              <TrackedLink
-                href="/find-a-tutor"
-                className="button button-primary button-large"
-                trackingId="tutoring_v3_hero"
-              >
-                Request tutoring
-              </TrackedLink>
-
-              <Link
-                href="/subjects"
-                className="button button-secondary button-large"
-              >
-                Explore subjects
-              </Link>
-            </div>
-
-            <div className="tutoring-v3-hero-facts">
-              <span>From {tutoringStartingPrice}/hour</span>
-              <span>Online 1:1 teaching</span>
-              <span>University to research level</span>
-            </div>
+  return <div className={styles.page}>
+    <section className={styles.hero}>
+      <div className={`${styles.wrap} ${styles.heroGrid}`}>
+        <div>
+          <p className={styles.eyebrow}>PERSONALISED ONLINE TUTORING</p>
+          <h1>Specialist tutoring.<br/> <span>Deeper understanding.</span></h1>
+          <p className={styles.lead}>One-to-one teaching across mathematics, statistics, data science and life sciences. Work through difficult concepts, university modules and research methods with guidance tailored to your learning goals.</p>
+          <div className={styles.actions}>
+            <TrackedLink href="/find-a-tutor" className={styles.primary} trackingId="tutoring_v3_hero">Request tutoring <span aria-hidden="true">→</span></TrackedLink>
+            <Link href="#tutoring-disciplines" className={styles.secondary}>Explore disciplines</Link>
           </div>
-
-          <aside className="tutoring-v3-hero-panel">
-            <span className="tutoring-v3-panel-label">
-              WHAT A SESSION CAN DO
-            </span>
-
-            <div className="tutoring-v3-panel-list">
-              <div>
-                <span>01</span>
-                <p>
-                  <strong>Explain the difficult part</strong>
-                  Break down concepts, assumptions and methods clearly.
-                </p>
-              </div>
-
-              <div>
-                <span>02</span>
-                <p>
-                  <strong>Work through examples</strong>
-                  Practise the method with guided questions and feedback.
-                </p>
-              </div>
-
-              <div>
-                <span>03</span>
-                <p>
-                  <strong>Build independence</strong>
-                  Leave knowing how to approach the next problem yourself.
-                </p>
-              </div>
-            </div>
-          </aside>
+          <ul className={styles.facts}><li>From {tutoringStartingPrice}/hour</li><li>Online 1:1 teaching</li><li>Adult learners (18+)</li></ul>
         </div>
-      </section>
-
-      {/* ============================================================
-          WAYS TO USE TUTORING
-          ============================================================ */}
-
-      <section className="section tutoring-v3-services">
-        <div className="shell">
-          <div className="tutoring-v3-section-head">
-            <div>
-              <span className="eyebrow">
-                WAYS TO USE TUTORING
-              </span>
-
-              <h2>
-                Tutoring options
-              </h2>
-            </div>
-
-            <p>
-              Choose a focused lesson or ongoing support for your course or research methods.
-            </p>
-          </div>
-
-          <div className="tutoring-v3-service-grid">
-            {tutoringServices.map((service, index) => (
-              <Link
-                href={`/tutoring/${service.slug}`}
-                key={service.slug}
-                className="tutoring-v3-service-card"
-              >
-                <span>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-
-                <h3>{service.title}</h3>
-
-                <p>{service.short}</p>
-
-                <strong>
-                  View details →
-                </strong>
-              </Link>
-            ))}
-          </div>
+        <aside className={styles.panel} aria-label="What a tutoring session can do">
+          <p className={styles.eyebrow}>A SESSION BUILT AROUND YOU</p>
+          <h2>Understand. Practise. Apply.</h2>
+          <ol className={styles.steps}>
+            <li><span aria-hidden="true">01</span><div><strong>Start with the concept</strong><p>Explore the principles, definitions and mechanisms behind the topic.</p></div></li>
+            <li><span aria-hidden="true">02</span><div><strong>Work through an example</strong><p>Use calculations, diagrams, code or scientific evidence to build understanding.</p></div></li>
+            <li><span aria-hidden="true">03</span><div><strong>Develop independence</strong><p>Practise explaining and applying what you have learned.</p></div></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+    <section id="tutoring-disciplines" className={styles.section}>
+      <div className={styles.wrap}>
+        <header className={styles.sectionHead}><div><p className={styles.eyebrow}>QUANTITATIVE & LIFE SCIENCES</p><h2>Find your subject.</h2></div><p>Six specialist disciplines, from undergraduate foundations to advanced postgraduate and research-level learning. Tutor availability depends on the topic and level.</p></header>
+        <div className={styles.disciplines}>
+          {coreSubjects.map((subject, index) => { const detail = disciplineDetails[subject.slug]; return <article key={subject.slug} className={styles.discipline}>
+            <div className={styles.disciplineTop}><span className={styles.number}>{String(index+1).padStart(2,"0")}</span><div className={styles.visual} data-discipline={subject.slug}><SubjectVisual slug={subject.slug}/></div></div>
+            <h3><Link href={`/subjects/${subject.slug}`}>{subject.name}</Link></h3>
+            <p>{detail.summary}</p><details className={styles.topicDisclosure}><summary>Explore topics</summary><ul className={styles.topics}>{detail.topics.map(topic=><li key={topic}>{topic}</li>)}</ul></details>
+            <Link className={styles.more} href={`/subjects/${subject.slug}`}>Explore {subject.name.toLowerCase()} <span aria-hidden="true">→</span></Link>
+          </article>; })}
         </div>
-      </section>
-
-      {/* ============================================================
-          SPECIALIST AREAS
-          ============================================================ */}
-
-      <section className="section tutoring-v3-specialist">
-        <div className="shell">
-          <div className="tutoring-v3-section-head">
-            <div>
-              <span className="eyebrow">
-                SPECIALIST SUPPORT
-              </span>
-
-              <h2>
-                Specialist topics and methods
-              </h2>
-            </div>
-
-            <p>
-              Find support for a specific statistical method, software tool or research topic.
-            </p>
-          </div>
-
-          <div className="tutoring-v3-specialist-grid">
-            {highIntentTutoringPages.map((page) => (
-              <Link
-                href={`/tutoring/${page.slug}`}
-                key={page.slug}
-              >
-                <span>{page.title}</span>
-                <strong>→</strong>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          APPROACH
-          ============================================================ */}
-
-      <section className="section tutoring-v3-approach">
-        <div className="shell tutoring-v3-approach-grid">
-          <div>
-            <span className="eyebrow">
-              OUR TEACHING APPROACH
-            </span>
-
-            <h2>
-              Learn through practice
-            </h2>
-          </div>
-
-          <div>
-            <p>
-              A tutor can change the explanation, work through another example,
-              question your reasoning and adapt the session to what you have
-              actually understood.
-            </p>
-
-            <p>
-              Tutors explain and guide your practice while assessed work,
-              dissertations and academic submissions remain your own.
-            </p>
-
-            <Link
-              href="/academic-integrity"
-              className="text-link"
-            >
-              Academic integrity policy →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          FINAL CTA
-          ============================================================ */}
-
-      <section className="tutoring-v3-final">
-        <div className="shell tutoring-v3-final-inner">
-          <div>
-            <h2>
-              Ready to arrange a lesson?
-            </h2>
-
-            <p>
-              <Link href="/how-it-works" className="mat-tutoring-process-link">How tutoring works</Link> · No obligation to book.
-            </p>
-          </div>
-
-          <TrackedLink
-            href="/find-a-tutor"
-            className="button button-light button-large"
-            trackingId="tutoring_v3_footer"
-          >
-            Request tutoring
-          </TrackedLink>
-        </div>
-      </section>
-    </>
-  );
+      </div>
+    </section>
+    <section className={`${styles.section} ${styles.labSection}`} aria-labelledby="mat-science-title">
+      <div className={styles.wrap}>
+        <header className={styles.sectionHead}><div><p className={styles.eyebrow}>A TASTE OF MAT TEACHING</p><h2 id="mat-science-title">Explore a concept.</h2></div><p>Choose a discipline, change a parameter and see what happens. Six small examples of learning through visual reasoning.</p></header>
+        <MatScienceShowcase />
+        <p className={styles.topicNote}>These demonstrations are illustrative, not assessments or research results.</p>
+      </div>
+    </section>
+    <section className={`${styles.section} ${styles.soft}`} id="tutoring-options">
+      <div className={styles.wrap}>
+        <header className={styles.sectionHead}><div><p className={styles.eyebrow}>FLEXIBLE ACADEMIC SUPPORT</p><h2>Choose how you learn.</h2></div><p>Arrange a focused lesson or ongoing support for your subject, module, examination or research methods.</p></header>
+        <div className={styles.services}>{tutoringServices.map((service,index)=><Link key={service.slug} href={`/tutoring/${service.slug}`} className={styles.service}><span className={styles.number}>{String(index+1).padStart(2,"0")}</span><div><h3>{service.title}</h3><p>{serviceDescriptions[service.slug] || service.short}</p></div><span className={styles.more} aria-hidden="true">View details →</span></Link>)}</div>
+      </div>
+    </section>
+    <section className={styles.section}>
+      <div className={styles.wrap}>
+        <header className={styles.sectionHead}><div><p className={styles.eyebrow}>FOCUSED SUPPORT</p><h2>Explore specific methods and tools.</h2></div><p>Looking for a particular statistical method, research approach or software package? Browse our existing specialist tutoring pages below.</p></header>
+        <div className={styles.specialists}>{highIntentTutoringPages.map(page=><Link key={page.slug} href={`/tutoring/${page.slug}`}><span>{page.title}</span><span aria-hidden="true">→</span></Link>)}</div>
+        <p className={styles.topicNote}>For other mathematics, computing or life-science topics, <Link href="/subjects">browse all six disciplines</Link> or tell us what you are studying when requesting tutoring.</p>
+      </div>
+    </section>
+    <section className={`${styles.section} ${styles.soft}`}>
+      <div className={`${styles.wrap} ${styles.approach}`}>
+        <div><p className={styles.eyebrow}>OUR TEACHING APPROACH</p><h2>Learn through practice.</h2></div>
+        <div><p>We adapt explanations, examples and practice to what you understand. From mathematical derivations and code to biological diagrams and experimental reasoning, the aim is to build transferable understanding.</p><p>Tutors explain and guide your practice. Assessed work, dissertations and academic submissions remain your own.</p><Link href="/academic-integrity" className={styles.more}>Academic integrity policy <span aria-hidden="true">→</span></Link></div>
+      </div>
+    </section>
+    <section className={styles.final}><div className={`${styles.wrap} ${styles.finalInner}`}><div><h2>Ready to arrange a lesson?</h2><p><Link href="/how-it-works">How tutoring works</Link> · No obligation to book.</p></div><TrackedLink href="/find-a-tutor" trackingId="tutoring_v3_footer" className={styles.lightButton}>Request tutoring <span aria-hidden="true">→</span></TrackedLink></div></section>
+  </div>;
 }
