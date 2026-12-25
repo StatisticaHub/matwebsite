@@ -1,3 +1,6 @@
+import { ENQUIRY_PAGE_SIZE, enquiryPage, enquirySearch, enquiryFilter, enquiryHref, enquiryCount, enquiryRows, enquiryDate } from "@/lib/admin-enquiry-overview";
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import AdminStudentHealth from "@/components/AdminStudentHealth";
 import AdminTutorHealth from "@/components/AdminTutorHealth";
@@ -18,15 +21,8 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   status?: string;
   q?: string;
+  page?: string;
 }>;
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/London",
-  }).format(new Date(value));
-}
 
 export default async function AdminDashboard({
   searchParams,
@@ -34,6 +30,7 @@ export default async function AdminDashboard({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
+  if (!(await getAdminSession())) redirect("/admin/login");
 
   const requestedStatus = leadStatuses.includes(
     params.status as LeadStatus
@@ -41,20 +38,24 @@ export default async function AdminDashboard({
     ? (params.status as LeadStatus)
     : null;
 
-  const search = (params.q || "").trim();
+  const { text: search, valid } = enquirySearch(params.q);
+  const page = enquiryPage(params.page);
+  const offset = (page - 1) * ENQUIRY_PAGE_SIZE;
+  if (!valid) return <div className="admin-page"><h1>Enquiries</h1><p role="alert">Search is too long or contains unsupported characters.</p><Link href="/admin/leads">Clear search</Link></div>;
 
   const supabase = createAdminClient();
 
   let query = supabase
     .from("tutoring_leads")
-    .select("*")
+    .select("id,reference,name,email,subject,level,topic,support_type,urgency,created_at,country,status", { count: "exact" })
     .order(
       "created_at",
       {
         ascending: false,
       }
     )
-    .limit(100);
+    .order("id", { ascending: false })
+    .range(offset, offset + ENQUIRY_PAGE_SIZE - 1);
 
   if (requestedStatus) {
     query =
@@ -64,33 +65,12 @@ export default async function AdminDashboard({
       );
   }
 
-  if (search) {
-    const escaped =
-      search.replaceAll(
-        ",",
-        " "
-      );
-
-    query =
-      query.or(
-        `name.ilike.%${escaped}%,email.ilike.%${escaped}%,subject.ilike.%${escaped}%,reference.ilike.%${escaped}%`
-      );
-  }
-
-  const {
-    data,
-    error,
-  } = await query;
-
-  if (error) {
-    throw new Error(
-      error.message
-    );
-  }
-
-  const leads =
-    (data ||
-      []) as TutoringLead[];
+  if (search) query = query.or(enquiryFilter(search));
+  const result = await query;
+  const count = enquiryCount(result);
+  const leads = enquiryRows(result, offset, ENQUIRY_PAGE_SIZE) as Pick<TutoringLead, "id"|"reference"|"name"|"email"|"subject"|"level"|"topic"|"support_type"|"urgency"|"created_at"|"country"|"status">[];
+  const lastPage = Math.max(1, Math.ceil(count / ENQUIRY_PAGE_SIZE));
+  if (page > lastPage) redirect(enquiryHref(search, requestedStatus, Math.min(lastPage, 10000)));
 
   return (
     <div className="admin-page mat-admin-enquiries">
@@ -105,7 +85,7 @@ export default async function AdminDashboard({
           <button className="admin-primary-button" type="submit">Filter</button>
           {(search || requestedStatus) && <Link href="/admin/leads" className="admin-row-link">Clear filters</Link>}
         </form>
-        <div className="admin-card-head"><h2>Enquiry inbox</h2><span>{leads.length} loaded · up to 100</span></div>
+        <div className="admin-card-head"><h2>Enquiry inbox</h2><span>{count} matching · {leads.length} displayed (includes test records)</span></div>
         <div className="mat-admin-enquiry-list">
           {leads.map(lead => (
             <article key={lead.id}>
@@ -118,7 +98,7 @@ export default async function AdminDashboard({
                 <strong>{lead.subject} · {lead.level}</strong>
                 <span>{lead.topic || lead.support_type}</span>
                 {lead.urgency && <small>{lead.urgency}</small>}
-                <small>{formatDate(lead.created_at)} (UK){lead.country ? ` · ${lead.country}` : ""}</small>
+                <small>{enquiryDate(lead.created_at)} (UK){lead.country ? ` · ${lead.country}` : ""}</small>
               </div>
               <div className="mat-admin-enquiry-actions">
                 <span className={`admin-status status-${lead.status}`}>{leadStatusLabels[lead.status]}</span>
@@ -128,6 +108,11 @@ export default async function AdminDashboard({
           ))}
           {!leads.length && <div className="admin-empty">No enquiries match this view.</div>}
         </div>
+        <nav className="mat-admin-student-pagination" aria-label="Enquiry pages">
+          {page > 1 && <Link className="admin-secondary-button" href={enquiryHref(search, requestedStatus, page - 1)}>Previous</Link>}
+          <span>Page {page} of {lastPage}</span>
+          {page < lastPage && page < 10000 && <Link className="admin-secondary-button" href={enquiryHref(search, requestedStatus, page + 1)}>Next</Link>}
+        </nav>
       </section>
       <details className="admin-panel admin-detail-card mat-admin-enquiry-disclosure">
         <summary>Student and tutor health</summary>

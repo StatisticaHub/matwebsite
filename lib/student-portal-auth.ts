@@ -34,7 +34,7 @@ export async function getAuthenticatedPortalStudent(
     error: userError,
   } = await supabase.auth.getUser();
 
-  if (userError || !user) {
+  if (userError || !user || user.is_anonymous === true) {
     return null;
   }
 
@@ -51,7 +51,8 @@ export async function getAuthenticatedPortalStudent(
 
   if (
     studentError ||
-    !student
+    !student || student.id !== link.student_id || student.auth_user_id !== user.id ||
+    student.portal_enabled !== true || student.status !== "active"
   ) {
     return null;
   }

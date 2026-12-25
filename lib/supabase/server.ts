@@ -22,7 +22,7 @@ export async function createClient() {
             cookieStore.set(name, value, options),
           );
         } catch {
-          // Server Components cannot always write cookies. The admin-only
+          // Server Components cannot always write cookies. The private-workspace
           // proxy refreshes sessions where cookie mutation is permitted.
         }
       },

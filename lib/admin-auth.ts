@@ -10,7 +10,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
 
-  if (error || !data.user) return null;
+  if (error || !data.user || data.user.is_anonymous === true) return null;
   if (data.user.app_metadata?.role !== "admin") return null;
 
   return { user: data.user };

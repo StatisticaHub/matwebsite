@@ -2,7 +2,7 @@
 
 import TurnstileWidget, { resetTurnstile } from "@/components/TurnstileWidget";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import {
   countries,
   levels,
@@ -17,6 +17,7 @@ type Props = {
   defaultLevel?: string;
   defaultTopic?: string;
   defaultSupportType?: string;
+  defaultAvailability?: string;
   submitLabel?: string;
   defaultCountry?: string;
   defaultCurrency?: "GBP" | "USD" | "CAD";
@@ -71,6 +72,7 @@ export default function TutoringLeadForm({
   defaultLevel = "",
   defaultTopic = "",
   defaultSupportType = "",
+  defaultAvailability = "",
   submitLabel,
   defaultCountry = "",
   defaultCurrency = "GBP",
@@ -105,16 +107,20 @@ export default function TutoringLeadForm({
     type: "idle",
   });
 
+  const submissionLock = useRef(false);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (submissionLock.current) return;
     const formElement = event.currentTarget;
-
-    setStatus({
-      type: "loading",
-    });
-
     const formData = new FormData(formElement);
+    if (!String(formData.get("cf-turnstile-response") || "").trim()) {
+      setStatus({ type: "error", message: "Please complete human verification before sending." });
+      return;
+    }
+    submissionLock.current = true;
+    setStatus({ type: "loading" });
 
     const payload: Record<string, FormDataEntryValue | string> =
       Object.fromEntries(formData.entries());
@@ -122,7 +128,7 @@ export default function TutoringLeadForm({
     const params = new URLSearchParams(window.location.search);
 
     payload.source = "website";
-    payload.landingPage = window.location.href;
+    payload.landingPage = window.location.origin + window.location.pathname;
     // Never store private MAT links in acquisition attribution.
     let referrer = "";
     try {
@@ -163,7 +169,7 @@ export default function TutoringLeadForm({
 
       const data = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data?.ok !== true) {
         throw new Error(
           data.error || "Could not submit your tutoring request."
         );
@@ -178,7 +184,7 @@ export default function TutoringLeadForm({
         mode: data.mode,
       });
     } catch (error) {
-      console.error("Tutoring request error:", error);
+      console.error("Tutoring request failed.");
       resetTurnstile();
 
       setStatus({
@@ -188,22 +194,24 @@ export default function TutoringLeadForm({
             ? error.message
             : "Something went wrong. Please try again.",
       });
+    } finally {
+      submissionLock.current = false;
     }
   }
 
   if (status.type === "success") {
     return (
       <div className="form-success" role="status">
-        <span className="success-mark">✓</span>
+        {status.mode !== "demo" && <span className="success-mark" aria-hidden="true">✓</span>}
 
-        <h3>Request received</h3>
+        <h3>{status.mode === "demo" ? "Test request only — not saved" : "Request received"}</h3>
 
         <p className="form-success-intro">
           {status.message ||
             "Thank you. We have your tutoring request and will review the academic context before suggesting the next step."}
         </p>
 
-        {status.reference && (
+        {status.mode !== "demo" && status.reference && (
           <div className="reference">
             Your reference: <strong>{status.reference}</strong>
           </div>
@@ -268,6 +276,7 @@ export default function TutoringLeadForm({
       name="tutoring_enquiry"
       className={`lead-form ${compact ? "lead-form-compact" : ""}`}
       onSubmit={submit}
+      aria-busy={status.type === "loading"}
     >
       <input
         className="honeypot"
@@ -396,7 +405,7 @@ export default function TutoringLeadForm({
               <small className="lead-requirements-note">Please include at least 20 characters. Mention any software or deadline if relevant.</small>
             </label>
 
-            <details className="lead-form-optional-details form-span-2">
+            <details className="lead-form-optional-details form-span-2" open={defaultAvailability ? true : undefined}>
               <summary>
                 <span>
                   Availability
@@ -410,13 +419,14 @@ export default function TutoringLeadForm({
               <div className="lead-form-optional-grid">
                 <label>
                   <span>
-                    Preferred availability
+                    Preferred availability or session plan
                   </span>
 
                   <input
                     name="availability"
                     type="text"
                     maxLength={500}
+                    defaultValue={defaultAvailability}
                     placeholder="e.g. Tuesday and Thursday evenings"
                   />
                 </label>
@@ -459,7 +469,7 @@ export default function TutoringLeadForm({
         <section className="lead-form-group lead-final-step-group">
           {!compact && (
             <div className="lead-form-group-head">
-              <span>03</span>
+              <span>02</span>
 
               <div>
                 <strong>Contact details</strong>
@@ -476,6 +486,7 @@ export default function TutoringLeadForm({
 
                 <input
                   name="name"
+                  maxLength={120}
                   required
                   autoComplete="name"
                   placeholder="Your name"
@@ -488,6 +499,7 @@ export default function TutoringLeadForm({
                 <input
                   type="email"
                   name="email"
+                  maxLength={240}
                   required
                   autoComplete="email"
                   placeholder="you@example.com"
@@ -524,6 +536,7 @@ export default function TutoringLeadForm({
               </label>
             </div>
 
+            <p className="form-note">We use your details to review and respond to this request. Read our <a href="/privacy">privacy notice</a>. Please do not include patient information, passwords or other sensitive personal data.</p>
             <TurnstileWidget action="tutoring_enquiry" />
 
             <div className="lead-final-submit">

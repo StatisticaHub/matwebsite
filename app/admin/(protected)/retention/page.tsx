@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import { loadRetentionDashboard } from "@/lib/retention-dashboard";
 import { formatRetentionDateTime, retentionCaseStatusLabels, retentionRiskLabels } from "@/lib/retention";
@@ -24,6 +26,7 @@ function CapacityCell({ hours7, capacity, activeStudents, maxStudents }: { hours
 }
 
 export default async function RetentionPage({ searchParams }: { searchParams: Promise<{ scan?: string; scanned?: string; high?: string; saved?: string }> }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const params = await searchParams;
   const data = await loadRetentionDashboard();
   const actionable = data.cases.filter(({ retentionCase }) => retentionCase.status === "open" || retentionCase.status === "snoozed");

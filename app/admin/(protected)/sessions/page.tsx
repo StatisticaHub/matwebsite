@@ -1,3 +1,7 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { sessionCount, sessionRows, sessionTime, plannedSessionBucket, requestMatchesSession, requestMatchesEngagement } from "@/lib/admin-session-overview";
+import { reconcileStudentReceipt, reconcileTutorPayout, money as financeMoney } from "@/lib/session-finance";
 import Link from "next/link";
 import ViewerLocalDateTime from "@/components/ViewerLocalDateTime";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,7 +22,6 @@ import {
 
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import {
-  dateKeyInTimeZone,
   formatDateTimeInTimeZone,
   friendlyTimeZoneLabel,
 } from "@/lib/time-zone";
@@ -183,23 +186,6 @@ function toDateTimeLocalInZone(
   } catch {
     return "";
   }
-}
-
-function ukDateKey(value: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/London",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(value);
-
-  const map = Object.fromEntries(
-    parts
-      .filter((part) => part.type !== "literal")
-      .map((part) => [part.type, part.value])
-  );
-
-  return `${map.year}-${map.month}-${map.day}`;
 }
 
 function hours(minutes: number) {
@@ -447,6 +433,7 @@ type PaymentSessionRow = SessionRow & {
   currency: string;
   payment_status: SessionPaymentStatus;
   paid_at: string | null;
+  amount_paid: number | null;
   tutor_rate: number | null;
   tutor_payout_status:
     | "untracked"
@@ -457,77 +444,9 @@ type PaymentSessionRow = SessionRow & {
   tutor_paid_at: string | null;
 };
 
-function sessionPaymentValue(
-  session: PaymentSessionRow
-) {
-  if (
-    session.student_rate === null ||
-    !Number.isFinite(
-      Number(session.student_rate)
-    )
-  ) {
-    return null;
-  }
-
-  return (
-    Number(session.student_rate) *
-    (session.duration_minutes / 60)
-  );
-}
-
-function tutorPayoutValue(
-  session: PaymentSessionRow
-) {
-  if (
-    session.tutor_payout_amount !== null &&
-    Number.isFinite(
-      Number(session.tutor_payout_amount)
-    )
-  ) {
-    return Number(
-      session.tutor_payout_amount
-    );
-  }
-
-  if (
-    session.tutor_rate === null ||
-    !Number.isFinite(
-      Number(session.tutor_rate)
-    )
-  ) {
-    return null;
-  }
-
-  return (
-    Number(session.tutor_rate) *
-    (session.duration_minutes / 60)
-  );
-}
-
-
-function formatPaymentAmount(
-  value: number | null,
-  currency: string
-) {
-  if (value === null) {
-    return "Rate not recorded";
-  }
-
-  try {
-    return new Intl.NumberFormat(
-      "en-GB",
-      {
-        style: "currency",
-        currency:
-          (currency || "GBP").toUpperCase(),
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }
-    ).format(value);
-  } catch {
-    return `${currency || "GBP"} ${value.toFixed(2)}`;
-  }
-}
+function sessionPaymentValue(session: PaymentSessionRow) { return reconcileStudentReceipt(session).balance; }
+function tutorPayoutValue(session: PaymentSessionRow) { return reconcileTutorPayout(session).balance; }
+function formatPaymentAmount(value: number | null, currency: string) { return financeMoney(value, currency); }
 
 function formatPaymentTotals(
   totals: Map<string, number>
@@ -550,6 +469,7 @@ function formatPaymentTotals(
 }
 
 export default async function SessionsPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; status?: string }> }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const query = await searchParams;
   const view = query.view === "requests" || query.view === "history" || query.view === "payments" ? query.view : "schedule";
   const search = typeof query.q === "string" ? query.q.trim() : "";
@@ -565,131 +485,28 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
       adminTimeZone,
     );
 
-  const ukDateKey = (
-    value: Date,
-  ) =>
-    dateKeyInTimeZone(
-      value,
-      adminTimeZone,
-    );
-
   const supabase =
     createAdminClient();
 
   const zoomReady =
     isZoomConfigured();
 
-  const [
-    {
-      data,
-      error,
-    },
-    {
-      data: engagementData,
-    },
-    {
-      data: tutorData,
-    },
-    {
-      data: requestData,
-      error: requestError,
-    },
-  ] = await Promise.all([
-    supabase
-      .from(
-        "tutoring_sessions"
-      )
-      .select(
-        "id,scheduled_for,completed_at,duration_minutes,status,topic,understanding_rating,zoom_meeting_id,zoom_started_at,zoom_ended_at,engagement_id,tutor_id,student_rate,currency,payment_status,paid_at,tutor_rate,tutor_payout_status,tutor_payout_amount,tutor_paid_at,session_tutor:tutors(name),tutoring_engagements(student_id,subject,title,students(name),tutors(name))"
-      )
-      .order(
-        "scheduled_for",
-        {
-          ascending: false,
-          nullsFirst: false,
-        }
-      )
-      .limit(500),
-
-    supabase
-      .from(
-        "tutoring_engagements"
-      )
-      .select(
-        "id,student_id,tutor_id,subject,title,session_duration_minutes,students(name),tutors(name)"
-      )
-      .eq(
-        "status",
-        "active"
-      )
-      .order(
-        "created_at",
-        {
-          ascending: false,
-        }
-      ),
-
-    supabase
-      .from("tutors")
-      .select("id,name")
-      .eq(
-        "status",
-        "active"
-      )
-      .order("name"),
-
-    supabase
-      .from(
-        "student_support_requests"
-      )
-      .select(
-        "id,created_at,student_id,engagement_id,message,status,admin_note"
-      )
-      .eq(
-        "category",
-        "session_request"
-      )
-      .neq(
-        "status",
-        "resolved"
-      )
-      .order(
-        "created_at",
-        {
-          ascending: false,
-        }
-      )
-      .limit(100),
+  const fields = "id,scheduled_for,completed_at,duration_minutes,status,topic,understanding_rating,zoom_meeting_id,zoom_started_at,zoom_ended_at,engagement_id,tutor_id,student_rate,currency,payment_status,paid_at,amount_paid,tutor_rate,tutor_payout_status,tutor_payout_amount,tutor_paid_at,session_tutor:tutors(name),tutoring_engagements(student_id,subject,title,students(name),tutors(name))";
+  const [plannedResult, historyResult, engagementResult, tutorResult, requestResult] = await Promise.all([
+    supabase.from("tutoring_sessions").select(fields, { count: "exact" }).eq("status", "planned").order("scheduled_for", {ascending: true, nullsFirst: false}).order("id"),
+    supabase.from("tutoring_sessions").select(fields, { count: "exact" }).neq("status", "planned").order("scheduled_for", {ascending: false, nullsFirst: false}).order("id").limit(500),
+    supabase.from("tutoring_engagements").select("id,student_id,tutor_id,subject,title,session_duration_minutes,students(name),tutors(name)", {count:"exact"}).eq("status", "active").order("created_at", {ascending:false}).order("id"),
+    supabase.from("tutors").select("id,name", {count:"exact"}).eq("status", "active").order("name").order("id"),
+    supabase.from("student_support_requests").select("id,created_at,student_id,engagement_id,message,status,admin_note", {count:"exact"}).eq("category", "session_request").neq("status", "resolved").order("created_at", {ascending:false}).order("id"),
   ]);
-
-  if (error) {
-    throw new Error(
-      error.message
-    );
-  }
-
-  if (requestError) {
-    throw new Error(
-      requestError.message
-    );
-  }
-
-  const sessions =
-    (data || []) as unknown as PaymentSessionRow[];
-
-  const engagements =
-    (engagementData ||
-      []) as unknown as EngagementOption[];
-
-  const tutors =
-    (tutorData || []) as Array<{
-      id: string;
-      name: string;
-    }>;
-
-  const allSessionRequests =
-    (requestData ||
-      []) as SessionRequestRow[];
+  const planned = sessionRows(plannedResult) as unknown as PaymentSessionRow[];
+  const history = sessionRows(historyResult, 500) as unknown as PaymentSessionRow[];
+  const historyTotal = sessionCount(historyResult);
+  const sessions = [...planned, ...history].sort((a,b) => (sessionTime(b.scheduled_for) ?? -Infinity) - (sessionTime(a.scheduled_for) ?? -Infinity) || a.id.localeCompare(b.id));
+  if (new Set(sessions.map(row => row.id)).size !== sessions.length || planned.some(row=>row.status !== "planned") || history.some(row=>row.status === "planned")) throw new Error("Session status changed during loading. Refresh before continuing.");
+  const engagements = sessionRows(engagementResult) as unknown as EngagementOption[];
+  const tutors = sessionRows(tutorResult) as Array<{id:string;name:string}>;
+  const allSessionRequests = sessionRows(requestResult) as unknown as SessionRequestRow[];
 
   const sessionChangeRequests =
     allSessionRequests.filter(
@@ -731,73 +548,12 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
       )
     );
 
-  const now = new Date();
-
-  const todayKey =
-    ukDateKey(now);
-
-  const needsCloseOut = sessions
-    .filter(
-      (item) =>
-        item.status === "planned" &&
-        (Boolean(item.zoom_ended_at) || Boolean(item.scheduled_for && ukDateKey(new Date(item.scheduled_for)) < todayKey))
-    )
-    .sort(
-      (a, b) =>
-        new Date(
-          b.zoom_ended_at || b.scheduled_for || 0
-        ).getTime() -
-        new Date(
-          a.zoom_ended_at || a.scheduled_for || 0
-        ).getTime()
-    );
-
-  const today = sessions
-    .filter(
-      (item) =>
-        item.scheduled_for &&
-        ukDateKey(
-          new Date(
-            item.scheduled_for
-          )
-        ) === todayKey &&
-        item.status === "planned" &&
-        !item.zoom_ended_at
-    )
-    .sort(
-      (a, b) =>
-        new Date(
-          a.scheduled_for || 0
-        ).getTime() -
-        new Date(
-          b.scheduled_for || 0
-        ).getTime()
-    );
-
-  const upcoming = sessions
-    .filter(
-      (item) =>
-        item.status === "planned" &&
-        !item.zoom_ended_at &&
-        item.scheduled_for &&
-        new Date(
-          item.scheduled_for
-        ) > now &&
-        ukDateKey(
-          new Date(
-            item.scheduled_for
-          )
-        ) !== todayKey
-    )
-    .sort(
-      (a, b) =>
-        new Date(
-          a.scheduled_for || 0
-        ).getTime() -
-        new Date(
-          b.scheduled_for || 0
-        ).getTime()
-    );
+  const now = Date.now();
+  const bucket = (item: PaymentSessionRow) => plannedSessionBucket(item, now, adminTimeZone);
+  const asc = (a: PaymentSessionRow,b: PaymentSessionRow) => (sessionTime(a.scheduled_for) ?? Infinity) - (sessionTime(b.scheduled_for) ?? Infinity) || a.id.localeCompare(b.id);
+  const needsCloseOut = planned.filter(item=>bucket(item)==="review").sort(asc);
+  const today = planned.filter(item=>bucket(item)==="today").sort(asc);
+  const upcoming = planned.filter(item=>bucket(item)==="upcoming").sort(asc);
 
   const completed =
     sessions.filter(
@@ -814,162 +570,19 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
       0
     );
 
-  const unpaidPayments =
-    completed
-      .filter(
-        (item) =>
-          item.payment_status ===
-          "unpaid"
-      )
-      .sort(
-        (a, b) =>
-          new Date(
-            b.completed_at ||
-              b.scheduled_for ||
-              0
-          ).getTime() -
-          new Date(
-            a.completed_at ||
-              a.scheduled_for ||
-              0
-          ).getTime()
-      );
-
-  const untrackedPayments =
-    completed
-      .filter(
-        (item) =>
-          item.payment_status ===
-          "untracked"
-      )
-      .sort(
-        (a, b) =>
-          new Date(
-            b.completed_at ||
-              b.scheduled_for ||
-              0
-          ).getTime() -
-          new Date(
-            a.completed_at ||
-              a.scheduled_for ||
-              0
-          ).getTime()
-      );
-
-  const paidPayments =
-    completed.filter(
-      (item) =>
-        item.payment_status ===
-        "paid"
-    );
-
-  const waivedPayments =
-    completed.filter(
-      (item) =>
-        item.payment_status ===
-        "waived"
-    );
-
-  const paymentReview = [
-    ...unpaidPayments,
-    ...untrackedPayments,
-  ].sort(
-    (a, b) => {
-      if (
-        a.payment_status !==
-        b.payment_status
-      ) {
-        return a.payment_status ===
-          "unpaid"
-          ? -1
-          : 1;
-      }
-
-      return (
-        new Date(
-          b.completed_at ||
-            b.scheduled_for ||
-            0
-        ).getTime() -
-        new Date(
-          a.completed_at ||
-            a.scheduled_for ||
-            0
-        ).getTime()
-      );
-    }
-  );
-
-  const tutorPayoutReview =
-    completed
-      .filter(
-        (item) =>
-          item.tutor_payout_status ===
-            "unpaid" ||
-          item.tutor_payout_status ===
-            "untracked"
-      )
-      .sort(
-        (a, b) => {
-          if (
-            a.tutor_payout_status !==
-            b.tutor_payout_status
-          ) {
-            return a.tutor_payout_status ===
-              "unpaid"
-              ? -1
-              : 1;
-          }
-
-          return (
-            new Date(
-              b.completed_at ||
-                b.scheduled_for ||
-                0
-            ).getTime() -
-            new Date(
-              a.completed_at ||
-                a.scheduled_for ||
-                0
-            ).getTime()
-          );
-        }
-      );
-
-
-  const outstandingByCurrency =
-    new Map<string, number>();
-
-  for (
-    const item of unpaidPayments
-  ) {
-    const value =
-      sessionPaymentValue(item);
-
-    if (value === null) {
-      continue;
-    }
-
-    const currency =
-      (
-        item.currency ||
-        "GBP"
-      ).toUpperCase();
-
-    outstandingByCurrency.set(
-      currency,
-      (
-        outstandingByCurrency.get(
-          currency
-        ) || 0
-      ) + value
-    );
+  const unpaidPayments = completed.filter(item => ["unpaid", "partial"].includes(reconcileStudentReceipt(item).kind));
+  const untrackedPayments = completed.filter(item => ["review", "excess"].includes(reconcileStudentReceipt(item).kind));
+  const paidPayments = completed.filter(item => reconcileStudentReceipt(item).kind === "settled");
+  const waivedPayments = completed.filter(item => reconcileStudentReceipt(item).kind === "waived");
+  const paymentReview = [...unpaidPayments, ...untrackedPayments];
+  const tutorPayoutReview = completed.filter(item => ["unpaid", "partial", "review", "excess"].includes(reconcileTutorPayout(item).kind));
+  const outstandingByCurrency = new Map<string, number>();
+  for (const item of unpaidPayments) {
+    const entry = reconcileStudentReceipt(item);
+    if (entry.balance === null || !entry.currency) continue;
+    outstandingByCurrency.set(entry.currency, (outstandingByCurrency.get(entry.currency) || 0) + entry.balance);
   }
-
-  const outstandingValue =
-    formatPaymentTotals(
-      outstandingByCurrency
-    );
+  const outstandingValue = formatPaymentTotals(outstandingByCurrency);
 
   const tutorHours =
     new Map<
@@ -1050,7 +663,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
           <Link key={key} className={view === key ? "is-active" : undefined} aria-current={view === key ? "page" : undefined} href={`/admin/sessions?view=${key}`}>{label} <small>({count})</small></Link>
         ))}
       </nav>
-      <p className="admin-help">{sessions.length} session records loaded (up to 500). {view === "schedule" ? `Schedule times: ${friendlyTimeZoneLabel(adminTimeZone)}.` : `Schedule grouping uses ${friendlyTimeZoneLabel(adminTimeZone)}. Local timestamps use your browser timezone.`}</p>
+      <p className="admin-help">{planned.length} planned sessions; {history.length} of {historyTotal} non-planned records loaded. History filters and finance summaries cover loaded records only. {view === "schedule" ? `Schedule times: ${friendlyTimeZoneLabel(adminTimeZone)}.` : `Schedule grouping uses ${friendlyTimeZoneLabel(adminTimeZone)}. Local timestamps use your browser timezone.`}</p>
       {view === "schedule" && <>
       {/* ================================================================
           MANUAL SESSION SCHEDULER
@@ -1310,7 +923,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
           <div className="admin-card-head">
             <h2>
-              Today&apos;s sessions
+              Today &amp; in-progress sessions
             </h2>
 
             <span>
@@ -1379,8 +992,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
             {!today.length && (
               <div className="admin-empty compact">
-                No planned sessions
-                today.
+                No current or planned sessions today.
               </div>
             )}
 
@@ -1477,7 +1089,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
           </summary>
 
           <p className="admin-help">
-            Review past planned sessions and ended Zoom meetings. Confirm what happened before marking a lesson completed.
+            Review elapsed planned sessions, unscheduled or invalid records, and ended Zoom meetings. Confirm what happened before marking a lesson completed.
           </p>
 
           <div className="admin-session-queue">
@@ -1507,7 +1119,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                     </strong>
 
                     <span>
-                      {item.zoom_ended_at ? "Zoom ended" : "Scheduled"}{" "}
+                      {item.zoom_ended_at ? "Zoom ended" : sessionTime(item.scheduled_for) === null ? "Missing or invalid scheduled time" : "Scheduled"}{" "}
                       {formatDateTime(item.zoom_ended_at || item.scheduled_for)}
                     </span>
                   </div>
@@ -1562,19 +1174,11 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                   request.message
                 );
 
-              const sessionRecord =
-                details.sessionId
-                  ? sessionById.get(
-                      details.sessionId
-                    )
-                  : undefined;
+              const candidateSession = details.sessionId ? sessionById.get(details.sessionId) : undefined;
+              const sessionRecord = requestMatchesSession(request, candidateSession) ? candidateSession : undefined;
 
-              const engagement =
-                request.engagement_id
-                  ? engagementById.get(
-                      request.engagement_id
-                    )
-                  : undefined;
+              const candidateEngagement = request.engagement_id ? engagementById.get(request.engagement_id) : undefined;
+              const engagement = requestMatchesEngagement(request, candidateEngagement) ? candidateEngagement : undefined;
 
               const studentName =
                 sessionRecord
@@ -1620,12 +1224,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                   : "";
 
               const canApply =
-                Boolean(
-                  details.sessionId
-                ) &&
-                Boolean(
-                  details.changeType
-                );
+                Boolean(sessionRecord && details.changeType);
 
               return (
                 <article
@@ -1776,10 +1375,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
                     {!canApply && (
                       <div className="admin-empty compact">
-                        This request is
-                        missing the session
-                        details required to
-                        apply it.
+                        The requested planned session could not be verified against this student and course. Review the request before applying it.
                       </div>
                     )}
 
@@ -2027,12 +1623,8 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
           {sessionRequests.map(
             (request) => {
 
-              const engagement =
-                request.engagement_id
-                  ? engagementById.get(
-                      request.engagement_id
-                    )
-                  : undefined;
+              const candidateEngagement = request.engagement_id ? engagementById.get(request.engagement_id) : undefined;
+              const engagement = requestMatchesEngagement(request, candidateEngagement) ? candidateEngagement : undefined;
 
               const details =
                 parseSessionRequest(
@@ -2069,7 +1661,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                 details.preferredUtc
                   ? toDateTimeLocalInZone(
                       details.preferredUtc,
-                      "Europe/London"
+                      adminTimeZone
                     )
                   : "";
 
@@ -2277,7 +1869,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                         <label>
                           <span>
                             Confirmed date &
-                            time (UK)
+                            time ({friendlyTimeZoneLabel(adminTimeZone)})
                           </span>
 
                           <input
@@ -2845,7 +2437,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
       <section className="admin-metrics admin-metrics-4">
         <div>
           <span>
-            Unpaid sessions
+            Unpaid / partial sessions
           </span>
 
           <strong>
@@ -2855,7 +2447,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
         <div>
           <span>
-            Outstanding value
+            Known remaining balance
           </span>
 
           <strong>
@@ -2865,7 +2457,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
         <div>
           <span>
-            Untracked payments
+            Needs review
           </span>
 
           <strong>
@@ -2875,7 +2467,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
         <div>
           <span>
-            Paid / waived
+            Settled / waived
           </span>
 
           <strong>
@@ -2911,10 +2503,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
           </div>
 
           <p className="admin-help">
-            Unpaid sessions are confirmed amounts still due.
-            Untracked sessions are older or unclassified records
-            that need review. Only explicitly unpaid sessions are
-            included in the outstanding-value total.
+            Known balances include unpaid and partially recorded receipts. Unknown amounts and excess receipts require review. This is not a bank balance.
           </p>
 
           <div className="admin-session-queue">
@@ -2926,10 +2515,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                   );
 
                 const statusLabel =
-                  item.payment_status ===
-                  "unpaid"
-                    ? "Unpaid"
-                    : "Untracked";
+                  reconcileStudentReceipt(item).kind;
 
                 return (
                   <Link
@@ -3009,11 +2595,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
           </div>
 
           <p className="admin-help">
-            Unpaid tutor payouts are confirmed
-            amounts still owed for completed
-            teaching. Untracked payouts are
-            older or unclassified records that
-            should be reviewed.
+            Known remaining payouts include unpaid and partial records. Unclassified or excess amounts require review.
           </p>
 
           <div className="admin-session-queue">
@@ -3023,10 +2605,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                   tutorPayoutValue(item);
 
                 const statusLabel =
-                  item.tutor_payout_status ===
-                  "unpaid"
-                    ? "Unpaid"
-                    : "Untracked";
+                  reconcileTutorPayout(item).kind;
 
                 const tutorName =
                   item.session_tutor

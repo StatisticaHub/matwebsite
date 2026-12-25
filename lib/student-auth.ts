@@ -23,7 +23,7 @@ export async function getStudentSession(): Promise<StudentSession | null> {
 
   const { data, error } = await supabase.auth.getUser();
 
-  if (error || !data.user) {
+  if (error || !data.user || data.user.is_anonymous === true) {
     return null;
   }
 
@@ -39,7 +39,7 @@ export async function getStudentSession(): Promise<StudentSession | null> {
     .eq("status", "active")
     .maybeSingle();
 
-  if (studentError || !student) {
+  if (studentError || !student || !student.id || student.auth_user_id !== data.user.id || student.portal_enabled !== true || student.status !== "active") {
     return null;
   }
 

@@ -4,6 +4,7 @@ import AdminSignOutButton from "@/components/AdminSignOutButton";
 import AdminSidebarNav from "@/components/AdminSidebarNav";
 import { getAdminSession } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { exactCount, generalSupportCount } from "@/lib/admin-dashboard-overview";
 import styles from "./admin-dashboard.module.css";
 import "./mat-admin.css";
 
@@ -49,20 +50,9 @@ export default async function ProtectedAdminLayout({
       .in("status", ["new", "in_progress"]),
   ]);
 
-  const openSessionRequests =
-    sessionRequestResult.error
-      ? 0
-      : sessionRequestResult.count || 0;
-
-  const totalOpenSupport =
-    supportRequestResult.error
-      ? 0
-      : supportRequestResult.count || 0;
-
-  const openGeneralSupport = Math.max(
-    totalOpenSupport - openSessionRequests,
-    0,
-  );
+  const openSessionRequests = exactCount(sessionRequestResult);
+  const totalOpenSupport = exactCount(supportRequestResult);
+  const openGeneralSupport = generalSupportCount(totalOpenSupport, openSessionRequests);
 
   return (
     <div className={`${styles.shell} admin-app mat-admin-workspace`}>
@@ -101,7 +91,7 @@ export default async function ProtectedAdminLayout({
         </div>
       </aside>
 
-      <main className="admin-main" id="mat-admin-content">
+      <main className="admin-main" id="mat-admin-content" tabIndex={-1}>
         {children}
       </main>
     </div>

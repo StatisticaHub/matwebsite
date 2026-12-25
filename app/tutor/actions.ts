@@ -1,6 +1,9 @@
 "use server";
 
+import { financialGuardFields, guardSessionTransition } from "@/lib/payment-security";
+
 import { requireVerifiedAdult } from "@/lib/safeguarding-access";
+import { requirePlannedSessionSlot } from "@/lib/session-scheduling-access";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -188,7 +191,7 @@ export async function updateTutorSessionRecord(formData: FormData) {
   const { data: row, error: rowError } = await supabase
     .from("tutoring_sessions")
     .select(
-      "id,tutor_id,completed_at,engagement_id,tutoring_engagements(tutor_id,student_id)",
+      "id,tutor_id,completed_at,engagement_id,scheduled_for,duration_minutes,status,currency,student_rate,tutor_rate,payment_status,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutoring_engagements(tutor_id,student_id)",
     )
     .eq("id", sessionId)
     .single();
@@ -206,15 +209,18 @@ export async function updateTutorSessionRecord(formData: FormData) {
     } | null;
 
   if (
-    row.tutor_id !== session.tutor.id &&
-    engagement?.tutor_id !== session.tutor.id
+    row.tutor_id !== session.tutor.id
   ) {
     throw new Error(
       "You do not have access to this session.",
     );
   }
 
-  if (status === "planned") await requireVerifiedAdult(supabase, engagement?.student_id);
+  const financiallyLocked = guardSessionTransition(row, status);
+  if (status === "planned") await requirePlannedSessionSlot(supabase, {
+    engagementId: row.engagement_id, tutorId: session.tutor.id, scheduledFor: row.scheduled_for,
+    durationMinutes: row.duration_minutes, excludeSessionId: sessionId,
+  });
 
   const rating =
     nullableNumber(
@@ -231,7 +237,7 @@ export async function updateTutorSessionRecord(formData: FormData) {
       ),
     );
 
-  const completedAt =
+  const completedAt = financiallyLocked ? row.completed_at :
     status === "completed"
       ? (
           row.completed_at ||
@@ -239,10 +245,7 @@ export async function updateTutorSessionRecord(formData: FormData) {
         )
       : null;
 
-  const {
-    data: updated,
-    error,
-  } = await supabase
+  let guardedUpdate = supabase
     .from("tutoring_sessions")
     .update({
       status,
@@ -276,6 +279,9 @@ export async function updateTutorSessionRecord(formData: FormData) {
         new Date().toISOString(),
     })
     .eq("id", sessionId)
+    .eq("tutor_id", session.tutor.id);
+  for (const key of financialGuardFields) { const previous = row[key]; guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous); }
+  const {data:updated,error} = await guardedUpdate
     .select(
       "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url",
     )
@@ -513,8 +519,7 @@ export async function assignTutorHomework(
     | null;
 
   if (
-    row.tutor_id !== session.tutor.id &&
-    engagement?.tutor_id !== session.tutor.id
+    row.tutor_id !== session.tutor.id
   ) {
     throw new Error("You do not have access to this session.");
   }
@@ -1337,6 +1342,10 @@ export async function scheduleTutorSessionFromPortal(
         60;
 
 
+  await requirePlannedSessionSlot(supabase, {
+    engagementId: engagement.id, tutorId: session.tutor.id, scheduledFor, durationMinutes: finalDuration,
+  });
+
   /*
    * Prevent the tutor from double-booking themselves.
    */
@@ -1955,10 +1964,7 @@ export async function respondTutorSessionChangeRequest(
    * same student + engagement.
    */
   if (
-    sessionRow.tutor_id !==
-      session.tutor.id &&
-    relation?.tutor_id !==
-      session.tutor.id
+    sessionRow.tutor_id !== session.tutor.id
   ) {
     throw new Error(
       "You do not have access to this session.",
@@ -2063,6 +2069,8 @@ export async function respondTutorSessionChangeRequest(
           "id",
           sessionId,
         )
+        .eq("tutor_id", session.tutor.id)
+        .eq("status", "planned")
         .select(
           "id,engagement_id,scheduled_for,status,topic,duration_minutes,meeting_url",
         )
@@ -2369,6 +2377,11 @@ export async function respondTutorSessionChangeRequest(
         60,
     );
 
+  await requirePlannedSessionSlot(supabase, {
+    engagementId: sessionRow.engagement_id, tutorId: session.tutor.id, scheduledFor: newScheduledFor,
+    durationMinutes: duration, excludeSessionId: sessionId,
+  });
+
   const proposedEnd =
     proposedStart +
     duration *
@@ -2621,6 +2634,8 @@ export async function respondTutorSessionChangeRequest(
         "id",
         sessionId,
       )
+      .eq("tutor_id", session.tutor.id)
+      .eq("status", "planned")
       .select(
         "id,engagement_id,scheduled_for,status,topic,duration_minutes,meeting_url",
       )

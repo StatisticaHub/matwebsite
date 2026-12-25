@@ -1,3 +1,6 @@
+import { privateStorageUrl } from "@/lib/private-storage-url";
+import { readApiJson, invalidApiJson } from "@/lib/api-request-security";
+import { canSubmitAssignment } from "@/lib/student-assignment-status";
 import {
   NextRequest,
   NextResponse,
@@ -98,6 +101,16 @@ async function validateStudentAccess(input: {
   return true;
 }
 
+async function validateAssignment(request: NextRequest, engagementId: string) {
+  const raw = new URL(request.url).searchParams.get("homework");
+  if (raw === null) return { id: null, status: null, error: null };
+  if (!uuidPattern.test(raw)) return { id: null, status: null, error: NextResponse.json({ error: "Invalid assignment." }, { status: 400 }) };
+  const { data, error } = await createAdminClient().from("homework").select("id,status").eq("id", raw).eq("engagement_id", engagementId).maybeSingle();
+  if (error || !data) return { id: null, status: null, error: NextResponse.json({ error: "Assignment unavailable." }, { status: error ? 503 : 404 }) };
+  if (!canSubmitAssignment(data.status)) return { id: null, status: null, error: NextResponse.json({ error: "This assignment is closed." }, { status: 409 }) };
+  return { id: raw, status: String(data.status), error: null };
+}
+
 export async function POST(
   request: NextRequest,
   {
@@ -148,12 +161,9 @@ export async function POST(
   let body: UploadBody;
 
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid request." },
-      { status: 400 },
-    );
+    body = await readApiJson(request, 65536);
+  } catch (error) {
+    return invalidApiJson(error);
   }
 
   const engagementId =
@@ -207,6 +217,8 @@ export async function POST(
     );
   }
 
+  const assignment = await validateAssignment(request, engagementId);
+  if (assignment.error) return assignment.error;
   const filename =
     safeFilename(
       body.filename,
@@ -321,14 +333,6 @@ export async function PUT(
     token,
   } = await params;
 
-  // MAT_ASSIGNMENT_ATTACHMENT_LINK
-  const assignmentHomeworkRaw =
-    new URL(request.url).searchParams.get("homework") || "";
-
-  const assignmentHomeworkId =
-    uuidPattern.test(assignmentHomeworkRaw)
-      ? assignmentHomeworkRaw
-      : null;
 
 
   const link =
@@ -350,12 +354,9 @@ export async function PUT(
 
   try {
     body =
-      await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid request." },
-      { status: 400 },
-    );
+      await readApiJson(request, 65536);
+  } catch (error) {
+    return invalidApiJson(error);
   }
 
   const engagementId =
@@ -440,6 +441,8 @@ export async function PUT(
     );
   }
 
+  const assignment = await validateAssignment(request, engagementId);
+  if (assignment.error) return assignment.error;
   const filename =
     safeFilename(
       body.filename,
@@ -524,10 +527,11 @@ export async function PUT(
   // Validate actual stored bytes before exposing the material to either party.
   const { data: inspection, error: inspectionError } = await supabase.storage
     .from(LEARNING_MATERIAL_BUCKET).createSignedUrl(storagePath, 60);
-  if (inspectionError || !inspection?.signedUrl) {
+  const inspectionTarget = privateStorageUrl(inspection?.signedUrl, process.env.NEXT_PUBLIC_SUPABASE_URL);
+  if (inspectionError || !inspectionTarget) {
     return NextResponse.json({ error: "File verification is temporarily unavailable." }, { status: 503 });
   }
-  const contentCheck = await inspectStoredFilePrefix(inspection.signedUrl, filename, verified.sizeBytes);
+  const contentCheck = await inspectStoredFilePrefix(inspectionTarget.href, filename, verified.sizeBytes);
   if (contentCheck !== "valid") {
     return NextResponse.json({ error: contentCheck === "invalid"
       ? "The uploaded file contents do not match the selected file format."
@@ -557,6 +561,7 @@ export async function PUT(
       "learning_materials",
     )
     .insert({
+      homework_id: assignment.id,
       student_id:
         link.student_id,
 
@@ -582,7 +587,7 @@ export async function PUT(
         "file",
 
       category:
-        validCategory(
+        assignment.id ? "submission" : validCategory(
           body.category ||
             "submission",
         ),
@@ -638,67 +643,8 @@ export async function PUT(
   }
 
 
+  const assignmentHomeworkId = assignment.id;
   if (assignmentHomeworkId) {
-    const {
-      data: homework,
-      error: homeworkError,
-    } = await supabase
-      .from("homework")
-      .select("id,engagement_id,status")
-      .eq("id", assignmentHomeworkId)
-      .eq("engagement_id", engagementId)
-      .maybeSingle();
-
-    if (homeworkError || !homework) {
-      return NextResponse.json(
-        { error: "Assignment not found." },
-        { status: 404 },
-      );
-    }
-
-    const {
-      data: engagement,
-      error: engagementError,
-    } = await supabase
-      .from("tutoring_engagements")
-      .select("id")
-      .eq("id", engagementId)
-      .eq("student_id", link.student_id)
-      .maybeSingle();
-
-    if (engagementError || !engagement) {
-      return NextResponse.json(
-        { error: "Assignment not found." },
-        { status: 404 },
-      );
-    }
-
-    const {
-      data: linkedMaterial,
-      error: materialLinkError,
-    } = await supabase
-      .from("learning_materials")
-      .update({ homework_id: assignmentHomeworkId })
-      .eq("engagement_id", engagementId)
-      .eq("storage_path", storagePath)
-      .select("id")
-      .maybeSingle();
-
-    if (materialLinkError || !linkedMaterial) {
-      console.error(
-        "Could not link uploaded file to assignment:",
-        materialLinkError,
-      );
-
-      return NextResponse.json(
-        {
-          error:
-            "The file uploaded, but it could not be attached to the assignment.",
-        },
-        { status: 500 },
-      );
-    }
-
     const submittedAt = new Date().toISOString();
 
     const {
@@ -712,10 +658,7 @@ export async function PUT(
       .maybeSingle();
 
     if (existingSubmissionError) {
-      console.error(
-        "Could not check assignment submission:",
-        existingSubmissionError,
-      );
+      return NextResponse.json({ error: "File attached, but submission metadata could not be saved. Refresh before trying again." }, { status: 500 });
     } else if (existingSubmission) {
       const { error: submissionUpdateError } = await supabase
         .from("homework_submissions")
@@ -727,10 +670,7 @@ export async function PUT(
         .eq("student_id", link.student_id);
 
       if (submissionUpdateError) {
-        console.error(
-          "Could not update assignment submission:",
-          submissionUpdateError,
-        );
+        return NextResponse.json({ error: "File attached, but submission metadata could not be saved. Refresh before trying again." }, { status: 500 });
       }
     } else {
       const { error: submissionInsertError } = await supabase
@@ -746,21 +686,22 @@ export async function PUT(
         });
 
       if (submissionInsertError) {
-        console.error(
-          "Could not create assignment submission:",
-          submissionInsertError,
-        );
+        return NextResponse.json({ error: "File attached, but submission metadata could not be saved. Refresh before trying again." }, { status: 500 });
       }
     }
 
-    if (homework.status === "assigned") {
-      await supabase
+    if (assignment.status === "assigned" || assignment.status === "reviewed") {
+      const { data: updated, error: statusError } = await supabase
         .from("homework")
         .update({
           status: "submitted",
           updated_at: submittedAt,
         })
-        .eq("id", assignmentHomeworkId);
+        .eq("id", assignmentHomeworkId)
+        .eq("engagement_id", engagementId)
+        .eq("status", assignment.status)
+        .select("id").maybeSingle();
+      if (statusError || !updated) return NextResponse.json({ error: "File attached, but assignment status could not be updated. Refresh before trying again." }, { status: 409 });
     }
   }
 

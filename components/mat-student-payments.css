@@ -1,0 +1,48 @@
+.mat-student-payments { max-width:1080px; color:#102f36; }
+.mat-student-payments h2 { font-family:var(--mat-font-serif),Georgia,serif; font-size:1.35rem; font-weight:550; }
+.mat-student-payments section { margin-top:26px; }
+.mat-student-payments .mat-finance-card,.mat-student-payments .mat-finance-table-card { border-color:#c4d3ca; }
+.mat-student-payments .mat-payment-primary { background:#102f36; border-color:#102f36; color:white; }
+.mat-payment-primary span { color:#d7ebe3; }
+.mat-payment-warning { padding:12px 16px; border:1px solid #e0c28e; border-radius:10px; background:#fff1d9; color:#714710!important; }
+.mat-payment-fee-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px; }
+.mat-payment-fee-grid .mat-finance-card strong { font-size:1.1rem; }
+.mat-payment-filters { padding:0 18px; }
+.mat-payment-filters a,.mat-student-payments .mat-finance-pagination a { min-height:44px; display:inline-flex; align-items:center; }
+.mat-payment-list { border-top:1px solid #dce5de; }
+.mat-payment-row { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,.9fr) auto; gap:12px 20px; padding:18px; align-items:start; }
+.mat-payment-row + .mat-payment-row { border-top:1px solid #dce5de; }
+.mat-payment-topic,.mat-payment-value { display:grid; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.mat-payment-value span { font-size:.77rem; color:#425b5b; }
+.mat-payment-value strong { font-variant-numeric:tabular-nums; }
+.mat-payment-row > .mat-finance-state { justify-self:start; }
+.mat-payment-row details { grid-column:1/-1; min-width:0; }
+.mat-payment-row summary { cursor:pointer; color:#0c5b50; font-size:.84rem; font-weight:650; padding:8px 0; }
+.mat-payment-row dl { display:flex; flex-wrap:wrap; gap:12px 28px; padding:12px; margin:6px 0 0; background:#edf3ed; border-radius:8px; }
+.mat-payment-row dt { color:#425b5b; font-size:.78rem; }
+.mat-payment-row dd { margin:4px 0 0; font-weight:650; overflow-wrap:anywhere; }
+.mat-student-payments summary:focus-visible { outline:3px solid #27947f; outline-offset:3px; }
+.mat-payment-support { padding-bottom:24px; }
+.mat-payment-support a { display:inline-block; }
+@media(max-width:700px) { .mat-payment-row { grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:14px; } .mat-payment-topic { grid-column:1/-1; } .mat-payment-row .mat-finance-state { max-width:130px; overflow-wrap:anywhere; } }
+
+/* MAT-A05.9 — student payment reflow; leave shared finance CSS unchanged. */
+.mat-finance-student .mat-student-payments { width:100%; min-width:0; box-sizing:border-box; overflow-wrap:anywhere; }
+.mat-student-payments .mat-payment-header-links { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
+.mat-student-payments .mat-payment-header-links a,.mat-student-payments .mat-payment-row summary { display:inline-flex; align-items:center; min-height:44px; }
+.mat-student-payments .mat-payment-row summary { display:list-item; padding-block:12px; box-sizing:border-box; }
+.mat-student-payments :is(a,button,summary,[tabindex]):focus-visible { outline:3px solid #08745e; outline-offset:3px; }
+.mat-student-payments .mat-payment-primary > strong { color:#fff; }
+.mat-student-payments .mat-payment-primary > span { color:#d7ebe3; }
+.mat-student-payments .mat-payment-row dl > div { min-width:0; max-width:100%; }
+@media(max-width:620px) {
+ .mat-finance-student .mat-student-payments { padding:16px 12px; }
+ .mat-student-payments .mat-finance-summary { grid-template-columns:minmax(0,1fr); }
+ .mat-student-payments .mat-payment-filters,.mat-student-payments .mat-finance-pagination { padding-inline:12px; }
+ .mat-student-payments .mat-finance-table-head { padding:14px 12px; }
+}
+@media(max-width:360px) {
+ .mat-student-payments .mat-payment-row { grid-template-columns:minmax(0,1fr); }
+ .mat-student-payments .mat-payment-row > .mat-finance-state { max-width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .mat-student-payments *, .mat-student-payments *::before, .mat-student-payments *::after { scroll-behavior:auto !important; animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; } }

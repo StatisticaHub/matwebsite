@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { getAdminSession } from "@/lib/admin-auth";
+import { completeTutorRows, tutorDate } from "@/lib/admin-tutor-overview";
+import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   convertTutorApplication,
@@ -22,13 +25,7 @@ type SearchParams = Promise<{
 }>;
 
 function fmt(value: string | null | undefined) {
-  if (!value) return "—";
-
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/London",
-  }).format(new Date(value));
+  return tutorDate(value);
 }
 
 export default async function TutorApplicationsPage({
@@ -37,6 +34,7 @@ export default async function TutorApplicationsPage({
   searchParams: SearchParams;
 }) {
   const query = await searchParams;
+  if (!await getAdminSession()) redirect("/admin/login");
   const supabase = createAdminClient();
 
   const [
@@ -46,17 +44,17 @@ export default async function TutorApplicationsPage({
   ] = await Promise.all([
     supabase
       .from("tutor_applications")
-      .select("*")
+      .select("*", { count: "exact" })
       .order("created_at", { ascending: false }),
 
     supabase
       .from("tutor_application_references")
-      .select("*")
+      .select("*", { count: "exact" })
       .order("reference_number"),
 
     supabase
       .from("tutor_application_documents")
-      .select("*")
+      .select("*", { count: "exact" })
       .order("created_at"),
   ]);
 
@@ -72,59 +70,16 @@ export default async function TutorApplicationsPage({
     throw new Error(documentsResult.error.message);
   }
 
-  const applications = applicationsResult.data || [];
-
-
-  /*
-   * List-level recruitment checks.
-   *
-   * Fetch review metadata in two batch queries rather than issuing
-   * reference/document queries once per application.
-   */
-  const applicationIds = applications.map(
-    (item) => item.id,
-  );
-
-  const [
-    listReferencesResult,
-    listDocumentsResult,
-  ] = applicationIds.length
-    ? await Promise.all([
-        supabase
-          .from("tutor_application_references")
-          .select("application_id,status")
-          .in("application_id", applicationIds),
-
-        supabase
-          .from("tutor_application_documents")
-          .select(
-            "application_id,document_type,verification_status",
-          )
-          .in("application_id", applicationIds),
-      ])
-    : [
-        { data: [], error: null },
-        { data: [], error: null },
-      ];
-
-  if (listReferencesResult.error) {
-    throw new Error(
-      listReferencesResult.error.message,
-    );
-  }
-
-  if (listDocumentsResult.error) {
-    throw new Error(
-      listDocumentsResult.error.message,
-    );
-  }
+  const applications = completeTutorRows(applicationsResult);
+  const references = completeTutorRows(referencesResult);
+  const documents = completeTutorRows(documentsResult);
 
   const referencesByApplication =
     new Map<string, any[]>();
 
   for (
     const reference of
-      (listReferencesResult.data || []) as any[]
+      references
   ) {
     const rows =
       referencesByApplication.get(
@@ -144,7 +99,7 @@ export default async function TutorApplicationsPage({
 
   for (
     const document of
-      (listDocumentsResult.data || []) as any[]
+      documents
   ) {
     const rows =
       documentsByApplication.get(
@@ -295,30 +250,10 @@ export default async function TutorApplicationsPage({
       },
     );
   }
-  const references = referencesResult.data || [];
-  const documents = documentsResult.data || [];
-
-  const documentUrls = new Map<string, string>();
-
-  await Promise.all(
-    documents.map(async (document) => {
-      const { data } = await supabase.storage
-        .from(document.storage_bucket)
-        .createSignedUrl(document.storage_path, 600);
-
-      if (data?.signedUrl) {
-        documentUrls.set(document.id, data.signedUrl);
-      }
-    }),
-  );
-
-  const selected =
-    applications.find(
-      (item) => item.id === query.application,
-    ) ||
-    applications.find((item) => item.status === "new") ||
-    applications[0] ||
-    null;
+  const selected = query.application
+    ? applications.find(item => item.id === query.application) ?? null
+    : applications.find(item => item.status === "new") ?? applications[0] ?? null;
+  if (query.application && !selected) return <div className="admin-page"><h1>Tutor applications</h1><p role="alert">Application not found.</p><Link href="/admin/tutor-applications">Return to applications</Link></div>;
 
   const selectedReferences = selected
     ? references.filter(
@@ -331,6 +266,12 @@ export default async function TutorApplicationsPage({
         (item) => item.application_id === selected.id,
       )
     : [];
+
+  const documentUrls = new Map<string, string>();
+  await Promise.all(selectedDocuments.map(async document => {
+    const { data } = await supabase.storage.from(document.storage_bucket).createSignedUrl(document.storage_path, 600);
+    if (data?.signedUrl) documentUrls.set(document.id, data.signedUrl);
+  }));
 
   const verifiedReferences = selectedReferences.filter(
     (item) => item.status === "verified",

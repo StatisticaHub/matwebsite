@@ -30,7 +30,8 @@ export default async function FeedbackPage({ params, searchParams }: { params: P
 
   const student = relationOne((data as any).students);
   const tutor = relationOne((data as any).tutors);
-  const expired = new Date(data.request_expires_at).getTime() < Date.now();
+  const expiry = Date.parse(data.request_expires_at || "");
+  const expired = !Number.isFinite(expiry) || expiry <= Date.now();
   if (expired || query.expired) {
     return <FeedbackState title="This feedback link has expired." body="For privacy and security, feedback links expire. Contact us if you would still like to share your experience." />;
   }

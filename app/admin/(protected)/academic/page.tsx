@@ -1,3 +1,6 @@
+import { exactCount, displayCount } from "@/lib/admin-dashboard-overview";
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect as redirectAdmin } from "next/navigation";
 import Link from "next/link";
 import {
   academicDeliveryTargets,
@@ -13,6 +16,7 @@ export const metadata = { title: "Academic resources · MAT Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AcademicOverviewPage() {
+  if (!(await getAdminSession())) redirectAdmin("/admin/login");
   const supabase = createAdminClient();
   const [conceptResult, blockResult, questionResult] =
     await Promise.all([
@@ -21,9 +25,9 @@ export default async function AcademicOverviewPage() {
       supabase.from("academic_questions").select("id", { count: "exact", head: true }),
     ]);
 
-  const conceptCount = conceptResult.error ? 0 : conceptResult.count || 0;
-  const blockCount = blockResult.error ? 0 : blockResult.count || 0;
-  const questionCount = questionResult.error ? 0 : questionResult.count || 0;
+  const conceptCount = exactCount(conceptResult);
+  const blockCount = exactCount(blockResult);
+  const questionCount = exactCount(questionResult);
 
   return (
     <div className="admin-page">
@@ -39,6 +43,7 @@ export default async function AcademicOverviewPage() {
           <Link href="/admin/academic-courses" className="admin-primary-button">
             Open courses
           </Link>
+          <Link href="/admin/progress" className="admin-secondary-button">Student progress</Link>
         </div>
       </header>
 
@@ -54,9 +59,9 @@ export default async function AcademicOverviewPage() {
 
       <section className="admin-metrics admin-metrics-4">
         <div><span>Planned courses</span><strong>{plannedCourseCount}</strong><small>UG + PG curriculum</small></div>
-        <div><span>Concepts</span><strong>{conceptResult.error ? "Unavailable" : conceptCount}</strong><small>Knowledge library</small></div>
-        <div><span>Content blocks</span><strong>{blockResult.error ? "Unavailable" : blockCount}</strong><small>Existing teaching content</small></div>
-        <div><span>Assessment questions</span><strong>{questionResult.error ? "Unavailable" : questionCount}</strong><small>Question bank</small></div>
+        <div><span>Concepts</span><strong>{displayCount(conceptCount)}</strong><small>Knowledge library</small></div>
+        <div><span>Content blocks</span><strong>{displayCount(blockCount)}</strong><small>Existing teaching content</small></div>
+        <div><span>Assessment questions</span><strong>{displayCount(questionCount)}</strong><small>Question bank</small></div>
       </section>
 
       <details className="admin-panel admin-detail-card mat-admin-other-tools">

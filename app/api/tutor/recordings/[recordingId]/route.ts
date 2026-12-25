@@ -52,7 +52,8 @@ export async function GET(
     .eq("status", "completed")
     .maybeSingle();
 
-  if (recordingError || !recording) {
+  if (recordingError || !recording || recording.id !== recordingId ||
+      recording.status !== "completed" || recording.tutor_visible !== true) {
     return NextResponse.json(
       { error: "Recording not found." },
       { status: 404, headers: privateHeaders }
@@ -70,11 +71,12 @@ export async function GET(
 
   const { data: sessionRow, error: sessionError } = await supabase
     .from("tutoring_sessions")
-    .select("id,tutor_id,tutoring_engagements(tutor_id,student_id)")
+    .select("id,tutor_id,status,tutoring_engagements(tutor_id,student_id)")
     .eq("id", recording.session_id)
+    .eq("status", "completed")
     .maybeSingle();
 
-  if (sessionError || !sessionRow) {
+  if (sessionError || !sessionRow || sessionRow.id !== recording.session_id || sessionRow.status !== "completed") {
     return NextResponse.json(
       { error: "Recording not found." },
       { status: 404, headers: privateHeaders }

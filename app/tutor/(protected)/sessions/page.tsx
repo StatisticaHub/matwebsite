@@ -5,7 +5,7 @@ import {
   scheduleTutorSessionFromPortal,
 } from "@/app/tutor/actions";
 
-import { needsLessonRecord } from "@/lib/tutor-workflow";
+import { sessionRows, sessionGroups } from "@/lib/tutor-session-overview";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -272,73 +272,23 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
   const supabase =
     createAdminClient();
 
-  const [
-    sessionResult,
-    engagementResult,
-  ] =
-    await Promise.all([
-      supabase
-        .from(
-          "tutoring_sessions",
-        )
-        .select(
-          "id,scheduled_for,completed_at,duration_minutes,status,topic,meeting_url,zoom_ended_at,lesson_notes,understanding_rating,next_topic,tutoring_engagements(subject,students(name))",
-        )
-        .eq(
-          "tutor_id",
-          auth.tutor.id,
-        )
-        .order(
-          "scheduled_for",
-          {
-            ascending: false,
-            nullsFirst: false,
-          },
-        )
-        .limit(500),
-
-      supabase
-        .from(
-          "tutoring_engagements",
-        )
-        .select(
-          "id,student_id,subject,title,session_duration_minutes,students(name,academic_level)",
-        )
-        .eq(
-          "tutor_id",
-          auth.tutor.id,
-        )
-        .eq(
-          "status",
-          "active",
-        )
-        .order(
-          "created_at",
-          {
-            ascending: false,
-          },
-        ),
-    ]);
-
-  if (sessionResult.error) {
-    throw new Error(
-      sessionResult.error.message,
-    );
-  }
-
-  if (engagementResult.error) {
-    throw new Error(
-      engagementResult.error.message,
-    );
-  }
-
-  const rows =
-    (sessionResult.data || []) as any[];
-
-  const engagements =
-    (engagementResult.data || []) as any[];
-
   const query = await searchParams;
+  const sessionColumns = "id,scheduled_for,completed_at,duration_minutes,status,topic,meeting_url,zoom_ended_at,tutoring_engagements(subject,students(name))";
+  const historyLimit = 500;
+  const [plannedResult, historyResult, engagementResult] = await Promise.all([
+    supabase.from("tutoring_sessions").select(sessionColumns, { count: "exact" })
+      .eq("tutor_id", auth.tutor.id).eq("status", "planned")
+      .order("scheduled_for", { ascending: true, nullsFirst: false }).order("id"),
+    supabase.from("tutoring_sessions").select(sessionColumns, { count: "exact" })
+      .eq("tutor_id", auth.tutor.id).neq("status", "planned")
+      .order("scheduled_for", { ascending: false, nullsFirst: false }).order("id").limit(historyLimit),
+    supabase.from("tutoring_engagements").select("id,student_id,subject,title,session_duration_minutes,students(name,academic_level)", { count: "exact" })
+      .eq("tutor_id", auth.tutor.id).eq("status", "active").order("created_at", { ascending: false }).order("id"),
+  ]);
+  const rows = [...sessionRows(plannedResult), ...sessionRows(historyResult, historyLimit)] as any[];
+  const historyTotal = historyResult.count!;
+  const engagements = sessionRows(engagementResult) as any[];
+
   const requestedEngagement = query.engagement;
   const view = query.view === "requests" || query.view === "history" ? query.view : "schedule";
   const selectedEngagement = engagements.find(item => item.id === requestedEngagement);
@@ -352,50 +302,20 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
   let changeRequests: any[] = [];
 
   if (engagementIds.length) {
-    const {
-      data: requestData,
-      error: requestError,
-    } =
-      await supabase
-        .from(
-          "student_support_requests",
-        )
-        .select(
-          "id,created_at,student_id,engagement_id,message,status",
-        )
-        .eq(
-          "category",
-          "session_request",
-        )
-        .in(
-          "status",
-          [
-            "new",
-            "in_progress",
-          ],
-        )
-        .in(
-          "engagement_id",
-          engagementIds,
-        )
-        .order(
-          "created_at",
-          {
-            ascending: true,
-          },
-        );
-
-    if (requestError) {
-      throw new Error(
-        requestError.message,
-      );
+    const openRequests: any[] = [];
+    for (let offset = 0; offset < engagementIds.length; offset += 50) {
+      const result = await supabase.from("student_support_requests")
+        .select("id,created_at,student_id,engagement_id,message,status", { count: "exact" })
+        .eq("category", "session_request").in("status", ["new", "in_progress"])
+        .in("engagement_id", engagementIds.slice(offset, offset + 50))
+        .order("created_at", { ascending: true }).order("id");
+      openRequests.push(...sessionRows(result));
     }
-
-    const openRequests =
-      (requestData || []) as any[];
+    openRequests.sort((a,b) => String(a.created_at).localeCompare(String(b.created_at)) || String(a.id).localeCompare(String(b.id)));
+    const validRequests = openRequests.filter(request => typeof request.message === "string" && engagements.some(e => e.id === request.engagement_id && e.student_id === request.student_id));
 
     requests =
-      openRequests.filter(
+      validRequests.filter(
         (request) =>
           request.message.startsWith(
             "SESSION REQUEST",
@@ -403,7 +323,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
       );
 
     changeRequests =
-      openRequests.filter(
+      validRequests.filter(
         (request) =>
           request.message.startsWith(
             "SESSION CHANGE REQUEST",
@@ -425,15 +345,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
   const nowMs = now.getTime();
   const todayKey = dayKey(now);
 
-  const needsCloseout = rows.filter(row => needsLessonRecord(row, nowMs))
-    .sort((a, b) => Date.parse(b.scheduled_for || "") - Date.parse(a.scheduled_for || ""));
-  const scheduled = rows.filter(row => row.status === "planned" && row.scheduled_for && !needsLessonRecord(row, nowMs))
-    .sort((a, b) => Date.parse(a.scheduled_for) - Date.parse(b.scheduled_for));
-  const today = scheduled.filter(row => dayKey(row.scheduled_for) === todayKey || Date.parse(row.scheduled_for) < nowMs);
-  const upcoming = scheduled.filter(row => dayKey(row.scheduled_for) !== todayKey && Date.parse(row.scheduled_for) >= nowMs);
-  const unscheduled = rows.filter(row => row.status === "planned" && !row.scheduled_for && !needsLessonRecord(row, nowMs));
-  const history = rows.filter(row => row.status !== "planned")
-    .sort((a, b) => Date.parse(b.completed_at || b.scheduled_for || "1970-01-01") - Date.parse(a.completed_at || a.scheduled_for || "1970-01-01"));
+  const { today, upcoming, needsCloseout, unscheduled, history } = sessionGroups(rows, nowMs, todayKey, dayKey);
   const requestCount = requests.length + changeRequests.length;
   const safeMeeting = (value: string | null) => {
     try { const url = new URL(value || ""); return ["https:", "http:"].includes(url.protocol) ? url.toString() : null; }
@@ -445,7 +357,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
       const meeting = mode === "today" ? safeMeeting(row.meeting_url) : null;
       const status = mode === "review" ? "Needs review" : ({planned:"Planned",completed:"Completed",cancelled:"Cancelled",no_show:"No show"} as Record<string,string>)[row.status] || row.status;
       return <article key={row.id} className="mat-sessions-row">
-        <div className="mat-sessions-time"><strong>{fmt(mode === "history" ? row.completed_at || row.scheduled_for : row.scheduled_for)}</strong><small>{row.duration_minutes ? `${row.duration_minutes} min` : "Duration not recorded"}</small></div>
+        <div className="mat-sessions-time"><strong>{fmt(mode === "history" ? row.completed_at || row.scheduled_for : Number.isFinite(Date.parse(row.scheduled_for || "")) ? row.scheduled_for : null)}</strong><small>{row.duration_minutes ? `${row.duration_minutes} min` : "Duration not recorded"}</small></div>
         <div className="mat-sessions-topic"><strong>{row.topic || "Untitled session"}</strong><small>{row.tutoring_engagements?.students?.name || "Student"}{row.tutoring_engagements?.subject ? ` · ${row.tutoring_engagements.subject}` : ""}</small></div>
         <span className={`mat-sessions-state ${mode === "review" ? "is-review" : row.status === "completed" ? "is-completed" : ""}`}>{status}</span>
         <div className="mat-sessions-actions">
@@ -467,6 +379,12 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
         <Link href="/tutor/sessions?view=requests" aria-current={view === "requests" ? "page" : undefined}>Requests{requestCount > 0 ? ` (${requestCount})` : ""}</Link>
         <Link href="/tutor/sessions?view=history" aria-current={view === "history" ? "page" : undefined}>History</Link>
       </nav>
+      <div className="mat-session-summary" aria-label="Session overview">
+        <Link href="/tutor/sessions#sessions-today-title"><strong>{today.length}</strong><span>Today / earlier planned</span></Link>
+        <Link href="/tutor/sessions#sessions-review-title"><strong>{needsCloseout.length}</strong><span>Records to review</span></Link>
+        <Link href="/tutor/sessions#sessions-upcoming-title"><strong>{upcoming.length}</strong><span>Upcoming</span></Link>
+        <Link href="/tutor/sessions?view=requests"><strong>{requestCount}</strong><span>Student requests</span></Link>
+      </div>
       {query.scheduled === "1" && <p className="tutor-alert success" role="status">Session scheduled.</p>}
       {(query.change === "cancelled" || query.change === "rescheduled") && <p className="tutor-alert success" role="status">Session change saved.</p>}
       {view === "requests" && <div className="mat-sessions-content">
@@ -1311,10 +1229,9 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
         <section className="mat-sessions-group" aria-labelledby="sessions-today-title"><h2 id="sessions-today-title">Today &amp; earlier planned sessions <small>{today.length}</small></h2>{renderSessions(today, "No sessions on today's schedule.", "today")}</section>
         <section id="session-records" className="mat-sessions-group mat-tutor-anchor" aria-labelledby="sessions-review-title"><h2 id="sessions-review-title">Needs review <small>{needsCloseout.length}</small></h2>{renderSessions(needsCloseout, "No session records need review.", "review")}{needsCloseout.length > 0 && <p className="mat-sessions-note">Confirm the outcome before marking a lesson complete.</p>}</section>
         <section className="mat-sessions-group" aria-labelledby="sessions-upcoming-title"><h2 id="sessions-upcoming-title">Upcoming <small>{upcoming.length}</small></h2>{renderSessions(upcoming, "No upcoming sessions booked.", "upcoming")}</section>
-        {unscheduled.length > 0 && <section className="mat-sessions-group"><h2>Without a scheduled time</h2>{renderSessions(unscheduled, "", "upcoming")}</section>}
+        {unscheduled.length > 0 && <section className="mat-sessions-group"><h2>Scheduling attention</h2><p className="mat-sessions-note">Missing or invalid scheduled time. Check the booking details.</p>{renderSessions(unscheduled, "", "upcoming")}</section>}
       </div>}
-      {view === "history" && <section className="mat-sessions-group"><h2>Session history <small>{history.length}</small></h2>{renderSessions(history, "Completed and cancelled session records will appear here.", "history")}</section>}
-      {rows.length === 500 && <p className="mat-sessions-note">Showing sessions from the latest 500 records returned by the current query.</p>}
+      {view === "history" && <section className="mat-sessions-group"><h2>Session history <small>{historyTotal}</small></h2>{historyTotal > history.length && <p className="mat-sessions-note">Showing {history.length} of {historyTotal} historical records, selected by scheduled date. Older records are not included in this view.</p>}{renderSessions(history, "Completed and cancelled session records will appear here.", "history")}</section>}
     </div>
   );
 }

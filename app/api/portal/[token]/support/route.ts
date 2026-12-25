@@ -1,3 +1,4 @@
+import { readApiJson, invalidApiJson, sameOriginMutation } from "@/lib/api-request-security";
 import {
   NextRequest,
   NextResponse,
@@ -13,6 +14,8 @@ import {
 } from "@/lib/supabase/admin";
 
 
+import { validSupportBody } from "@/lib/student-account-overview";
+
 type Params = Promise<{
   token: string;
 }>;
@@ -22,31 +25,7 @@ const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
-function sameOrigin(
-  request: NextRequest,
-) {
-  const origin =
-    request.headers.get(
-      "origin",
-    );
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    return (
-      new URL(
-        origin,
-      ).host ===
-      request.headers.get(
-        "host",
-      )
-    );
-  } catch {
-    return false;
-  }
-}
+const sameOrigin = sameOriginMutation;
 
 
 export async function POST(
@@ -116,32 +95,15 @@ export async function POST(
   }
 
 
-  let body: {
-    engagementId?:
-      | string
-      | null;
-
-    category?: string;
-    message?: string;
-  };
-
-
-  try {
-    body =
-      await request.json();
-
-  } catch {
-    return NextResponse.json(
-      {
-        error:
-          "Invalid request.",
-      },
-      {
-        status: 400,
-      },
-    );
+  let input: unknown;
+  try { input = await readApiJson(request, 20000);
+  } catch (error) {
+    return invalidApiJson(error);
   }
-
+  if (!validSupportBody(input)) {
+    return NextResponse.json({ error: "Please enter a valid request." }, { status: 400 });
+  }
+  const body = input;
 
   const requestedEngagementId =
     String(
@@ -247,8 +209,8 @@ export async function POST(
         },
       )
       .eq(
-        "portal_link_id",
-        link.id,
+        "student_id",
+        link.student_id,
       )
       .gte(
         "created_at",
@@ -261,6 +223,7 @@ export async function POST(
       "Could not count recent portal support requests:",
       recentCountError,
     );
+    return NextResponse.json({ error: "Support temporarily unavailable." }, { status: 503 });
   }
 
 
@@ -345,7 +308,7 @@ export async function POST(
     engagementId =
       engagement.id;
 
-  } else {
+  } else if (!body.accountWide) {
 
     /*
      * Backward-compatible fallback

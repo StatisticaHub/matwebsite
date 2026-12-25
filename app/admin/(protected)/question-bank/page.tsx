@@ -1,3 +1,6 @@
+import { academicCollection, academicCount } from "@/lib/admin-academic-overview";
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect as redirectAdmin } from "next/navigation";
 import Link from "next/link";
 import AcademicMarkdown from "@/components/AcademicMarkdown";
 import {
@@ -87,38 +90,30 @@ export default async function QuestionBankPage({
   const assessmentId =
     firstParam(query.assessmentId);
 
+  if (!(await getAdminSession())) redirectAdmin("/admin/login");
   const supabase = createAdminClient();
 
   let scopedQuestionIds:
     Set<string> | null = null;
 
   if (courseId || assessmentId) {
-    const assessmentScopeResult =
-      assessmentId
-        ? await supabase
-            .from(
-              "academic_course_assessments",
-            )
-            .select("id")
-            .eq("id", assessmentId)
-        : await supabase
-            .from(
-              "academic_course_assessments",
-            )
-            .select("id")
-            .eq("course_id", courseId);
-
+    let scopeQuery = supabase.from("academic_course_assessments").select("id", {count:"exact"});
+    if (assessmentId) scopeQuery = scopeQuery.eq("id", assessmentId);
+    if (courseId) scopeQuery = scopeQuery.eq("course_id", courseId);
+    const assessmentScopeResult = await scopeQuery;
     if (assessmentScopeResult.error) {
       throw new Error(
         assessmentScopeResult.error.message,
       );
     }
 
+    if ((assessmentScopeResult.data || []).length !== academicCount(assessmentScopeResult)) throw new Error("Assessment scope is incomplete.");
     const assessmentIds =
       (assessmentScopeResult.data || []).map(
         (row) => row.id,
       );
 
+    if (assessmentId && assessmentIds.length !== 1) throw new Error("Assessment does not match the requested course or no longer exists.");
     scopedQuestionIds =
       new Set<string>();
 
@@ -127,7 +122,7 @@ export default async function QuestionBankPage({
         .from(
           "academic_course_assessment_questions",
         )
-        .select("question_id")
+        .select("question_id", {count:"exact"})
         .in(
           "assessment_id",
           assessmentIds,
@@ -139,6 +134,7 @@ export default async function QuestionBankPage({
         );
       }
 
+      if ((linkResult.data || []).length !== academicCount(linkResult)) throw new Error("Assessment question scope is incomplete.");
       scopedQuestionIds =
         new Set(
           (linkResult.data || []).map(
@@ -148,43 +144,19 @@ export default async function QuestionBankPage({
     }
   }
 
-  const [
-    questionResult,
-    qualityResult,
-  ] = await Promise.all([
-    supabase
-      .from("academic_questions")
-      .select(
-        "id,slug,title,prompt,question_type,difficulty,cognitive_level,estimated_minutes,marks,lifecycle_status,updated_at",
-      )
-      .order("updated_at", {
-        ascending: false,
-      }),
-
-    supabase.rpc(
-      "mat_academic_question_quality_reports",
-    ),
+  const [questions, qualityResult] = await Promise.all([
+    academicCollection<Question>((from,to) => supabase.from("academic_questions")
+      .select("id,slug,title,prompt,question_type,difficulty,cognitive_level,estimated_minutes,marks,lifecycle_status,updated_at", {count:"exact"})
+      .order("updated_at", {ascending:false}).order("id").range(from,to)),
+    supabase.rpc("mat_academic_question_quality_reports"),
   ]);
-
-  if (questionResult.error) {
-    throw new Error(
-      questionResult.error.message,
-    );
-  }
-
-  if (qualityResult.error) {
-    throw new Error(
-      qualityResult.error.message,
-    );
-  }
-
-  const questions =
-    (questionResult.data || []) as Question[];
+  if (qualityResult.error) throw new Error(qualityResult.error.message);
 
   const qualityRows =
     (qualityResult.data ||
       []) as QuestionQualityRow[];
 
+  if (new Set(qualityRows.map(row => row.question_id)).size !== qualityRows.length) throw new Error("Duplicate question quality reports.");
   const qualityByQuestion =
     new Map(
       qualityRows.map((row) => [
@@ -202,57 +174,18 @@ export default async function QuestionBankPage({
    * large request URL and can fail at runtime even though the SQL
    * itself is valid.
    *
-   * This admin-only server query is small enough to load the mapping
-   * table directly and avoids request-size limits entirely.
+   * Use bounded pages for the mapping table and validate all returned rows.
    */
-  let mappings: QuestionConcept[] = [];
-
-  if (questions.length) {
-    const result = await supabase
-      .from(
-        "academic_question_concepts",
-      )
-      .select(
-        "question_id,concept_id,is_primary",
-      );
-
-    if (result.error) {
-      throw new Error(
-        result.error.message,
-      );
-    }
-
-    mappings =
-      (result.data ||
-        []) as QuestionConcept[];
-  }
-
-  const conceptIds = Array.from(
-    new Set(
-      mappings.map(
-        (mapping) =>
-          mapping.concept_id,
-      ),
-    ),
-  );
-
-  let concepts: Concept[] = [];
-
-  if (conceptIds.length) {
-    const result = await supabase
-      .from("academic_concepts")
-      .select("id,name,slug")
-      .in("id", conceptIds);
-
-    if (result.error) {
-      throw new Error(
-        result.error.message,
-      );
-    }
-
-    concepts =
-      (result.data || []) as Concept[];
-  }
+  const mappings: QuestionConcept[] = questions.length ? await academicCollection<QuestionConcept & {id:string}>(async (from,to) => {
+    const result = await supabase.from("academic_question_concepts")
+      .select("question_id,concept_id,is_primary", {count:"exact"})
+      .order("question_id").order("concept_id").range(from,to);
+    return {...result, data: result.data?.map(row => ({...row,id:`${row.question_id}:${row.concept_id}`})) ?? null};
+  }) : [];
+  const conceptIds = new Set(mappings.map(row => row.concept_id));
+  const concepts = conceptIds.size ? (await academicCollection<Concept>((from,to) => supabase.from("academic_concepts")
+    .select("id,name,slug", {count:"exact"}).order("id").range(from,to))).filter(row => conceptIds.has(row.id)) : [];
+  if (concepts.length !== conceptIds.size) throw new Error("Question concept mappings are incomplete.");
 
   const conceptById = new Map(
     concepts.map((concept) => [
@@ -285,6 +218,7 @@ export default async function QuestionBankPage({
     );
   }
 
+  const missingQuality = questions.filter(question => !qualityByQuestion.get(question.id)?.report).length;
   const qualityCounts = {
     ready: 0,
     warning: 0,
@@ -470,6 +404,7 @@ export default async function QuestionBankPage({
         </div>
       </section>
 
+      {missingQuality > 0 ? <p className="admin-alert error" role="status">Quality reports unavailable for {missingQuality} questions. They are treated as blocked until verified.</p> : null}
       <section className="admin-panel admin-detail-card">
         <form
           method="get"

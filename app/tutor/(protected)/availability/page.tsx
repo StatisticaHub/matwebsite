@@ -3,6 +3,8 @@ import Link from "next/link";
 import TutorAvailabilityWeekEditor from "@/components/TutorAvailabilityWeekEditor";
 import { saveTutorWeeklyAvailability } from "@/app/tutor/actions";
 import { isAvailabilityDate } from "@/lib/tutor-availability";
+import { DEFAULT_TIME_ZONE, normalizeTimeZone } from "@/lib/time-zone";
+import { sessionRows } from "@/lib/tutor-session-overview";
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -132,7 +134,7 @@ export default async function TutorAvailabilityPage({
   const supabase = createAdminClient();
 
   const timezone =
-    tutor.timezone || "Europe/London";
+    normalizeTimeZone(tutor.timezone, DEFAULT_TIME_ZONE);
 
   const today = isoDateInTimezone(timezone);
 
@@ -149,10 +151,10 @@ export default async function TutorAvailabilityPage({
   const nextWeek = addDays(weekStart, 7);
   const currentWeek = mondayOf(today);
 
-  const { data, error } = await supabase
+  const result = await supabase
     .from("tutor_availability_overrides")
     .select(
-      "id,availability_date,mode,start_time,end_time",
+      "id,availability_date,mode,start_time,end_time", { count: "exact" },
     )
     .eq("tutor_id", tutor.id)
     .gte("availability_date", weekStart)
@@ -160,12 +162,7 @@ export default async function TutorAvailabilityPage({
     .order("availability_date")
     .order("start_time");
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  const overrides =
-    (data || []) as AvailabilityOverride[];
+  const overrides = sessionRows(result) as AvailabilityOverride[];
 
   const days = Array.from(
     { length: 7 },
@@ -210,7 +207,7 @@ export default async function TutorAvailabilityPage({
       <header className="tutor-page-head">
         <div>
           <h1>Availability</h1>
-          <p>Set the times you can teach. All times use {timezone}.</p>
+          <p>Set your date-specific teaching availability. All times use {timezone}.</p>
         </div>
         <Link className="tutor-secondary-button" href="/tutor/sessions">View sessions</Link>
       </header>

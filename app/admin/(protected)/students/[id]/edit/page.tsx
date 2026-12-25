@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { exactHistoryCount } from "@/lib/admin-student-directory";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Student } from "@/lib/delivery-data";
 import {
@@ -15,15 +17,15 @@ type Params = Promise<{ id: string }>;
 
 async function exactCount(query: PromiseLike<{ count: number | null; error: { message: string } | null }>) {
   const result = await query;
-  if (result.error) throw new Error(result.error.message);
-  return result.count || 0;
+  return exactHistoryCount(result);
 }
 
 export default async function EditStudentPage({ params }: { params: Params }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const { id } = await params;
   const supabase = createAdminClient();
 
-  const [{ data: studentData, error }, engagementCount, communicationCount, portalCount, supportCount, submissionCount, intakeLinkCount, onboardingResult] = await Promise.all([
+  const [{ data: studentData, error }, engagementCount, communicationCount, portalCount, supportCount, submissionCount, intakeLinkCount, learnerCount, onboardingResult] = await Promise.all([
     supabase.from("students").select("*").eq("id", id).single(),
     exactCount(supabase.from("tutoring_engagements").select("id", { count: "exact", head: true }).eq("student_id", id)),
     exactCount(supabase.from("student_communications").select("id", { count: "exact", head: true }).eq("student_id", id)),
@@ -31,6 +33,7 @@ export default async function EditStudentPage({ params }: { params: Params }) {
     exactCount(supabase.from("student_support_requests").select("id", { count: "exact", head: true }).eq("student_id", id)),
     exactCount(supabase.from("homework_submissions").select("id", { count: "exact", head: true }).eq("student_id", id)),
     exactCount(supabase.from("student_intake_links").select("id", { count: "exact", head: true }).eq("student_id", id)),
+    exactCount(supabase.from("learner_profiles").select("id", { count: "exact", head: true }).eq("student_id", id)),
     supabase.from("student_onboarding").select("status,intake_completed_at,reviewed_at").eq("student_id", id).maybeSingle(),
   ]);
 
@@ -44,7 +47,7 @@ export default async function EditStudentPage({ params }: { params: Params }) {
         onboardingResult.data.intake_completed_at ||
         onboardingResult.data.reviewed_at)
   );
-  const linkedHistory = engagementCount + communicationCount + portalCount + supportCount + submissionCount + intakeLinkCount + (onboardingHasHistory ? 1 : 0);
+  const linkedHistory = engagementCount + communicationCount + portalCount + supportCount + submissionCount + intakeLinkCount + learnerCount + (onboardingHasHistory ? 1 : 0);
   const canDelete = linkedHistory === 0;
 
   return (
@@ -101,6 +104,7 @@ export default async function EditStudentPage({ params }: { params: Params }) {
               <div><dt>Support requests</dt><dd>{supportCount}</dd></div>
               <div><dt>Homework submissions</dt><dd>{submissionCount}</dd></div>
               <div><dt>Intake links</dt><dd>{intakeLinkCount}</dd></div>
+              <div><dt>Academic learner profiles</dt><dd>{learnerCount}</dd></div>
             </dl>
           </section>
 

@@ -1,3 +1,5 @@
+import { readApiJson, invalidApiJson, sameOriginMutation } from "@/lib/api-request-security";
+import { canSubmitAssignment } from "@/lib/student-assignment-status";
 import { NextRequest, NextResponse } from "next/server";
 import { resolvePortalLink, safeExternalUrl } from "@/lib/student-portal";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -5,15 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 type Params = Promise<{ token: string; homeworkId: string }>;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function sameOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === request.headers.get("host");
-  } catch {
-    return false;
-  }
-}
+const sameOrigin = sameOriginMutation;
 
 export async function POST(request: NextRequest, { params }: { params: Params }) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
@@ -29,10 +23,12 @@ export async function POST(request: NextRequest, { params }: { params: Params })
 
   let body: { note?: string; submissionUrl?: string };
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    body = await readApiJson(request, 32768);
+  } catch (error) {
+    return invalidApiJson(error);
   }
+
+  if (!body || typeof body !== "object" || Array.isArray(body) || (body.note != null && typeof body.note !== "string") || (body.submissionUrl != null && typeof body.submissionUrl !== "string")) return NextResponse.json({ error: "Invalid submission." }, { status: 400 });
 
   const note = String(body.note || "").trim().slice(0, 3000) || null;
   const rawUrl = String(body.submissionUrl || "").trim().slice(0, 2000);
@@ -57,6 +53,8 @@ export async function POST(request: NextRequest, { params }: { params: Params })
 
   if (!engagement) return NextResponse.json({ error: "Homework item not found." }, { status: 404 });
 
+  if (!canSubmitAssignment(homework.status)) return NextResponse.json({ error: "This assignment is closed." }, { status: 409 });
+
   const now = new Date().toISOString();
   const { error } = await supabase.from("homework_submissions").upsert(
     {
@@ -78,13 +76,18 @@ export async function POST(request: NextRequest, { params }: { params: Params })
       homework.status
     )
   ) {
-    await supabase
+    const { data: updated, error: statusError } = await supabase
       .from("homework")
       .update({
         status: "submitted",
         updated_at: now,
       })
-      .eq("id", homeworkId);
+      .eq("id", homeworkId)
+      .eq("engagement_id", homework.engagement_id)
+      .eq("status", homework.status)
+      .select("id")
+      .maybeSingle();
+    if (statusError || !updated) return NextResponse.json({ error: "Your submission was saved, but the assignment status changed or could not be updated. Refresh and contact your tutor if needed." }, { status: 409 });
   }
 
   return NextResponse.json({ ok: true });

@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { completeHomeworkRows } from "@/lib/tutor-homework-overview";
 import Link from "next/link";
 import styles from "./materials.module.css";
 
@@ -40,18 +42,13 @@ export default async function TutorMaterialsPage({
   const supabase =
     createAdminClient();
 
-  const {
-    data:
-      engagementData,
-    error:
-      engagementError,
-  } =
+  const engagementResult =
     await supabase
       .from(
         "tutoring_engagements",
       )
       .select(
-        "id,status,student_id,subject,title,module,current_focus,students(id,name,academic_level,institution,programme)",
+        "id,status,student_id,subject,title,module,current_focus,students(id,name,academic_level,institution,programme)", { count: "exact" },
       )
       .eq(
         "tutor_id",
@@ -70,23 +67,15 @@ export default async function TutorMaterialsPage({
         },
       );
 
-  if (engagementError) {
-    throw new Error(
-      engagementError.message,
-    );
-  }
-
-  const engagements =
-    (
-      engagementData ||
-      []
-    ) as any[];
+  const engagements = completeHomeworkRows(engagementResult) as any[];
 
   const requested =
     String(
       query.engagement ||
         "",
     );
+
+  if (requested && !engagements.some(item => item.id === requested)) notFound();
 
   const selected =
     engagements.find(
@@ -107,21 +96,19 @@ export default async function TutorMaterialsPage({
       [];
 
   if (selected) {
-    const {
-      data,
-      error,
-    } =
+    const materialsResult =
       await supabase
         .from(
           "learning_materials",
         )
         .select(
-          "id,created_at,title,description,category,uploaded_by_role,original_filename,mime_type,size_bytes,session_id,visible_to_student",
+          "id,created_at,title,description,category,uploaded_by_role,original_filename,mime_type,size_bytes,session_id,visible_to_student", { count: "exact" },
         )
         .eq(
           "engagement_id",
           selected.id,
         )
+        .eq("student_id", selected.student_id)
         .eq(
           "status",
           "active",
@@ -137,17 +124,7 @@ export default async function TutorMaterialsPage({
           },
         );
 
-    if (error) {
-      throw new Error(
-        error.message,
-      );
-    }
-
-    materials =
-      (
-        data ||
-        []
-      ) as LearningMaterialListItem[];
+    materials = completeHomeworkRows(materialsResult) as LearningMaterialListItem[];
   }
 
   const tutorMaterials =
@@ -172,6 +149,11 @@ export default async function TutorMaterialsPage({
     const group = studentGroups.get(key) || [];
     group.push(item);
     studentGroups.set(key, group);
+  }
+
+  function studentName(item: (typeof engagements)[number]) {
+    const student = Array.isArray(item.students) ? item.students[0] : item.students;
+    return student?.name || "Student";
   }
 
   function courseLabel(item: (typeof engagements)[number]) {
@@ -200,10 +182,10 @@ export default async function TutorMaterialsPage({
               <div className={styles.pickerControls}>
                 <select key={selected.id} id="library-engagement" name="engagement" defaultValue={selected.id}>
                   {Array.from(studentGroups.entries()).map(([id, group]) => (
-                    <optgroup key={id} label={group[0].students?.name || "Student"}>
+                    <optgroup key={id} label={studentName(group[0])}>
                       {group.map(item => (
                         <option key={item.id} value={item.id}>
-                          {`${item.students?.name || "Student"} — ${courseLabel(item)}`}
+                          {`${studentName(item)} — ${courseLabel(item)}`}
                         </option>
                       ))}
                     </optgroup>
@@ -219,7 +201,7 @@ export default async function TutorMaterialsPage({
           <section className={styles.library} aria-labelledby="library-title">
             <header className={styles.libraryHead}>
               <div>
-                <h2 id="library-title">{selected.students?.name || "Student"}</h2>
+                <h2 id="library-title">{studentName(selected)}</h2>
                 <p>{courseLabel(selected)}</p>
               </div>
               <span className={styles.privateLabel}>Private to this tutoring workspace</span>

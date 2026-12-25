@@ -1,3 +1,5 @@
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect as redirectAdmin } from "next/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -127,6 +129,7 @@ export default async function CourseReviewPage({
   const { courseId } = await params;
   const query = await searchParams;
 
+  if (!(await getAdminSession())) redirectAdmin("/admin/login");
   const supabase = createAdminClient();
 
   const [

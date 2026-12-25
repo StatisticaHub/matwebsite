@@ -102,55 +102,16 @@ export default function PortalTimeZoneControl({
     );
 
 
-    const response =
-      await fetch(
-        `/api/portal/${encodeURIComponent(
-          token,
-        )}/timezone`,
-        {
-          method:
-            "POST",
-
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-
-          body:
-            JSON.stringify({
-              timeZone,
-            }),
-        },
-      );
-
-
-    if (
-      !response.ok
-    ) {
-      setState(
-        "error",
-      );
-
-      return;
-    }
-
-
-    window.localStorage.setItem(
-      "mat-portal-time-zone",
-      timeZone,
-    );
-
-
-    window.dispatchEvent(
-      new CustomEvent(
-        "mat:portal-time-zone",
-        {
-          detail:
-            timeZone,
-        },
-      ),
-    );
-
+    try {
+      const response = await fetch(`/api/portal/${encodeURIComponent(token)}/timezone`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ timeZone }),
+      });
+      if (!response.ok) { setState("error"); return; }
+    } catch { setState("error"); return; }
+    // Browser storage is optional; the server preference is authoritative.
+    try { window.localStorage.setItem("mat-portal-time-zone", timeZone); } catch { /* unavailable */ }
+    window.dispatchEvent(new CustomEvent("mat:portal-time-zone", { detail: timeZone }));
 
     setState(
       "saved",
@@ -170,7 +131,7 @@ export default function PortalTimeZoneControl({
 
         <strong>
           {
-            timeZone
+            timeZone || "Not set"
           }
         </strong>
       </summary>
@@ -183,7 +144,7 @@ export default function PortalTimeZoneControl({
             timeZone
           }
           onChange={
-            setTimeZone
+            (value) => { if (state !== "saving") { setTimeZone(value); setState("idle"); } }
           }
         />
 
@@ -208,7 +169,7 @@ export default function PortalTimeZoneControl({
 
         {state ===
           "saved" && (
-          <small>
+          <small role="status">
             Time zone saved.
           </small>
         )}
@@ -216,9 +177,8 @@ export default function PortalTimeZoneControl({
 
         {state ===
           "error" && (
-          <small className="portal-form-error">
-            Choose a valid
-            time zone.
+          <small className="portal-form-error" role="alert">
+            Could not save the time zone. Check your selection and try again.
           </small>
         )}
 

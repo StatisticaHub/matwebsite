@@ -1,3 +1,7 @@
+import { enquiryRows, enquiryDate, enquiryTime } from "@/lib/admin-enquiry-overview";
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
+import { isTutorEligible } from "@/lib/tutor-matching";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,12 +16,10 @@ export const dynamic = "force-dynamic";
 
 type Params = Promise<{ id: string }>;
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" }).format(new Date(value));
-}
+const formatDate = enquiryDate;
 
 function toDateTimeLocalUk(value: string | null | undefined) {
-  if (!value) return "";
+  if (!value || enquiryTime(value) === null) return "";
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/London",
     year: "numeric",
@@ -36,20 +38,23 @@ function value(value: string | null | undefined) {
 }
 
 export default async function LeadDetailPage({ params }: { params: Params }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const { id } = await params;
   const supabase = createAdminClient();
 
-  const [{ data: leadData, error }, { data: tutorsData }, { data: activityData }, { data: studentData }] = await Promise.all([
-    supabase.from("tutoring_leads").select("*").eq("id", id).single(),
-    supabase.from("tutors").select("*").eq("status", "active").order("name"),
-    supabase.from("lead_activity").select("id,created_at,event_type,note,created_by_email").eq("lead_id", id).order("created_at", { ascending: false }),
+  const { data: leadData, error } = await supabase.from("tutoring_leads").select("*").eq("id", id).maybeSingle();
+  if (error) throw new Error("Enquiry unavailable.");
+  if (!leadData) notFound();
+  const lead = leadData as TutoringLead;
+  const [tutorsResult, activityResult, studentResult] = await Promise.all([
+    supabase.from("tutors").select("*", { count: "exact" }).eq("status", "active").order("name"),
+    supabase.from("lead_activity").select("id,created_at,event_type,note,created_by_email", { count: "exact" }).eq("lead_id", id).order("created_at", { ascending: false }),
     supabase.from("students").select("id").eq("source_lead_id", id).maybeSingle(),
   ]);
-
-  if (error || !leadData) notFound();
-  const lead = leadData as TutoringLead;
-  const tutors = (tutorsData || []) as Tutor[];
-  const activity = (activityData || []) as LeadActivity[];
+  if (studentResult.error) throw new Error("Linked student lookup failed. Refresh before continuing.");
+  const studentData = studentResult.data;
+  const tutors = enquiryRows(tutorsResult) as Tutor[];
+  const activity = enquiryRows(activityResult) as LeadActivity[];
   const assignedTutor = tutors.find((tutor) => tutor.id === lead.assigned_tutor_id);
 
   return (
@@ -169,11 +174,12 @@ export default async function LeadDetailPage({ params }: { params: Params }) {
             <form action={updateLeadAssignment}>
               <label><input name="adultAgeVerified" type="checkbox" /> I have verified the learner is 18 or over (required to assign a tutor).</label>
               <input type="hidden" name="leadId" value={lead.id} />
-              <label><span>Tutor</span><select name="tutorId" defaultValue={lead.assigned_tutor_id || ""}><option value="">Not assigned</option>{tutors.map((tutor) => <option key={tutor.id} value={tutor.id}>{tutor.name} — {tutor.subjects.slice(0,2).join(", ") || "General"}</option>)}</select></label>
+              <label><span>Tutor</span><select name="tutorId" defaultValue={lead.assigned_tutor_id || ""}><option value="">Not assigned</option>{lead.assigned_tutor_id && !tutors.some((tutor) => tutor.id === lead.assigned_tutor_id) && <option value={lead.assigned_tutor_id}>Current assignment (inactive or unavailable — review required)</option>}{tutors.map((tutor) => <option key={tutor.id} value={tutor.id} disabled={!isTutorEligible(tutor) && tutor.id !== lead.assigned_tutor_id}>{tutor.name} — {tutor.subjects.slice(0,2).join(", ") || "General"}{!isTutorEligible(tutor) ? " (review required)" : ""}</option>)}</select></label>
               <label><span>Quoted hourly rate</span><div className="admin-rate-row"><select name="currency" defaultValue={lead.currency || "GBP"}><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select><input name="quotedRate" type="number" min="0" step="0.01" defaultValue={lead.quoted_rate ?? ""} placeholder="45" /></div></label>
               <button type="submit" className="admin-primary-button">Save assignment</button>
             </form>
             {assignedTutor && <p className="admin-help">Currently assigned to <strong>{assignedTutor.name}</strong>.</p>}
+            {lead.assigned_tutor_id && !assignedTutor && <p className="admin-help">A recorded tutor assignment exists, but the tutor is not in the active directory.</p>}
           </section>
           <details className="mat-admin-enquiry-disclosure admin-panel admin-action-card" ><summary>Update enquiry status · {leadStatusLabels[lead.status]}</summary>
             <h2>Enquiry status</h2>

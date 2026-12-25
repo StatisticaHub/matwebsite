@@ -87,7 +87,8 @@ export async function GET(
 
   if (
     recordingError ||
-    !recording ||
+    !recording || recording.id !== recordingId || recording.status !== "completed" ||
+    recording.student_visible !== true ||
     !allowedTypes.has(
       String(recording.file_type || "").toUpperCase()
     ) ||
@@ -107,13 +108,14 @@ export async function GET(
     error: sessionError,
   } = await admin
     .from("tutoring_sessions")
-    .select("id,engagement_id")
+    .select("id,engagement_id,status")
     .eq("id", recording.session_id)
+    .eq("status", "completed")
     .maybeSingle();
 
   if (
     sessionError ||
-    !session
+    !session || session.id !== recording.session_id || session.status !== "completed"
   ) {
     return NextResponse.json(
       { error: "Recording not found." },
@@ -129,14 +131,14 @@ export async function GET(
     error: engagementError,
   } = await admin
     .from("tutoring_engagements")
-    .select("id")
+    .select("id,student_id")
     .eq("id", session.engagement_id)
     .eq("student_id", portalAuth.student.id)
     .maybeSingle();
 
   if (
     engagementError ||
-    !engagement
+    !engagement || engagement.id !== session.engagement_id || engagement.student_id !== portalAuth.student.id
   ) {
     return NextResponse.json(
       { error: "Recording not found." },

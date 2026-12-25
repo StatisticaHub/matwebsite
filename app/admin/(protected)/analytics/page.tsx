@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -193,6 +195,7 @@ function TrendBars({ leads }: { leads: AnalyticsLead[] }) {
 }
 
 export default async function AnalyticsPage() {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const supabase = createAdminClient();
   const now = new Date();
 

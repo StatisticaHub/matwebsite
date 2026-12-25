@@ -17,6 +17,13 @@ const privatePageHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // MAT A03.1: redirect only the retired public entry points.
+  async redirects() {
+    return [
+      { source: "/learning", destination: "/courses", permanent: true },
+      { source: "/learning-hub", destination: "/learn", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: baselineHeaders },

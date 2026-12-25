@@ -1,5 +1,9 @@
+import { feeRateLabel, hourlyFeeDifference, feeCurrencies } from "@/lib/fee-arrangement";
+import { isTutorEligible } from "@/lib/tutor-matching";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { completeRows } from "@/lib/admin-student-directory";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Tutor } from "@/lib/admin-data";
 import {
@@ -32,7 +36,7 @@ import {
 import type { StudentCommunication } from "@/lib/student-communications";
 import {
   assignLearnerAcademicCourse,
-  setLearnerAcademicLesson,
+  unassignLearnerAcademicCourse,
 } from "@/app/admin/academic-pathway-actions";
 import { acknowledgeStudentCommunicationFailure } from "@/app/admin/student-management-actions";
 import AdminStudentActivityTimeline from "@/components/AdminStudentActivityTimeline";
@@ -63,10 +67,6 @@ function formatDateTime(value: string | null) {
   }).format(new Date(value));
 }
 
-function money(value: number | null, currency: string) {
-  return value === null ? "—" : `${currency} ${Number(value).toFixed(2)}`;
-}
-
 export default async function StudentDetailPage({
   params,
   searchParams,
@@ -74,6 +74,7 @@ export default async function StudentDetailPage({
   params: Params;
   searchParams: SearchParams;
 }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const { id } = await params;
 
   const adminTimeZone =
@@ -91,16 +92,18 @@ export default async function StudentDetailPage({
   const view = studentViews.find((item) => item.key === query.view)?.key || "sessions";
   const supabase = createAdminClient();
 
-  const [{ data: studentData, error }, { data: engagementData, error: engagementError }, { data: tutorData, error: tutorError }, { data: communicationData, error: communicationError }] = await Promise.all([
-    supabase.from("students").select("*").eq("id", id).single(),
-    supabase.from("tutoring_engagements").select("*").eq("student_id", id).order("created_at", { ascending: false }),
-    supabase.from("tutors").select("*").order("name"),
-    supabase.from("student_communications").select("*").eq("student_id", id).order("created_at", { ascending: false }).limit(12),
-  ]);
+  const { data: studentData, error } = await supabase.from("students").select("*").eq("id", id).single();
   if (error || !studentData) notFound();
-
   const student = studentData as Student;
-  const engagements = (engagementData || []) as TutoringEngagement[];
+  const [engagementResult, tutorResult, communicationResult] = await Promise.all([
+    supabase.from("tutoring_engagements").select("*", { count: "exact" }).eq("student_id", id).order("created_at", { ascending: false }).order("id"),
+    supabase.from("tutors").select("*", { count: "exact" }).order("name").order("id"),
+    supabase.from("student_communications").select("*", { count: "exact" }).eq("student_id", id).order("created_at", { ascending: false }).order("id").limit(12),
+  ]);
+  const engagements = completeRows(engagementResult) as TutoringEngagement[];
+  if (engagements.some(item => item.student_id !== student.id)) throw new Error("Unexpected engagement ownership.");
+  const tutors = completeRows(tutorResult) as Tutor[];
+  const communications = completeRows(communicationResult, 0, 12) as StudentCommunication[];
 
   const requestedEngagement =
     query.engagement
@@ -111,6 +114,8 @@ export default async function StudentDetailPage({
         )
       : null;
 
+  if (query.engagement !== undefined && !requestedEngagement) notFound();
+
   const engagement =
     requestedEngagement ||
     engagements.find(
@@ -120,8 +125,6 @@ export default async function StudentDetailPage({
     ) ||
     engagements[0];
 
-  const tutors = (tutorData || []) as Tutor[];
-  const communications = (communicationData || []) as StudentCommunication[];
   const tutor = engagement?.tutor_id ? tutors.find((item) => item.id === engagement.tutor_id) : null;
 
   const [
@@ -130,7 +133,7 @@ export default async function StudentDetailPage({
   ] = await Promise.all([
     supabase
       .from("academic_courses")
-      .select("id,code,title,academic_level,lifecycle_status,sort_order")
+      .select("id,code,title,academic_level,lifecycle_status,sort_order", { count: "exact" })
       .order("sort_order")
       .order("code"),
     supabase
@@ -148,111 +151,43 @@ export default async function StudentDetailPage({
     throw new Error(learnerProfileResult.error.message);
   }
 
-  const academicCourses = academicCourseResult.data || [];
+  const academicCourses = completeRows(academicCourseResult);
   const learnerProfile = learnerProfileResult.data || null;
 
   let learnerCourseEnrollments: Array<{
     id: string;
     learner_id: string;
     course_id: string;
-    current_lesson_id: string | null;
     status: string;
-    assigned_at: string;
-    started_at: string | null;
-    completed_at: string | null;
   }> = [];
-
-  let enrollmentModules: Array<{
-    id: string;
-    course_id: string;
-    module_key: string;
-    title: string;
-    sort_order: number;
-  }> = [];
-
-  let enrollmentLessons: Array<{
-    id: string;
-    module_id: string;
-    lesson_number: number;
-    title: string;
-    lifecycle_status: string;
-    sort_order: number;
-  }> = [];
-
   if (learnerProfile) {
-    const enrollmentResult = await supabase
-      .from("learner_course_enrollments")
-      .select(
-        "id,learner_id,course_id,current_lesson_id,status,assigned_at,started_at,completed_at",
-      )
-      .eq("learner_id", learnerProfile.id)
-      .order("assigned_at");
-
-    if (enrollmentResult.error) {
-      throw new Error(enrollmentResult.error.message);
-    }
-
-    learnerCourseEnrollments = enrollmentResult.data || [];
-
-    const courseIds = learnerCourseEnrollments.map(
-      (item) => item.course_id,
-    );
-
-    if (courseIds.length) {
-      const moduleResult = await supabase
-        .from("academic_course_modules")
-        .select("id,course_id,module_key,title,sort_order")
-        .in("course_id", courseIds)
-        .eq("lifecycle_status", "published")
-        .order("sort_order");
-
-      if (moduleResult.error) {
-        throw new Error(moduleResult.error.message);
-      }
-
-      enrollmentModules = moduleResult.data || [];
-
-      const moduleIds = enrollmentModules.map(
-        (item) => item.id,
-      );
-
-      if (moduleIds.length) {
-        const lessonResult = await supabase
-          .from("academic_lessons")
-          .select(
-            "id,module_id,lesson_number,title,lifecycle_status,sort_order",
-          )
-          .in("module_id", moduleIds)
-          .eq("lifecycle_status", "published")
-          .order("lesson_number");
-
-        if (lessonResult.error) {
-          throw new Error(lessonResult.error.message);
-        }
-
-        enrollmentLessons = lessonResult.data || [];
-      }
-    }
+    if (learnerProfile.student_id !== student.id) throw new Error("Unexpected learner ownership.");
+    const enrollmentResult = await supabase.from("learner_course_enrollments")
+      .select("id,learner_id,course_id,status", { count: "exact" })
+      .eq("learner_id", learnerProfile.id).order("assigned_at").order("id");
+    learnerCourseEnrollments = completeRows(enrollmentResult);
+    if (learnerCourseEnrollments.some(row => row.learner_id !== learnerProfile.id)) throw new Error("Unexpected enrollment ownership.");
   }
+  const assignedEnrollments = learnerCourseEnrollments.filter(row => row.status !== "withdrawn");
+  const assignableCourses = academicCourses.filter(course => course.lifecycle_status === "published" && !assignedEnrollments.some(row => row.course_id === course.id));
 
   let plan: LearningPlanItem[] = [];
   let sessions: TutoringSession[] = [];
   let homework: Homework[] = [];
   let resources: LearningResource[] = [];
-  let courseDataIncomplete = false;
 
   if (engagement) {
     const [planResult, sessionResult, homeworkResult, resourceResult] = await Promise.all([
-      supabase.from("learning_plan_items").select("*").eq("engagement_id", engagement.id).order("sort_order").order("created_at"),
-      supabase.from("tutoring_sessions").select("*").eq("engagement_id", engagement.id).order("scheduled_for", { ascending: false, nullsFirst: false }),
-      supabase.from("homework").select("*").eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
-      supabase.from("learning_resources").select("*").eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
+      supabase.from("learning_plan_items").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("sort_order").order("created_at"),
+      supabase.from("tutoring_sessions").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("scheduled_for", { ascending: false, nullsFirst: false }),
+      supabase.from("homework").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
+      supabase.from("learning_resources").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
     ]);
-    courseDataIncomplete = Boolean(planResult.error || sessionResult.error || homeworkResult.error || resourceResult.error);
-    plan = (planResult.data || []) as LearningPlanItem[];
-    sessions = (sessionResult.data || []) as TutoringSession[];
-    homework = (homeworkResult.data || []) as Homework[];
-    resources = (resourceResult.data || []) as LearningResource[];
+    plan = completeRows(planResult) as LearningPlanItem[];
+    sessions = completeRows(sessionResult) as TutoringSession[];
+    homework = completeRows(homeworkResult) as Homework[];
+    resources = completeRows(resourceResult) as LearningResource[];
+    if ([...plan, ...sessions, ...homework, ...resources].some(item => item.engagement_id !== engagement.id)) throw new Error("Unexpected course record ownership.");
   }
 
   const completedSessions = sessions.filter((item) => item.status === "completed");
@@ -288,9 +223,6 @@ export default async function StudentDetailPage({
         </div>
       </header>
 
-      {(engagementError || tutorError || (view === "activity" && communicationError) || (engagement && courseDataIncomplete)) && (
-        <p className="mat-admin-data-warning" role="status">Some student records could not be loaded. Counts and details may be incomplete. Refresh before making changes.</p>
-      )}
       <section className="admin-panel admin-detail-card admin-course-workspaces">
 
         <div className="admin-card-head">
@@ -456,9 +388,7 @@ export default async function StudentDetailPage({
 
                   {tutors
                     .filter(
-                      (item) =>
-                        item.status ===
-                        "active",
+                      isTutorEligible,
                     )
                     .map(
                       (item) => (
@@ -587,6 +517,7 @@ export default async function StudentDetailPage({
                   name="studentRate"
                   type="number"
                   min="0"
+                  max="99999999.99"
                   step="0.01"
                 />
 
@@ -603,6 +534,7 @@ export default async function StudentDetailPage({
                   name="tutorRate"
                   type="number"
                   min="0"
+                  max="99999999.99"
                   step="0.01"
                 />
 
@@ -611,6 +543,7 @@ export default async function StudentDetailPage({
             </div>
 
 
+            <p className="admin-help">Enter 0 for free tuition or no tutor remuneration; leave blank if not agreed. Both rates use the selected currency.</p>
             <button
               className="admin-primary-button"
               type="submit"
@@ -652,7 +585,7 @@ export default async function StudentDetailPage({
               <label><span>Lesson notes</span><textarea name="lessonNotes" placeholder="Concepts covered, examples worked, misconceptions addressed…" /></label>
               <div className="admin-form-grid-2"><label><span>Understanding (1–5)</span><input name="understandingRating" type="number" min="1" max="5" /></label><label><span>Next topic</span><input name="nextTopic" /></label></div>
               <label><span>Homework summary</span><input name="homeworkSummary" /></label>
-              <input type="hidden" name="tutorId" value={engagement.tutor_id || ""} /><input type="hidden" name="studentRate" value={engagement.student_rate ?? ""} /><input type="hidden" name="tutorRate" value={engagement.tutor_rate ?? ""} /><input type="hidden" name="currency" value={engagement.currency} />
+              <input type="hidden" name="feeVersion" value={engagement.updated_at} /><p className="admin-help">New session rates are copied from the current course arrangement. Existing session rates are not changed.</p>
               <label className="admin-email-toggle admin-email-toggle-block"><input name="notifyStudent" type="checkbox" /> Email this session update to the student</label>
               <button className="admin-primary-button" type="submit">Save session</button>
             </form></details>
@@ -669,7 +602,7 @@ export default async function StudentDetailPage({
   <details className="admin-disclosure mat-admin-session-edit"><summary>Lesson details &amp; status</summary>
     {item.lesson_notes && <p className="mat-admin-session-notes">{item.lesson_notes}</p>}
     {item.understanding_rating && <p className="admin-help">Understanding: {item.understanding_rating}/5</p>}
-    <p className="admin-help">Student hourly rate: {money(item.student_rate, item.currency)}</p>
+    <p className="admin-help">Student hourly rate: {feeRateLabel(item.student_rate, item.currency, "student")}</p>
     <form action={updateTutoringSessionStatus} className="admin-inline-form"><input type="hidden" name="sessionId" value={item.id} /><input type="hidden" name="studentId" value={student.id} /><select name="status" defaultValue={item.status}>{sessionStatuses.map((status) => <option key={status} value={status}>{sessionStatusLabels[status]}</option>)}</select><label className="admin-email-toggle"><input name="notifyStudent" type="checkbox" /> Email</label><button type="submit">Save</button></form>
   </details>
 </article>
@@ -682,18 +615,20 @@ export default async function StudentDetailPage({
 
       {view === "settings" && (engagement ? (
         <div className="admin-student-stack">
-          <div className="mat-admin-finance-heading"><h2>Course rates</h2><Link className="admin-row-link" href={`/admin/finance?side=student&engagement=${encodeURIComponent(engagement.id)}`}>Course payment records →</Link></div>
+          <div className="mat-admin-finance-heading"><h2>Course rates</h2><Link className="admin-row-link" href={`/admin/finance?side=student&engagement=${encodeURIComponent(engagement.id)}`}>Course billing and payment records →</Link></div>
           <section className="admin-panel admin-detail-card admin-finance-strip">
-            <div><span>Student hourly rate</span><strong>{money(engagement.student_rate, engagement.currency)}</strong></div><div><span>Tutor hourly rate</span><strong>{money(engagement.tutor_rate, engagement.currency)}</strong></div><div><span>Hourly rate difference</span><strong>{engagement.student_rate !== null && engagement.tutor_rate !== null ? money(engagement.student_rate - engagement.tutor_rate, engagement.currency) : "—"}</strong></div><div><span>Start date</span><strong>{formatDate(engagement.start_date)}</strong></div>
+            <div><span>Student hourly rate</span><strong>{feeRateLabel(engagement.student_rate, engagement.currency, "student")}</strong></div><div><span>Tutor hourly rate</span><strong>{feeRateLabel(engagement.tutor_rate, engagement.currency, "tutor")}</strong></div><div><span>Hourly teaching margin before other costs</span><strong>{hourlyFeeDifference(engagement)}</strong></div><div><span>Start date</span><strong>{formatDate(engagement.start_date)}</strong></div>
           </section>
           <section className="admin-panel admin-detail-card">
               <div className="admin-card-head"><h2>Edit course and tutor</h2><span>Internal</span></div>
               <form action={updateEngagement} className="admin-compact-form">
+                <input type="hidden" name="feeVersion" value={engagement.updated_at} />
+                <p className="admin-help">Enter 0 for free tuition or no tutor remuneration; leave blank if not agreed. Changes apply only to newly created sessions, not existing planned or completed sessions. Changing currency does not convert amounts.</p>
                 <input type="hidden" name="engagementId" value={engagement.id} /><input type="hidden" name="studentId" value={student.id} />
-                <div className="admin-form-grid-2"><label><span>Status</span><select name="status" defaultValue={engagement.status}>{engagementStatuses.map((status) => <option key={status} value={status}>{engagementStatusLabels[status]}</option>)}</select></label><label><span>Tutor</span><select name="tutorId" defaultValue={engagement.tutor_id || ""}><option value="">Not assigned</option>{tutors.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>
+                <div className="admin-form-grid-2"><label><span>Status</span><select name="status" defaultValue={engagement.status}>{engagementStatuses.map((status) => <option key={status} value={status}>{engagementStatusLabels[status]}</option>)}</select></label><label><span>Tutor</span><select name="tutorId" defaultValue={engagement.tutor_id || ""}><option value="">Not assigned</option>{tutors.map((item) => <option key={item.id} value={item.id} disabled={!isTutorEligible(item) && item.id !== engagement.tutor_id}>{item.name}{!isTutorEligible(item) ? " (review required)" : ""}</option>)}</select></label></div>
                 <div className="admin-form-grid-2"><label><span>Module</span><input name="module" defaultValue={engagement.module || ""} /></label><label><span>Current focus</span><input name="currentFocus" defaultValue={engagement.current_focus || ""} /></label></div>
                 <div className="admin-form-grid-2"><label><span>Frequency</span><input name="frequency" defaultValue={engagement.frequency || ""} /></label><label><span>Session minutes</span><input name="sessionDuration" type="number" min="15" max="480" defaultValue={engagement.session_duration_minutes} /></label></div>
-                <div className="admin-form-grid-3"><label><span>Currency</span><select name="currency" defaultValue={engagement.currency}><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select></label><label><span>Student hourly rate</span><input name="studentRate" type="number" min="0" step="0.01" defaultValue={engagement.student_rate ?? ""} /></label><label><span>Tutor hourly rate</span><input name="tutorRate" type="number" min="0" step="0.01" defaultValue={engagement.tutor_rate ?? ""} /></label></div>
+                <div className="admin-form-grid-3"><label><span>Currency</span><select name="currency" required defaultValue={(feeCurrencies as readonly string[]).includes(engagement.currency) ? engagement.currency : ""}><option value="" disabled>Choose valid currency</option><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select></label><label><span>Student hourly rate</span><input name="studentRate" type="number" min="0" max="99999999.99" step="0.01" defaultValue={engagement.student_rate ?? ""} /></label><label><span>Tutor hourly rate</span><input name="tutorRate" type="number" min="0" max="99999999.99" step="0.01" defaultValue={engagement.tutor_rate ?? ""} /></label></div>
                 <details className="admin-disclosure"><summary>Academic details (optional)</summary><div className="admin-compact-form mat-admin-optional-fields">
                 <label><span>Goal</span><textarea name="goal" defaultValue={engagement.goal || ""} /></label>
                 <label><span>Target</span><input name="target" defaultValue={engagement.target || ""} /></label>
@@ -774,192 +709,31 @@ export default async function StudentDetailPage({
             </details>
           </>}
           <section className="admin-panel admin-detail-card">
-        <div className="admin-card-head">
-          <div>
-
-            <h2>MAT academic courses</h2>
-          </div>
-          <span>
-            {learnerCourseEnrollments.length
-              ? `${learnerCourseEnrollments.length} assigned`
-              : "No MAT courses assigned"}
-          </span>
-        </div>
-
-        <p className="admin-help">
-          MAT courses are assigned directly to the student and are separate
-          from tutoring workspaces, tutors, sessions and billing.
-        </p>
-
-        <div className="admin-plan-list">
-          {learnerCourseEnrollments.map((enrollment) => {
-            const course =
-              academicCourses.find(
-                (item) => item.id === enrollment.course_id,
-              ) || null;
-
-            const currentLesson =
-              enrollment.current_lesson_id
-                ? enrollmentLessons.find(
-                    (item) =>
-                      item.id === enrollment.current_lesson_id,
-                  ) || null
-                : null;
-
-            const currentModule =
-              currentLesson
-                ? enrollmentModules.find(
-                    (item) =>
-                      item.id === currentLesson.module_id,
-                  ) || null
-                : null;
-
-            const courseModules =
-              enrollmentModules.filter(
-                (item) =>
-                  item.course_id === enrollment.course_id,
-              );
-
-            const courseModuleIds =
-              new Set(
-                courseModules.map((item) => item.id),
-              );
-
-            const courseLessons =
-              enrollmentLessons.filter(
-                (item) =>
-                  courseModuleIds.has(item.module_id),
-              );
-
-            return (
-              <article key={enrollment.id}>
-                <div className="admin-plan-copy">
-                  <div>
-                    <strong>
-                      {course
-                        ? `${course.code} · ${course.title}`
-                        : "MAT academic course"}
-                    </strong>
-                    <span>
-                      {enrollment.status.replaceAll("_", " ")}
-                    </span>
-                  </div>
-
-                  <p>
-                    {currentLesson && currentModule
-                      ? `Current: ${currentModule.module_key} · ${currentLesson.lesson_number}. ${currentLesson.title}`
-                      : `${courseModules.length} modules · ${courseLessons.length} lessons · Not started`}
-                  </p>
-                </div>
-
-                {course?.lifecycle_status === "published" && ["assigned", "active", "paused"].includes(enrollment.status) && <form
-                  action={setLearnerAcademicLesson}
-                  className="admin-inline-form"
-                >
-                  <input
-                    type="hidden"
-                    name="studentId"
-                    value={student.id}
-                  />
-                  <input
-                    type="hidden"
-                    name="enrollmentId"
-                    value={enrollment.id}
-                  />
-
-                  <select
-                    name="lessonId"
-                    defaultValue={
-                      enrollment.current_lesson_id || ""
-                    }
-                    required
-                  >
-                    <option value="">
-                      Choose current lesson
-                    </option>
-
-                    {courseModules.flatMap((module) =>
-                      courseLessons
-                        .filter(
-                          (lesson) =>
-                            lesson.module_id === module.id,
-                        )
-                        .map((lesson) => (
-                          <option
-                            key={lesson.id}
-                            value={lesson.id}
-                          >
-                            {module.module_key} ·{" "}
-                            {lesson.lesson_number}.{" "}
-                            {lesson.title}
-                          </option>
-                        )),
-                    )}
-                  </select>
-
-                  <button type="submit">
-                    Save lesson
-                  </button>
-                </form>}
-              </article>
-            );
-          })}
-
-          {!learnerCourseEnrollments.length && (
-            <div className="admin-empty compact">
-              No MAT courses have been assigned to this student yet.
+            <div className="admin-card-head"><h2>MAT academic courses</h2><span>{assignedEnrollments.length} assigned</span></div>
+            <p className="admin-help">Assign an entire published course. Students choose their own lessons. Unassigning removes course access while retaining saved progress, assessments and enrollment history. Reassign the same course to resume.</p>
+            {assignableCourses.length ? <form action={assignLearnerAcademicCourse} className="admin-compact-form">
+              <input type="hidden" name="studentId" value={student.id} />
+              <label><span>Academic course</span><select name="courseId" required defaultValue="">
+                <option value="" disabled>Choose MAT course</option>
+                {assignableCourses.map(course => <option key={course.id} value={course.id}>{course.code} · {course.title}{learnerCourseEnrollments.some(row => row.course_id === course.id && row.status === "withdrawn") ? " (restore access)" : ""}</option>)}
+              </select></label>
+              <button className="admin-primary-button" type="submit">Assign course</button>
+            </form> : <p className="admin-help">No additional published courses available to assign.</p>}
+            <div className="admin-plan-list">
+              {assignedEnrollments.map(enrollment => {
+                const course = academicCourses.find(item => item.id === enrollment.course_id);
+                return <article key={enrollment.id}>
+                  <div className="admin-plan-copy"><div><strong>{course ? `${course.code} · ${course.title}` : "MAT academic course"}</strong><span>{enrollment.status.replaceAll("_", " ")}</span></div></div>
+                  {["assigned", "active", "paused", "completed"].includes(enrollment.status) && <form action={unassignLearnerAcademicCourse} className="admin-inline-form">
+                    <input type="hidden" name="studentId" value={student.id} />
+                    <input type="hidden" name="enrollmentId" value={enrollment.id} />
+                    <button type="submit" aria-label={`Unassign ${course?.title || "MAT academic course"}`}>Unassign course</button>
+                  </form>}
+                </article>;
+              })}
+              {!assignedEnrollments.length && <div className="admin-empty compact">No MAT courses assigned.</div>}
             </div>
-          )}
-        </div>
-
-        <details className="admin-disclosure">
-          <summary>+ Assign MAT course</summary>
-
-          <form
-            action={assignLearnerAcademicCourse}
-            className="admin-compact-form"
-          >
-            <input
-              type="hidden"
-              name="studentId"
-              value={student.id}
-            />
-
-            <label>
-              <span>Academic course</span>
-              <select name="courseId" required>
-                <option value="">
-                  Choose MAT course
-                </option>
-
-                {academicCourses
-                  .filter(
-                    (course) =>
-                      course.lifecycle_status === "published" && !learnerCourseEnrollments.some(
-                        (enrollment) =>
-                          enrollment.course_id === course.id,
-                      ),
-                  )
-                  .map((course) => (
-                    <option
-                      key={course.id}
-                      value={course.id}
-                    >
-                      {course.code} · {course.title}
-                    </option>
-                  ))}
-              </select>
-            </label>
-
-            <button
-              className="admin-primary-button"
-              type="submit"
-            >
-              Assign MAT course
-            </button>
-          </form>
-        </details>
-      </section>
+          </section>
         </div>
       )}
 

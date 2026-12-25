@@ -1,5 +1,10 @@
 import type { Tutor, TutoringLead } from "@/lib/admin-data";
 
+// Verification is an eligibility requirement, not a compensable score.
+export function isTutorEligible(tutor: Pick<Tutor, "status" | "verified" | "onboarding_status">): boolean {
+  return tutor.status === "active" && tutor.verified === true && tutor.onboarding_status === "approved";
+}
+
 export type TutorWorkload = {
   activeStudents: number;
   upcomingSessionHours: number;
@@ -39,7 +44,7 @@ function listMatches(items: string[], target: string) {
   if (!t) return false;
   return items.some((item) => {
     const i = normalise(item);
-    return i === t || i.includes(t) || t.includes(i);
+    return i !== "" && i === t;
   });
 }
 
@@ -95,7 +100,7 @@ export function rankTutorsForLead(
   workloads: Record<string, TutorWorkload>,
 ): TutorMatch[] {
   return tutors
-    .filter((tutor) => tutor.status === "active")
+    .filter(isTutorEligible)
     .map((tutor) => {
       let score = 0;
       const reasons: string[] = [];
@@ -157,7 +162,9 @@ export function rankTutorsForLead(
       }
 
       const weeklyCapacity = tutor.weekly_capacity_hours ?? null;
-      if (weeklyCapacity && weeklyCapacity > 0) {
+      if (weeklyCapacity === 0) {
+        warnings.push("Tutor has no configured available weekly hours");
+      } else if (weeklyCapacity && weeklyCapacity > 0) {
         const ratio = workload.upcomingSessionHours / weeklyCapacity;
         if (ratio < 0.5) {
           score += 8;
@@ -177,7 +184,9 @@ export function rankTutorsForLead(
       }
 
       const maxStudents = tutor.max_active_students ?? null;
-      if (maxStudents !== null && maxStudents > 0) {
+      if (maxStudents === 0) {
+        warnings.push("Tutor has a zero active-student limit");
+      } else if (maxStudents !== null && maxStudents > 0) {
         const ratio = workload.activeStudents / maxStudents;
         if (ratio < 0.6) {
           score += 4;
@@ -192,10 +201,7 @@ export function rankTutorsForLead(
         score += 2;
       }
 
-      if (tutor.verified) {
-        score += 6;
-        reasons.push("Tutor is verified");
-      }
+      reasons.push("Verified tutor with approved onboarding");
 
       if (lead.trial_status === "not_scheduled" || !lead.trial_status) {
         if (tutor.accepts_trials !== false) {

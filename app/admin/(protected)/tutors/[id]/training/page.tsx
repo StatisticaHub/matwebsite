@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { completeTutorRows, tutorDate } from "@/lib/admin-tutor-overview";
+import { notFound, redirect } from "next/navigation";
 
 import {
   assignTutorTrainingCourse,
@@ -45,16 +47,7 @@ type Enrollment = {
 function formatDate(
   value: string | null,
 ) {
-  if (!value) {
-    return "—";
-  }
-
-  return new Intl.DateTimeFormat(
-    "en-GB",
-    {
-      dateStyle: "medium",
-    },
-  ).format(new Date(value));
+  return tutorDate(value, false);
 }
 
 export default async function TutorTrainingAdminPage({
@@ -66,6 +59,7 @@ export default async function TutorTrainingAdminPage({
 }) {
   const { id } = await params;
   const query = await searchParams;
+  if (!await getAdminSession()) redirect("/admin/login");
   const supabase = createAdminClient();
 
   const [
@@ -82,14 +76,14 @@ export default async function TutorTrainingAdminPage({
     supabase
       .from("academic_courses")
       .select(
-        "id,code,title,lifecycle_status",
+        "id,code,title,lifecycle_status", { count: "exact" },
       )
       .order("code"),
 
     supabase
       .from("tutor_course_enrollments")
       .select(
-        "id,tutor_id,course_id,status,assigned_at,started_at,completed_at",
+        "id,tutor_id,course_id,status,assigned_at,started_at,completed_at", { count: "exact" },
       )
       .eq("tutor_id", id)
       .order("assigned_at", {
@@ -119,11 +113,12 @@ export default async function TutorTrainingAdminPage({
   const tutor = tutorResult.data;
 
   const courses =
-    (coursesResult.data || []) as Course[];
+    completeTutorRows(coursesResult) as Course[];
 
   const enrollments =
-    (enrollmentsResult.data ||
-      []) as Enrollment[];
+    completeTutorRows(enrollmentsResult) as Enrollment[];
+
+  if (enrollments.some(item => item.tutor_id !== id)) throw new Error("Unexpected tutor training record.");
 
   const courseById = new Map(
     courses.map((course) => [

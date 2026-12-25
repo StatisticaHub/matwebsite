@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { completeTutorRows, exactTutorCount, tutorDate } from "@/lib/admin-tutor-overview";
+import { notFound, redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Tutor } from "@/lib/admin-data";
 import { deleteTutor, updateTutor } from "@/app/admin/actions";
@@ -19,7 +21,7 @@ type SearchParams = Promise<{
 }>;
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return tutorDate(value);
 }
 
 export default async function TutorDetailPage({
@@ -31,6 +33,7 @@ export default async function TutorDetailPage({
 }) {
   const { id } = await params;
   const query = await searchParams;
+  if (!await getAdminSession()) redirect("/admin/login");
   const supabase = createAdminClient();
 
   const [
@@ -38,11 +41,15 @@ export default async function TutorDetailPage({
     leadsResult,
     engagementsResult,
     sessionsResult,
+    trainingResult,
+    applicationResult,
   ] = await Promise.all([
     supabase.from("tutors").select("*").eq("id", id).single(),
     supabase.from("tutoring_leads").select("id", { count: "exact", head: true }).eq("assigned_tutor_id", id),
-    supabase.from("tutoring_engagements").select("id,student_id,subject,title,module,status,students(name)", { count: "exact" }).eq("tutor_id", id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("tutoring_engagements").select("id,student_id,subject,title,module,status,students(name)", { count: "exact" }).eq("tutor_id", id).order("created_at", { ascending: false }).order("id").limit(100),
     supabase.from("tutoring_sessions").select("id", { count: "exact", head: true }).eq("tutor_id", id),
+    supabase.from("tutor_course_enrollments").select("id", { count: "exact", head: true }).eq("tutor_id", id),
+    supabase.from("tutor_applications").select("id", { count: "exact", head: true }).eq("converted_tutor_id", id),
   ]);
 
   if (tutorError || !tutorData) notFound();
@@ -51,12 +58,13 @@ export default async function TutorDetailPage({
   if (sessionsResult.error) throw new Error(sessionsResult.error.message);
 
   const tutor = tutorData as Tutor;
-  const leadCount = leadsResult.count || 0;
-  const engagementCount = engagementsResult.count || 0;
-  const sessionCount = sessionsResult.count || 0;
-  const linkedCount = leadCount + engagementCount + sessionCount;
+  const leadCount = exactTutorCount(leadsResult);
+  const engagementCount = exactTutorCount(engagementsResult);
+  const sessionCount = exactTutorCount(sessionsResult);
+  const linkedCount = leadCount + engagementCount + sessionCount + exactTutorCount(trainingResult) + exactTutorCount(applicationResult);
+  const deletionBlocked = linkedCount > 0 || Boolean(tutor.auth_user_id) || tutor.portal_enabled === true;
 
-  const assignedCourses = (engagementsResult.data || []) as unknown as {
+  const assignedCourses = completeTutorRows(engagementsResult, 100) as unknown as {
     id: string; student_id: string; subject: string; title: string; module: string | null; status: string;
     students: { name: string } | { name: string }[] | null;
   }[];
@@ -97,7 +105,7 @@ export default async function TutorDetailPage({
         <div className="admin-inline-message warning">The confirmation name did not match. Tutor was not deleted.</div>
       )}
       {query.delete === "linked" && (
-        <div className="admin-inline-message warning">This tutor has linked CRM or session records, so permanent deletion is blocked. Set the tutor to inactive instead.</div>
+        <div className="admin-inline-message warning">This tutor has linked records or portal access, so permanent deletion is blocked. Set the tutor to inactive instead.</div>
       )}
       {query.portal === "sent" && <div className="admin-inline-message success">Tutor portal access email sent.</div>}
       {query.portal === "disabled" && <div className="admin-inline-message warning">Tutor portal access disabled.</div>}
@@ -156,8 +164,8 @@ export default async function TutorDetailPage({
             <label><span>Name</span><input name="name" required defaultValue={tutor.name} /></label>
             <label><span>Email</span><input name="email" type="email" required defaultValue={tutor.email} /></label>
             <label><span>Professional headline</span><input name="headline" defaultValue={tutor.headline || ""} placeholder="Medical Statistician · MSc Statistics" /></label>
-            <label><span>Subjects</span><input name="subjects" defaultValue={tutor.subjects.join(", ")} placeholder="Statistics, Data Science" /><small>Comma-separated</small></label>
-            <label><span>Levels</span><input name="levels" defaultValue={tutor.levels.join(", ")} placeholder="Undergraduate, Master's" /><small>Comma-separated</small></label>
+            <label><span>Subjects</span><input name="subjects" defaultValue={(tutor.subjects || []).join(", ")} placeholder="Statistics, Data Science" /><small>Comma-separated</small></label>
+            <label><span>Levels</span><input name="levels" defaultValue={(tutor.levels || []).join(", ")} placeholder="Undergraduate, Master's" /><small>Comma-separated</small></label>
 
             <label>
               <span>Specialist topics / methods</span>
@@ -244,7 +252,7 @@ export default async function TutorDetailPage({
           <div className="admin-card-head"><h2>Account checklist</h2><span>{tutor.status}</span></div>
           <dl className="admin-tutor-record-summary">
             <div><dt>Portal access</dt><dd>{portalReady ? "Ready" : "Not ready"}</dd></div>
-            <div><dt>Onboarding</dt><dd>{tutor.onboarding_status.replaceAll("_", " ")}</dd></div>
+            <div><dt>Onboarding</dt><dd>{(tutor.onboarding_status || "unknown").replaceAll("_", " ")}</dd></div>
             <div><dt>Submitted</dt><dd>{tutor.onboarding_submitted_at ? formatDate(tutor.onboarding_submitted_at) : "Not recorded"}</dd></div>
             <div><dt>Last onboarding update</dt><dd>{tutor.onboarding_updated_at ? formatDate(tutor.onboarding_updated_at) : "Not recorded"}</dd></div>
             <div><dt>Qualifications / identity</dt><dd>{tutor.verified ? "Verified" : "Not verified"}</dd></div>
@@ -276,14 +284,14 @@ export default async function TutorDetailPage({
         </section>
           <details className="admin-panel admin-action-card admin-danger-zone mat-admin-tutor-delete">
             <summary>Remove tutor profile</summary>
-            {linkedCount > 0 ? (
+            {deletionBlocked ? (
               <>
-                <p>This tutor is connected to {linkedCount} CRM/session record{linkedCount === 1 ? "" : "s"}. Permanent deletion is disabled to preserve your history.</p>
+                <p>This tutor has linked operational or training records, a converted application, or linked portal access. Permanent deletion is disabled to preserve your history.</p>
                 <p className="admin-help">To remove the tutor from active matching, set their status to <strong>Inactive</strong> in <Link href={`${href}?view=profile`}>Teaching profile</Link>.</p>
               </>
             ) : (
               <>
-                <p>This tutor has no linked leads, engagements or sessions. You can permanently remove the profile.</p>
+                <p>No linked leads, engagements, sessions, training, converted applications or portal accounts were found. Other database dependencies may still prevent deletion.</p>
                 <form action={deleteTutor} className="admin-delete-tutor-form">
                   <input type="hidden" name="tutorId" value={tutor.id} />
                   <label>

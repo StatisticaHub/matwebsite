@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import IntakeAccessManager from "@/components/IntakeAccessManager";
 import { applyIntakeToEngagement, saveOnboardingReview } from "@/app/admin/onboarding-actions";
@@ -37,6 +39,7 @@ function formatDate(value: string | null) {
 }
 
 export default async function OnboardingPage({ searchParams }: { searchParams: SearchParams }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const params = await searchParams;
   const supabase = createAdminClient();
   const [studentsResult, onboardingResult, intakeLinkResult, engagementResult, sessionResult, tutorResult] = await Promise.all([

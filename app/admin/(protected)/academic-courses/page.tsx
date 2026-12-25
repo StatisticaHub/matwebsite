@@ -1,3 +1,6 @@
+import { academicCollection } from "@/lib/admin-academic-overview";
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect as redirectAdmin } from "next/navigation";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import styles from "../academic/academic.module.css";
@@ -43,36 +46,17 @@ export default async function AcademicCoursesPage({
   searchParams: Promise<{ q?: string; subject?: string; level?: string; status?: string }>;
 }) {
   const filters = await searchParams;
+  if (!(await getAdminSession())) redirectAdmin("/admin/login");
   const supabase = createAdminClient();
 
-  const [subjectResult, courseResult] = await Promise.all([
-    supabase
-      .from("academic_subjects")
-      .select(
-        "id,slug,name,description,lifecycle_status,sort_order",
-      )
-      .order("sort_order")
-      .order("name"),
-
-    supabase
-      .from("academic_courses")
-      .select(
-        "id,subject_id,slug,code,title,description,academic_level,minimum_lessons,target_min_lessons,target_max_lessons,lifecycle_status,sort_order,benchmark_note",
-      )
-      .order("sort_order")
-      .order("title"),
+  const [subjects, courses] = await Promise.all([
+    academicCollection<SubjectRow>((from, to) => supabase.from("academic_subjects")
+      .select("id,slug,name,description,lifecycle_status,sort_order", { count: "exact" })
+      .order("sort_order").order("name").order("id").range(from, to)),
+    academicCollection<CourseRow>((from, to) => supabase.from("academic_courses")
+      .select("id,subject_id,slug,code,title,description,academic_level,minimum_lessons,target_min_lessons,target_max_lessons,lifecycle_status,sort_order,benchmark_note", { count: "exact" })
+      .order("sort_order").order("title").order("id").range(from, to)),
   ]);
-
-  if (subjectResult.error) {
-    throw new Error(subjectResult.error.message);
-  }
-
-  if (courseResult.error) {
-    throw new Error(courseResult.error.message);
-  }
-
-  const subjects = (subjectResult.data || []) as SubjectRow[];
-  const courses = (courseResult.data || []) as CourseRow[];
 
   const q = typeof filters.q === "string" ? filters.q.trim() : "";
   const subjectFilter = typeof filters.subject === "string" ? filters.subject : "";
@@ -117,7 +101,7 @@ export default async function AcademicCoursesPage({
           <button className="admin-primary-button" type="submit">Filter</button>
           {(q || subjectFilter || level || status) ? <Link className="admin-row-link" href="/admin/academic-courses">Clear</Link> : null}
         </form>
-        <p className={styles.catalogueCount}>{visible.length} of {courses.length} loaded courses · {subjects.length} loaded subjects</p>
+        <p className={styles.catalogueCount}>{visible.length} of {courses.length} verified course records · {subjects.length} subjects</p>
         {groups.filter((group) => group.courses.length).map((group) => (
           <section className={styles.catalogueGroup} key={group.id}>
             <h2>{group.name} <small>{group.courses.length}</small></h2>

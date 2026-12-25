@@ -1,3 +1,4 @@
+import { readApiJson, invalidApiJson, sameOriginMutation } from "@/lib/api-request-security";
 import {
   NextRequest,
   NextResponse,
@@ -16,37 +17,14 @@ import {
 } from "@/lib/time-zone";
 
 
+import { validTimeZoneBody } from "@/lib/student-account-overview";
+
 type Params = Promise<{
   token: string;
 }>;
 
 
-function sameOrigin(
-  request:
-    NextRequest,
-) {
-  const origin =
-    request.headers.get(
-      "origin",
-    );
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    return (
-      new URL(
-        origin,
-      ).host ===
-      request.headers.get(
-        "host",
-      )
-    );
-  } catch {
-    return false;
-  }
-}
+const sameOrigin = sameOriginMutation;
 
 
 export async function POST(
@@ -102,28 +80,14 @@ export async function POST(
   }
 
 
-  let body: {
-    timeZone?: string;
-  };
-
-
-  try {
-    body =
-      await request.json();
-
-  } catch {
-    return NextResponse.json(
-      {
-        error:
-          "Invalid request.",
-      },
-      {
-        status:
-          400,
-      },
-    );
+  let body: unknown;
+  try { body = await readApiJson(request, 4096);
+  } catch (error) {
+    return invalidApiJson(error);
   }
-
+  if (!validTimeZoneBody(body)) {
+    return NextResponse.json({ error: "Invalid time zone." }, { status: 400 });
+  }
 
   const timeZone =
     String(

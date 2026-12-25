@@ -1,3 +1,4 @@
+import { completeRows, directoryFilter, directorySearch, matchesCourse, uniqueIds } from "@/lib/tutor-student-directory";
 import Link from "next/link";
 
 import {
@@ -189,7 +190,7 @@ function deadlineTone(
 }
 
 
-export default async function TutorStudentsPage() {
+export default async function TutorStudentsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
   const auth =
     await getTutorSession();
 
@@ -198,6 +199,9 @@ export default async function TutorStudentsPage() {
   }
 
 
+  const params = await searchParams;
+  const query = directorySearch(params.q);
+  const filter = directoryFilter(params.status);
   const tutorTimeZone =
     normalizeTimeZone(
       auth.tutor.timezone,
@@ -211,6 +215,7 @@ export default async function TutorStudentsPage() {
 
   const {
     data,
+    count,
     error,
   } =
     await supabase
@@ -237,7 +242,7 @@ export default async function TutorStudentsPage() {
           institution,
           programme
         )
-      `)
+      `, { count: "exact" })
       .eq(
         "tutor_id",
         auth.tutor.id,
@@ -251,20 +256,9 @@ export default async function TutorStudentsPage() {
       );
 
 
-  if (error) {
-    throw new Error(
-      error.message,
-    );
-  }
-
-
-  const rows =
-    (
-      data ||
-      []
-    ) as unknown as
-      EngagementRow[];
-
+  const rows = completeRows({ data, count, error }) as unknown as EngagementRow[];
+  uniqueIds(rows);
+  if (rows.some(row => !relationOne(row.students)?.id)) throw new Error("Incomplete student relationships.");
 
   const engagementIds =
     rows.map(
@@ -283,9 +277,8 @@ export default async function TutorStudentsPage() {
     any[] = [];
 
 
-  if (
-    engagementIds.length
-  ) {
+  for (let offset = 0; offset < engagementIds.length; offset += 50) {
+    const batch = engagementIds.slice(offset, offset + 50);
     const [
       sessionResult,
       homeworkResult,
@@ -298,7 +291,7 @@ export default async function TutorStudentsPage() {
             "tutoring_sessions",
           )
           .select(
-            "id,engagement_id,scheduled_for,duration_minutes,status,topic",
+            "id,engagement_id,scheduled_for,duration_minutes,status,topic", { count: "exact" },
           )
           .eq(
             "tutor_id",
@@ -306,7 +299,7 @@ export default async function TutorStudentsPage() {
           )
           .in(
             "engagement_id",
-            engagementIds,
+            batch,
           )
           .eq(
             "status",
@@ -330,11 +323,11 @@ export default async function TutorStudentsPage() {
             "homework",
           )
           .select(
-            "id,engagement_id,title,due_date,status",
+            "id,engagement_id,title,due_date,status", { count: "exact" },
           )
           .in(
             "engagement_id",
-            engagementIds,
+            batch,
           )
           .eq(
             "status",
@@ -346,7 +339,7 @@ export default async function TutorStudentsPage() {
             "progress_reports",
           )
           .select(
-            "id,engagement_id,overall_score,attendance_rate,homework_completion_rate,period_end,student_visible",
+            "id,engagement_id,overall_score,attendance_rate,homework_completion_rate,period_end,student_visible", { count: "exact" },
           )
           .eq(
             "tutor_id",
@@ -354,7 +347,7 @@ export default async function TutorStudentsPage() {
           )
           .in(
             "engagement_id",
-            engagementIds,
+            batch,
           )
           .order(
             "period_end",
@@ -366,46 +359,13 @@ export default async function TutorStudentsPage() {
       ]);
 
 
-    if (
-      sessionResult.error
-    ) {
-      throw new Error(
-        sessionResult.error.message,
-      );
-    }
-
-
-    if (
-      homeworkResult.error
-    ) {
-      throw new Error(
-        homeworkResult.error.message,
-      );
-    }
-
-
-    if (
-      progressResult.error
-    ) {
-      throw new Error(
-        progressResult.error.message,
-      );
-    }
-
-
-    sessionRows =
-      sessionResult.data ||
-      [];
-
-    homeworkRows =
-      homeworkResult.data ||
-      [];
-
-    progressRows =
-      progressResult.data ||
-      [];
+    sessionRows.push(...completeRows(sessionResult));
+    homeworkRows.push(...completeRows(homeworkResult));
+    progressRows.push(...completeRows(progressResult));
   }
 
+
+  uniqueIds(sessionRows); uniqueIds(homeworkRows); uniqueIds(progressRows);
 
   const nextSessionByEngagement =
     new Map<
@@ -531,6 +491,8 @@ export default async function TutorStudentsPage() {
     );
 
 
+  const visible = students.map(group => ({ ...group, courses: group.courses.filter(course => matchesCourse(query, filter, group.student.name, course)) })).filter(group => group.courses.length > 0);
+  const visibleCourses = visible.reduce((total, group) => total + group.courses.length, 0);
   return (
     <div className="tutor-page mat-student-directory">
       <header className="tutor-page-head">
@@ -539,8 +501,15 @@ export default async function TutorStudentsPage() {
           <p>{students.length} {students.length === 1 ? "student" : "students"} · {rows.length} {rows.length === 1 ? "tutoring engagement" : "tutoring engagements"}</p>
         </div>
       </header>
+      <form action="/tutor/students" method="get" className="mat-directory-filters">
+        <label><span>Search students or courses</span><input name="q" type="search" defaultValue={query} maxLength={120} placeholder="Name, subject or course" /></label>
+        <label><span>Engagement status</span><select name="status" defaultValue={filter}><option value="all">All engagements</option><option value="active">Active</option><option value="other">Other statuses</option></select></label>
+        <button type="submit" className="tutor-primary-button">Apply filters</button>
+        <Link href="/tutor/students">Clear filters</Link>
+      </form>
+      <p className="mat-directory-result">Showing {visible.length} of {students.length} students · {visibleCourses} engagements</p>
       <div className="mat-directory-list">
-        {students.map(({ student, courses }) => {
+        {visible.map(({ student, courses }) => {
           const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part.slice(0, 1).toUpperCase()).join("") || "S";
           const education = [student.academic_level, student.programme, student.institution]
             .filter(value => value && !/^(n\/a|not set|unknown)$/i.test(value.trim()))
@@ -601,6 +570,7 @@ export default async function TutorStudentsPage() {
             </article>
           );
         })}
+        {students.length > 0 && !visible.length && <section className="tutor-panel tutor-empty"><h2>No matching students</h2><p>Try a different search or clear the filters.</p></section>}
         {!students.length && <section className="tutor-panel tutor-empty"><h2>No students assigned</h2><p>Your tutoring engagements will appear here.</p></section>}
       </div>
     </div>

@@ -1,7 +1,10 @@
 import { getTutorSession } from "@/lib/tutor-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isVerifiedAdult } from "@/lib/safeguarding-access";
+import { uuidPattern } from "@/lib/learning-materials";
+import { completeLessonRows, ownsRecordingSession, recordingMayBeListed, recordingSizeText, tutorRecordingTypes, type TutorRecordingAccess } from "@/lib/tutor-lesson-continuity";
 
-type RecordingRow = {
+type RecordingRow = TutorRecordingAccess & {
   id: string;
   file_type: string | null;
   file_extension: string | null;
@@ -30,13 +33,6 @@ function action(type: string | null) {
   return "Open ↗";
 }
 
-function sizeText(value: number | null) {
-  if (value === null || value < 0) return null;
-  if (value < 1024) return `${value} B`;
-  if (value < 1024 * 1024) return `${Math.round(value / 1024)} KB`;
-  return `${(value / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 export default async function TutorSessionRecordings({
   sessionId,
   embedded = false,
@@ -45,30 +41,26 @@ export default async function TutorSessionRecordings({
   embedded?: boolean;
 }) {
   const auth = await getTutorSession();
-  if (!auth) return null;
+  if (!auth || !uuidPattern.test(sessionId)) return null;
   const supabase = createAdminClient();
+  const { data: session, error: sessionError } = await supabase.from("tutoring_sessions")
+    .select("id,tutor_id,tutoring_engagements(student_id)")
+    .eq("id", sessionId).eq("tutor_id", auth.tutor.id).maybeSingle();
+  if (sessionError || !session || !ownsRecordingSession(auth.tutor.id, session.tutor_id)) return null;
+  const engagement = session.tutoring_engagements as unknown as { student_id: string } | null;
+  if (!await isVerifiedAdult(supabase, engagement?.student_id)) return null;
 
-  const { data, error } = await supabase
-    .from("session_recordings")
-    .select(
-      "id,file_type,file_extension,recording_type,file_size_bytes,student_visible"
-    )
-    .eq("session_id", sessionId)
-    .eq("tutor_visible", true)
-    .eq("release_tutor_id", auth.tutor.id)
-    .eq("status", "completed")
-    .in("file_type", ["MP4", "M4A", "VTT", "TRANSCRIPT"])
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    console.error("Could not load tutor session recordings:", error);
-    return null;
-  }
-
-  const recordings = (data || []) as RecordingRow[];
-
-  if (!recordings.length) {
-    return null;
+  const result = await supabase.from("session_recordings")
+    .select("id,file_type,file_extension,recording_type,file_size_bytes,student_visible,tutor_visible,status,release_tutor_id,release_reviewed_by,release_reviewed_at,play_url,download_url", { count: "exact" })
+    .eq("session_id", sessionId).eq("tutor_visible", true)
+    .eq("release_tutor_id", auth.tutor.id).eq("status", "completed")
+    .in("file_type", [...tutorRecordingTypes]).order("created_at", { ascending: true }).order("id");
+  const rows = completeLessonRows(result);
+  const recordings = ((rows || []) as RecordingRow[]).filter(row => recordingMayBeListed(row, auth.tutor.id));
+  if (!rows || !recordings.length) {
+    const notice = !rows ? "Recordings could not be verified. Reload or contact support." : "No reviewed recordings are currently available for this lesson.";
+    const message = <p className="tutor-help" role="status">{notice}</p>;
+    return embedded ? <div className="tutor-continuity-media">{message}</div> : <section id="lesson-recordings" className="tutor-panel tutor-recordings-panel mat-tutor-anchor"><h2>Session recordings</h2>{message}</section>;
   }
 
   const content = (
@@ -91,7 +83,7 @@ export default async function TutorSessionRecordings({
 
       <div className="tutor-recording-list">
         {recordings.map((recording) => {
-          const size = sizeText(recording.file_size_bytes);
+          const size = recordingSizeText(recording.file_size_bytes);
 
           return (
             <article
@@ -113,8 +105,8 @@ export default async function TutorSessionRecordings({
                 }`}
               >
                 {recording.student_visible
-                  ? "Visible to student"
-                  : "Tutor only"}
+                  ? "Marked for student sharing"
+                  : "Not marked for student sharing"}
               </span>
 
               <a
@@ -141,7 +133,7 @@ export default async function TutorSessionRecordings({
   }
 
   return (
-    <section className="tutor-panel tutor-recordings-panel">
+    <section id="lesson-recordings" className="tutor-panel tutor-recordings-panel mat-tutor-anchor">
       {content}
     </section>
   );

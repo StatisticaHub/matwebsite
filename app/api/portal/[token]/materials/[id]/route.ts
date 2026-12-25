@@ -1,3 +1,4 @@
+import { privateStorageUrl, PRIVATE_DOWNLOAD_HEADERS } from "@/lib/private-storage-url";
 import {
   NextResponse,
 } from "next/server";
@@ -43,7 +44,7 @@ export async function GET(
         error:
           "Invalid material.",
       },
-      { status: 400 },
+      { status: 400, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
@@ -58,7 +59,7 @@ export async function GET(
         error:
           "Portal link is invalid or expired.",
       },
-      { status: 404 },
+      { status: 404, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
@@ -85,6 +86,9 @@ export async function GET(
   if (
     error ||
     !material ||
+    material.id !== id ||
+    material.student_id !== link.student_id ||
+    !material.engagement_id ||
     material.status !==
       "active" ||
     material.material_type !==
@@ -100,8 +104,19 @@ export async function GET(
         error:
           "Material not found.",
       },
-      { status: 404 },
+      { status: 404, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
+  }
+
+  const { data: engagement, error: engagementError } = await supabase
+    .from("tutoring_engagements")
+    .select("id,student_id")
+    .eq("id", material.engagement_id)
+    .eq("student_id", link.student_id)
+    .maybeSingle();
+  if (engagementError || !engagement || engagement.id !== material.engagement_id ||
+      engagement.student_id !== link.student_id) {
+    return NextResponse.json({ error: "Material not found." }, { status: 404, headers: PRIVATE_DOWNLOAD_HEADERS });
   }
 
   const {
@@ -120,30 +135,16 @@ export async function GET(
       },
     );
 
-  if (
-    signedError ||
-    !data?.signedUrl
-  ) {
+  const target = privateStorageUrl(data?.signedUrl, process.env.NEXT_PUBLIC_SUPABASE_URL);
+  if (signedError || !target) {
     return NextResponse.json(
       {
         error:
           "Could not open this file.",
       },
-      { status: 500 },
+      { status: 500, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
-  const response =
-    NextResponse.redirect(
-      data.signedUrl,
-      302,
-    );
-
-  response.headers.set(
-    "Cache-Control",
-    "private, no-store, max-age=0",
-  );
-
-  response.headers.set("Referrer-Policy", "no-referrer");
-  return response;
+  return NextResponse.redirect(target, { status: 302, headers: PRIVATE_DOWNLOAD_HEADERS });
 }

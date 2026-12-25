@@ -17,6 +17,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   unauthorized?: string;
   expired?: string;
+  cleanup?: string;
 }>;
 
 export default async function StudentLoginPage({
@@ -59,6 +60,12 @@ export default async function StudentLoginPage({
           <div className="tutor-alert warning">
             This account is not currently linked to an
             active MAT Student Portal.
+          </div>
+        )}
+
+        {query.cleanup === "pending" && (
+          <div className="tutor-alert warning" role="alert">
+            Signed out, but portal-link cleanup could not be confirmed. Contact MAT if you need help securing your account.
           </div>
         )}
 

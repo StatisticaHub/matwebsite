@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { operationCollection, operationRelated, operationPage, operationEngagement } from "@/lib/admin-operations-overview";
 import Link from "next/link";
 
 import {
@@ -10,6 +13,7 @@ import {
 
 import {
   portalSupportStatuses,
+  type StudentSupportRequest,
 } from "@/lib/student-portal";
 
 import {
@@ -35,6 +39,7 @@ type SearchParams =
     status?: string;
     category?: string;
     q?: string;
+    page?: string;
   }>;
 
 
@@ -89,6 +94,7 @@ export default async function AdminRequestsPage({
   searchParams:
     SearchParams;
 }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const params =
     await searchParams;
 
@@ -123,225 +129,25 @@ export default async function AdminRequestsPage({
     await getAdminTimeZone();
 
 
-  const {
-    data:
-      requestData,
-    error:
-      requestError,
-  } =
-    await supabase
-      .from(
-        "student_support_requests",
-      )
-      .select(`
-        id,
-        created_at,
-        updated_at,
-        student_id,
-        engagement_id,
-        category,
-        message,
-        status,
-        admin_note,
-        resolved_at
-      `)
-      .order(
-        "created_at",
-        {
-          ascending: false,
-        },
-      )
-      .limit(300);
+  type RequestRow = Omit<StudentSupportRequest, "portal_link_id">;
+  type StudentRow = { id: string; name: string; email: string; status: string };
+  type EngagementRow = { id: string; student_id: string; tutor_id: string | null; subject: string; title: string | null; status: string };
+  type TutorRow = { id: string; name: string };
+  const requests = await operationCollection<RequestRow>((from, to) => supabase
+    .from("student_support_requests")
+    .select("id,created_at,updated_at,student_id,engagement_id,category,message,status,admin_note,resolved_at", {count:"exact"})
+    .order("created_at", {ascending:false}).order("id", {ascending:false}).range(from,to));
+  const studentIds = requests.map(row => row.student_id).filter(Boolean) as string[];
+  const engagementIds = requests.map(row => row.engagement_id).filter(Boolean) as string[];
+  const [studentRows, engagements] = await Promise.all([
+    operationRelated<StudentRow>(studentIds, ids => supabase.from("students").select("id,name,email,status", {count:"exact"}).in("id",ids)),
+    operationRelated<EngagementRow>(engagementIds, ids => supabase.from("tutoring_engagements").select("id,student_id,tutor_id,subject,title,status", {count:"exact"}).in("id",ids)),
+  ]);
+  const tutorRows = await operationRelated<TutorRow>(engagements.map(row => row.tutor_id).filter(Boolean) as string[], ids => supabase.from("tutors").select("id,name", {count:"exact"}).in("id",ids));
 
-
-  if (requestError) {
-    throw new Error(
-      requestError.message,
-    );
-  }
-
-
-  const requests =
-    (
-      requestData ||
-      []
-    ) as any[];
-
-
-  const studentIds =
-    Array.from(
-      new Set(
-        requests
-          .map(
-            (item) =>
-              item.student_id,
-          )
-          .filter(Boolean),
-      ),
-    );
-
-
-  const engagementIds =
-    Array.from(
-      new Set(
-        requests
-          .map(
-            (item) =>
-              item.engagement_id,
-          )
-          .filter(Boolean),
-      ),
-    );
-
-
-  const [
-    studentResult,
-    engagementResult,
-  ] =
-    await Promise.all([
-
-      studentIds.length
-        ? supabase
-            .from(
-              "students",
-            )
-            .select(
-              "id,name,email,status",
-            )
-            .in(
-              "id",
-              studentIds,
-            )
-
-        : Promise.resolve({
-            data: [],
-            error: null,
-          }),
-
-
-      engagementIds.length
-        ? supabase
-            .from(
-              "tutoring_engagements",
-            )
-            .select(
-              "id,student_id,tutor_id,subject,title,status",
-            )
-            .in(
-              "id",
-              engagementIds,
-            )
-
-        : Promise.resolve({
-            data: [],
-            error: null,
-          }),
-    ]);
-
-
-  if (
-    studentResult.error
-  ) {
-    throw new Error(
-      studentResult.error.message,
-    );
-  }
-
-
-  if (
-    engagementResult.error
-  ) {
-    throw new Error(
-      engagementResult.error.message,
-    );
-  }
-
-
-  const engagements =
-    (
-      engagementResult.data ||
-      []
-    ) as any[];
-
-
-  const tutorIds =
-    Array.from(
-      new Set(
-        engagements
-          .map(
-            (item) =>
-              item.tutor_id,
-          )
-          .filter(Boolean),
-      ),
-    );
-
-
-  const tutorResult =
-    tutorIds.length
-      ? await supabase
-          .from(
-            "tutors",
-          )
-          .select(
-            "id,name,email",
-          )
-          .in(
-            "id",
-            tutorIds,
-          )
-
-      : {
-          data: [],
-          error: null,
-        };
-
-
-  if (tutorResult.error) {
-    throw new Error(
-      tutorResult.error.message,
-    );
-  }
-
-
-  const students =
-    new Map(
-      (
-        studentResult.data ||
-        []
-      ).map(
-        (item: any) => [
-          item.id,
-          item,
-        ],
-      ),
-    );
-
-
-  const engagementById =
-    new Map(
-      engagements.map(
-        (item: any) => [
-          item.id,
-          item,
-        ],
-      ),
-    );
-
-
-  const tutors =
-    new Map(
-      (
-        tutorResult.data ||
-        []
-      ).map(
-        (item: any) => [
-          item.id,
-          item,
-        ],
-      ),
-    );
-
+  const students = new Map(studentRows.map(row => [row.id, row]));
+  const engagementById = new Map(engagements.map(row => [row.id, row]));
+  const tutors = new Map(tutorRows.map(row => [row.id, row]));
 
   const filtered =
     requests.filter(
@@ -379,9 +185,7 @@ export default async function AdminRequestsPage({
 
 
         const engagement =
-          engagementById.get(
-            item.engagement_id,
-          ) as any;
+          operationEngagement(item, engagementById.get(item.engagement_id || ""));
 
 
         const haystack =
@@ -405,6 +209,9 @@ export default async function AdminRequestsPage({
       },
     );
 
+
+  const pagination = operationPage(params.page, filtered.length);
+  const pageHref = (page: number) => `/admin/requests?${new URLSearchParams({status: requestedStatus || "all", category: requestedCategory || "all", q: typeof params.q === "string" ? params.q : "", page: String(page)})}`;
 
   const countStatus = (
     status: string,
@@ -716,9 +523,14 @@ export default async function AdminRequestsPage({
         </div>
 
 
+        <p className="admin-help">{filtered.length} matching requests · {requests.length} total loaded · Page {pagination.page} of {pagination.pages}. Totals cover the validated collection, not just this page.</p>
+        <nav className="admin-filter-row" aria-label="Request pages">
+          {pagination.page > 1 && <Link href={pageHref(pagination.page - 1)}>Previous</Link>}
+          {pagination.page < pagination.pages && <Link href={pageHref(pagination.page + 1)}>Next</Link>}
+        </nav>
         <div className="admin-request-centre-list">
 
-          {filtered.map(
+          {filtered.slice(pagination.start, pagination.end).map(
             (item) => {
 
               const student =
@@ -728,16 +540,14 @@ export default async function AdminRequestsPage({
 
 
               const engagement =
-                engagementById.get(
-                  item.engagement_id,
-                ) as any;
+                operationEngagement(item, engagementById.get(item.engagement_id || ""));
 
 
               const tutor =
                 engagement?.tutor_id
                   ? tutors.get(
                       engagement.tutor_id,
-                    ) as any
+                    )
                   : null;
 
 
@@ -758,7 +568,7 @@ export default async function AdminRequestsPage({
                           categoryLabels[
                             item.category
                           ] ||
-                          item.category.replaceAll(
+                          String(item.category || "Unknown").replaceAll(
                             "_",
                             " ",
                           )
@@ -781,7 +591,7 @@ export default async function AdminRequestsPage({
                     <span
                       className={`admin-request-status status-${item.status}`}
                     >
-                      {item.status.replaceAll(
+                      {String(item.status || "Unknown").replaceAll(
                         "_",
                         " ",
                       )}
@@ -790,6 +600,7 @@ export default async function AdminRequestsPage({
                   </div>
 
 
+                  {(!student || (item.engagement_id && !engagement)) && <p className="admin-inline-message warning">Linked student or course could not be verified. Review the record before changing its status.</p>}
                   <div className="admin-request-context">
 
                     <div>
@@ -865,7 +676,7 @@ export default async function AdminRequestsPage({
                   )}
 
 
-                  <form
+                  {student && (!item.engagement_id || engagement) && <form
                     action={
                       updateSupportRequest
                     }
@@ -937,7 +748,7 @@ export default async function AdminRequestsPage({
                       Save request
                     </button>
 
-                  </form>
+                  </form>}
 
 
                   <div className="admin-request-links">

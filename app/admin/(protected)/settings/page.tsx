@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import AdminTimeZoneControl from "@/components/AdminTimeZoneControl";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
@@ -11,6 +13,12 @@ const groups = [
     ["/admin/tutors", "Tutor accounts", "Open a tutor profile to manage access."],
     ["/admin/portals", "Portal management", "Review student access, support and submissions."],
   ] },
+  { title: "Support and safeguarding", links: [
+    ["/admin/requests", "Student requests", "Review teaching, technical and other support requests."],
+    ["/admin/parent-enquiries", "Parent interest", "Pre-admission register only; child bookings remain closed."],
+    ["/admin/students", "Learner readiness", "Open an individual student profile to review safeguarding documentation."],
+    ["/admin/tutors", "Tutor readiness", "Open an individual tutor profile to review suitability documentation."],
+  ] },
   { title: "System and communication", links: [
     ["/admin/notifications", "Notifications", "Review notification records."],
     ["/admin/system-health", "System health", "Inspect existing operational checks."],
@@ -18,6 +26,7 @@ const groups = [
 ] as const;
 
 export default async function AdminSettingsPage() {
+  if (!await getAdminSession()) redirect("/admin/login");
   const adminTimeZone = await getAdminTimeZone();
   return (
     <div className="admin-page mat-admin-settings">

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-auth";
+import { exactHistoryCount } from "@/lib/admin-student-directory";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const studentStatuses = ["active", "inactive", "prospect"] as const;
@@ -138,6 +139,7 @@ export async function deleteStudentSafely(formData: FormData) {
     supportRequests,
     submissions,
     intakeLinks,
+    learnerProfiles,
     onboarding,
   ] = await Promise.all([
     supabase.from("tutoring_engagements").select("id", { count: "exact", head: true }).eq("student_id", studentId),
@@ -146,10 +148,11 @@ export async function deleteStudentSafely(formData: FormData) {
     supabase.from("student_support_requests").select("id", { count: "exact", head: true }).eq("student_id", studentId),
     supabase.from("homework_submissions").select("id", { count: "exact", head: true }).eq("student_id", studentId),
     supabase.from("student_intake_links").select("id", { count: "exact", head: true }).eq("student_id", studentId),
+    supabase.from("learner_profiles").select("id", { count: "exact", head: true }).eq("student_id", studentId),
     supabase.from("student_onboarding").select("status,intake_completed_at,reviewed_at").eq("student_id", studentId).maybeSingle(),
   ]);
 
-  const queryError = [engagements, communications, portalLinks, supportRequests, submissions, intakeLinks, onboarding]
+  const queryError = [engagements, communications, portalLinks, supportRequests, submissions, intakeLinks, learnerProfiles, onboarding]
     .map((result) => result.error)
     .find(Boolean);
   if (queryError) throw new Error(queryError.message);
@@ -159,14 +162,8 @@ export async function deleteStudentSafely(formData: FormData) {
       (onboarding.data.status !== "awaiting_intake" || onboarding.data.intake_completed_at || onboarding.data.reviewed_at)
   );
 
-  const linkedHistory =
-    (engagements.count || 0) +
-    (communications.count || 0) +
-    (portalLinks.count || 0) +
-    (supportRequests.count || 0) +
-    (submissions.count || 0) +
-    (intakeLinks.count || 0) +
-    (onboardingHasHistory ? 1 : 0);
+  const linkedHistory = [engagements, communications, portalLinks, supportRequests, submissions, intakeLinks, learnerProfiles]
+    .reduce((sum, result) => sum + exactHistoryCount(result), 0) + (onboardingHasHistory ? 1 : 0);
 
   if (linkedHistory > 0) {
     throw new Error(

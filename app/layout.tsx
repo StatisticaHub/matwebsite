@@ -128,7 +128,7 @@ export default function RootLayout({
 
         <Header />
 
-        <main>{children}</main>
+        <main id="mat-public-content" tabIndex={-1}>{children}</main>
 
         <Footer />
 

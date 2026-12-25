@@ -32,14 +32,14 @@ function isoAgo(ms: number) {
   return new Date(Date.now() - ms).toISOString();
 }
 
-function failedCheck(id: string, group: HealthGroup, title: string, message: string, href?: string): SystemHealthCheck {
+function failedCheck(id: string, group: HealthGroup, title: string, _message: string, href?: string): SystemHealthCheck {
   return {
     id,
     group,
     title,
     status: "failed",
     summary: "Health check could not complete.",
-    detail: message,
+    detail: "Results are unavailable or incomplete. Review the relevant workspace and server diagnostics.",
     href,
     hrefLabel: href ? "Open workspace" : undefined,
   };
@@ -69,21 +69,44 @@ function countCheck(args: {
   };
 }
 
+function validCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function completeCollection(result: { data: unknown; error: unknown; count?: number | null }): boolean {
+  if (result.error || !Array.isArray(result.data) || !validCount(result.count) || result.data.length !== result.count) return false;
+  const ids = new Set<string>();
+  for (const row of result.data) {
+    if (!row || typeof row.id !== "string" || !row.id || ids.has(row.id)) return false;
+    ids.add(row.id);
+  }
+  return true;
+}
+
 export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
+  try {
+    return await readSystemHealthReport();
+  } catch {
+    // Never present a rejected query as a successful empty result or expose provider details.
+    return finalize([failedCheck("health-unavailable", "Infrastructure", "Operational health checks", "Unavailable", "/admin/system-health")]);
+  }
+}
+
+async function readSystemHealthReport(): Promise<SystemHealthReport> {
   const checks: SystemHealthCheck[] = [];
   let supabase;
 
   try {
     supabase = createAdminClient();
     const connectivity = await supabase.from("tutoring_leads").select("id", { count: "exact", head: true });
-    if (connectivity.error) throw connectivity.error;
+    if (connectivity.error || !validCount(connectivity.count)) throw new Error("Database check unavailable");
     checks.push({
       id: "database",
       group: "Infrastructure",
       title: "Supabase database",
       status: "healthy",
       summary: "Server-side database connection is working.",
-      detail: `${connectivity.count ?? 0} tutoring lead records are currently stored.`,
+      detail: `${connectivity.count} tutoring lead records are currently stored.`,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown Supabase connection error";
@@ -136,28 +159,28 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     supabase.from("retention_settings").select("automation_enabled,last_scan_at,scan_interval_hours").eq("id", 1).maybeSingle(),
     supabase.from("tutoring_leads").select("id", { count: "exact", head: true }).eq("is_test", false).not("status", "in", "(closed,lost)").lt("next_follow_up_at", new Date().toISOString()),
     supabase.from("tutoring_leads").select("id", { count: "exact", head: true }).eq("is_test", false).in("status", ["new", "contacted", "matching", "tutor_assigned"]).lt("updated_at", isoAgo(3 * DAY)),
-    supabase.from("students").select("id,portal_enabled,auth_user_id").eq("status", "active"),
-    supabase.from("tutoring_engagements").select("id,student_id,tutor_id,status").eq("status", "active"),
+    supabase.from("students").select("id,portal_enabled,auth_user_id", { count: "exact" }).eq("status", "active"),
+    supabase.from("tutoring_engagements").select("id,student_id,tutor_id,status", { count: "exact" }).eq("status", "active"),
     supabase.from("tutoring_sessions").select("id", { count: "exact", head: true }).eq("status", "completed").is("lesson_notes", null).lt("completed_at", isoAgo(3 * HOUR)),
     supabase.from("tutoring_sessions").select("id", { count: "exact", head: true }).eq("status", "planned").lt("scheduled_for", isoAgo(2 * HOUR)),
     supabase.from("student_support_requests").select("id", { count: "exact", head: true }).in("status", ["new", "in_progress"]).lt("created_at", isoAgo(2 * DAY)),
     supabase.from("student_support_requests").select("id", { count: "exact", head: true }).eq("category", "session_request").in("status", ["new", "in_progress"]).lt("created_at", isoAgo(12 * HOUR)),
-    supabase.from("tutors").select("id,portal_enabled,auth_user_id").eq("status", "active"),
+    supabase.from("tutors").select("id,portal_enabled,auth_user_id", { count: "exact" }).eq("status", "active"),
 
     supabase
       .from("tutoring_sessions")
       .select(
-        "id,status,student_rate,tutor_rate,payment_status,amount_paid,tutor_payout_status,tutor_payout_amount"
+        "id,status,student_rate,tutor_rate,payment_status,amount_paid,tutor_payout_status,tutor_payout_amount", { count: "exact" }
       )
       .eq("status", "completed"),
 
     supabase.from("tutoring_sessions")
-      .select("id,scheduled_for,meeting_url,zoom_meeting_id,zoom_synced_at")
+      .select("id,scheduled_for,meeting_url,zoom_meeting_id,zoom_synced_at", { count: "exact" })
       .eq("status", "planned")
       .gte("scheduled_for", new Date().toISOString())
       .lte("scheduled_for", new Date(Date.now() + 48 * HOUR).toISOString()),
     supabase.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "requested").lt("request_expires_at", new Date().toISOString()),
-    supabase.from("content_growth_items").select("id,stage,indexing_status,next_review_at"),
+    supabase.from("content_growth_items").select("id,stage,indexing_status,next_review_at", { count: "exact" }),
     supabase.from("content_performance_snapshots").select("period_end").order("period_end", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
@@ -199,9 +222,11 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
       checks.push({ id: "cron-pulse", group: "Automation", title: "Student follow-up scan freshness", status: "attention", summary: "Student follow-up scanning is disabled; cron activity is not verified.", href: "/admin/retention", hrefLabel: "Review" });
     } else if (!row.last_scan_at) {
       checks.push({ id: "cron-pulse", group: "Automation", title: "Student follow-up scan freshness", status: "attention", summary: "No retention scan has been recorded yet.", detail: "Review the scan settings and deployed cron schedule. This check does not run the scan.", href: "/admin/retention", hrefLabel: "Run scan" });
+    } else if (!Number.isFinite(Date.parse(row.last_scan_at)) || Date.parse(row.last_scan_at) > Date.now() || !Number.isFinite(Number(row.scan_interval_hours)) || Number(row.scan_interval_hours) <= 0) {
+      checks.push(failedCheck("cron-pulse", "Automation", "Student follow-up scan freshness", "Invalid scan metadata", "/admin/retention"));
     } else {
       const ageHours = (Date.now() - new Date(row.last_scan_at).getTime()) / HOUR;
-      const allowed = Math.max(Number(row.scan_interval_hours || 6) * 2.5, 12);
+      const allowed = Math.max(Number(row.scan_interval_hours) * 2.5, 12);
       checks.push({
         id: "cron-pulse",
         group: "Automation",
@@ -224,7 +249,7 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     healthySummary: "No open leads have been untouched for more than 3 days.", issueSummary: `${staleLeads.count ?? 0} open lead(s) have not been updated for more than 3 days.`, href: "/admin",
   });
 
-  if (activeStudents.error || activeEngagements.error) {
+  if (!completeCollection(activeStudents) || !completeCollection(activeEngagements)) {
     checks.push(failedCheck("student-integrity", "CRM & delivery", "Student / engagement integrity", activeStudents.error?.message || activeEngagements.error?.message || "Unknown query error", "/admin/students"));
   } else {
     const studentIdsWithActiveEngagement = new Set((activeEngagements.data ?? []).map((row) => row.student_id));
@@ -296,13 +321,13 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     href: "/admin/sessions",
   });
 
-  if (activeStudents.error) {
+  if (!completeCollection(activeStudents)) {
     checks.push(
       failedCheck(
         "student-login-integrity",
         "CRM & delivery",
         "Student portal login integrity",
-        activeStudents.error.message,
+        activeStudents.error?.message || "Incomplete collection",
         "/admin/student-access",
       ),
     );
@@ -325,13 +350,13 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     );
   }
 
-  if (activeTutors.error) {
+  if (!completeCollection(activeTutors)) {
     checks.push(
       failedCheck(
         "tutor-login-integrity",
         "CRM & delivery",
         "Tutor portal login integrity",
-        activeTutors.error.message,
+        activeTutors.error?.message || "Incomplete collection",
         "/admin/tutors",
       ),
     );
@@ -354,13 +379,13 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
   }
 
 
-  if (financeSessions.error) {
+  if (!completeCollection(financeSessions)) {
     checks.push(
       failedCheck(
         "finance-integrity",
         "Finance integrity",
         "Session finance integrity",
-        financeSessions.error.message,
+        financeSessions.error?.message || "Incomplete collection",
         "/admin/sessions",
       ),
     );
@@ -558,13 +583,13 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     );
   }
 
-  if (upcomingSessionMeetings.error) {
+  if (!completeCollection(upcomingSessionMeetings)) {
     checks.push(
       failedCheck(
         "meeting-readiness",
         "CRM & delivery",
         "Upcoming session meeting readiness",
-        upcomingSessionMeetings.error.message,
+        upcomingSessionMeetings.error?.message || "Incomplete collection",
         "/admin/sessions",
       ),
     );
@@ -616,8 +641,8 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
     healthySummary: "No outstanding testimonial request has expired.", issueSummary: `${expiredTestimonials.count ?? 0} testimonial request(s) expired without submission.`, href: "/admin/testimonials",
   });
 
-  if (contentItems.error) {
-    checks.push(failedCheck("content-ops", "Growth & analytics", "Content growth operations", contentItems.error.message, "/admin/content-growth"));
+  if (!completeCollection(contentItems)) {
+    checks.push(failedCheck("content-ops", "Growth & analytics", "Content growth operations", contentItems.error?.message || "Incomplete collection", "/admin/content-growth"));
   } else {
     const rows = contentItems.data ?? [];
     const today = new Date().toISOString().slice(0, 10);
@@ -657,7 +682,14 @@ export async function loadSystemHealthReport(): Promise<SystemHealthReport> {
   } else if (!latestPerformance.data?.period_end) {
     checks.push({ id: "gsc-freshness", group: "Growth & analytics", title: "Search Console snapshot freshness", status: "attention", summary: "No Search Console performance snapshot has been imported yet.", detail: "Import a 28-day Pages export when you have enough Search Console data.", href: "/admin/content-growth", hrefLabel: "Import data" });
   } else {
-    const daysOld = Math.floor((Date.now() - new Date(`${latestPerformance.data.period_end}T12:00:00Z`).getTime()) / DAY);
+    const date = latestPerformance.data.period_end;
+    const parsed = Date.parse(`${date}T00:00:00Z`);
+    const today = new Date().toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== date || date > today) {
+      checks.push(failedCheck("gsc-freshness", "Growth & analytics", "Search Console snapshot freshness", "Invalid snapshot date", "/admin/content-growth"));
+      return finalize(checks);
+    }
+    const daysOld = Math.floor((Date.parse(`${today}T00:00:00Z`) - parsed) / DAY);
     checks.push({ id: "gsc-freshness", group: "Growth & analytics", title: "Search Console snapshot freshness", status: daysOld > 45 ? "attention" : "healthy", summary: daysOld > 45 ? `Latest imported Search Console period ended ${daysOld} days ago.` : `Latest Search Console snapshot is ${daysOld} day(s) old.`, detail: daysOld > 45 ? "Import a fresh page-performance export so opportunity flags are based on current data." : "Search-performance data is reasonably current.", href: "/admin/content-growth", hrefLabel: "Review" });
   }
 
@@ -669,11 +701,11 @@ function pushCountResult(
   result: { count: number | null; error: { message: string } | null },
   args: Omit<Parameters<typeof countCheck>[0], "count">,
 ) {
-  if (result.error) {
-    checks.push(failedCheck(args.id, args.group, args.title, result.error.message, args.href));
+  if (result.error || !validCount(result.count)) {
+    checks.push(failedCheck(args.id, args.group, args.title, "Count unavailable", args.href));
     return;
   }
-  checks.push(countCheck({ ...args, count: result.count ?? 0 }));
+  checks.push(countCheck({ ...args, count: result.count }));
 }
 
 function pushQueryCheck<T>(

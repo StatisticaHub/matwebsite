@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import PortalAccessManager from "@/components/PortalAccessManager";
 import { updateSupportRequest } from "@/app/admin/portal-actions";
@@ -28,6 +30,7 @@ function safeUrl(value: string | null) {
 }
 
 export default async function StudentPortalsPage({ searchParams }: { searchParams: SearchParams }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const params = await searchParams;
   const supabase = createAdminClient();
 
