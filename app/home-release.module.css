@@ -202,3 +202,9 @@
 .home .subjectTop{padding:14px 5px 4px;}
 .home .subjectCard .conceptExplanation{background:transparent;padding:3px 0 3px 10px;}
 @media(forced-colors:active){.home .courseIndex{color:CanvasText;border-color:CanvasText}}
+
+/* R07: independent number position and readable educational captions. */
+.home .subjectTop{padding:28px 8px 7px;}
+.home .subjectNumber{top:7px;left:12px;line-height:1;}
+.home .notation{font-size:clamp(.96rem,1.35vw,1.12rem);line-height:1.45;}
+.home .subjectCard .conceptExplanation{font-size:.86rem;line-height:1.55;}
