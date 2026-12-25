@@ -20,9 +20,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     type: "website", locale: "en_GB", siteName: "My Academic Tutor", title: homeTitle, description: homeDescription,
-    url: "/", images: [{ url: "/mat/science-editorial.webp", width: 1266, height: 1024, alt: "Illustration of quantitative and life sciences" }],
+    url: "/", images: [{ url: "/mat/science-atlas-r04.webp", width: 1200, height: 950, alt: "Original visual atlas of quantitative and life sciences" }],
   },
-  twitter: { card: "summary_large_image", title: homeTitle, description: homeDescription, images: ["/mat/science-editorial.webp"] },
+  twitter: { card: "summary_large_image", title: homeTitle, description: homeDescription, images: ["/mat/science-atlas-r04.webp"] },
 };
 
 // Testimonials are public, consent-filtered records. Keep them uncached so
@@ -33,15 +33,21 @@ async function HomeTestimonials() {
   return <section className="mat2-section mat2-soft"><div className="mat2-shell"><p className="mat2-kicker">Student experiences</p><h2>Learning that makes a difference.</h2><div className="mat2-reviews">{testimonials.map(testimonial => <TestimonialCard key={testimonial.id} testimonial={testimonial}/>)}</div><Link href="/testimonials" className="mat2-text-link">Read student experiences ↗</Link></div></section>;
 }
 
-// Decorative, schematic subject icons: no external images or client-side code.
+// Original schematic SVGs; every open path has explicit fill="none" via the SVG root.
+const notation: Record<string, string> = {
+  statistics: "X ∼ N(μ, σ²)", mathematics: "f(x) = ax²", "data-science": "ŷ = β₀ + β₁x",
+  biostatistics: "S(t) = exp(−λt)", bioinformatics: "log₂ fold change", biotechnology: "5′ → 3′ DNA"
+};
 function SubjectMark({ slug }: { slug: string }) {
-  return <svg className={styles.subjectMark} viewBox="0 0 80 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    {slug === "statistics" && <><path d="M5 40H75M7 38C20 38 24 8 40 8S60 38 73 38"/><path d="M40 8V40" strokeDasharray="3 4" opacity=".55"/></>}
-    {slug === "mathematics" && <><path d="M8 24H72M40 5V43" opacity=".45"/><path d="M12 9Q40 76 68 9"/></>}
-    {slug === "data-science" && <><path d="M9 6V41H74" opacity=".45"/><path d="M15 35L69 10"/>{[[18,29],[27,34],[34,24],[45,20],[54,24],[63,12]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="2.4" fill="currentColor" stroke="none"/>)}</>}
-    {slug === "biostatistics" && <><path d="M8 6V41H74" opacity=".45"/><path d="M9 11H25V17H38V22H54V28H72"/><path d="M9 11H19V22H32V30H48V35H72" strokeDasharray="3 3" opacity=".72"/></>}
-    {slug === "bioinformatics" && <>{Array.from({length:4},(_,r)=>Array.from({length:7},(_,c)=><rect key={`${r}-${c}`} x={12+c*8} y={7+r*9} width="6" height="7" rx="1" fill="currentColor" stroke="none" opacity={.16+((r*7+c*3+r*c)%5)*.17}/>))}</>}
-    {slug === "biotechnology" && <><ellipse cx="40" cy="24" rx="31" ry="18"/><circle cx="40" cy="24" r="9"/><path d="M15 22l6 3m39-7l5 3M25 34l5-2M37 19l6 10M43 19l-6 10"/></>}
+  const normal = Array.from({length:81},(_,i)=>{const x=-3+6*i/80;return `${i===0?"M":"L"}${18+i*204/80},${88-62*Math.exp(-x*x/2)}`}).join(" ");
+  const quadratic = Array.from({length:81},(_,i)=>{const x=-2+4*i/80;return `${i===0?"M":"L"}${18+i*204/80},${76-13*x*x}`}).join(" ");
+  return <svg className={styles.subjectMark} viewBox="0 0 240 108" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {slug === "statistics" && <><path d="M18 18V88H222M120 21V88" opacity=".28"/><path d={`${normal} L222 88 L18 88 Z`} fill="currentColor" stroke="none" opacity=".12"/><path d={normal} strokeWidth="3"/><path d="M86 82V88M154 82V88" opacity=".6"/><text x="120" y="103" textAnchor="middle" fill="currentColor" stroke="none" fontSize="10">μ</text></>}
+    {slug === "mathematics" && <><path d="M18 76H222M120 17V94" opacity=".36"/><path d={quadratic} strokeWidth="3"/><circle cx="120" cy="76" r="3" fill="currentColor" stroke="none"/><text x="225" y="90" fill="currentColor" stroke="none" fontSize="10">x</text></>}
+    {slug === "data-science" && <><path d="M18 16V88H222" opacity=".35"/><path d="M26 79L212 21" strokeDasharray="5 4" strokeWidth="2.5"/>{[[38,70],[57,78],[74,54],[94,62],[115,42],[139,49],[162,25],[181,37],[200,20]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="3.5" fill="currentColor" stroke="none"/>)}</>}
+    {slug === "biostatistics" && <><path d="M18 16V88H222" opacity=".35"/>{[.10,.22].map((h,i)=><path key={h} d={Array.from({length:61},(_,j)=>`${j===0?"M":"L"}${18+j*204/60},${88-70*Math.exp(-h*j/6)}`).join(" ")} strokeWidth="2.8" strokeDasharray={i?"5 4":undefined} opacity={i?.65:1}/>)}<text x="120" y="103" textAnchor="middle" fill="currentColor" stroke="none" fontSize="10">Time</text></>}
+    {slug === "bioinformatics" && <>{[[-2,-1,1,2,1,2],[-1,0,1,2,2,1],[2,1,-1,-2,-1,-2],[1,2,0,-1,-2,-1]].map((row,r)=>row.map((v,c)=><rect key={`${r}-${c}`} x={24+c*26} y={12+r*18} width="22" height="14" rx="2" fill={["#476c95","#9bb3cc","#e4e5ec","#d8b789","#ad704c"][v+2]} stroke="none"/>))}{["#476c95","#9bb3cc","#e4e5ec","#d8b789","#ad704c"].map((c,i)=><rect key={c} x="190" y={12+i*14} width="13" height="12" fill={c} stroke="none"/>)}<text x="120" y="103" textAnchor="middle" fill="currentColor" stroke="none" fontSize="10">Simulated expression</text></>}
+    {slug === "biotechnology" && <>{Array.from({length:19},(_,i)=>{const x=20+i*11; const q=Math.sin(i*Math.PI/6)*27; return <line key={i} x1={x} x2={x} y1={48-q} y2={48+q} strokeWidth="1.8" opacity=".5"/>})}{[-1,1].map((sign,i)=><path key={sign} d={Array.from({length:91},(_,j)=>`${j===0?"M":"L"}${20+j*198/90},${48+sign*27*Math.sin(j*18/90*Math.PI/6)}`).join(" ")} strokeWidth="3" opacity={i?.65:1}/>)}<text x="20" y="99" fill="currentColor" stroke="none" fontSize="11">5′</text><text x="217" y="99" textAnchor="end" fill="currentColor" stroke="none" fontSize="11">3′</text></>}
   </svg>;
 }
 
@@ -69,7 +75,7 @@ async function FeaturedCourses() {
   return <section className="mat2-section" aria-labelledby="mat-featured-title"><div className="mat2-shell">
     <p className="mat2-kicker">Structured academic learning</p><h2 id="mat-featured-title">Build your knowledge, step by step.</h2>
     <p className="mat-home-section-intro">Explore published course outlines and enquire about access. Enrolled learners study in their private workspace.</p>
-    {courses.length > 0 && <ul className={styles.courseGrid} aria-label="Featured published courses">{courses.map((course,index)=><li key={course.id} className={styles.courseCard}><span className={styles.courseEyebrow}>{courseLevel(course.academic_level)} · Course {String(index+1).padStart(2,"0")}</span><h3><Link href={`/courses/${course.slug}`} prefetch={false}>{course.title}</Link></h3><Link href={`/courses/${course.slug}`} className="mat2-text-link" prefetch={false} aria-label={`View ${course.title} curriculum`}>View curriculum <span aria-hidden="true">↗</span></Link></li>)}</ul>}
+    {courses.length > 0 && <ul className={styles.courseGrid} aria-label="Featured published courses">{courses.map((course,index)=><li key={course.id} className={styles.courseCard}><div className={styles.courseArt} aria-hidden="true"><SubjectMark slug={/probability/i.test(course.title)?"statistics":/regression|linear models/i.test(course.title)?"data-science":"statistics"}/></div><span className={styles.courseEyebrow}>{courseLevel(course.academic_level)} · Course {String(index+1).padStart(2,"0")}</span><h3><Link href={`/courses/${course.slug}`} prefetch={false}>{course.title}</Link></h3><Link href={`/courses/${course.slug}`} className="mat2-text-link" prefetch={false} aria-label={`View ${course.title} curriculum`}>View curriculum <span aria-hidden="true">↗</span></Link></li>)}</ul>}
     <Link href="/courses" className="mat2-text-link" prefetch={false}>Browse academic courses <span aria-hidden="true">↗</span></Link>
   </div></section>;
 }
@@ -86,12 +92,10 @@ export default function HomePage() {
           <p className="mat-home-note">Undergraduate · Postgraduate · Research level · Live tutoring for adults 18+</p>
           <div className="mat-a03-hero-details"><Link href="/pricing">Tutoring from {tutoringStartingPrice}/hour</Link><span aria-hidden="true">·</span><Link href="#mat-academic-leads">Meet our academic leads</Link></div>
         </div>
-        <div className="mat-home-art" aria-hidden="true">
-          <img src="/mat/science-editorial.webp"
-            srcSet="/mat/science-editorial-480.webp 480w, /mat/science-editorial-768.webp 768w, /mat/science-editorial-960.webp 960w, /mat/science-editorial.webp 1266w"
-            sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 900px) 50vw, (max-width: 1244px) calc(56vw - 55px), 640px"
-            alt="" width={1266} height={1024} fetchPriority="high" decoding="async"/>
-        </div>
+        <figure className={`mat-home-art ${styles.atlas}`}>
+          <img src="/mat/science-atlas-r04.svg" alt="Scientific atlas showing a normal density, quadratic function, DNA double helix and simulated gene expression patterns." width={960} height={760} fetchPriority="high" decoding="async"/>
+          <figcaption className={styles.atlasCaption}>The science of understanding <span>Original illustrative models · not research data</span></figcaption>
+        </figure>
       </div>
     </section>
     <section className="mat-a03-principles" aria-label="Our approach to tutoring"><div className="mat2-shell mat-a03-principles-grid">
@@ -107,15 +111,16 @@ export default function HomePage() {
         {coreSubjects.map((subject, index) => (
           <li key={subject.slug} className={styles.subjectCard}>
             <div className={styles.subjectTop}><span className={styles.subjectNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><SubjectMark slug={subject.slug}/></div>
+            <span className={styles.notation}>{notation[subject.slug]}</span>
             <h3><Link href={`/subjects/${subject.slug}`} prefetch={false}>{subject.name}<span aria-hidden="true">↗</span></Link></h3>
             <p>{subject.short}</p>
             <details className={styles.subjectDetails}><summary>Explore topics <span className={styles.disclosureMark} aria-hidden="true"/></summary><ul className={styles.topics} aria-label={`${subject.name} example topics`}>{subject.topics.slice(0, 6).map(topic => <li key={topic}>{topic}</li>)}</ul><Link href={`/find-a-tutor?subject=${encodeURIComponent(subject.name)}#tutoring-enquiry`} className="mat2-text-link" prefetch={false}>Request {subject.name} tutoring <span aria-hidden="true">↗</span></Link></details>
           </li>
         ))}
       </ul>
-      <Link href="/subjects" className="mat2-text-link">View all subject information ↗</Link>
+      <div className={styles.subjectFooter}><Link href="/subjects" className="mat2-text-link">View all subject information ↗</Link><Link href="/tutoring" className="mat2-text-link">Try our interactive science showcase ↗</Link></div>
     </div></section>
-    <section className="mat2-section mat2-soft"><div className="mat2-shell"><h2>Two ways to learn.</h2><div className="mat2-option-grid">
+    <section className="mat2-section mat2-soft"><div className="mat2-shell"><p className="mat2-kicker">Your learning pathway</p><h2>Two ways to learn.</h2><div className="mat2-option-grid">
       <article><h3>One-to-one tutoring</h3><p>Bring a difficult concept, module, exam topic or research method. Work through explanations and examples with a tutor, at a pace that suits your learning.</p><Link href="/tutoring" className="mat2-text-link">Explore tutoring ↗</Link><Link href="/pricing" className="mat2-text-link">From {tutoringStartingPrice}/hour ↗</Link></article>
       <article><h3>Structured learning</h3><p>Explore organised curricula with mathematical theory, worked examples and computational practice. Enquire about access to a course, or start with our free guides.</p><Link href="/courses" className="mat2-text-link">Browse courses ↗</Link><Link href="/learn" className="mat2-text-link">Free learning resources ↗</Link></article>
     </div></div></section>
