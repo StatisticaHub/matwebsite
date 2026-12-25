@@ -1,0 +1,51 @@
+/* Homepage only. Keep public and workspace global styles unchanged. */
+.home .subjectGrid {
+  list-style: none; padding: 0; margin: 28px 0 22px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+}
+.home .subjectCard {
+  min-width: 0; display: flex; flex-direction: column; gap: 10px;
+  border: 1px solid #d8e2da; border-radius: 14px;
+  padding: clamp(17px, 2.2vw, 28px); background: #fafbf8;
+}
+.home .subjectNumber { color: #0c5b50; font-size: .77rem; font-weight: 750; letter-spacing: .14em; }
+.home .subjectCard h3 { margin: 0; font-size: clamp(1.15rem, 1.8vw, 1.42rem); }
+.home .subjectCard h3 a { color: #102f36; text-decoration: none; display: flex; justify-content: space-between; gap: 8px; align-items: center; min-height: 44px; }
+.home .subjectCard h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.home .subjectCard h3 a:focus-visible { outline: 2px solid #0c5b50; outline-offset: 4px; border-radius: 3px; }
+.home .subjectCard h3 a span { color: #0c5b50; flex: 0 0 auto; }
+.home .subjectCard p { font-size: .95rem; line-height: 1.55; margin: 0; }
+.home .topics { list-style: none; padding: 0; margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.home .topics li { color: #214c45; background: #eaf0e9; border-radius: 5px; padding: 5px 8px; font-size: .77rem; line-height: 1.4; overflow-wrap: anywhere; }
+@media (max-width: 880px) { .home .subjectGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .home .subjectGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; } .home .subjectCard { gap: 8px; } }
+@media (forced-colors: active) { .home .subjectCard, .home .topics li { border: 1px solid CanvasText; } .home .subjectCard h3 a:focus-visible { outline-color: Highlight; } }
+
+/* R02: restrained scientific details; disclosure uses native HTML. */
+.home .subjectGrid { align-items: start; }
+.home .subjectCard { transition: border-color .16s ease, box-shadow .16s ease; background: #fff; }
+.home .subjectCard:focus-within, .home .subjectCard:hover { border-color: #819f91; box-shadow: 0 4px 16px rgba(16,47,54,.06); }
+.home .subjectTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home .subjectMark { width: 80px; height: 48px; color: #0c5b50; flex: none; background: #edf3ee; border-radius: 8px; padding: 3px; }
+.home .subjectDetails { border-top: 1px solid #d8e2da; margin-top: 2px; padding-top: 4px; }
+.home .subjectDetails summary { min-height: 44px; display: flex; justify-content: space-between; gap: 12px; align-items: center; cursor: pointer; color: #0c5b50; font-size: .9rem; font-weight: 650; list-style: none; }
+.home .subjectDetails summary::-webkit-details-marker { display: none; }
+.home .subjectDetails summary:focus-visible { outline: 2px solid #0c5b50; outline-offset: 3px; }
+.home .disclosureMark::before { content: '+'; font-size: 1.25rem; }
+.home .subjectDetails[open] .disclosureMark::before { content: '−'; }
+.home .subjectDetails .topics { margin: 5px 0 12px; }
+.home .subjectDetails :global(.mat2-text-link) { font-size: .85rem; overflow-wrap: anywhere; }
+.home .courseGrid { padding: 0; margin: 24px 0; list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.home .courseCard { min-width: 0; border: 1px solid #cdded3; border-top: 3px solid #0c5b50; padding: clamp(18px,2.1vw,28px); border-radius: 12px; background: #f3f6f2; display: flex; flex-direction: column; gap: 12px; }
+.home .courseEyebrow { font-size: .76rem; color: #365e53; font-weight: 650; }
+.home .courseCard h3 { margin: 0; font-size: clamp(1.08rem,1.5vw,1.35rem); overflow-wrap: anywhere; }
+.home .courseCard h3 a { text-decoration: none; color: #102f36; }
+.home .courseCard h3 a:hover { text-decoration: underline; }
+.home .courseCard :global(.mat2-text-link) { margin-top: auto; }
+.home .courseCard a:focus-visible { outline: 2px solid #0c5b50; outline-offset: 3px; }
+.home [data-home-leads] :global(.mat2-founder) { border-top: 3px solid #819f91; background: #fafbf8; }
+.home [data-home-leads] :global(.mat2-founder-mark) { border-radius: 14px; background: #e2ece4; color: #0c5b50; }
+@media (max-width: 880px) { .home .courseGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 540px) { .home .courseGrid { grid-template-columns: minmax(0,1fr); gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .home .subjectCard { transition: none; } }
+@media (forced-colors: active) { .home .subjectDetails summary:focus-visible, .home .courseCard a:focus-visible { outline-color: Highlight; } .home .courseCard { border: 1px solid CanvasText; } .home .subjectMark { color: CanvasText; } }
