@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { activationBlock, exactTutorCount } from "@/lib/admin-tutor-overview";
 import { getAdminSession } from "@/lib/admin-auth";
 import { leadStatuses, type LeadStatus } from "@/lib/admin-data";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -185,22 +186,15 @@ export async function toggleTutorStatus(formData: FormData) {
 
   const { data: tutor, error: tutorError } = await supabase
     .from("tutors")
-    .select("id,onboarding_status")
+    .select("id,status,onboarding_status,verified")
     .eq("id", tutorId)
     .maybeSingle();
 
   if (tutorError) throw new Error(tutorError.message);
   if (!tutor) return;
 
-  // Pending onboarding records must be reviewed from the tutor
-  // detail page before they can become active.
-  if (
-    nextStatus === "active" &&
-    tutor.onboarding_status !== "approved"
-  ) {
-    revalidatePath("/admin/tutors");
-    return;
-  }
+  const block = activationBlock(tutor.status, nextStatus, tutor.onboarding_status, tutor.verified === true, true);
+  if (block) redirect(`/admin/tutors/${tutorId}?activation=${block}`);
 
   const { error } = await supabase
     .from("tutors")
@@ -258,25 +252,11 @@ export async function updateTutor(formData: FormData) {
   }
 
   const activatingTutor =
-    currentTutor.status === "pending" &&
+    currentTutor.status !== "active" &&
     status === "active";
 
-  if (
-    activatingTutor &&
-    !["submitted", "approved"].includes(
-      String(currentTutor.onboarding_status || ""),
-    )
-  ) {
-    redirect(
-      `/admin/tutors/${tutorId}?activation=onboarding`,
-    );
-  }
-
-  if (activatingTutor && !verified) {
-    redirect(
-      `/admin/tutors/${tutorId}?activation=verification`,
-    );
-  }
+  const block = activationBlock(currentTutor.status, status, currentTutor.onboarding_status, verified, false);
+  if (block) redirect(`/admin/tutors/${tutorId}?activation=${block}`);
 
   const subjects = String(formData.get("subjects") || "")
     .split(",")
@@ -324,7 +304,7 @@ export async function updateTutor(formData: FormData) {
     max_active_students: maxActiveStudents,
     accepts_trials: acceptsTrials,
       status,
-      ...(status === "active"
+      ...(activatingTutor
         ? {
             onboarding_status: "approved",
             onboarding_updated_at: new Date().toISOString(),
@@ -350,7 +330,7 @@ export async function deleteTutor(formData: FormData) {
 
   const { data: tutor, error: tutorError } = await supabase
     .from("tutors")
-    .select("id,name")
+    .select("id,name,auth_user_id,portal_enabled")
     .eq("id", tutorId)
     .maybeSingle();
 
@@ -361,18 +341,20 @@ export async function deleteTutor(formData: FormData) {
     redirect(`/admin/tutors/${tutorId}?delete=name_mismatch`);
   }
 
-  const [leadsResult, engagementsResult, sessionsResult] = await Promise.all([
+  const [leadsResult, engagementsResult, sessionsResult, trainingResult, applicationResult] = await Promise.all([
     supabase.from("tutoring_leads").select("id", { count: "exact", head: true }).eq("assigned_tutor_id", tutorId),
     supabase.from("tutoring_engagements").select("id", { count: "exact", head: true }).eq("tutor_id", tutorId),
     supabase.from("tutoring_sessions").select("id", { count: "exact", head: true }).eq("tutor_id", tutorId),
+    supabase.from("tutor_course_enrollments").select("id", { count: "exact", head: true }).eq("tutor_id", tutorId),
+    supabase.from("tutor_applications").select("id", { count: "exact", head: true }).eq("converted_tutor_id", tutorId),
   ]);
 
   if (leadsResult.error) throw new Error(leadsResult.error.message);
   if (engagementsResult.error) throw new Error(engagementsResult.error.message);
   if (sessionsResult.error) throw new Error(sessionsResult.error.message);
 
-  const linkedCount = (leadsResult.count || 0) + (engagementsResult.count || 0) + (sessionsResult.count || 0);
-  if (linkedCount > 0) {
+  const linkedCount = [leadsResult, engagementsResult, sessionsResult, trainingResult, applicationResult].reduce((total, result) => total + exactTutorCount(result), 0);
+  if (linkedCount > 0 || tutor.auth_user_id || tutor.portal_enabled === true) {
     redirect(`/admin/tutors/${tutorId}?delete=linked`);
   }
 

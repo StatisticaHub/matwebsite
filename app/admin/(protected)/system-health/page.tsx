@@ -1,3 +1,6 @@
+import { operationDateTime } from "@/lib/admin-operations-overview";
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import { loadSystemHealthReport, type HealthGroup, type HealthStatus } from "@/lib/system-health";
 
@@ -11,15 +14,10 @@ const statusLabels: Record<HealthStatus, string> = {
   failed: "Failed",
 };
 
-function dateTime(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "medium",
-    timeZone: "Europe/London",
-  }).format(new Date(value));
-}
+function dateTime(value: string) { return operationDateTime(value); }
 
 export default async function SystemHealthPage() {
+  if (!await getAdminSession()) redirect("/admin/login");
   const report = await loadSystemHealthReport();
 
   const actionChecks = report.checks

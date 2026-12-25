@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import {
   createAdminClient,
 } from "@/lib/supabase/admin";
@@ -45,6 +47,7 @@ export default async function StudentAccessPage({
 }: {
   searchParams: SearchParams;
 }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const query =
     await searchParams;
 

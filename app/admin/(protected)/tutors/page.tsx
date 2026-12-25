@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { getAdminSession } from "@/lib/admin-auth";
+import { completeTutorRows, tutorPageNumber, tutorPageHref } from "@/lib/admin-tutor-overview";
+import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Tutor } from "@/lib/admin-data";
 import { createTutor, toggleTutorStatus } from "@/app/admin/actions";
@@ -6,21 +9,24 @@ import { createTutor, toggleTutorStatus } from "@/app/admin/actions";
 export const metadata = { title: "Tutors" };
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ deleted?: string; q?: string; status?: string }>;
+type SearchParams = Promise<{ deleted?: string; q?: string | string[]; status?: string | string[]; page?: string | string[] }>;
 
 export default async function TutorsAdminPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
+  if (!await getAdminSession()) redirect("/admin/login");
   const supabase = createAdminClient();
-  const { data, error } = await supabase.from("tutors").select("*").order("name");
-  if (error) throw new Error(error.message);
-  const tutors = (data || []) as Tutor[];
-  const search = (params.q || "").trim().toLowerCase();
-  const status = ["active", "pending", "inactive"].includes(params.status || "") ? params.status : "all";
-  const visible = tutors.filter(tutor =>
+  const result = await supabase.from("tutors").select("id,name,email,headline,subjects,specialisms,status,verified,onboarding_status,hourly_rate,currency,timezone,weekly_capacity_hours,max_active_students,portal_enabled,auth_user_id", { count: "exact" }).order("name").order("id");
+  const tutors = completeTutorRows(result) as Pick<Tutor, "id" | "name" | "email" | "headline" | "subjects" | "specialisms" | "status" | "verified" | "onboarding_status" | "hourly_rate" | "currency" | "timezone" | "weekly_capacity_hours" | "max_active_students" | "portal_enabled" | "auth_user_id">[];
+  const search = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
+  const status = params.status === "active" || params.status === "pending" || params.status === "inactive" ? params.status : "all";
+  const matching = tutors.filter(tutor =>
     (status === "all" || tutor.status === status) &&
-    (!search || [tutor.name, tutor.email, tutor.headline, ...tutor.subjects, ...(tutor.specialisms || [])].filter(Boolean).join(" ").toLowerCase().includes(search))
+    (!search || [tutor.name, tutor.email, tutor.headline, ...(tutor.subjects || []), ...(tutor.specialisms || [])].filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase()))
   );
 
+  const lastPage = Math.max(1, Math.ceil(matching.length / 50));
+  const page = Math.min(tutorPageNumber(params.page), lastPage);
+  const visible = matching.slice((page - 1) * 50, page * 50);
   return (
     <div className="admin-page mat-admin-directory mat-admin-tutors">
       <header className="admin-page-head">
@@ -30,6 +36,8 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
         </div>
       </header>
 
+      <div className="mat-admin-head-actions"><Link className="admin-secondary-button" href="/admin/tutor-applications">Tutor applications</Link><Link className="admin-secondary-button" href="/admin/tutor-academy">Tutor academy</Link></div>
+      <div className="mat-admin-course-facts">{([ ["Active", "active"], ["Pending", "pending"], ["Inactive", "inactive"] ] as const).map(([label, state]) => <div key={state}><span>{label}</span><strong>{tutors.filter(t => t.status === state).length}</strong></div>)}</div>
       {params.deleted === "1" && (
         <div className="admin-inline-message success">Tutor profile deleted.</div>
       )}
@@ -92,9 +100,9 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
           </form>
         </details>
         <section className="admin-panel admin-detail-card">
-          <div className="admin-card-head"><h2>Teaching team</h2><span>{visible.length} of {tutors.length} loaded</span></div>
+          <div className="admin-card-head"><h2>Teaching team</h2><span>{matching.length} matching · {tutors.length} total</span></div>
           <form className="mat-admin-tutor-filter" action="/admin/tutors">
-            <label><span>Search tutors</span><input name="q" defaultValue={params.q || ""} placeholder="Name, subject or email" /></label>
+            <label><span>Search tutors</span><input name="q" defaultValue={search} maxLength={120} placeholder="Name, subject or email" /></label>
             <label><span>Status</span><select name="status" defaultValue={status}><option value="all">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="inactive">Inactive</option></select></label>
             <button className="admin-primary-button" type="submit">Filter</button>
             {(search || status !== "all") && <Link className="admin-row-link" href="/admin/tutors">Clear</Link>}
@@ -108,7 +116,7 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
                     {tutor.verified && <span className="verified-badge">Verified</span>}
                   </div>
                   <span>{tutor.headline || tutor.email}</span>
-                  <small>{tutor.subjects.join(" · ") || "Subjects not set"}</small>
+                  <small>{(tutor.subjects || []).join(" · ") || "Subjects not set"}</small>
                   {(tutor.specialisms || []).length > 0 && (
                     <small>
                       Specialist: {tutor.specialisms.slice(0, 4).join(" · ")}
@@ -119,17 +127,19 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
                 <div className="admin-tutor-meta">
                   <span>{tutor.hourly_rate != null ? `${tutor.currency} ${tutor.hourly_rate}/hr` : "Rate not set"}</span>
                   <span>{tutor.timezone || "Timezone not set"}</span>
+                  <span>Capacity: {tutor.weekly_capacity_hours ?? "Not set"} {tutor.weekly_capacity_hours != null ? "hrs/week" : ""}</span>
+                  <span>{tutor.portal_enabled && tutor.auth_user_id ? "Login linked · enabled" : "Login not ready"}</span>
                   <span className="mat-admin-state" data-state={tutor.status}>{tutor.status}</span>
                   {tutor.status === "pending" && (
                     <span>
-                      Onboarding: {tutor.onboarding_status.replaceAll("_", " ")}
+                      Onboarding: {(tutor.onboarding_status || "unknown").replaceAll("_", " ")}
                     </span>
                   )}
                 </div>
 
                 <div className="admin-tutor-actions">
                   <Link className="admin-secondary-button" href={`/admin/tutors/${tutor.id}`}>Open tutor →</Link>
-                  {tutor.status !== "pending" && (
+                  {(tutor.status === "active" || (tutor.status === "inactive" && tutor.verified && tutor.onboarding_status === "approved")) && (
                     <form action={toggleTutorStatus}>
                       <input type="hidden" name="tutorId" value={tutor.id} />
                       <input
@@ -147,6 +157,11 @@ export default async function TutorsAdminPage({ searchParams }: { searchParams: 
             ))}
             {!visible.length && <div className="admin-empty">{tutors.length ? "No tutors match your filters." : "No tutor records yet."}</div>}
           </div>
+          <nav className="mat-admin-head-actions" aria-label="Tutor directory pages">
+            {page > 1 && <Link className="admin-secondary-button" href={tutorPageHref(search, status, page - 1)}>Previous</Link>}
+            <span>Page {page} of {lastPage}</span>
+            {page < lastPage && <Link className="admin-secondary-button" href={tutorPageHref(search, status, page + 1)}>Next</Link>}
+          </nav>
         </section>
     </div>
   );

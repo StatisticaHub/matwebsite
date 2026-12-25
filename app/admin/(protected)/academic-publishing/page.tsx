@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { academicDeliveryTargets } from "@/lib/academic-catalog";
 import styles from "../academic/academic.module.css";
 
@@ -26,7 +27,7 @@ export default function AcademicPublishingPage() {
             </thead>
             <tbody>
               <tr><td>Tutor training</td><td>Train human MAT tutors in subject mastery and pedagogy.</td><td>Full lessons, solutions, teaching strategy, diagnostics and misconception handling.</td><td>Internal tutor access</td></tr>
-              <tr><td>AI Tutor</td><td>Trusted teaching and diagnostic knowledge for AI-led tutoring.</td><td>Approved knowledge, teaching policies, examples, mastery criteria and assessments.</td><td>Internal AI retrieval</td></tr>
+              <tr><td>AI Tutor (paused)</td><td>Trusted teaching and diagnostic knowledge for AI-led tutoring.</td><td>Approved knowledge, teaching policies, examples, mastery criteria and assessments.</td><td>Execution paused</td></tr>
               <tr><td>Student learning</td><td>Structured learner-facing lessons and course progression.</td><td>Lessons, worked examples, practice, selected hints and assessments.</td><td>Authenticated learners</td></tr>
               <tr><td>Public Learn</td><td>Open educational material and discovery content.</td><td>Selected explanations, examples and learning resources.</td><td>Public website</td></tr>
             </tbody>
@@ -38,15 +39,15 @@ export default function AcademicPublishingPage() {
         <div className={styles.channelGrid}>
           {academicDeliveryTargets.map((target) => (
             <article key={target.key} className={styles.channelCard}>
-              <span>{target.name}</span><strong>Independent toggle</strong><p>{target.description}</p>
+              <span>{target.name}{target.key === "ai_tutor" ? " (paused)" : ""}</span><strong>Independent toggle</strong><p>{target.description}</p>
             </article>
           ))}
         </div>
       </section>
 
+      <Link href="/admin/academic-courses" className="admin-primary-button">Open course catalogue and release reviews →</Link>
       <p className={styles.note}>
-        Next schema stage: delivery targets should be stored independently from academic
-        lifecycle. Draft → review → approved → published describes governance; Tutor /
+        This page describes delivery policy; it does not publish content. Open a course and its release review to inspect actual readiness. Draft → review → approved → published describes governance; Tutor /
         AI / Student / Public describes where approved material may be used.
       </p>
     </div>

@@ -1,3 +1,5 @@
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect as redirectAdmin } from "next/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AcademicMarkdown from "@/components/AcademicMarkdown";
@@ -176,6 +178,7 @@ export default async function QuestionDetailPage({
 }) {
   const { questionId } = await params;
   const query = await searchParams;
+  if (!(await getAdminSession())) redirectAdmin("/admin/login");
   const supabase = createAdminClient();
 
   const {

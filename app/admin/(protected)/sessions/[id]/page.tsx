@@ -1,3 +1,4 @@
+import { sessionRows, sessionCount, safeMeetingHref, recordedRelease } from "@/lib/admin-session-overview";
 import Link from "next/link";
 import { reconcileStudentReceipt, receiptIsLocked, reconcileTutorPayout, payoutIsLocked } from "@/lib/session-finance";
 import { saveRecordingRelease } from "@/app/admin/recording-release-actions";
@@ -154,22 +155,31 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
 
   const { id } = await params;
   const supabase = createAdminClient();
-  const [{ data, error }, { data: tutorData }] = await Promise.all([
+  const [{ data, error }, tutorResult] = await Promise.all([
     supabase
       .from("tutoring_sessions")
       .select("id,created_at,scheduled_for,completed_at,duration_minutes,status,topic,lesson_notes,understanding_rating,next_topic,homework_summary,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,zoom_synced_at,zoom_started_at,zoom_ended_at,zoom_last_event_at,tutor_id,session_tutor:tutors(name),student_rate,tutor_rate,currency,payment_status,paid_at,payment_method,payment_reference,payment_note,amount_paid,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutor_payment_note,engagement_id,tutoring_engagements(student_id,subject,title,students(name,email),tutors(name))")
       .eq("id", id)
       .single(),
-    supabase.from("tutors").select("id,name,status").order("name"),
+    supabase.from("tutors").select("id,name,status", {count:"exact"}).order("name").order("id"),
   ]);
-  if (error || !data) notFound();
+  if (error || !data || data.id !== id) notFound();
 
   const session = data as unknown as SessionDetail;
   const recordingResult = await supabase.from("session_recordings")
-    .select("id,file_type,file_extension,file_size_bytes,status,student_visible,tutor_visible,release_student_id,release_tutor_id,release_reviewed_at")
-    .eq("session_id", session.id).order("created_at", { ascending: true }).limit(100);
-  const recordings = (recordingResult.data || []) as { id: string; file_type: string | null; file_extension: string | null; file_size_bytes: number | null; status: string | null; student_visible: boolean | null; tutor_visible: boolean | null; release_student_id: string | null; release_tutor_id: string | null; release_reviewed_at: string | null }[];
-  const tutors = (tutorData || []) as Array<{ id: string; name: string; status: string }>;
+    .select("id,session_id,file_type,file_extension,file_size_bytes,status,student_visible,tutor_visible,release_student_id,release_tutor_id,release_reviewed_at", {count:"exact"})
+    .eq("session_id", session.id).order("created_at", { ascending: true }).order("id").limit(100);
+  type RecordingRow = {id:string;session_id:string;file_type:string|null;file_extension:string|null;file_size_bytes:number|null;status:string|null;student_visible:boolean|null;tutor_visible:boolean|null;release_student_id:string|null;release_tutor_id:string|null;release_reviewed_at:string|null};
+  let recordings: RecordingRow[] = [];
+  let recordingTotal: number | null = null;
+  try {
+    const rows = sessionRows(recordingResult, 100) as unknown as RecordingRow[];
+    if (rows.some(row=>row.session_id !== session.id)) throw new Error("Recording session mismatch.");
+    recordingTotal = sessionCount(recordingResult);
+    recordings = rows;
+  } catch { /* Unavailable, not an empty collection. */ }
+  const tutors = sessionRows(tutorResult) as Array<{id:string;name:string;status:string}>;
+  const meetingHref = safeMeetingHref(session.meeting_url);
   const student = session.tutoring_engagements?.students;
   const studentId = session.tutoring_engagements?.student_id;
   const canRemind = session.status === "planned" && Boolean(session.scheduled_for);
@@ -411,17 +421,16 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
 
 
           <section className="admin-panel admin-detail-card" id="recordings">
-            <div className="admin-card-head"><h2>Recordings</h2><span>{recordingResult.error ? "Unavailable" : `${recordings.length} loaded`}</span></div>
-            {recordingResult.error ? <p className="admin-help" role="alert">Recording records could not be loaded. Check again later; this does not indicate that a recording is missing.</p> : recordings.length === 0 ? <p className="admin-help">No recording records received for this session.</p> : <div className="mat-admin-recording-list">
+            <div className="admin-card-head"><h2>Recordings</h2><span>{recordingTotal === null ? "Unavailable" : `${recordings.length} of ${recordingTotal} loaded`}</span></div>
+            {recordingTotal === null ? <p className="admin-help" role="alert">Recording records could not be loaded. Check again later; this does not indicate that a recording is missing.</p> : recordings.length === 0 ? <p className="admin-help">No recording records received for this session.</p> : <div className="mat-admin-recording-list">
               {recordings.map((recording) => {
                 const type = String(recording.file_type || "").toUpperCase();
-                const supported = ["MP4", "M4A", "VTT", "TRANSCRIPT"].includes(type);
                 const label = type === "MP4" ? "Video" : type === "M4A" ? "Audio" : type === "VTT" || type === "TRANSCRIPT" ? "Transcript" : "Recording file";
-                const eligible = recording.student_visible === true && recording.release_student_id === studentId && Boolean(recording.release_reviewed_at) && recording.status === "completed" && supported;
-                return <div key={recording.id}><div><strong>{label}</strong><small>{recording.status || "Unknown status"} · {eligible ? "Student release recorded" : "Held or awaiting review"}</small><small>{recording.release_reviewed_at ? `Last decision: ${formatDateTime(recording.release_reviewed_at)}` : "No release review recorded"}</small></div><form action={saveRecordingRelease} className="admin-stack-form"><input type="hidden" name="sessionId" value={session.id}/><input type="hidden" name="recordingId" value={recording.id}/><label><input type="checkbox" name="permissionConfirmed"/> Permission for this recording and selected recipients documented</label><label><input type="checkbox" name="sharingReviewed"/> Zoom sharing and retention reviewed</label><label><input type="checkbox" name="releaseStudent" defaultChecked={eligible}/> Release to verified adult student</label><label><input type="checkbox" name="releaseTutor" defaultChecked={Boolean(recording.tutor_visible && recording.release_tutor_id && recording.release_reviewed_at)}/> Release to actual lesson tutor</label><button className="admin-primary-button" type="submit" name="decision" value="release">Save release decision</button><button className="admin-secondary-button" type="submit" name="decision" value="hold">Hold recording</button></form></div>;
+                const release = recordedRelease(recording, studentId, session.tutor_id);
+                return <div key={recording.id}><div><strong>{label}</strong><small>{recording.status || "Unknown status"} · {release.discrepancy ? "Release needs review" : release.student && release.tutor ? "Student and tutor releases recorded" : release.student ? "Student release recorded" : release.tutor ? "Tutor release recorded" : "Held or awaiting review"}</small><small>{recording.release_reviewed_at ? `Last decision: ${formatDateTime(recording.release_reviewed_at)}` : "No release review recorded"}</small></div><form action={saveRecordingRelease} className="admin-stack-form"><input type="hidden" name="sessionId" value={session.id}/><input type="hidden" name="recordingId" value={recording.id}/><label><input type="checkbox" name="permissionConfirmed"/> Permission for this recording and selected recipients documented</label><label><input type="checkbox" name="sharingReviewed"/> Zoom sharing and retention reviewed</label><label><input type="checkbox" name="releaseStudent" defaultChecked={release.student}/> Release to verified adult student</label><label><input type="checkbox" name="releaseTutor" defaultChecked={release.tutor}/> Release to actual lesson tutor</label><button className="admin-primary-button" type="submit" name="decision" value="release">Save release decision</button><button className="admin-secondary-button" type="submit" name="decision" value="hold">Hold recording</button></form></div>;
               })}
             </div>}
-            <p className="admin-help">Review each file (up to 100). Keep evidence separately; do not release recordings without documented permission. Child recordings remain blocked. Holding a file in MAT does not revoke previously shared Zoom links.</p>
+            <p className="admin-help">Review each displayed file (up to 100). {recordingTotal !== null && recordingTotal > recordings.length ? "Additional recording files exist and are not shown here. Review them before concluding the recording audit." : ""} Keep evidence separately; do not release recordings without documented permission. Child recordings remain blocked. Holding a file in MAT does not revoke previously shared Zoom links.</p>
           </section>
 
           <details className="admin-panel admin-detail-card mat-admin-session-create">
@@ -433,7 +442,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
               <div><dt>Scheduled</dt><dd>{formatDateTime(session.scheduled_for)}</dd></div>
               <div><dt>Completed</dt><dd>{session.completed_at ? formatDateTime(session.completed_at) : "—"}</dd></div>
               <div><dt>Duration</dt><dd>{session.duration_minutes} minutes</dd></div>
-              <div><dt>Meeting link</dt><dd>{session.meeting_url ? <a href={session.meeting_url} target="_blank" rel="noreferrer">Open link ↗</a> : "—"}</dd></div>
+              <div><dt>Meeting link</dt><dd>{meetingHref ? <a href={meetingHref} target="_blank" rel="noreferrer">Open link ↗</a> : session.meeting_url ? "Invalid or non-HTTPS link — review" : "—"}</dd></div>
               {session.zoom_meeting_id && (
                 <>
                   <div>

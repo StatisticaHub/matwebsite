@@ -1,3 +1,5 @@
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect as redirectAdmin } from "next/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -66,6 +68,7 @@ export default async function AcademicCoursePage({
   const { courseId } = await params;
   const { view: requestedView } = await searchParams;
   const view = requestedView === "assessments" || requestedView === "information" ? requestedView : "curriculum";
+  if (!(await getAdminSession())) redirectAdmin("/admin/login");
   const supabase = createAdminClient();
 
   const { data: courseData, error: courseError } = await supabase

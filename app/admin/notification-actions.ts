@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { confirmedReminderRun } from "@/lib/admin-operations-overview";
 import { runNotificationEngine } from "@/lib/notification-engine";
 
 async function requireAdmin() {
@@ -32,8 +33,9 @@ export async function updateNotificationSettings(formData: FormData) {
   redirect("/admin/notifications?saved=1");
 }
 
-export async function runNotificationsNow() {
+export async function runNotificationsNow(formData: FormData) {
   await requireAdmin();
+  if (!confirmedReminderRun(formData)) redirect("/admin/notifications?error=Confirm%20the%20manual%20reminder%20run%20first");
   const summary = await runNotificationEngine("manual").catch((error: unknown) => {
     redirect(`/admin/notifications?error=${encodeURIComponent(error instanceof Error ? error.message : "Reminder engine failed")}`);
   });

@@ -1,3 +1,4 @@
+import { operationReviewDue } from "@/lib/admin-operations-overview";
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/admin-auth';
@@ -59,7 +60,7 @@ export default async function SafeguardingReadinessPage({ params, searchParams }
           {checkbox('agreementDocumented', 'agreement_documented', 'Tutor agreement and code of conduct documented')}
           <label><span>Next review due</span><input type="date" name="reviewDue" defaultValue={value('review_due')} /></label>
           {checkbox('checksDocumented', 'checks_documented', 'All required checks documented (not authorisation to teach children)')}
-          {bool('checks_documented') && value('review_due') <= new Date().toISOString().slice(0, 10) && <p className="admin-inline-message warning">Review due or overdue. Reassess suitability.</p>}
+          {bool('checks_documented') && operationReviewDue(value('review_due'), new Date().toISOString().slice(0,10)) !== 'current' && <p className="admin-inline-message warning">Review date missing, invalid, due or overdue. Reassess suitability.</p>}
         </>}
         <div className="admin-edit-actions"><button type="submit" className="admin-primary-button">Save readiness record</button><Link className="admin-secondary-button" href={`${config.path}/${id}`}>Back to profile</Link></div>
       </form>

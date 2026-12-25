@@ -1,3 +1,6 @@
+import { academicCollection } from "@/lib/admin-academic-overview";
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect as redirectAdmin } from "next/navigation";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import styles from "./academic-knowledge.module.css";
@@ -74,79 +77,17 @@ export default async function AcademicKnowledgePage({
   searchParams: Search;
 }) {
   const params = await searchParams;
+  if (!(await getAdminSession())) redirectAdmin("/admin/login");
   const supabase = createAdminClient();
 
-  const [
-    subjectResult,
-    domainResult,
-    topicResult,
-    conceptResult,
-    objectiveResult,
-    contentResult,
-    relationResult,
-  ] = await Promise.all([
-    supabase
-      .from("academic_subjects")
-      .select("id,slug,name,description,lifecycle_status,sort_order")
-      .order("sort_order")
-      .order("name"),
-    supabase
-      .from("academic_domains")
-      .select("id,subject_id,slug,name,description,lifecycle_status,sort_order")
-      .order("sort_order")
-      .order("name"),
-    supabase
-      .from("academic_topics")
-      .select("id,domain_id,slug,name,description,lifecycle_status,sort_order")
-      .order("sort_order")
-      .order("name"),
-    supabase
-      .from("academic_concepts")
-      .select(
-        "id,topic_id,slug,name,summary,difficulty,estimated_learning_minutes,lifecycle_status,sort_order",
-      )
-      .order("sort_order")
-      .order("name"),
-    supabase
-      .from("academic_learning_objectives")
-      .select("id,concept_id"),
-    supabase
-      .from("academic_content_blocks")
-      .select("id,concept_id,block_type,lifecycle_status"),
-    supabase
-      .from("academic_concept_relations")
-      .select("id"),
+  const [subjects, domains, topics, concepts, objectives, content] = await Promise.all([
+    academicCollection<Subject>((from,to) => supabase.from("academic_subjects").select("id,slug,name,description,lifecycle_status,sort_order", {count:"exact"}).order("sort_order").order("name").order("id").range(from,to)),
+    academicCollection<Domain>((from,to) => supabase.from("academic_domains").select("id,subject_id,slug,name,description,lifecycle_status,sort_order", {count:"exact"}).order("sort_order").order("name").order("id").range(from,to)),
+    academicCollection<Topic>((from,to) => supabase.from("academic_topics").select("id,domain_id,slug,name,description,lifecycle_status,sort_order", {count:"exact"}).order("sort_order").order("name").order("id").range(from,to)),
+    academicCollection<Concept>((from,to) => supabase.from("academic_concepts").select("id,topic_id,slug,name,summary,difficulty,estimated_learning_minutes,lifecycle_status,sort_order", {count:"exact"}).order("sort_order").order("name").order("id").range(from,to)),
+    academicCollection<ObjectiveRow>((from,to) => supabase.from("academic_learning_objectives").select("id,concept_id", {count:"exact"}).order("id").range(from,to)),
+    academicCollection<ContentRow>((from,to) => supabase.from("academic_content_blocks").select("id,concept_id,block_type,lifecycle_status", {count:"exact"}).order("id").range(from,to)),
   ]);
-
-  const results = [
-    subjectResult,
-    domainResult,
-    topicResult,
-    conceptResult,
-    objectiveResult,
-    contentResult,
-    relationResult,
-  ];
-
-  const failed = results.find((result) => result.error);
-
-  if (failed?.error) {
-    return (
-      <div className="admin-page">
-        <h1>Academic Knowledge</h1>
-        <div className="admin-alert error">
-          Knowledge Engine data could not be loaded: {failed.error.message}
-        </div>
-      </div>
-    );
-  }
-
-  const subjects = (subjectResult.data || []) as Subject[];
-  const domains = (domainResult.data || []) as Domain[];
-  const topics = (topicResult.data || []) as Topic[];
-  const concepts = (conceptResult.data || []) as Concept[];
-  const objectives = (objectiveResult.data || []) as ObjectiveRow[];
-  const content = (contentResult.data || []) as ContentRow[];
 
   const query = firstParam(params.q).trim().toLowerCase();
   const selectedStatus = firstParam(params.status);

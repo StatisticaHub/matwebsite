@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { additionalAdminTools, academicResourceTools, otherAdminTools } from "@/lib/admin-tool-links";
 
-type Props = { openSessionRequests: number; openGeneralSupport: number };
-type Item = { href: string; label: string; badge?: number };
+type Props = { openSessionRequests: number | null; openGeneralSupport: number | null };
+type Item = { href: string; label: string; badge?: number | null };
 type Section = { main: Item; links: Item[] };
 
 function matches(path: string, href: string) {
@@ -16,11 +16,24 @@ function matches(path: string, href: string) {
 export default function AdminSidebarNav({ openSessionRequests, openGeneralSupport }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        if (toggleRef.current?.getClientRects().length) toggleRef.current.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
   const sections: Section[] = [
     { main: { href: "/admin", label: "Overview" }, links: [] },
     { main: { href: "/admin/leads", label: "Enquiries" }, links: [
       { href: "/admin/matching", label: "Tutor assignment" },
       { href: "/admin/follow-ups", label: "Enquiry follow-ups" },
+      { href: "/admin/parent-enquiries", label: "Parent enquiries" },
     ] },
     { main: { href: "/admin/students", label: "Students" }, links: [
       { href: "/admin/onboarding", label: "Onboarding" },
@@ -51,13 +64,13 @@ export default function AdminSidebarNav({ openSessionRequests, openGeneralSuppor
         className={`admin-nav-link${active ? " is-active" : sectionActive ? " mat-admin-section-active" : ""}`}
         aria-current={pathname === item.href ? "page" : undefined}>
         <span>{item.label}</span>
-        {!!item.badge && <strong className="admin-nav-badge">{item.badge}</strong>}
+        {item.badge === null ? <span className="mat-admin-nav-unknown" aria-label="Count unavailable" title="Count unavailable">—</span> : item.badge !== undefined && item.badge > 0 ? <strong className="admin-nav-badge">{item.badge}</strong> : null}
       </Link>
     );
   }
   return (
     <>
-      <button type="button" className="admin-nav-toggle" aria-expanded={open} aria-controls="admin-navigation" onClick={() => setOpen(v => !v)}>
+      <button ref={toggleRef} type="button" className="admin-nav-toggle" aria-expanded={open} aria-controls="admin-navigation" onClick={() => setOpen(v => !v)}>
         {open ? "Close menu" : "Menu"}<span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
       <nav id="admin-navigation" className={`admin-nav${open ? " is-open" : ""}`} aria-label="Admin navigation">

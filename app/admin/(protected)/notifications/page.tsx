@@ -1,11 +1,12 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { operationCount, operationRows, operationDateTime } from "@/lib/admin-operations-overview";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runNotificationsNow, updateNotificationSettings } from "@/app/admin/notification-actions";
 
 export const dynamic = "force-dynamic";
 
-function dateTime(value: string) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" }).format(new Date(value));
-}
+function dateTime(value: string) { return operationDateTime(value); }
 
 const labels: Record<string, string> = {
   session_24h: "Session · 24h",
@@ -19,38 +20,44 @@ const labels: Record<string, string> = {
 };
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const params = await searchParams;
   const supabase = createAdminClient();
-  const [{ data: settings, error: settingsError }, { data: logs, error: logsError }] = await Promise.all([
+  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const [{ data: settings, error: settingsError }, logResult, sentResult, failedResult, lastResult] = await Promise.all([
     supabase.from("notification_settings").select("*").eq("id", 1).single(),
-    supabase.from("notification_log").select("*").order("created_at", { ascending: false }).limit(100),
+    supabase.from("notification_log").select("*", {count:"exact"}).order("created_at", {ascending:false}).order("id", {ascending:false}).limit(100),
+    supabase.from("notification_log").select("id", {count:"exact",head:true}).eq("status","sent").gte("created_at",since),
+    supabase.from("notification_log").select("id", {count:"exact",head:true}).eq("status","failed").gte("created_at",since),
+    supabase.from("notification_log").select("id,created_at,notification_type", {count:"exact"}).eq("status","sent").order("created_at", {ascending:false}).order("id", {ascending:false}).limit(1),
   ]);
-
-  if (settingsError) {
-    return <div className="admin-page"><h1>Notifications</h1><div className="admin-alert error">Notification tables are not ready: {settingsError.message}</div></div>;
+  if (settingsError || !settings) {
+    return <div className="admin-page"><h1>Notifications</h1><div className="admin-alert error">Notification settings unavailable. Verify configuration before continuing.</div></div>;
   }
-
-  const sent7 = (logs || []).filter((x) => x.status === "sent" && new Date(x.created_at).getTime() >= Date.now() - 7 * 86400000).length;
-  const failed7 = (logs || []).filter((x) => x.status === "failed" && new Date(x.created_at).getTime() >= Date.now() - 7 * 86400000).length;
-  const lastSent = (logs || []).find((x) => x.status === "sent");
+  const countOrUnknown = (r: {count:number|null;error:unknown}) => { try {return operationCount(r);} catch {return null;} };
+  const sent7 = countOrUnknown(sentResult), failed7 = countOrUnknown(failedResult);
+  let logs: NonNullable<typeof logResult.data> = [], logsError = false;
+  try { logs = operationRows(logResult,0,100); } catch { logsError = true; }
+  let lastSent: NonNullable<typeof lastResult.data>[number] | undefined, lastError = false;
+  try { lastSent = operationRows(lastResult,0,1)[0]; } catch { lastError = true; }
 
   return (
     <div className="admin-page notification-admin-page">
       <div className="admin-page-head">
         <div><span className="admin-eyebrow">Teaching operations</span><h1>Notifications & reminders</h1><p>Manage teaching reminders and review recent delivery records.</p></div>
-        <form action={runNotificationsNow}><button className="admin-primary-button" type="submit">Run reminders now</button></form>
+        <form action={runNotificationsNow}><label><input type="checkbox" name="confirmRun" required /> Confirm sending eligible reminder emails now</label> <button className="admin-primary-button" type="submit">Run reminders now</button></form>
       </div>
 
       {params.saved ? <div className="admin-alert success">Notification settings saved.</div> : null}
       {params.run ? <div className="admin-alert success">Manual run finished — sent {String(params.sent || 0)}, failed {String(params.failed || 0)}, skipped {String(params.skipped || 0)}.</div> : null}
       {params.error ? <div className="admin-alert error">{String(params.error)}</div> : null}
-      {logsError ? <div className="admin-alert error">Could not load notification history: {logsError.message}</div> : null}
+      {logsError ? <div className="admin-alert error">Notification history unavailable or incomplete.</div> : null}
 
       <section className="notification-summary-grid">
         <article className="notification-stat"><span>Automation</span><strong>{settings.automation_enabled ? "On" : "Off"}</strong><small>Scheduled email checks; deployment schedule not shown</small></article>
-        <article className="notification-stat"><span>Sent · 7 days (loaded)</span><strong>{sent7}</strong><small>From the latest 100 records</small></article>
-        <article className="notification-stat"><span>Failed · 7 days (loaded)</span><strong>{failed7}</strong><small>From the latest 100 records</small></article>
-        <article className="notification-stat"><span>Last sent</span><strong>{lastSent ? dateTime(lastSent.created_at) : "—"}</strong><small>{lastSent ? labels[lastSent.notification_type] || lastSent.notification_type : "No notifications yet"}</small></article>
+        <article className="notification-stat"><span>Sent · last 7 days</span><strong>{sent7 ?? "Unavailable"}</strong><small>Exact count · rolling seven days</small></article>
+        <article className="notification-stat"><span>Failed · last 7 days</span><strong>{failed7 ?? "Unavailable"}</strong><small>Exact count · rolling seven days</small></article>
+        <article className="notification-stat"><span>Last sent</span><strong>{lastError ? "Unavailable" : lastSent ? dateTime(lastSent.created_at) : "—"}</strong><small>{lastError ? "Could not verify last delivery" : lastSent ? labels[lastSent.notification_type] || lastSent.notification_type : "No sent notifications"}</small></article>
       </section>
 
       <section className="admin-panel admin-detail-card notification-settings-card">
@@ -82,7 +89,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                   <td>{log.subject}</td>
                   <td>{log.trigger_source}</td>
                 </tr>
-              )) : <tr><td colSpan={6}>No automated notifications have been recorded yet.</td></tr>}
+              )) : <tr><td colSpan={6}>{logsError ? "History unavailable" : "No notifications have been recorded yet."}</td></tr>}
             </tbody>
           </table>
         </div>

@@ -1,3 +1,7 @@
+import { notFound } from "next/navigation";
+import { enquiryRows, matchingDuration } from "@/lib/admin-enquiry-overview";
+import { getAdminSession } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { updateLeadAssignment } from "@/app/admin/actions";
@@ -14,43 +18,43 @@ function short(value: string | null | undefined, fallback = "Not provided") {
 }
 
 export default async function MatchingPage({ searchParams }: { searchParams: SearchParams }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const query = await searchParams;
   const supabase = createAdminClient();
   const now = new Date();
   const weekEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
   const [leadsResult, tutorsResult, engagementsResult, sessionsResult] = await Promise.all([
-    supabase.from("tutoring_leads").select("*").in("status", ["new", "contacted", "matching", "tutor_assigned", "booked"]).order("created_at", { ascending: false }),
-    supabase.from("tutors").select("*").eq("status", "active").order("name"),
-    supabase.from("tutoring_engagements").select("id,tutor_id,student_id,status").eq("status", "active"),
-    supabase.from("tutoring_sessions").select("id,tutor_id,scheduled_for,duration_minutes,status").eq("status", "planned").gte("scheduled_for", now.toISOString()).lte("scheduled_for", weekEnd.toISOString()),
+    supabase.from("tutoring_leads").select("*", { count: "exact" }).in("status", ["new", "contacted", "matching", "tutor_assigned", "booked"]).order("created_at", { ascending: false }),
+    supabase.from("tutors").select("*", { count: "exact" }).eq("status", "active").order("name"),
+    supabase.from("tutoring_engagements").select("id,tutor_id,student_id,status", { count: "exact" }).eq("status", "active"),
+    supabase.from("tutoring_sessions").select("id,tutor_id,scheduled_for,duration_minutes,status", { count: "exact" }).eq("status", "planned").gte("scheduled_for", now.toISOString()).lte("scheduled_for", weekEnd.toISOString()),
   ]);
 
-  if (leadsResult.error) throw new Error(leadsResult.error.message);
-  if (tutorsResult.error) throw new Error(tutorsResult.error.message);
-  if (engagementsResult.error) throw new Error(engagementsResult.error.message);
-  if (sessionsResult.error) throw new Error(sessionsResult.error.message);
-
-  const leads = (leadsResult.data || []) as TutoringLead[];
-  const tutors = (tutorsResult.data || []) as Tutor[];
-  const selectedLead = leads.find((lead) => lead.id === query.lead) || leads[0] || null;
+  const leads = enquiryRows(leadsResult) as TutoringLead[];
+  const tutors = enquiryRows(tutorsResult) as Tutor[];
+  const engagements = enquiryRows(engagementsResult);
+  const sessions = enquiryRows(sessionsResult);
+  const selectedLead = query.lead === undefined ? leads[0] || null : leads.find(lead => lead.id === query.lead) || null;
+  if (query.lead !== undefined && !selectedLead) notFound();
 
   const workloads: Record<string, TutorWorkload> = {};
   for (const tutor of tutors) workloads[tutor.id] = { activeStudents: 0, upcomingSessionHours: 0 };
   const seenStudents = new Set<string>();
-  for (const row of engagementsResult.data || []) {
-    if (!row.tutor_id) continue;
+  for (const row of engagements) {
+    if (!row.tutor_id || !Object.prototype.hasOwnProperty.call(workloads, row.tutor_id)) continue;
     workloads[row.tutor_id] ||= { activeStudents: 0, upcomingSessionHours: 0 };
+    if (!row.student_id) throw new Error("Matching workload has a missing student.");
     const key = `${row.tutor_id}:${row.student_id}`;
     if (!seenStudents.has(key)) {
       seenStudents.add(key);
       workloads[row.tutor_id].activeStudents += 1;
     }
   }
-  for (const row of sessionsResult.data || []) {
-    if (!row.tutor_id) continue;
+  for (const row of sessions) {
+    if (!row.tutor_id || !Object.prototype.hasOwnProperty.call(workloads, row.tutor_id)) continue;
     workloads[row.tutor_id] ||= { activeStudents: 0, upcomingSessionHours: 0 };
-    workloads[row.tutor_id].upcomingSessionHours += Number(row.duration_minutes || 0) / 60;
+    workloads[row.tutor_id].upcomingSessionHours += matchingDuration(row.duration_minutes);
   }
 
   const matches = selectedLead ? rankTutorsForLead(selectedLead, tutors, workloads) : [];
@@ -58,7 +62,7 @@ export default async function MatchingPage({ searchParams }: { searchParams: Sea
   return (
     <div className="admin-page">
       <header className="admin-page-head">
-        <div><span className="admin-eyebrow">Matching engine</span><h1>Tutor matching</h1><p>Rank eligible tutors by subject, academic level, availability and current workload. Scores are advisory; check capacity and fit before assignment.</p></div>
+        <div><span className="admin-eyebrow">Matching engine</span><h1>Tutor matching</h1><p>Rank eligible tutors by subject, academic level, availability and current workload. Scores are advisory; check capacity and fit before assignment. Workload uses active engagements and planned sessions in the next seven days.</p></div>
       </header>
 
       <div className="admin-matching-layout">

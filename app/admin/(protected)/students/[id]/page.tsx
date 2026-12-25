@@ -1,6 +1,8 @@
 import { isTutorEligible } from "@/lib/tutor-matching";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
+import { completeRows } from "@/lib/admin-student-directory";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Tutor } from "@/lib/admin-data";
 import {
@@ -75,6 +77,7 @@ export default async function StudentDetailPage({
   params: Params;
   searchParams: SearchParams;
 }) {
+  if (!await getAdminSession()) redirect("/admin/login");
   const { id } = await params;
 
   const adminTimeZone =
@@ -92,16 +95,18 @@ export default async function StudentDetailPage({
   const view = studentViews.find((item) => item.key === query.view)?.key || "sessions";
   const supabase = createAdminClient();
 
-  const [{ data: studentData, error }, { data: engagementData, error: engagementError }, { data: tutorData, error: tutorError }, { data: communicationData, error: communicationError }] = await Promise.all([
-    supabase.from("students").select("*").eq("id", id).single(),
-    supabase.from("tutoring_engagements").select("*").eq("student_id", id).order("created_at", { ascending: false }),
-    supabase.from("tutors").select("*").order("name"),
-    supabase.from("student_communications").select("*").eq("student_id", id).order("created_at", { ascending: false }).limit(12),
-  ]);
+  const { data: studentData, error } = await supabase.from("students").select("*").eq("id", id).single();
   if (error || !studentData) notFound();
-
   const student = studentData as Student;
-  const engagements = (engagementData || []) as TutoringEngagement[];
+  const [engagementResult, tutorResult, communicationResult] = await Promise.all([
+    supabase.from("tutoring_engagements").select("*", { count: "exact" }).eq("student_id", id).order("created_at", { ascending: false }).order("id"),
+    supabase.from("tutors").select("*", { count: "exact" }).order("name").order("id"),
+    supabase.from("student_communications").select("*", { count: "exact" }).eq("student_id", id).order("created_at", { ascending: false }).order("id").limit(12),
+  ]);
+  const engagements = completeRows(engagementResult) as TutoringEngagement[];
+  if (engagements.some(item => item.student_id !== student.id)) throw new Error("Unexpected engagement ownership.");
+  const tutors = completeRows(tutorResult) as Tutor[];
+  const communications = completeRows(communicationResult, 0, 12) as StudentCommunication[];
 
   const requestedEngagement =
     query.engagement
@@ -112,6 +117,8 @@ export default async function StudentDetailPage({
         )
       : null;
 
+  if (query.engagement !== undefined && !requestedEngagement) notFound();
+
   const engagement =
     requestedEngagement ||
     engagements.find(
@@ -121,8 +128,6 @@ export default async function StudentDetailPage({
     ) ||
     engagements[0];
 
-  const tutors = (tutorData || []) as Tutor[];
-  const communications = (communicationData || []) as StudentCommunication[];
   const tutor = engagement?.tutor_id ? tutors.find((item) => item.id === engagement.tutor_id) : null;
 
   const [
@@ -131,7 +136,7 @@ export default async function StudentDetailPage({
   ] = await Promise.all([
     supabase
       .from("academic_courses")
-      .select("id,code,title,academic_level,lifecycle_status,sort_order")
+      .select("id,code,title,academic_level,lifecycle_status,sort_order", { count: "exact" })
       .order("sort_order")
       .order("code"),
     supabase
@@ -149,7 +154,7 @@ export default async function StudentDetailPage({
     throw new Error(learnerProfileResult.error.message);
   }
 
-  const academicCourses = academicCourseResult.data || [];
+  const academicCourses = completeRows(academicCourseResult);
   const learnerProfile = learnerProfileResult.data || null;
 
   let learnerCourseEnrollments: Array<{
@@ -184,7 +189,7 @@ export default async function StudentDetailPage({
     const enrollmentResult = await supabase
       .from("learner_course_enrollments")
       .select(
-        "id,learner_id,course_id,current_lesson_id,status,assigned_at,started_at,completed_at",
+        "id,learner_id,course_id,current_lesson_id,status,assigned_at,started_at,completed_at", { count: "exact" },
       )
       .eq("learner_id", learnerProfile.id)
       .order("assigned_at");
@@ -193,7 +198,7 @@ export default async function StudentDetailPage({
       throw new Error(enrollmentResult.error.message);
     }
 
-    learnerCourseEnrollments = enrollmentResult.data || [];
+    learnerCourseEnrollments = completeRows(enrollmentResult);
 
     const courseIds = learnerCourseEnrollments.map(
       (item) => item.course_id,
@@ -202,7 +207,7 @@ export default async function StudentDetailPage({
     if (courseIds.length) {
       const moduleResult = await supabase
         .from("academic_course_modules")
-        .select("id,course_id,module_key,title,sort_order")
+        .select("id,course_id,module_key,title,sort_order", { count: "exact" })
         .in("course_id", courseIds)
         .eq("lifecycle_status", "published")
         .order("sort_order");
@@ -211,7 +216,7 @@ export default async function StudentDetailPage({
         throw new Error(moduleResult.error.message);
       }
 
-      enrollmentModules = moduleResult.data || [];
+      enrollmentModules = completeRows(moduleResult);
 
       const moduleIds = enrollmentModules.map(
         (item) => item.id,
@@ -221,7 +226,7 @@ export default async function StudentDetailPage({
         const lessonResult = await supabase
           .from("academic_lessons")
           .select(
-            "id,module_id,lesson_number,title,lifecycle_status,sort_order",
+            "id,module_id,lesson_number,title,lifecycle_status,sort_order", { count: "exact" },
           )
           .in("module_id", moduleIds)
           .eq("lifecycle_status", "published")
@@ -231,7 +236,7 @@ export default async function StudentDetailPage({
           throw new Error(lessonResult.error.message);
         }
 
-        enrollmentLessons = lessonResult.data || [];
+        enrollmentLessons = completeRows(lessonResult);
       }
     }
   }
@@ -240,20 +245,19 @@ export default async function StudentDetailPage({
   let sessions: TutoringSession[] = [];
   let homework: Homework[] = [];
   let resources: LearningResource[] = [];
-  let courseDataIncomplete = false;
 
   if (engagement) {
     const [planResult, sessionResult, homeworkResult, resourceResult] = await Promise.all([
-      supabase.from("learning_plan_items").select("*").eq("engagement_id", engagement.id).order("sort_order").order("created_at"),
-      supabase.from("tutoring_sessions").select("*").eq("engagement_id", engagement.id).order("scheduled_for", { ascending: false, nullsFirst: false }),
-      supabase.from("homework").select("*").eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
-      supabase.from("learning_resources").select("*").eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
+      supabase.from("learning_plan_items").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("sort_order").order("created_at"),
+      supabase.from("tutoring_sessions").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("scheduled_for", { ascending: false, nullsFirst: false }),
+      supabase.from("homework").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
+      supabase.from("learning_resources").select("*", { count: "exact" }).eq("engagement_id", engagement.id).order("created_at", { ascending: false }),
     ]);
-    courseDataIncomplete = Boolean(planResult.error || sessionResult.error || homeworkResult.error || resourceResult.error);
-    plan = (planResult.data || []) as LearningPlanItem[];
-    sessions = (sessionResult.data || []) as TutoringSession[];
-    homework = (homeworkResult.data || []) as Homework[];
-    resources = (resourceResult.data || []) as LearningResource[];
+    plan = completeRows(planResult) as LearningPlanItem[];
+    sessions = completeRows(sessionResult) as TutoringSession[];
+    homework = completeRows(homeworkResult) as Homework[];
+    resources = completeRows(resourceResult) as LearningResource[];
+    if ([...plan, ...sessions, ...homework, ...resources].some(item => item.engagement_id !== engagement.id)) throw new Error("Unexpected course record ownership.");
   }
 
   const completedSessions = sessions.filter((item) => item.status === "completed");
@@ -289,9 +293,6 @@ export default async function StudentDetailPage({
         </div>
       </header>
 
-      {(engagementError || tutorError || (view === "activity" && communicationError) || (engagement && courseDataIncomplete)) && (
-        <p className="mat-admin-data-warning" role="status">Some student records could not be loaded. Counts and details may be incomplete. Refresh before making changes.</p>
-      )}
       <section className="admin-panel admin-detail-card admin-course-workspaces">
 
         <div className="admin-card-head">
