@@ -1,3 +1,4 @@
+import { feeRateLabel, hourlyFeeDifference, feeCurrencies } from "@/lib/fee-arrangement";
 import { isTutorEligible } from "@/lib/tutor-matching";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -64,10 +65,6 @@ function formatDateTime(value: string | null) {
     timeStyle: "short",
     timeZone: "Europe/London",
   }).format(new Date(value));
-}
-
-function money(value: number | null, currency: string) {
-  return value === null ? "—" : `${currency} ${Number(value).toFixed(2)}`;
 }
 
 export default async function StudentDetailPage({
@@ -587,6 +584,7 @@ export default async function StudentDetailPage({
                   name="studentRate"
                   type="number"
                   min="0"
+                  max="99999999.99"
                   step="0.01"
                 />
 
@@ -603,6 +601,7 @@ export default async function StudentDetailPage({
                   name="tutorRate"
                   type="number"
                   min="0"
+                  max="99999999.99"
                   step="0.01"
                 />
 
@@ -611,6 +610,7 @@ export default async function StudentDetailPage({
             </div>
 
 
+            <p className="admin-help">Enter 0 for free tuition or no tutor remuneration; leave blank if not agreed. Both rates use the selected currency.</p>
             <button
               className="admin-primary-button"
               type="submit"
@@ -652,7 +652,7 @@ export default async function StudentDetailPage({
               <label><span>Lesson notes</span><textarea name="lessonNotes" placeholder="Concepts covered, examples worked, misconceptions addressed…" /></label>
               <div className="admin-form-grid-2"><label><span>Understanding (1–5)</span><input name="understandingRating" type="number" min="1" max="5" /></label><label><span>Next topic</span><input name="nextTopic" /></label></div>
               <label><span>Homework summary</span><input name="homeworkSummary" /></label>
-              <input type="hidden" name="tutorId" value={engagement.tutor_id || ""} /><input type="hidden" name="studentRate" value={engagement.student_rate ?? ""} /><input type="hidden" name="tutorRate" value={engagement.tutor_rate ?? ""} /><input type="hidden" name="currency" value={engagement.currency} />
+              <input type="hidden" name="feeVersion" value={engagement.updated_at} /><p className="admin-help">New session rates are copied from the current course arrangement. Existing session rates are not changed.</p>
               <label className="admin-email-toggle admin-email-toggle-block"><input name="notifyStudent" type="checkbox" /> Email this session update to the student</label>
               <button className="admin-primary-button" type="submit">Save session</button>
             </form></details>
@@ -669,7 +669,7 @@ export default async function StudentDetailPage({
   <details className="admin-disclosure mat-admin-session-edit"><summary>Lesson details &amp; status</summary>
     {item.lesson_notes && <p className="mat-admin-session-notes">{item.lesson_notes}</p>}
     {item.understanding_rating && <p className="admin-help">Understanding: {item.understanding_rating}/5</p>}
-    <p className="admin-help">Student hourly rate: {money(item.student_rate, item.currency)}</p>
+    <p className="admin-help">Student hourly rate: {feeRateLabel(item.student_rate, item.currency, "student")}</p>
     <form action={updateTutoringSessionStatus} className="admin-inline-form"><input type="hidden" name="sessionId" value={item.id} /><input type="hidden" name="studentId" value={student.id} /><select name="status" defaultValue={item.status}>{sessionStatuses.map((status) => <option key={status} value={status}>{sessionStatusLabels[status]}</option>)}</select><label className="admin-email-toggle"><input name="notifyStudent" type="checkbox" /> Email</label><button type="submit">Save</button></form>
   </details>
 </article>
@@ -682,18 +682,20 @@ export default async function StudentDetailPage({
 
       {view === "settings" && (engagement ? (
         <div className="admin-student-stack">
-          <div className="mat-admin-finance-heading"><h2>Course rates</h2><Link className="admin-row-link" href={`/admin/finance?side=student&engagement=${encodeURIComponent(engagement.id)}`}>Course payment records →</Link></div>
+          <div className="mat-admin-finance-heading"><h2>Course rates</h2><Link className="admin-row-link" href={`/admin/finance?side=student&engagement=${encodeURIComponent(engagement.id)}`}>Course billing and payment records →</Link></div>
           <section className="admin-panel admin-detail-card admin-finance-strip">
-            <div><span>Student hourly rate</span><strong>{money(engagement.student_rate, engagement.currency)}</strong></div><div><span>Tutor hourly rate</span><strong>{money(engagement.tutor_rate, engagement.currency)}</strong></div><div><span>Hourly rate difference</span><strong>{engagement.student_rate !== null && engagement.tutor_rate !== null ? money(engagement.student_rate - engagement.tutor_rate, engagement.currency) : "—"}</strong></div><div><span>Start date</span><strong>{formatDate(engagement.start_date)}</strong></div>
+            <div><span>Student hourly rate</span><strong>{feeRateLabel(engagement.student_rate, engagement.currency, "student")}</strong></div><div><span>Tutor hourly rate</span><strong>{feeRateLabel(engagement.tutor_rate, engagement.currency, "tutor")}</strong></div><div><span>Hourly teaching margin before other costs</span><strong>{hourlyFeeDifference(engagement)}</strong></div><div><span>Start date</span><strong>{formatDate(engagement.start_date)}</strong></div>
           </section>
           <section className="admin-panel admin-detail-card">
               <div className="admin-card-head"><h2>Edit course and tutor</h2><span>Internal</span></div>
               <form action={updateEngagement} className="admin-compact-form">
+                <input type="hidden" name="feeVersion" value={engagement.updated_at} />
+                <p className="admin-help">Enter 0 for free tuition or no tutor remuneration; leave blank if not agreed. Changes apply only to newly created sessions, not existing planned or completed sessions. Changing currency does not convert amounts.</p>
                 <input type="hidden" name="engagementId" value={engagement.id} /><input type="hidden" name="studentId" value={student.id} />
                 <div className="admin-form-grid-2"><label><span>Status</span><select name="status" defaultValue={engagement.status}>{engagementStatuses.map((status) => <option key={status} value={status}>{engagementStatusLabels[status]}</option>)}</select></label><label><span>Tutor</span><select name="tutorId" defaultValue={engagement.tutor_id || ""}><option value="">Not assigned</option>{tutors.map((item) => <option key={item.id} value={item.id} disabled={!isTutorEligible(item) && item.id !== engagement.tutor_id}>{item.name}{!isTutorEligible(item) ? " (review required)" : ""}</option>)}</select></label></div>
                 <div className="admin-form-grid-2"><label><span>Module</span><input name="module" defaultValue={engagement.module || ""} /></label><label><span>Current focus</span><input name="currentFocus" defaultValue={engagement.current_focus || ""} /></label></div>
                 <div className="admin-form-grid-2"><label><span>Frequency</span><input name="frequency" defaultValue={engagement.frequency || ""} /></label><label><span>Session minutes</span><input name="sessionDuration" type="number" min="15" max="480" defaultValue={engagement.session_duration_minutes} /></label></div>
-                <div className="admin-form-grid-3"><label><span>Currency</span><select name="currency" defaultValue={engagement.currency}><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select></label><label><span>Student hourly rate</span><input name="studentRate" type="number" min="0" step="0.01" defaultValue={engagement.student_rate ?? ""} /></label><label><span>Tutor hourly rate</span><input name="tutorRate" type="number" min="0" step="0.01" defaultValue={engagement.tutor_rate ?? ""} /></label></div>
+                <div className="admin-form-grid-3"><label><span>Currency</span><select name="currency" required defaultValue={(feeCurrencies as readonly string[]).includes(engagement.currency) ? engagement.currency : ""}><option value="" disabled>Choose valid currency</option><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select></label><label><span>Student hourly rate</span><input name="studentRate" type="number" min="0" max="99999999.99" step="0.01" defaultValue={engagement.student_rate ?? ""} /></label><label><span>Tutor hourly rate</span><input name="tutorRate" type="number" min="0" max="99999999.99" step="0.01" defaultValue={engagement.tutor_rate ?? ""} /></label></div>
                 <details className="admin-disclosure"><summary>Academic details (optional)</summary><div className="admin-compact-form mat-admin-optional-fields">
                 <label><span>Goal</span><textarea name="goal" defaultValue={engagement.goal || ""} /></label>
                 <label><span>Target</span><input name="target" defaultValue={engagement.target || ""} /></label>

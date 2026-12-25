@@ -1,3 +1,7 @@
+import MatAdjustmentPreview from "@/components/MatAdjustmentPreview";
+import { adjustmentBaseline } from "@/lib/financial-adjustment";
+import { payoutVersion } from "@/lib/manual-payout";
+import { receiptVersion, ukReceiptDate } from "@/lib/manual-receipt";
 import { sessionRows, sessionCount, safeMeetingHref, recordedRelease } from "@/lib/admin-session-overview";
 import Link from "next/link";
 import { reconcileStudentReceipt, receiptIsLocked, reconcileTutorPayout, payoutIsLocked } from "@/lib/session-finance";
@@ -546,6 +550,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   value={session.id}
                 />
                 <input type="hidden" name="originalPaymentStatus" value={session.payment_status} />
+                <input type="hidden" name="receiptVersion" value={receiptVersion(session)} />
 
                 <label>
                   <span>Payment status</span>
@@ -576,7 +581,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                       defaultValue={session.payment_method || ""}
                     >
                       <option value="">
-                        Not recorded
+                        Choose method for a receipt
                       </option>
                       <option value="bank_transfer">
                         Bank transfer
@@ -618,7 +623,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   <input
                     name="amountPaid"
                     type="number"
-                    min="0"
+                    min="0.01"
                     max="99999999.99"
                     step="0.01"
                     inputMode="decimal"
@@ -639,7 +644,8 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   <input
                     name="paymentReference"
                     defaultValue={session.payment_reference || ""}
-                    placeholder="Optional transfer / payment reference"
+                    maxLength={200}
+                    placeholder="Unique transaction / cash receipt reference"
                   />
                 </label>
 
@@ -648,17 +654,15 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   <textarea
                     name="paymentNote"
                     defaultValue={session.payment_note || ""}
-                    placeholder="Optional note about this payment"
+                    maxLength={1000}
+                    placeholder="Required reason for waiver; otherwise optional"
                   />
                 </label>
 
-                {session.paid_at && (
-                  <p className="admin-muted">
-                    Recorded paid date:{" "}
-                    {formatDateTime(session.paid_at)}
-                  </p>
-                )}
-
+                <p className="admin-help">For a receipt, enter its actual amount, date, method and transaction-specific reference. For other statuses clear all receipt fields. Do not reuse a transfer reference or allocate one transfer across multiple lessons. Partial receipts stay locked until a separate adjustment workflow is available.</p>
+                <label>
+                  <span><input type="checkbox" name="confirmReceipt" value="yes" required /> I have checked the payment evidence or confirmed the selected non-payment status.</span>
+                </label>
                 <button
                   className="admin-primary-button"
                   type="submit"
@@ -699,10 +703,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
               <p className="admin-help">
                 Tutor:{" "}
                 <strong>
-                  {session.session_tutor?.name ||
-                    session.tutoring_engagements
-                      ?.tutors?.name ||
-                    "Not assigned"}
+                  {session.session_tutor?.name || (session.tutor_id ? "Recorded tutor name unavailable" : "No session tutor recorded")}
                 </strong>
                 <br />
                 Expected payout:{" "}
@@ -712,11 +713,11 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                     session.currency
                   )}
                 </strong>
-                . Record the actual tutor payout below.
+                . Payout is independent of student receipt status.
               </p>
 
               <p className="admin-help">This records a verified transfer only; it does not send money. {payout.kind === "partial" ? `Estimated remaining payout: ${money(payout.balance, payout.currency)}.` : payout.kind === "excess" ? `Recorded payout exceeds expected value by ${money(payout.excess, payout.currency)}.` : payout.kind === "review" ? "Payout details need review." : ""}</p>
-              {lockedPayout ? <div className="admin-help"><strong>Recorded payout: {money(payout.received, payout.currency)}</strong><p>Recorded on: {formatDateTime(session.tutor_paid_at)}</p><p>Reference: {session.tutor_payment_reference || "Not recorded"}</p><p>Method: {session.tutor_payment_method || "Not recorded"}</p><p>This record is locked against replacement in this form. Review any correction separately.</p></div> : (
+              {lockedPayout ? <div className="admin-help"><strong>Recorded payout: {money(payout.received, payout.currency)}</strong><p>Recorded on: {formatDateTime(session.tutor_paid_at)}</p><p>Reference: {session.tutor_payment_reference || "Not recorded"}</p><p>Method: {session.tutor_payment_method || "Not recorded"}</p><p>This record is locked against replacement in this form. Review any correction separately.</p></div> : !session.tutor_id ? <p className="admin-help">Record the actual session tutor before updating remuneration.</p> : (
               <form
                 action={updateTutorSessionPayout}
                 className="admin-compact-form"
@@ -728,6 +729,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                 />
 
                 <input type="hidden" name="originalTutorPayoutStatus" value={session.tutor_payout_status}/>
+                <input type="hidden" name="payoutVersion" value={payoutVersion(session)}/>
                 <label>
                   <span>Payout status</span>
 
@@ -746,11 +748,11 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                     </option>
 
                     <option value="paid">
-                      Paid
+                      Transfer recorded (full or partial)
                     </option>
 
-                    <option value="not_applicable">
-                      Not applicable
+                    <option value="not_applicable" disabled={expectedTutorPayout !== 0 || Number(session.tutor_rate) !== 0 || session.tutor_rate === null}>
+                      No remuneration due (zero rate)
                     </option>
                   </select>
                 </label>
@@ -772,7 +774,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   />
 
                   <small>
-                    Used when payout status is Paid.
+                    Used when recording a verified transfer.
                     Enter the amount actually paid to
                     the tutor.
                   </small>
@@ -817,6 +819,7 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                     <input
                       type="date"
                       name="tutorPaidAt"
+                      max={ukReceiptDate(new Date())}
                       defaultValue={
                         session.tutor_paid_at
                           ? session.tutor_paid_at.slice(
@@ -840,7 +843,8 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                       session.tutor_payment_reference ||
                       ""
                     }
-                    placeholder="Optional transfer / payment reference"
+                    maxLength={200}
+                    placeholder="Required unique transfer or cash receipt reference"
                   />
                 </label>
 
@@ -855,7 +859,8 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                       session.tutor_payment_note ||
                       ""
                     }
-                    placeholder="Optional internal note about this tutor payout"
+                    maxLength={1000}
+                    placeholder="Required explanation for zero remuneration; otherwise optional"
                   />
                 </label>
 
@@ -868,6 +873,8 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
                   </p>
                 )}
 
+                <p className="admin-help">Only one payout record per session is supported. Clear transfer fields when no transfer is recorded. Further instalments and corrections require separate reconciliation.</p>
+                <label className="admin-help"><span><input type="checkbox" name="confirmPayout" value="yes" required /> I have checked the actual transfer evidence or confirmed the remuneration arrangement.</span></label>
                 <button
                   className="admin-primary-button"
                   type="submit"
@@ -879,6 +886,10 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
             </section>
           )}
 
+
+          {session.status === "completed" && <MatAdjustmentPreview key={JSON.stringify([session.id,session.currency,session.duration_minutes,session.student_rate,session.tutor_rate,session.payment_status,session.amount_paid,session.tutor_payout_status,session.tutor_payout_amount])}
+            student={adjustmentBaseline({status:session.status,currency:session.currency,rate:session.student_rate,duration:session.duration_minutes,state:session.payment_status,amount:session.amount_paid,hasEvidence:Boolean(session.paid_at && session.payment_method && session.payment_reference) || (session.payment_status !== "paid" && Boolean(session.paid_at || session.payment_method || session.payment_reference)),side:"student"})}
+            tutor={session.tutor_id ? adjustmentBaseline({status:session.status,currency:session.currency,rate:session.tutor_rate,duration:session.duration_minutes,state:session.tutor_payout_status,amount:session.tutor_payout_amount,hasEvidence:Boolean(session.tutor_paid_at && session.tutor_payment_method && session.tutor_payment_reference) || (session.tutor_payout_status !== "paid" && Boolean(session.tutor_paid_at || session.tutor_payment_method || session.tutor_payment_reference)),side:"tutor"}) : null}/>}
 
           {!session.zoom_meeting_id &&
             session.status === "planned" && (

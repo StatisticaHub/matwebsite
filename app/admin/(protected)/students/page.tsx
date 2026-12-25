@@ -72,6 +72,10 @@ export default async function StudentsPage({ searchParams }: { searchParams: Sea
               <label><span>Frequency</span><input name="frequency" placeholder="Weekly" /></label>
               <label><span>Session minutes</span><input name="sessionDuration" type="number" min="15" max="480" defaultValue="60" /></label>
             </div>
+            <fieldset><legend>Tuition fees (optional)</legend>
+              <p className="admin-help">Enter 0 for free tuition or no tutor remuneration; leave blank when the rate is not agreed. Both rates use the same currency.</p>
+              <div className="admin-form-grid-3"><label><span>Currency</span><select name="currency" defaultValue="GBP"><option>GBP</option><option>USD</option><option>CAD</option><option>EUR</option><option>INR</option></select></label><label><span>Student hourly fee</span><input name="studentRate" type="number" min="0" max="99999999.99" step="0.01" /></label><label><span>Tutor hourly remuneration</span><input name="tutorRate" type="number" min="0" max="99999999.99" step="0.01" /></label></div>
+            </fieldset>
             <button className="admin-primary-button" type="submit">Create student</button>
           </form>
       </details>

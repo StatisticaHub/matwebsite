@@ -1,6 +1,7 @@
 "use server";
 
-import { payoutIsLocked } from "@/lib/session-finance";
+import { lockedFinancialSession } from "@/lib/financial-adjustment";
+import { parseFeeArrangement, snapshotFeeArrangement, feeVersion, sameFeeVersion, initialTutorPayout } from "@/lib/fee-arrangement";
 
 import { requireVerifiedAdult, requireAdultEngagement } from "@/lib/safeguarding-access";
 import { requireEligibleTutor } from "@/lib/tutor-assignment-access";
@@ -109,6 +110,8 @@ export async function createStudentEngagement(formData: FormData) {
   const email = text(formData, "email", 500).toLowerCase();
   const subject = text(formData, "subject", 300);
   if (!name || !email || !subject) return;
+  // Validate fees before creating any student or onboarding record.
+  const fees = parseFeeArrangement(formData);
 
   const { data: student, error: studentError } = await supabase
     .from("students")
@@ -143,9 +146,7 @@ export async function createStudentEngagement(formData: FormData) {
     status: "active",
     frequency: nullableText(formData, "frequency", 300),
     session_duration_minutes: duration && duration >= 15 && duration <= 480 ? Math.round(duration) : 60,
-    student_rate: nullableNumber(formData, "studentRate"),
-    tutor_rate: nullableNumber(formData, "tutorRate"),
-    currency: text(formData, "currency", 3).toUpperCase() || "GBP",
+    ...fees,
     current_focus: nullableText(formData, "currentFocus", 1000),
     confidence: nullableNumber(formData, "confidence"),
     upcoming_deadline: dateOrNull(formData, "upcomingDeadline"),
@@ -165,6 +166,8 @@ export async function updateEngagement(formData: FormData) {
   const studentId = text(formData, "studentId", 100);
   const status = text(formData, "status", 50) as EngagementStatus;
   if (!engagementId || !studentId || !engagementStatuses.includes(status)) return;
+  const fees = parseFeeArrangement(formData);
+  const version = feeVersion(formData);
 
   const tutorId = nullableText(formData, "tutorId", 100);
   if (tutorId) {
@@ -189,17 +192,16 @@ export async function updateEngagement(formData: FormData) {
       preferred_learning_style: nullableText(formData, "learningStyle", 1000),
       weak_topics: csvList(formData, "weakTopics"),
       assessment_summary: nullableText(formData, "assessmentSummary", 5000),
-      student_rate: nullableNumber(formData, "studentRate"),
-      tutor_rate: nullableNumber(formData, "tutorRate"),
-      currency: text(formData, "currency", 3).toUpperCase() || "GBP",
+      ...fees,
       notes: nullableText(formData, "notes", 5000),
       updated_at: new Date().toISOString(),
     })
     .eq("id", engagementId)
     .eq("student_id", studentId)
+    .eq("updated_at", version)
     .select("id")
     .single();
-  if (error || !updated) throw new Error("Could not update engagement for this student.");
+  if (error || !updated) throw new Error("Course changed or could not be saved. Reload the course before retrying.");
 
   revalidatePath(`/admin/students/${studentId}`);
   revalidatePath("/admin/students");
@@ -312,16 +314,15 @@ export async function addTutoringSession(formData: FormData) {
         )
       : null;
 
-  const initialTutorRate =
-    nullableNumber(
-      formData,
-      "tutorRate"
-    );
-
-  const actualEngagement = await getSessionEngagement(supabase, engagementId);
-  if (actualEngagement.student_id !== studentId) throw new Error("Session student does not match the engagement.");
+  const version = feeVersion(formData);
+  const { data: actualEngagement, error: feeError } = await supabase.from("tutoring_engagements")
+    .select("id,student_id,tutor_id,student_rate,tutor_rate,currency,updated_at")
+    .eq("id", engagementId).eq("student_id", studentId).single();
+  if (feeError || !actualEngagement || actualEngagement.id !== engagementId || actualEngagement.student_id !== studentId) throw new Error("Session engagement could not be verified.");
+  if (!sameFeeVersion(actualEngagement.updated_at, version)) throw new Error("Course changed. Reload before recording the session.");
+  const fees = snapshotFeeArrangement(actualEngagement);
   const finalDuration = duration && duration >= 15 && duration <= 480 ? Math.round(duration) : 60;
-  const requestedTutorId = nullableText(formData, "tutorId", 100);
+  const requestedTutorId = actualEngagement.tutor_id;
   const selectedTutorId = status === "planned" ? await requirePlannedSessionSlot(supabase, {
     engagementId, tutorId: requestedTutorId, scheduledFor, durationMinutes: finalDuration, expectedStudentId: studentId,
   }) : requestedTutorId;
@@ -339,10 +340,7 @@ export async function addTutoringSession(formData: FormData) {
 
     tutor_payout_status:
       status === "completed"
-        ? initialTutorRate !== null &&
-          initialTutorRate > 0
-          ? "unpaid"
-          : "not_applicable"
+        ? initialTutorPayout(fees.tutor_rate)
         : "untracked",
 
     duration_minutes: finalDuration,
@@ -352,9 +350,7 @@ export async function addTutoringSession(formData: FormData) {
     understanding_rating: rating && rating >= 1 && rating <= 5 ? Math.round(rating) : null,
     next_topic: nullableText(formData, "nextTopic", 1000),
     homework_summary: nullableText(formData, "homeworkSummary", 2000),
-    student_rate: nullableNumber(formData, "studentRate"),
-    tutor_rate: nullableNumber(formData, "tutorRate"),
-    currency: text(formData, "currency", 3).toUpperCase() || "GBP",
+    ...fees,
   }).select("id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary").single();
   if (error || !created) throw new Error(error?.message || "Could not create session.");
 
@@ -394,7 +390,7 @@ export async function updateTutoringSessionStatus(formData: FormData) {
   } = await supabase
     .from("tutoring_sessions")
     .select(
-      "status,payment_status,tutor_payout_status,tutor_rate,engagement_id,tutor_id,scheduled_for,duration_minutes,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference"
+      "status,completed_at,payment_status,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_status,tutor_rate,engagement_id,tutor_id,scheduled_for,duration_minutes,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference"
     )
     .eq("id", sessionId)
     .single();
@@ -409,7 +405,7 @@ export async function updateTutoringSessionStatus(formData: FormData) {
     );
   }
 
-  if (payoutIsLocked(currentFinance)) throw new Error("A tutor payout is recorded. Review it before changing session status.");
+  if (lockedFinancialSession(currentFinance)) throw new Error("A receipt or payout is recorded. Review adjustments separately before changing session status.");
   const actualEngagement = await getSessionEngagement(supabase, currentFinance.engagement_id);
   if (actualEngagement.student_id !== studentId) throw new Error("Session student does not match the engagement.");
   const selectedTutorId = status === "planned" ? await requirePlannedSessionSlot(supabase, {
@@ -431,7 +427,7 @@ export async function updateTutoringSessionStatus(formData: FormData) {
 
   if (status === "completed") {
     update.completed_at =
-      new Date().toISOString();
+      currentFinance.completed_at || new Date().toISOString();
 
     update.payment_status =
       ["paid", "waived"].includes(
@@ -447,21 +443,15 @@ export async function updateTutoringSessionStatus(formData: FormData) {
           ""
       )
         ? currentFinance.tutor_payout_status
-        : currentFinance.tutor_rate !== null &&
-            Number(
-              currentFinance.tutor_rate
-            ) > 0
-          ? "unpaid"
-          : "not_applicable";
+        : initialTutorPayout(currentFinance.tutor_rate);
   }
 
-  const { data: updated, error } =
-    await supabase
-      .from("tutoring_sessions")
-      .update(update)
-      .eq("id", sessionId)
-      .eq("tutor_payout_status", currentFinance.tutor_payout_status)
-      .select(
+  let guardedUpdate = supabase.from("tutoring_sessions").update(update).eq("id", sessionId);
+  for (const key of ["status","completed_at","scheduled_for","duration_minutes","tutor_id","tutor_rate","engagement_id","payment_status","amount_paid","paid_at","payment_method","payment_reference","tutor_payout_status","tutor_payout_amount","tutor_paid_at","tutor_payment_method","tutor_payment_reference"] as const) {
+    const previous = currentFinance[key];
+    guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous);
+  }
+  const { data: updated, error } = await guardedUpdate.select(
         "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary"
       )
       .single();
@@ -655,6 +645,8 @@ export async function addCourseToExistingStudent(
     );
 
 
+  const fees = parseFeeArrangement(formData);
+
   // Tutor is optional, but new assignments require adult review and an eligible tutor.
   if (tutorId) {
     await requireVerifiedAdult(supabase, student.id);
@@ -746,26 +738,7 @@ export async function addCourseToExistingStudent(
               )
             : 60,
 
-        student_rate:
-          nullableNumber(
-            formData,
-            "studentRate",
-          ),
-
-        tutor_rate:
-          nullableNumber(
-            formData,
-            "tutorRate",
-          ),
-
-        currency:
-          text(
-            formData,
-            "currency",
-            3,
-          )
-            .toUpperCase() ||
-          "GBP",
+        ...fees,
 
         current_focus:
           nullableText(

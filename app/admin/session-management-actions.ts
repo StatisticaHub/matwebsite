@@ -1,7 +1,12 @@
 "use server";
 
+import { financialGuardFields, guardSessionTransition } from "@/lib/payment-security";
+
+import { prepareManualPayout, payoutVersionFields } from "@/lib/manual-payout";
+import { prepareManualReceipt, receiptField, receiptVersionFields, ukReceiptDate } from "@/lib/manual-receipt";
+import { snapshotFeeArrangement, initialTutorPayout } from "@/lib/fee-arrangement";
 import { requirePlannedSessionSlot } from "@/lib/session-scheduling-access";
-import { parseManualReceipt, receiptIsLocked, parseManualPayout, payoutIsLocked } from "@/lib/session-finance";
+import { lockedFinancialSession, sameFinancialTime } from "@/lib/financial-adjustment";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -296,6 +301,7 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
   if (engagementError || !engagement) {
     throw new Error(engagementError?.message || "Engagement not found.");
   }
+  const fees = snapshotFeeArrangement(engagement);
 
 
   const finalDuration =
@@ -364,10 +370,7 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
           : "untracked",
       tutor_payout_status:
         status === "completed"
-          ? engagement.tutor_rate !== null &&
-            Number(engagement.tutor_rate) > 0
-            ? "unpaid"
-            : "not_applicable"
+          ? initialTutorPayout(fees.tutor_rate)
           : "untracked",
       duration_minutes: finalDuration,
       status,
@@ -397,9 +400,7 @@ export async function createTutoringSessionFromAdmin(formData: FormData) {
         zoomMeeting
           ? now
           : null,
-      student_rate: engagement.student_rate,
-      tutor_rate: engagement.tutor_rate,
-      currency: engagement.currency || "GBP",
+      ...fees,
     })
     .select(
       "id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url,zoom_meeting_id"
@@ -528,7 +529,7 @@ export async function updateTutoringSession(formData: FormData) {
   const { data: current, error: currentError } = await supabase
     .from("tutoring_sessions")
     .select(
-      "id,engagement_id,completed_at,scheduled_for,status,payment_status,tutor_payout_status,tutor_rate,tutor_id,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,topic,duration_minutes,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,tutoring_engagements(student_id)"
+      "id,engagement_id,completed_at,scheduled_for,status,payment_status,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_status,tutor_rate,tutor_id,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,topic,duration_minutes,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,tutoring_engagements(student_id)"
     )
     .eq("id", sessionId)
     .single();
@@ -558,18 +559,17 @@ export async function updateTutoringSession(formData: FormData) {
     durationMinutes: finalDuration, excludeSessionId: sessionId, expectedStudentId: relation.student_id,
   }) : requestedTutorId;
 
-  if (payoutIsLocked(current) && (status !== current.status || selectedTutorId !== current.tutor_id || finalDuration !== current.duration_minutes || scheduledFor !== current.scheduled_for)) {
-    // Compare timestamps by instant, not serialization format.
-    const sameTime = scheduledFor === current.scheduled_for || (scheduledFor != null && current.scheduled_for != null && Date.parse(scheduledFor) === Date.parse(current.scheduled_for));
-    if (status !== current.status || selectedTutorId !== current.tutor_id || finalDuration !== current.duration_minutes || !sameTime) throw new Error("A tutor payout is recorded. Review it before changing the session tutor, date, duration or status.");
+  const locked = lockedFinancialSession(current);
+  if (locked && (current.status !== "completed" || status !== current.status || selectedTutorId !== current.tutor_id || finalDuration !== current.duration_minutes || !sameFinancialTime(scheduledFor,current.scheduled_for))) {
+    throw new Error("A receipt or payout is recorded. Review adjustments separately before changing the session tutor, date, duration or status.");
   }
 
-  const completedAt =
+  const completedAt = locked ? current.completed_at :
     status === "completed"
       ? current.completed_at || new Date().toISOString()
       : null;
 
-  const nextPaymentStatus =
+  const nextPaymentStatus = locked ? current.payment_status :
     status === "completed"
       ? ["paid", "waived"].includes(
           current.payment_status || ""
@@ -579,16 +579,13 @@ export async function updateTutoringSession(formData: FormData) {
       : current.payment_status ||
         "untracked";
 
-  const nextTutorPayoutStatus =
+  const nextTutorPayoutStatus = locked ? current.tutor_payout_status :
     status === "completed"
       ? ["paid", "not_applicable"].includes(
           current.tutor_payout_status || ""
         )
         ? current.tutor_payout_status
-        : current.tutor_rate !== null &&
-            Number(current.tutor_rate) > 0
-          ? "unpaid"
-          : "not_applicable"
+        : initialTutorPayout(current.tutor_rate)
       : current.tutor_payout_status ||
         "untracked";
 
@@ -691,12 +688,12 @@ export async function updateTutoringSession(formData: FormData) {
       zoomSyncedAt;
   }
 
-  const { data: updated, error } = await supabase
-    .from("tutoring_sessions")
-    .update(updatePayload)
-    .eq("id", sessionId)
-    .eq("tutor_payout_status", current.tutor_payout_status)
-    .select(
+  let guardedUpdate = supabase.from("tutoring_sessions").update(updatePayload).eq("id", sessionId);
+  for (const key of ["status","completed_at","scheduled_for","duration_minutes","tutor_id","tutor_rate","engagement_id","payment_status","amount_paid","paid_at","payment_method","payment_reference","tutor_payout_status","tutor_payout_amount","tutor_paid_at","tutor_payment_method","tutor_payment_reference"] as const) {
+    const previous = current[key];
+    guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous);
+  }
+  const { data: updated, error } = await guardedUpdate.select(
       "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url"
     )
     .single();
@@ -1061,7 +1058,7 @@ export async function completeTutoringSession(
   } = await supabase
     .from("tutoring_sessions")
     .select(
-      "id,engagement_id,status,payment_status,tutor_payout_status,tutor_rate,duration_minutes,meeting_url,tutoring_engagements(student_id)"
+      "id,engagement_id,status,payment_status,tutor_payout_status,tutor_rate,duration_minutes,meeting_url,completed_at,tutor_id,scheduled_for,currency,student_rate,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutoring_engagements(student_id)"
     )
     .eq("id", sessionId)
     .single();
@@ -1084,6 +1081,8 @@ export async function completeTutoringSession(
       "Only a planned session can be completed from the close-out workflow."
     );
   }
+
+  guardSessionTransition(current, "completed", true);
 
   const relation =
     current.tutoring_engagements as unknown as {
@@ -1154,10 +1153,7 @@ export async function completeTutoringSession(
     }
   }
 
-  const {
-    data: updated,
-    error,
-  } = await supabase
+  let guardedUpdate = supabase
     .from("tutoring_sessions")
     .update({
       status: "completed",
@@ -1175,10 +1171,7 @@ export async function completeTutoringSession(
           current.tutor_payout_status || ""
         )
           ? current.tutor_payout_status
-          : current.tutor_rate !== null &&
-              Number(current.tutor_rate) > 0
-            ? "unpaid"
-            : "not_applicable",
+          : initialTutorPayout(current.tutor_rate),
 
       duration_minutes:
         finalDuration,
@@ -1192,7 +1185,9 @@ export async function completeTutoringSession(
         homeworkSummary,
       updated_at: now,
     })
-    .eq("id", sessionId)
+    .eq("id", sessionId);
+  for (const key of financialGuardFields) { const previous = current[key]; guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous); }
+  const {data:updated,error} = await guardedUpdate
     .select(
       "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url"
     )
@@ -1202,33 +1197,11 @@ export async function completeTutoringSession(
     error ||
     !updated
   ) {
-    /*
-     * Keep the close-out atomic from the admin's perspective.
-     * If the session update fails after homework was prepared,
-     * remove that session-linked homework so the lesson can be retried.
-     */
-    if (shouldCreateHomework) {
-      const {
-        error: cleanupError,
-      } = await supabase
-        .from("homework")
-        .delete()
-        .eq(
-          "source_session_id",
-          sessionId
-        );
-
-      if (cleanupError) {
-        console.error(
-          "Session completion failed and homework cleanup also failed:",
-          cleanupError
-        );
-      }
-    }
-
+    // Homework may already exist or have been edited by another request.
+    // Never delete it as compensation for a failed conditional session update.
     throw new Error(
       error?.message ||
-        "Could not complete session."
+        "Session changed before completion. Reload and review any prepared homework."
     );
   }
 
@@ -1309,7 +1282,7 @@ export async function markTutoringSessionNoShow(
   } = await supabase
     .from("tutoring_sessions")
     .select(
-      "id,status,lesson_notes,tutoring_engagements(student_id)"
+      "id,status,lesson_notes,completed_at,engagement_id,tutor_id,scheduled_for,duration_minutes,currency,student_rate,tutor_rate,payment_status,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutoring_engagements(student_id)"
     )
     .eq("id", sessionId)
     .single();
@@ -1333,6 +1306,8 @@ export async function markTutoringSessionNoShow(
     );
   }
 
+  guardSessionTransition(current, "no_show", true);
+
   const relation =
     current.tutoring_engagements as unknown as {
       student_id: string;
@@ -1354,9 +1329,7 @@ export async function markTutoringSessionNoShow(
       ? `${current.lesson_notes}\n\n${noShowLine}`
       : noShowLine;
 
-  const {
-    error,
-  } = await supabase
+  let guardedUpdate = supabase
     .from("tutoring_sessions")
     .update({
       status: "no_show",
@@ -1369,10 +1342,12 @@ export async function markTutoringSessionNoShow(
         new Date().toISOString(),
     })
     .eq("id", sessionId);
+  for (const key of financialGuardFields) { const previous = current[key]; guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous); }
+  const {data:updated,error} = await guardedUpdate.select("id").single();
 
-  if (error) {
+  if (error || !updated) {
     throw new Error(
-      error.message
+      error?.message || "Session changed. Reload before marking no-show."
     );
   }
 
@@ -1401,7 +1376,7 @@ export async function cancelTutoringSession(formData: FormData) {
   const { data: current, error: currentError } = await supabase
     .from("tutoring_sessions")
     .select(
-      "id,engagement_id,zoom_meeting_id,tutoring_engagements(student_id)"
+      "id,engagement_id,zoom_meeting_id,status,completed_at,tutor_id,scheduled_for,duration_minutes,currency,student_rate,tutor_rate,payment_status,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutoring_engagements(student_id)"
     )
     .eq("id", sessionId)
     .single();
@@ -1409,6 +1384,8 @@ export async function cancelTutoringSession(formData: FormData) {
   if (currentError || !current) {
     throw new Error(currentError?.message || "Session not found.");
   }
+
+  guardSessionTransition(current, "cancelled", true);
 
   const relation =
     current.tutoring_engagements as unknown as {
@@ -1441,10 +1418,12 @@ export async function cancelTutoringSession(formData: FormData) {
     cancelPayload.zoom_synced_at = now;
   }
 
-  const { data: updated, error } = await supabase
+  let guardedUpdate = supabase
     .from("tutoring_sessions")
     .update(cancelPayload)
-    .eq("id", sessionId)
+    .eq("id", sessionId);
+  for (const key of financialGuardFields) { const previous = current[key]; guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous); }
+  const {data:updated,error} = await guardedUpdate
     .select(
       "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url"
     )
@@ -1688,7 +1667,7 @@ async function sessionChangeContext(
         "tutoring_sessions"
       )
       .select(
-        "id,engagement_id,tutor_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,tutoring_engagements(student_id)"
+        "id,engagement_id,tutor_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url,zoom_meeting_id,zoom_meeting_uuid,zoom_host_user_id,completed_at,currency,student_rate,tutor_rate,payment_status,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutoring_engagements(student_id)"
       )
       .eq(
         "id",
@@ -1798,6 +1777,8 @@ export async function acceptSessionRescheduleRequest(
     excludeSessionId: context.sessionId, expectedStudentId: context.studentId,
   });
 
+  guardSessionTransition(context.sessionRow, "planned", true);
+
   const zoomMeetingId =
     context.sessionRow
       .zoom_meeting_id as string | null;
@@ -1827,11 +1808,7 @@ export async function acceptSessionRescheduleRequest(
   const now =
     new Date().toISOString();
 
-  const {
-    data: updated,
-    error,
-  } =
-    await context.supabase
+  let guardedUpdate = context.supabase
       .from(
         "tutoring_sessions"
       )
@@ -1852,7 +1829,9 @@ export async function acceptSessionRescheduleRequest(
       .eq(
         "id",
         context.sessionId
-      )
+      );
+  for (const key of financialGuardFields) { const previous = context.sessionRow[key]; guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous); }
+  const {data:updated,error} = await guardedUpdate
       .select(
         "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url"
       )
@@ -1956,6 +1935,8 @@ export async function acceptSessionCancellationRequest(
     );
   }
 
+  guardSessionTransition(context.sessionRow, "cancelled", true);
+
   const zoomMeetingId =
     context.sessionRow
       .zoom_meeting_id as string | null;
@@ -1969,11 +1950,7 @@ export async function acceptSessionCancellationRequest(
   const now =
     new Date().toISOString();
 
-  const {
-    data: updated,
-    error,
-  } =
-    await context.supabase
+  let guardedUpdate = context.supabase
       .from(
         "tutoring_sessions"
       )
@@ -2009,7 +1986,9 @@ export async function acceptSessionCancellationRequest(
       .eq(
         "id",
         context.sessionId
-      )
+      );
+  for (const key of financialGuardFields) { const previous = context.sessionRow[key]; guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous); }
+  const {data:updated,error} = await guardedUpdate
       .select(
         "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url"
       )
@@ -2197,128 +2176,34 @@ export async function updateTutoringSessionPayment(
 ) {
   const { supabase } = await adminContext();
 
-  const sessionId = text(
-    formData,
-    "sessionId",
-    100
-  );
-
-  const paymentStatus = text(
-    formData,
-    "paymentStatus",
-    30
-  );
-
-  const allowedStatuses = new Set([
-    "untracked",
-    "unpaid",
-    "paid",
-    "waived",
-  ]);
-
-  if (
-    !sessionId ||
-    !allowedStatuses.has(paymentStatus)
-  ) {
-    throw new Error(
-      "Invalid session payment update."
-    );
-  }
-
-  const {
-    data: sessionRow,
-    error: sessionError,
-  } = await supabase
+  const sessionId = receiptField(formData, "sessionId", 100);
+  if (!sessionId) throw new Error("Missing session.");
+  const { data: sessionRow, error: sessionError } = await supabase
     .from("tutoring_sessions")
-    .select("id,status,currency,payment_status,amount_paid,paid_at,payment_method,payment_reference,payment_note,student_rate,duration_minutes")
-    .eq("id", sessionId)
-    .single();
+    .select("id,engagement_id,status,completed_at,currency,payment_status,amount_paid,paid_at,payment_method,payment_reference,payment_note,student_rate,duration_minutes")
+    .eq("id", sessionId).single();
+  if (sessionError || !sessionRow || sessionRow.id !== sessionId) throw new Error("Session could not be loaded.");
+  const update = prepareManualReceipt(formData, sessionRow, ukReceiptDate(new Date()));
 
-  if (
-    sessionError ||
-    !sessionRow
-  ) {
-    throw new Error(
-      sessionError?.message ||
-        "Session not found."
-    );
+  // Best-effort duplicate-reference check across existing session records.
+  // This is not a database uniqueness constraint or a transaction allocation ledger.
+  if (update.payment_status === "paid") {
+    const { data: matches, error: duplicateError } = await supabase.from("tutoring_sessions")
+      .select("id").eq("currency", sessionRow.currency).eq("payment_method", update.payment_method!)
+      .eq("payment_reference", update.payment_reference!).neq("id", sessionId).limit(1);
+    if (duplicateError || !Array.isArray(matches)) throw new Error("Could not verify receipt reference. No payment saved.");
+    if (matches.length) throw new Error("This receipt reference already appears on another session. Review the transfer before recording it.");
   }
-
-  if (sessionRow.status !== "completed") {
-    throw new Error(
-      "Payment can only be recorded for completed sessions."
-    );
-  }
-
-  if (receiptIsLocked(sessionRow)) {
-    throw new Error("A receipt is already recorded. Do not overwrite it; review the payment separately.");
-  }
-  if (String(formData.get("originalPaymentStatus") ?? "") !== sessionRow.payment_status) {
-    throw new Error("Payment state changed. Refresh the session before saving.");
-  }
-
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: string) => today.find(p => p.type === type)?.value ?? "";
-  const todayIso = `${part("year")}-${part("month")}-${part("day")}`;
-  const receipt = paymentStatus === "paid"
-    ? parseManualReceipt(formData.get("amountPaid"), sessionRow.currency, String(formData.get("paidAt") ?? "").trim(), todayIso)
-    : null;
-  const amountPaid = receipt?.amount ?? null;
-  const paidAt = receipt?.paidAt ?? null;
-
-  const update = {
-    payment_status:
-      paymentStatus,
-
-    paid_at:
-      paidAt,
-
-    amount_paid:
-      paymentStatus === "paid"
-        ? amountPaid
-        : null,
-
-    payment_method:
-      paymentStatus === "paid"
-        ? nullableText(
-            formData,
-            "paymentMethod",
-            80
-          )
-        : null,
-
-    payment_reference:
-      paymentStatus === "paid"
-        ? nullableText(
-            formData,
-            "paymentReference",
-            200
-          )
-        : null,
-
-    payment_note:
-      nullableText(
-        formData,
-        "paymentNote",
-        1000
-      ),
-  };
-
-  // Compare the loaded financial state in the same UPDATE, so two receipt
-  // submissions cannot both overwrite the same unpaid record.
-  let query = supabase.from("tutoring_sessions").update(update)
-    .eq("id", sessionId).eq("status", "completed");
-  for (const key of ["payment_status", "amount_paid", "paid_at", "payment_method", "payment_reference",
-    "payment_note", "currency", "student_rate", "duration_minutes"] as const) {
+  // Compare the entire loaded snapshot in the same UPDATE. Replayed or stale
+  // submissions for the same session cannot overwrite a newly recorded receipt.
+  let query = supabase.from("tutoring_sessions").update(update).eq("id", sessionId).eq("status", "completed");
+  for (const key of receiptVersionFields) {
+    if (key === "id" || key === "status") continue;
     const previous = sessionRow[key];
     query = previous === null ? query.is(key, null) : query.eq(key, previous);
   }
   const { data: saved, error } = await query.select("id").maybeSingle();
-  if (error || !saved) {
-    throw new Error("Could not save receipt. The payment or session may have changed; refresh and review.");
-  }
+  if (error || !saved || saved.id !== sessionId) throw new Error("Could not save receipt. The payment or session may have changed; refresh and review.");
   revalidatePath("/admin/finance");
   revalidatePath("/portal/payments");
 
@@ -2341,35 +2226,29 @@ export async function updateTutoringSessionPayment(
 
 export async function updateTutorSessionPayout(formData: FormData) {
   const { supabase } = await adminContext();
-  const sessionId = text(formData, "sessionId", 100);
-  const payoutStatus = text(formData, "tutorPayoutStatus", 30);
-  if (!sessionId || !["untracked", "unpaid", "paid", "not_applicable"].includes(payoutStatus)) throw new Error("Invalid tutor payout update.");
+  const sessionId = receiptField(formData, "sessionId", 100);
+  if (!sessionId) throw new Error("Missing session.");
   const {data: sessionRow, error: sessionError} = await supabase.from("tutoring_sessions")
-    .select("id,status,tutor_id,currency,tutor_rate,duration_minutes,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutor_payment_note")
+    .select("id,engagement_id,status,completed_at,tutor_id,currency,tutor_rate,duration_minutes,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutor_payment_note")
     .eq("id", sessionId).single();
-  if (sessionError || !sessionRow) throw new Error("Session could not be loaded.");
-  if (sessionRow.status !== "completed") throw new Error("Tutor payouts can only be recorded for completed sessions.");
-  if (payoutIsLocked(sessionRow)) throw new Error("A payout is already recorded. Do not overwrite it; contact MAT administration for reconciliation.");
-  if (String(formData.get("originalTutorPayoutStatus") ?? "") !== sessionRow.tutor_payout_status) throw new Error("Payout state changed. Refresh before saving.");
-  if (payoutStatus === "paid" && !sessionRow.tutor_id) throw new Error("A session tutor must be recorded before saving a payout.");
-  const today = new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
-  const part = (type: string) => today.find(p => p.type === type)?.value ?? "";
-  const payout = payoutStatus === "paid" ? parseManualPayout(formData.get("tutorPayoutAmount"), sessionRow.currency, String(formData.get("tutorPaidAt") ?? "").trim(), `${part("year")}-${part("month")}-${part("day")}`) : null;
-  const update = {
-    tutor_payout_status: payoutStatus,
-    tutor_payout_amount: payout?.amount ?? null,
-    tutor_paid_at: payout?.paidAt ?? null,
-    tutor_payment_method: payout ? nullableText(formData,"tutorPaymentMethod",80) : null,
-    tutor_payment_reference: payout ? nullableText(formData,"tutorPaymentReference",200) : null,
-    tutor_payment_note: nullableText(formData,"tutorPaymentNote",1000),
-  };
+  if (sessionError || !sessionRow || sessionRow.id !== sessionId) throw new Error("Session could not be loaded.");
+  const update = prepareManualPayout(formData, sessionRow, ukReceiptDate(new Date()));
+  // Best-effort reference check; not a database-level uniqueness guarantee.
+  if (update.tutor_payout_status === "paid") {
+    const {data: matches, error: duplicateError} = await supabase.from("tutoring_sessions")
+      .select("id").eq("currency",sessionRow.currency).eq("tutor_payment_method",update.tutor_payment_method!)
+      .eq("tutor_payment_reference",update.tutor_payment_reference!).neq("id",sessionId).limit(1);
+    if (duplicateError || !Array.isArray(matches)) throw new Error("Could not verify payout reference. No payout saved.");
+    if (matches.length) throw new Error("This payout reference already appears on another session. Review the transfer before recording it.");
+  }
   let query = supabase.from("tutoring_sessions").update(update).eq("id",sessionId).eq("status","completed");
-  for (const key of ["tutor_id","currency","tutor_rate","duration_minutes","tutor_payout_status","tutor_payout_amount","tutor_paid_at","tutor_payment_method","tutor_payment_reference","tutor_payment_note"] as const) {
+  for (const key of payoutVersionFields) {
+    if (key === "id" || key === "status") continue;
     const previous = sessionRow[key];
     query = previous === null ? query.is(key,null) : query.eq(key,previous);
   }
   const {data: saved,error} = await query.select("id").maybeSingle();
-  if (error || !saved) throw new Error("Could not save payout. The session or payout may have changed; refresh and review.");
+  if (error || !saved || saved.id !== sessionId) throw new Error("Could not save payout. The session or payout may have changed; refresh and review.");
   revalidatePath("/admin/finance");
   revalidatePath("/tutor/earnings");
   revalidatePath("/admin/sessions");

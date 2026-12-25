@@ -1,5 +1,7 @@
 "use server";
 
+import { financialGuardFields, guardSessionTransition } from "@/lib/payment-security";
+
 import { requireVerifiedAdult } from "@/lib/safeguarding-access";
 import { requirePlannedSessionSlot } from "@/lib/session-scheduling-access";
 
@@ -189,7 +191,7 @@ export async function updateTutorSessionRecord(formData: FormData) {
   const { data: row, error: rowError } = await supabase
     .from("tutoring_sessions")
     .select(
-      "id,tutor_id,completed_at,engagement_id,scheduled_for,duration_minutes,tutoring_engagements(tutor_id,student_id)",
+      "id,tutor_id,completed_at,engagement_id,scheduled_for,duration_minutes,status,currency,student_rate,tutor_rate,payment_status,amount_paid,paid_at,payment_method,payment_reference,tutor_payout_status,tutor_payout_amount,tutor_paid_at,tutor_payment_method,tutor_payment_reference,tutoring_engagements(tutor_id,student_id)",
     )
     .eq("id", sessionId)
     .single();
@@ -214,6 +216,7 @@ export async function updateTutorSessionRecord(formData: FormData) {
     );
   }
 
+  const financiallyLocked = guardSessionTransition(row, status);
   if (status === "planned") await requirePlannedSessionSlot(supabase, {
     engagementId: row.engagement_id, tutorId: session.tutor.id, scheduledFor: row.scheduled_for,
     durationMinutes: row.duration_minutes, excludeSessionId: sessionId,
@@ -234,7 +237,7 @@ export async function updateTutorSessionRecord(formData: FormData) {
       ),
     );
 
-  const completedAt =
+  const completedAt = financiallyLocked ? row.completed_at :
     status === "completed"
       ? (
           row.completed_at ||
@@ -242,10 +245,7 @@ export async function updateTutorSessionRecord(formData: FormData) {
         )
       : null;
 
-  const {
-    data: updated,
-    error,
-  } = await supabase
+  let guardedUpdate = supabase
     .from("tutoring_sessions")
     .update({
       status,
@@ -279,7 +279,9 @@ export async function updateTutorSessionRecord(formData: FormData) {
         new Date().toISOString(),
     })
     .eq("id", sessionId)
-    .eq("tutor_id", session.tutor.id)
+    .eq("tutor_id", session.tutor.id);
+  for (const key of financialGuardFields) { const previous = row[key]; guardedUpdate = previous === null ? guardedUpdate.is(key,null) : guardedUpdate.eq(key,previous); }
+  const {data:updated,error} = await guardedUpdate
     .select(
       "id,engagement_id,scheduled_for,status,topic,duration_minutes,next_topic,homework_summary,meeting_url",
     )
