@@ -22,15 +22,24 @@ export async function loadFinanceHistory(fetchPage: (from: number,to: number)=>P
   if (typeof first.count !== "number" || first.count > ADMIN_FINANCE_LIMIT) throw new Error("Financial history exceeds supported size or count unavailable.");
   const rows = [...checkedFinanceSlice(first,0,ADMIN_FINANCE_BATCH)];
   const ids = new Set(rows.map(r=>r.id));
-  for (let from=ADMIN_FINANCE_BATCH;from<first.count;from+=ADMIN_FINANCE_BATCH) {
-    const next=await fetchPage(from,from+ADMIN_FINANCE_BATCH-1);
-    if (next.count!==first.count) throw new Error("Financial history changed while loading.");
-    for (const row of checkedFinanceSlice(next,from,ADMIN_FINANCE_BATCH)) {
-      if(ids.has(row.id)) throw new Error("Duplicate financial record.");
-      ids.add(row.id); rows.push(row);
+  // Limit in-flight page reads to four. Validate and append in offset order.
+  const count = first.count;
+  for (let start=ADMIN_FINANCE_BATCH;start<count;start+=4*ADMIN_FINANCE_BATCH) {
+    const offsets = Array.from({length: Math.min(4, Math.ceil((count-start)/ADMIN_FINANCE_BATCH))}, (_,i)=>start+i*ADMIN_FINANCE_BATCH);
+    const pages = await Promise.all(offsets.map(from=>fetchPage(from,from+ADMIN_FINANCE_BATCH-1)));
+    for (const [i,next] of pages.entries()) {
+      if (next.count!==count) throw new Error("Financial history changed while loading.");
+      for (const row of checkedFinanceSlice(next,offsets[i],ADMIN_FINANCE_BATCH)) {
+        if(ids.has(row.id)) throw new Error("Duplicate financial record.");
+        ids.add(row.id); rows.push(row);
+      }
     }
   }
   return rows;
+}
+export function financeHistoryScope(rows: readonly AdminFinanceRow[] | null, key: "engagement_id" | "tutor_id", id: string): AdminFinanceRow[] | null {
+  if (!rows || !id || rows.some(row => row[key] !== null && (typeof row[key] !== "string" || !row[key]))) return null;
+  return rows.filter(row => row[key] === id);
 }
 export function adminFinanceEntry(row: FinanceLine,side: "student"|"tutor") {
   const e=side==="student"?reconcileStudentReceipt(row):reconcileTutorPayout(row);

@@ -113,8 +113,8 @@ function verifyZoomSignature(args: {
   signature: string | null;
 }) {
   if (
-    !args.timestamp ||
-    !args.signature
+    !args.timestamp || !/^\d{10}$/.test(args.timestamp) ||
+    !args.signature || !/^v0=[a-f0-9]{64}$/.test(args.signature)
   ) {
     return false;
   }

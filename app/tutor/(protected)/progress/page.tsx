@@ -13,16 +13,17 @@ export default async function TutorProgressPage() {
     .select("id,student_id,tutor_id,subject,title,current_focus,status,students(name,academic_level)", { count: "exact" })
     .eq("tutor_id", auth.tutor.id).eq("status", "active").order("created_at", { ascending: false }).order("id");
   const rows = completeProgressRows(engagementResult);
-  const latest = new Map<string, ProgressReport>();
+  type LatestReport = Pick<ProgressReport, "id" | "student_id" | "engagement_id" | "tutor_id" | "overall_score" | "attendance_rate" | "homework_completion_rate" | "period_start" | "period_end" | "student_visible" | "student_notified_at" | "first_viewed_at">;
+  const latest = new Map<string, LatestReport>();
   // One bounded latest-report lookup per assigned engagement, avoiding a global history cap.
   for (const batch of progressBatches(rows)) {
     const results = await Promise.all(batch.map(async row => {
-      const result = await supabase.from("progress_reports").select("*")
+      const result = await supabase.from("progress_reports").select("id,student_id,engagement_id,tutor_id,overall_score,attendance_rate,homework_completion_rate,period_start,period_end,student_visible,student_notified_at,first_viewed_at")
         .eq("tutor_id", auth.tutor.id).eq("engagement_id", row.id).eq("student_id", row.student_id)
         .order("period_end", { ascending: false }).order("updated_at", { ascending: false }).order("id")
         .limit(1).maybeSingle();
       if (result.error) throw new Error("Could not load latest progress report.");
-      const report = result.data as ProgressReport | null;
+      const report = result.data as LatestReport | null;
       if (report && !reportMatchesEngagement(report, row, auth.tutor.id)) throw new Error("Report ownership mismatch.");
       return { row, report };
     }));

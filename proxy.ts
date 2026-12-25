@@ -23,11 +23,12 @@ export async function proxy(request: NextRequest) {
   });
 
   await supabase.auth.getClaims();
+  response.headers.set("Cache-Control", "private, no-store, max-age=0");
   return response;
 }
 
 export const config = {
-  // Authentication is isolated to the private admin area. Public acquisition
-  // pages do not make an auth request and remain available during auth outages.
-  matcher: ["/admin/:path*", "/api/admin/:path*", "/tutor/:path*", "/api/tutor/:path*"],
+  // Refresh sessions for all three private workspaces. Public acquisition
+  // pages remain outside the authentication proxy. Authorization stays in server guards.
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/tutor/:path*", "/api/tutor/:path*", "/portal/:path*", "/api/portal/:path*"],
 };

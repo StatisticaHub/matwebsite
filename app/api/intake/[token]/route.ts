@@ -1,3 +1,4 @@
+import { readApiJson, invalidApiJson, sameOriginMutation } from "@/lib/api-request-security";
 import {
   NextRequest,
   NextResponse,
@@ -42,31 +43,7 @@ function nullable(
   return text || null;
 }
 
-function sameOrigin(
-  request: NextRequest,
-) {
-  const origin =
-    request.headers.get(
-      "origin",
-    );
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    return (
-      new URL(
-        origin,
-      ).host ===
-      request.headers.get(
-        "host",
-      )
-    );
-  } catch {
-    return false;
-  }
-}
+const sameOrigin = sameOriginMutation;
 
 export async function POST(
   request: NextRequest,
@@ -143,17 +120,9 @@ export async function POST(
 
   try {
     body =
-      await request.json();
-  } catch {
-    return NextResponse.json(
-      {
-        error:
-          "Invalid request.",
-      },
-      {
-        status: 400,
-      },
-    );
+      await readApiJson(request, 40000);
+  } catch (error) {
+    return invalidApiJson(error);
   }
 
   if (

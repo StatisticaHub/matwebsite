@@ -28,8 +28,8 @@ export default function AdminLoginForm() {
       }
       router.push("/admin");
       router.refresh();
-    } catch (error) {
-      setState({ loading: false, error: error instanceof Error ? error.message : "Could not sign in." });
+    } catch {
+      setState({ loading: false, error: "We could not sign you in. Check your details or contact MAT for access." });
     }
   }
 

@@ -1,8 +1,11 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import styles from "../academic/academic.module.css";
 
 export const metadata = { title: "AI Tutor Academic Intelligence · MAT Admin" };
 
-export default function AiTutorAcademicPage() {
+export default async function AiTutorAcademicPage() {
+  if (!(await getAdminSession())) redirect("/admin/login");
   return (
     <div className="admin-page">
       <header className="admin-page-head">

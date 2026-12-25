@@ -376,6 +376,7 @@ export async function resolvePortalLink(
   if (
     link.access_kind !== "authenticated_session" ||
     link.revoked_at !== null ||
+    link.token_hash !== tokenHash ||
     link.student_id !== session.student.id
   ) return null;
 
@@ -547,7 +548,9 @@ export async function getPortalContext(
 
   if (
     studentResult.error ||
-    !studentResult.data
+    !studentResult.data || studentResult.data.id !== link.student_id ||
+    studentResult.data.status !== "active" || engagementResult.error ||
+    !Array.isArray(engagementResult.data) || engagementResult.data.some(row => row.student_id !== link.student_id)
   ) {
     return null;
   }
@@ -1069,10 +1072,9 @@ export async function getPortalCourseContext(
       );
 
 
-  if (engagementError) {
-    throw new Error(
-      engagementError.message,
-    );
+  if (engagementError || !Array.isArray(engagementData) ||
+      engagementData.some(row => row.student_id !== base.student.id || row.status !== "active")) {
+    throw new Error("Could not verify the learner's course access.");
   }
 
 

@@ -1,10 +1,13 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import { academicDeliveryTargets } from "@/lib/academic-catalog";
 import styles from "../academic/academic.module.css";
 
 export const metadata = { title: "Academic Publishing · MAT Admin" };
 
-export default function AcademicPublishingPage() {
+export default async function AcademicPublishingPage() {
+  if (!(await getAdminSession())) redirect("/admin/login");
   return (
     <div className="admin-page">
       <header className="admin-page-head">

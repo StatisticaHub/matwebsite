@@ -18,12 +18,15 @@ export async function academicCollection<T extends { id: string }>(fetchPage: (f
   if (count > maximum) throw new Error("Academic collection exceeds the supported review size.");
   const rows = academicRows(first, 0, size);
   const ids = new Set(rows.map(row => row.id));
-  for (let from = size; from < count; from += size) {
-    const page = await fetchPage(from, from + size - 1);
-    if (academicCount(page) !== count) throw new Error("Academic collection changed during loading. Refresh before continuing.");
-    for (const row of academicRows(page, from, size)) {
-      if (ids.has(row.id)) throw new Error("Duplicate academic record during loading.");
-      ids.add(row.id); rows.push(row);
+  for (let start = size; start < count; start += 4 * size) {
+    const offsets = Array.from({ length: Math.min(4, Math.ceil((count - start) / size)) }, (_, i) => start + i * size);
+    const pages = await Promise.all(offsets.map(from => fetchPage(from, from + size - 1)));
+    for (const [i, page] of pages.entries()) {
+      if (academicCount(page) !== count) throw new Error("Academic collection changed during loading. Refresh before continuing.");
+      for (const row of academicRows(page, offsets[i], size)) {
+        if (ids.has(row.id)) throw new Error("Duplicate academic record during loading.");
+        ids.add(row.id); rows.push(row);
+      }
     }
   }
   return rows;

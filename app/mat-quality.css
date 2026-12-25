@@ -441,3 +441,11 @@
 .mat-a035-pricing .mat-a035-options h3 {font-size:1.15rem;margin:0 0 9px;}
 .mat-a035-options p {font-size:.94rem;line-height:1.65;}
 @media(max-width:760px){.mat-a035-planner,.mat-a035-options{grid-template-columns:minmax(0,1fr);gap:16px;}.mat-a035-estimate{border-left:0;border-top:1px solid #bdcec6;padding:20px 0 0;}}
+
+/* MAT-A09.8: keyboard access without changing workspace layout. */
+.mat-public-skip {position:absolute;z-index:2;inset-block-start:8px;inset-inline-start:12px;max-width:calc(100% - 24px);padding:12px 16px;background:#fff;color:#102f36;border:2px solid #0c5149;border-radius:6px;font-weight:700;transform:translateY(-200%);}
+.mat-public-skip:focus {transform:none;outline:3px solid #0c5149;outline-offset:2px;}
+#mat-public-content {scroll-margin-block-start:92px;}
+@media (forced-colors:active) {
+ .mat-public-skip:focus,.mat-workspace-menu-toggle:focus-visible,.mat-lesson-outline-toggle:focus-visible,.admin-nav-toggle:focus-visible {outline:3px solid Highlight;outline-offset:3px;box-shadow:none;}
+}

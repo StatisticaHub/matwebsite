@@ -1,3 +1,4 @@
+import { sameOriginMutation } from "./api-request-security";
 import { randomUUID } from "node:crypto";
 
 export const LEARNING_MATERIAL_BUCKET = "learning-materials";
@@ -141,22 +142,7 @@ export async function inspectStoredFilePrefix(signedUrl: string, filename: strin
 export const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    return (
-      new URL(origin).host ===
-      request.headers.get("host")
-    );
-  } catch {
-    return false;
-  }
-}
+export const sameOrigin = sameOriginMutation;
 
 export function cleanText(
   value: unknown,

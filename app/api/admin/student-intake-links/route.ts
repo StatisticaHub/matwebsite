@@ -1,3 +1,4 @@
+import { readApiJson, invalidApiJson, sameOriginMutation } from "@/lib/api-request-security";
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
 import { intakeInvitationDraft, sendStudentIntakeInvitation } from "@/lib/email/student";
@@ -8,11 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const allowedExpiryDays = new Set([7, 14, 30, 60]);
 
-function sameOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try { return new URL(origin).host === request.headers.get("host"); } catch { return false; }
-}
+const sameOrigin = sameOriginMutation;
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
@@ -20,10 +17,14 @@ export async function POST(request: NextRequest) {
   if (!session) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
   let body: { studentId?: string; expiryDays?: number; sendEmail?: boolean };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  try { body = await readApiJson(request, 8192);
+  } catch (error) {
+    return invalidApiJson(error);
+  }
 
-  const studentId = String(body.studentId || "");
-  const expiryDays = Number(body.expiryDays || 14);
+  const studentId = typeof body.studentId === "string" ? body.studentId : "";
+  const expiryDays = body.expiryDays === undefined ? 14 : body.expiryDays;
+  if (body.sendEmail !== undefined && typeof body.sendEmail !== "boolean") return NextResponse.json({ error: "Invalid email option." }, { status: 400 });
   const sendEmail = body.sendEmail === true;
   if (!uuidPattern.test(studentId) || !allowedExpiryDays.has(expiryDays)) return NextResponse.json({ error: "Invalid student or expiry." }, { status: 400 });
 
@@ -32,7 +33,8 @@ export async function POST(request: NextRequest) {
   if (studentError || !student) return NextResponse.json({ error: "Student not found." }, { status: 404 });
 
   const now = new Date();
-  await supabase.from("student_intake_links").update({ revoked_at: now.toISOString(), updated_at: now.toISOString() }).eq("student_id", studentId).is("revoked_at", null);
+  const { error: revokeError } = await supabase.from("student_intake_links").update({ revoked_at: now.toISOString(), updated_at: now.toISOString() }).eq("student_id", studentId).is("revoked_at", null);
+  if (revokeError) return NextResponse.json({ error: "Could not revoke previous intake links." }, { status: 500 });
 
   const token = generateIntakeToken();
   const expiresAt = new Date(now.getTime() + expiryDays * 24 * 60 * 60 * 1000).toISOString();
@@ -48,7 +50,7 @@ export async function POST(request: NextRequest) {
     })
     .select("id,student_id,token_preview,expires_at,created_at,last_accessed_at")
     .single();
-  if (error || !link) return NextResponse.json({ error: error?.message || "Could not create intake link." }, { status: 500 });
+  if (error || !link) return NextResponse.json({ error: "Could not create intake link." }, { status: 500 });
 
   await supabase.from("student_onboarding").upsert({ student_id: studentId, status: "awaiting_intake", updated_at: now.toISOString() }, { onConflict: "student_id" });
 
@@ -77,12 +79,15 @@ export async function DELETE(request: NextRequest) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   let body: { linkId?: string };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
-  const linkId = String(body.linkId || "");
+  try { body = await readApiJson(request, 8192);
+  } catch (error) {
+    return invalidApiJson(error);
+  }
+  const linkId = typeof body.linkId === "string" ? body.linkId : "";
   if (!uuidPattern.test(linkId)) return NextResponse.json({ error: "Invalid link." }, { status: 400 });
   const supabase = createAdminClient();
   const now = new Date().toISOString();
   const { error } = await supabase.from("student_intake_links").update({ revoked_at: now, updated_at: now }).eq("id", linkId).is("revoked_at", null);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: "Could not revoke intake link." }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

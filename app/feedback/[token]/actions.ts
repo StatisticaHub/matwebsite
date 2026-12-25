@@ -30,9 +30,10 @@ export async function submitStudentFeedback(formData: FormData) {
     .single();
   if (error || !request) redirect(`${back}?invalid=1`);
   if (request.status !== "requested") redirect(`${back}?submitted=1`);
-  if (new Date(request.request_expires_at).getTime() < Date.now()) redirect(`${back}?expired=1`);
+  const expiry = Date.parse(request.request_expires_at || "");
+  if (!Number.isFinite(expiry) || expiry <= Date.now()) redirect(`${back}?expired=1`);
 
-  const { error: updateError } = await supabase.from("testimonials").update({
+  const { data: saved, error: updateError } = await supabase.from("testimonials").update({
     status: "submitted",
     submitted_at: new Date().toISOString(),
     rating,
@@ -42,9 +43,9 @@ export async function submitStudentFeedback(formData: FormData) {
     consent_to_publish: consent,
     featured: false,
     updated_at: new Date().toISOString(),
-  }).eq("id", request.id).eq("status", "requested");
+  }).eq("id", request.id).eq("status", "requested").eq("request_token", token).gt("request_expires_at", new Date().toISOString()).select("id").maybeSingle();
 
-  if (updateError) redirect(`${back}?error=${encodeURIComponent("We could not save your feedback. Please try again.")}`);
+  if (updateError || saved?.id !== request.id) redirect(`${back}?error=${encodeURIComponent("We could not save your feedback. Please try again.")}`);
   revalidatePath("/admin/testimonials");
   redirect(`${back}?submitted=1`);
 }

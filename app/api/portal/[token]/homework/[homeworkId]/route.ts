@@ -1,3 +1,4 @@
+import { readApiJson, invalidApiJson, sameOriginMutation } from "@/lib/api-request-security";
 import { canSubmitAssignment } from "@/lib/student-assignment-status";
 import { NextRequest, NextResponse } from "next/server";
 import { resolvePortalLink, safeExternalUrl } from "@/lib/student-portal";
@@ -6,15 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 type Params = Promise<{ token: string; homeworkId: string }>;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function sameOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === request.headers.get("host");
-  } catch {
-    return false;
-  }
-}
+const sameOrigin = sameOriginMutation;
 
 export async function POST(request: NextRequest, { params }: { params: Params }) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
@@ -30,9 +23,9 @@ export async function POST(request: NextRequest, { params }: { params: Params })
 
   let body: { note?: string; submissionUrl?: string };
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    body = await readApiJson(request, 32768);
+  } catch (error) {
+    return invalidApiJson(error);
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body) || (body.note != null && typeof body.note !== "string") || (body.submissionUrl != null && typeof body.submissionUrl !== "string")) return NextResponse.json({ error: "Invalid submission." }, { status: 400 });

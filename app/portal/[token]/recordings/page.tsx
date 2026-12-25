@@ -192,7 +192,7 @@ export default async function StudentRecordingsPage({
           <div className="portal-topbar-meta">
             <span>Private learning record</span>
             <strong>{student.name}</strong>
-            <Link href="/portal/logout" className="portal-signout">Sign out</Link>
+            <form method="post" action="/portal/logout" className="portal-signout"><button type="submit" className="mat-student-signout-button">Sign out</button></form>
           </div>
         </header>
 
@@ -301,12 +301,7 @@ export default async function StudentRecordingsPage({
           <span>Private learning record</span>
           <strong>{student.name}</strong>
 
-          <Link
-            href="/portal/logout"
-            className="portal-signout"
-          >
-            Sign out
-          </Link>
+          <form method="post" action="/portal/logout" className="portal-signout"><button type="submit" className="mat-student-signout-button">Sign out</button></form>
         </div>
       </header>
 

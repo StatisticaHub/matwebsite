@@ -17,26 +17,28 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  try {
-    const [notifications, retention] = await Promise.all([
-      runNotificationEngine("cron"),
-      runRetentionEngine("cron"),
-    ]);
-
-    return NextResponse.json({
-      ok: true,
-      notifications,
-      nurture: { sent: 0, failed: 0, skipped: 0, checked: 0, disabled: true },
-      retention,
+  // Wait for both independent engines to settle. Do not repeat either side here:
+  // a failed engine may have already sent mail or written records.
+  const [notifications, retention] = await Promise.allSettled([
+    Promise.resolve().then(() => runNotificationEngine("cron")),
+    Promise.resolve().then(() => runRetentionEngine("cron")),
+  ]);
+  if (notifications.status !== "fulfilled" || retention.status !== "fulfilled") {
+    console.error("MAT scheduled operations incomplete", {
+      notifications: notifications.status,
+      retention: retention.status,
     });
-  } catch (error) {
-    console.error("MAT operations cron failed", error);
-
-    return NextResponse.json(
-      {
-        error: "Scheduled operations failed.",
-      },
-      { status: 500 },
-    );
+    return NextResponse.json({
+      ok: false,
+      error: "Scheduled operations did not fully complete. Review existing records before a manual rerun.",
+      notifications: notifications.status === "fulfilled" ? "completed" : "incomplete",
+      retention: retention.status === "fulfilled" ? "completed" : "incomplete",
+    }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
+  return NextResponse.json({
+    ok: true,
+    notifications: notifications.value,
+    nurture: { sent: 0, failed: 0, skipped: 0, checked: 0, disabled: true },
+    retention: retention.value,
+  }, { headers: { "Cache-Control": "no-store" } });
 }

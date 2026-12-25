@@ -28,7 +28,7 @@ export default async function MatStudentAccount({ student, token }: {
     <header className="mat-account-header">
       <a href="/" className="mat-account-brand">My Academic Tutor <small>Student workspace</small></a>
       {token ? <MatStudentNavigation token={token} active="help"/> : <MatWorkspaceNav className="mat-account-nav mat-a05-nav" label="Student account navigation" studentDisclosure><a href={workspace}>My learning</a><a href="/portal/payments">Payments</a><a href="/portal/me" aria-current="page">My account</a><a href="/portal/open?view=help">Get help</a></MatWorkspaceNav>}
-      <a href="/portal/logout" className="mat-account-signout">Sign out</a>
+      <form method="post" action="/portal/logout" className="mat-account-signout"><button type="submit" className="mat-student-signout-button">Sign out</button></form>
     </header>
     <div id="mat-account-main" tabIndex={-1} className="mat-account-main">
       <div className="mat-account-hero"><div><span className="mat-account-kicker">Your student account</span><h1>{token ? "Account & support" : "My account"}</h1><p>Manage your learning preferences and contact the MAT team.</p></div><a href={workspace} className="mat-account-primary">Open my learning workspace</a></div>

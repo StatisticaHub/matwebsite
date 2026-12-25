@@ -1574,12 +1574,7 @@ export default async function StudentPortalPage({
             {student.name}
           </strong>
 
-          <a
-            href="/portal/logout"
-            className="portal-signout"
-          >
-            Sign out
-          </a>
+          <form method="post" action="/portal/logout" className="portal-signout"><button type="submit" className="mat-student-signout-button">Sign out</button></form>
         </div>
 
       </header>

@@ -1,10 +1,13 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import AdminCommandCentre from "@/components/AdminCommandCentre";
 
 export const metadata = { title: "MAT Admin · Overview" };
 export const dynamic = "force-dynamic";
 
-export default function AdminDashboard() {
+export default async function AdminDashboard() {
+  if (!(await getAdminSession())) redirect("/admin/login");
   return (
     <div className="admin-page mat-admin-home">
       <header className="admin-page-head mat-admin-home-head">

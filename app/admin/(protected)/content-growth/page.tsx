@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import {
   createContentGrowthItem,
@@ -57,6 +59,7 @@ function normaliseLandingPage(value: string | null) {
 }
 
 export default async function ContentGrowthPage({ searchParams }: { searchParams: Search }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const params = await searchParams;
   const supabase = createAdminClient();
   const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();

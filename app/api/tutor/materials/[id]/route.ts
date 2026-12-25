@@ -1,3 +1,4 @@
+import { privateStorageUrl, PRIVATE_DOWNLOAD_HEADERS } from "@/lib/private-storage-url";
 import {
   NextResponse,
 } from "next/server";
@@ -37,7 +38,7 @@ export async function GET(
   if (!session) {
     return NextResponse.json(
       { error: "Unauthorized." },
-      { status: 401 },
+      { status: 401, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
@@ -48,7 +49,7 @@ export async function GET(
   if (!uuidPattern.test(id)) {
     return NextResponse.json(
       { error: "Invalid material." },
-      { status: 400 },
+      { status: 400, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
@@ -71,6 +72,7 @@ export async function GET(
   if (
     error ||
     !material ||
+    material.id !== id ||
     material.status !==
       "active" ||
     material.material_type !==
@@ -84,7 +86,7 @@ export async function GET(
   ) {
     return NextResponse.json(
       { error: "Material not found." },
-      { status: 404 },
+      { status: 404, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
@@ -95,7 +97,7 @@ export async function GET(
     .from(
       "tutoring_engagements",
     )
-    .select("id")
+    .select("id,student_id,tutor_id")
     .eq(
       "id",
       material.engagement_id,
@@ -110,10 +112,11 @@ export async function GET(
     )
     .maybeSingle();
 
-  if (engagementError || !engagement) {
+  if (engagementError || !engagement || engagement.id !== material.engagement_id ||
+      engagement.student_id !== material.student_id || engagement.tutor_id !== session.tutor.id) {
     return NextResponse.json(
       { error: "Material not found." },
-      { status: 404 },
+      { status: 404, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
@@ -133,30 +136,16 @@ export async function GET(
       },
     );
 
-  if (
-    signedError ||
-    !data?.signedUrl
-  ) {
+  const target = privateStorageUrl(data?.signedUrl, process.env.NEXT_PUBLIC_SUPABASE_URL);
+  if (signedError || !target) {
     return NextResponse.json(
       {
         error:
           "Could not open this file.",
       },
-      { status: 500 },
+      { status: 500, headers: PRIVATE_DOWNLOAD_HEADERS },
     );
   }
 
-  const response =
-    NextResponse.redirect(
-      data.signedUrl,
-      302,
-    );
-
-  response.headers.set(
-    "Cache-Control",
-    "private, no-store, max-age=0",
-  );
-
-  response.headers.set("Referrer-Policy", "no-referrer");
-  return response;
+  return NextResponse.redirect(target, { status: 302, headers: PRIVATE_DOWNLOAD_HEADERS });
 }

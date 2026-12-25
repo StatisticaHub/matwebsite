@@ -1,9 +1,12 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import { academicSubjectPlans, plannedCourseCount } from "@/lib/academic-catalog";
 import styles from "../academic/academic.module.css";
 
 export const metadata = { title: "Tutor Academy · MAT Admin" };
 
-export default function TutorAcademyPage() {
+export default async function TutorAcademyPage() {
+  if (!(await getAdminSession())) redirect("/admin/login");
   return (
     <div className="admin-page">
       <header className="admin-page-head">

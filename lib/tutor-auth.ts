@@ -25,7 +25,7 @@ export async function getTutorAccountSession(): Promise<TutorSession | null> {
 
   const { data, error } = await supabase.auth.getUser();
 
-  if (error || !data.user) return null;
+  if (error || !data.user || data.user.is_anonymous === true) return null;
 
   const admin = createAdminClient();
 
@@ -37,7 +37,7 @@ export async function getTutorAccountSession(): Promise<TutorSession | null> {
     .in("status", ["active", "pending"])
     .maybeSingle();
 
-  if (tutorError || !tutor) return null;
+  if (tutorError || !tutor || !tutor.id || tutor.auth_user_id !== data.user.id || tutor.portal_enabled !== true || !["active", "pending"].includes(tutor.status)) return null;
 
   return {
     user: data.user,

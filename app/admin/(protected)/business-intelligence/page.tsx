@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import Link from "next/link";
 import {
   loadBusinessIntelligence,
@@ -94,6 +96,7 @@ function Funnel({ leads, trials, students, active }: { leads: number; trials: nu
 }
 
 export default async function BusinessIntelligencePage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const params = await searchParams;
   const requested = params.range;
   const range: AttributionRange = requested === "30" || requested === "all" ? requested : "90";

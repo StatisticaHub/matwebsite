@@ -39,7 +39,7 @@ export default function TutorSidebarNav({ tutorName, email }: Props) {
             <span className="tutor-nav-label">{group.label}</span>
             {group.items.map(item => {
               const active = item.href === "/tutor" ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return <Link key={item.href} href={item.href} className={active ? "is-active" : undefined} aria-current={active ? "page" : undefined}>{item.label}</Link>;
+              return <Link key={item.href} href={item.href} prefetch={false} className={active ? "is-active" : undefined} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>;
             })}
           </div>
         ))}

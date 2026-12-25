@@ -14,6 +14,7 @@ export async function POST(request: NextRequest) {
   if (!parentInterestEnabled()) return respond({ error: 'Parent interest registration is not yet open.' }, 503);
   try {
     if (request.headers.get('origin') !== request.nextUrl.origin) return respond({ error: 'Invalid origin.' }, 403);
+    if (request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') return respond({ error: 'Invalid request.' }, 400);
     let raw: Record<string, unknown>;
     try {
       const parsed: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await readBoundedBody(request, 8192)));

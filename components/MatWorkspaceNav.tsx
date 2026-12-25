@@ -25,9 +25,10 @@ export default function MatWorkspaceNav({ children, className, label, studentDis
     </button>
     <nav id={id} className={`${className} mat-workspace-menu${open ? " is-expanded" : ""}`} aria-label={label}
       onKeyDown={dismiss}
-      onClick={event => {
+      // Capture before Next Link handles the click and prevents its native default.
+      onClickCapture={event => {
         if (!(event.target instanceof Element) || !event.target.closest("a[href]")) return;
-        if (studentDisclosure && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented)) return;
+        if (studentDisclosure && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented || event.button !== 0)) return;
         if (studentDisclosure && open && toggle.current?.getClientRects().length) toggle.current?.focus();
         setOpen(false);
       }}>
@@ -39,8 +40,16 @@ export default function MatWorkspaceNav({ children, className, label, studentDis
 export function MatLessonOutline({ children }: { children: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  return <aside className="mat-lms-outline" aria-label="Course outline">
-    <button type="button" className="mat-lesson-outline-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(v => !v)}>
+  const toggle = useRef<HTMLButtonElement>(null);
+  return <aside className="mat-lms-outline" aria-label="Course outline" onKeyDown={event => {
+    if (open && event.key === "Escape" && !event.defaultPrevented && toggle.current?.getClientRects().length) {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      toggle.current.focus();
+    }
+  }}>
+    <button ref={toggle} type="button" className="mat-lesson-outline-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(v => !v)}>
       {open ? "Hide course outline" : "Show course outline"}<span aria-hidden="true">{open ? "−" : "+"}</span>
     </button>
     <div id={id} className={`mat-lesson-outline-content${open ? " is-expanded" : ""}`}>{children}</div>

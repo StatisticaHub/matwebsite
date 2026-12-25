@@ -1,3 +1,4 @@
+import { readApiJson, invalidApiJson, sameOriginMutation } from "@/lib/api-request-security";
 import {
   NextRequest,
   NextResponse,
@@ -24,31 +25,7 @@ const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
-function sameOrigin(
-  request: NextRequest,
-) {
-  const origin =
-    request.headers.get(
-      "origin",
-    );
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    return (
-      new URL(
-        origin,
-      ).host ===
-      request.headers.get(
-        "host",
-      )
-    );
-  } catch {
-    return false;
-  }
-}
+const sameOrigin = sameOriginMutation;
 
 
 export async function POST(
@@ -119,8 +96,9 @@ export async function POST(
 
 
   let input: unknown;
-  try { input = await request.json(); } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  try { input = await readApiJson(request, 20000);
+  } catch (error) {
+    return invalidApiJson(error);
   }
   if (!validSupportBody(input)) {
     return NextResponse.json({ error: "Please enter a valid request." }, { status: 400 });

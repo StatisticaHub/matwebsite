@@ -22705,3 +22705,7 @@ html {
   .mat-lms .mat-flagship-reader .portal-lesson-content-section {padding: 18px 12px;}
   .mat-lms .mat-flagship-reader .portal-lesson-reader-header {padding: 18px;}
 }
+
+/* A09.2 — native POST sign-out button */
+.mat-student-signout-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 .25rem; min-height: 44px; cursor: pointer; text-decoration: underline; }
+.mat-student-signout-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

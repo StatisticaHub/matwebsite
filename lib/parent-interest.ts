@@ -4,7 +4,7 @@ export const parentSubjects = ['Mathematics', 'Statistics', 'Data Science', 'Bio
 export const parentLevels = ['Secondary school', 'GCSE / IGCSE', 'A-level / IB', 'AP / high school', 'Other'] as const;
 export const parentAgeBands = ['Under 13', '13–15', '16–17'] as const;
 export function parseParentInterest(raw: Record<string, unknown>) {
-  const email = typeof raw.email === 'string' ? raw.email.trim().toLowerCase() : '';
+  const email = typeof raw.email === 'string' && raw.email.length <= 254 && !/[\x00-\x1f\x7f]/.test(raw.email) ? raw.email.trim().toLowerCase() : '';
   const country = parentCountries.find(v => v === raw.country);
   if (raw.adultGuardian !== 'yes' || raw.contactPermission !== 'yes') return null;
   if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return null;

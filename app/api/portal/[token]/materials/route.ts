@@ -1,3 +1,5 @@
+import { privateStorageUrl } from "@/lib/private-storage-url";
+import { readApiJson, invalidApiJson } from "@/lib/api-request-security";
 import { canSubmitAssignment } from "@/lib/student-assignment-status";
 import {
   NextRequest,
@@ -159,12 +161,9 @@ export async function POST(
   let body: UploadBody;
 
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid request." },
-      { status: 400 },
-    );
+    body = await readApiJson(request, 65536);
+  } catch (error) {
+    return invalidApiJson(error);
   }
 
   const engagementId =
@@ -355,12 +354,9 @@ export async function PUT(
 
   try {
     body =
-      await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid request." },
-      { status: 400 },
-    );
+      await readApiJson(request, 65536);
+  } catch (error) {
+    return invalidApiJson(error);
   }
 
   const engagementId =
@@ -531,10 +527,11 @@ export async function PUT(
   // Validate actual stored bytes before exposing the material to either party.
   const { data: inspection, error: inspectionError } = await supabase.storage
     .from(LEARNING_MATERIAL_BUCKET).createSignedUrl(storagePath, 60);
-  if (inspectionError || !inspection?.signedUrl) {
+  const inspectionTarget = privateStorageUrl(inspection?.signedUrl, process.env.NEXT_PUBLIC_SUPABASE_URL);
+  if (inspectionError || !inspectionTarget) {
     return NextResponse.json({ error: "File verification is temporarily unavailable." }, { status: 503 });
   }
-  const contentCheck = await inspectStoredFilePrefix(inspection.signedUrl, filename, verified.sizeBytes);
+  const contentCheck = await inspectStoredFilePrefix(inspectionTarget.href, filename, verified.sizeBytes);
   if (contentCheck !== "valid") {
     return NextResponse.json({ error: contentCheck === "invalid"
       ? "The uploaded file contents do not match the selected file format."

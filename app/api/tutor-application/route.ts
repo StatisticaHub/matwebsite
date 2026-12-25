@@ -1,3 +1,4 @@
+import { sameOriginMutation } from "@/lib/api-request-security";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasServerSupabaseConfig } from "@/lib/supabase/config";
@@ -11,19 +12,7 @@ export const runtime = "nodejs";
 const MAX_CERTIFICATE_BYTES = 10 * 1024 * 1024;
 const MAX_APPLICATION_BODY_BYTES = 12 * 1024 * 1024;
 
-function sameOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-
-  if (!origin) {
-    return false;
-  }
-
-  try {
-    return new URL(origin).host === request.nextUrl.host;
-  } catch {
-    return false;
-  }
-}
+const sameOrigin = sameOriginMutation;
 
 const allowedCertificateTypes = new Map([
   ["application/pdf", "pdf"],

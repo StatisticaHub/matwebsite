@@ -20,7 +20,10 @@ export default function AdminSidebarNav({ openSessionRequests, openGeneralSuppor
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented &&
+          event.target instanceof Element &&
+          (event.target.closest("#admin-navigation") || toggleRef.current?.contains(event.target))) {
+        event.preventDefault();
         setOpen(false);
         if (toggleRef.current?.getClientRects().length) toggleRef.current.focus();
       }
@@ -60,7 +63,11 @@ export default function AdminSidebarNav({ openSessionRequests, openGeneralSuppor
   function renderLink(item: Item, sectionActive = false) {
     const active = matches(pathname, item.href);
     return (
-      <Link key={item.href} href={item.href} onClick={() => setOpen(false)}
+      <Link key={item.href} href={item.href} prefetch={false} onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented || event.button !== 0) return;
+        if (open && toggleRef.current?.getClientRects().length) toggleRef.current.focus();
+        setOpen(false);
+      }}
         className={`admin-nav-link${active ? " is-active" : sectionActive ? " mat-admin-section-active" : ""}`}
         aria-current={pathname === item.href ? "page" : undefined}>
         <span>{item.label}</span>

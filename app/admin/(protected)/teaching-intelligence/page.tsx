@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import styles from "../academic/academic.module.css";
 
 export const metadata = { title: "Teaching Intelligence · MAT Admin" };
@@ -13,7 +15,8 @@ const areas = [
   ["Mastery criteria", "Observable evidence that a learner can define, calculate, derive, interpret, critique and transfer a concept."],
 ] as const;
 
-export default function TeachingIntelligencePage() {
+export default async function TeachingIntelligencePage() {
+  if (!(await getAdminSession())) redirect("/admin/login");
   return (
     <div className="admin-page">
       <header className="admin-page-head">

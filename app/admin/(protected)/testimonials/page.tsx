@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { moderateTestimonial, requestStudentTestimonial } from "@/app/admin/testimonial-actions";
 import { createManualTestimonial } from "@/app/admin/manual-testimonial-actions";
@@ -13,6 +15,7 @@ function dateTime(value: string | null) {
 }
 
 export default async function TestimonialsAdminPage({ searchParams }: { searchParams: Search }) {
+  if (!(await getAdminSession())) redirect("/admin/login");
   const params = await searchParams;
   const supabase = createAdminClient();
   const [{ data: testimonials, error }, { data: engagements }] = await Promise.all([
