@@ -164,3 +164,33 @@
   .home :global(.mat-a03-principles-grid strong), .home :global(.mat-a03-principles-grid span), .home :global(.mat2-closing) h2, .home :global(.mat2-closing) p { color: CanvasText; }
   .home :global(.mat2-closing .mat2-primary:focus-visible) { outline-color: Highlight; }
 }
+
+/* R04: scientific editorial artwork and meaningful subject notation. */
+.home .atlas { margin:0; min-width:0; overflow:hidden; border-radius:18px; border:1px solid #385e53; background:#153c37; box-shadow:0 20px 48px rgba(16,47,54,.15); }
+.home .atlas img { display:block; width:100%; height:auto; aspect-ratio:24/19; object-fit:contain; border-radius:0; }
+.home .atlasCaption { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px 12px; padding:11px 16px; color:#ecf4e9; font-size:.8rem; font-weight:650; background:#103e39; }
+.home .atlasCaption span { color:#c9ded0; font-size:.68rem; font-weight:400; }
+.home .subjectTop { position:relative; min-height:110px; padding:10px 12px; justify-content:center; }
+.home .subjectNumber { position:absolute; top:8px; left:10px; font-size:.72rem; }
+.home .subjectMark { display:block; width:100%; max-width:240px; height:auto; aspect-ratio:20/9; overflow:visible; }
+.home .notation { display:block; font-family:Georgia, 'Times New Roman', serif; font-weight:500; font-size:clamp(.94rem,1.5vw,1.1rem); color:var(--subject-accent); letter-spacing:.015em; line-height:1.4; }
+.home .subjectCard { gap:10px; }
+.home .subjectFooter { display:flex; flex-wrap:wrap; gap:12px 28px; align-items:center; }
+.home .subjectFooter a { min-height:44px; display:inline-flex; align-items:center; }
+.home .courseArt { border-radius:10px; background:#e9f1e9; color:#24675b; min-height:92px; display:grid; place-items:center; padding:8px; }
+.home .courseCard:nth-child(2) .courseArt { background:#f3eddd; color:#80632b; }
+.home .courseCard:nth-child(3) .courseArt { background:#e9eff6; color:#355d80; }
+.home .courseArt .subjectMark { width:100%; max-width:210px; color:inherit; }
+@media(max-width:540px){.home .atlasCaption { padding:10px 12px; }.home .subjectTop{min-height:100px}.home .subjectMark{max-width:220px}.home .notation{font-size:1rem}.home .subjectFooter{gap:0 18px}}
+@media(forced-colors:active){.home .atlas,.home .courseArt{border:1px solid CanvasText}.home .notation,.home .atlasCaption,.home .atlasCaption span{color:CanvasText}}
+
+/* R05: larger, annotated academic diagrams and readable explanations. */
+.home .subjectTop { min-height: 160px; padding: 18px 8px 4px; align-items: center; }
+.home .subjectMark { max-width: 320px; aspect-ratio: 320/174; }
+.home .subjectNumber { top: 5px; left: 8px; }
+.home .subjectCard .conceptExplanation { font-size:.85rem; line-height:1.48; color:#365950; padding:9px 11px; border-left:2px solid var(--subject-accent); background:var(--subject-tint); border-radius:0 6px 6px 0; }
+.home .notation { font-size:1.03rem; letter-spacing:0; overflow-wrap:anywhere; }
+.home .courseArt .subjectMark { max-width:280px; }
+@media(min-width:881px) and (max-width:1100px){.home .subjectGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.home .subjectTop{min-height:135px}.home .subjectMark{max-width:320px}}
+@media(forced-colors:active){.home .subjectCard .conceptExplanation{color:CanvasText;border-color:CanvasText}}
