@@ -49,3 +49,118 @@
 @media (max-width: 540px) { .home .courseGrid { grid-template-columns: minmax(0,1fr); gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .home .subjectCard { transition: none; } }
 @media (forced-colors: active) { .home .subjectDetails summary:focus-visible, .home .courseCard a:focus-visible { outline-color: Highlight; } .home .courseCard { border: 1px solid CanvasText; } .home .subjectMark { color: CanvasText; } }
+
+/* R03 — homepage-only editorial polish. No new assets or behaviours. */
+.home {
+  --home-forest: #103e39;
+  --home-ink: #152f33;
+  --home-sage: #e7efe8;
+  --home-gold: #88642c;
+  --home-line: #d7e1d8;
+}
+.home :global(.mat-home-hero) {
+  background: radial-gradient(ellipse at 85% 10%, #e8eee2 0%, transparent 55%), #f9f7f0;
+  padding-block: clamp(36px, 5.8vw, 84px);
+}
+.home :global(.mat-home-hero-grid) { gap: clamp(24px, 4.4vw, 66px); }
+.home:global(.mat2-public) :global(.mat-home-hero) h1 {
+  font-size: clamp(2.65rem, 4.4vw, 4.6rem);
+  line-height: 1.04; letter-spacing: -.045em;
+  margin-bottom: 24px;
+}
+.home:global(.mat2-public) :global(.mat-home-hero .mat2-kicker) {
+  display: flex; align-items: center; gap: 10px; letter-spacing: .13em;
+}
+.home:global(.mat2-public) :global(.mat-home-hero .mat2-kicker)::before {
+  content: ''; width: 24px; height: 2px; background: var(--home-gold); flex: none;
+}
+.home:global(.mat2-public) :global(.mat-home-hero .mat-home-lead) { max-width: 45ch; line-height: 1.68; }
+.home :global(.mat-home-art) {
+  border-radius: 22px 22px 64px 22px;
+  border: 1px solid #c9d4c9;
+  box-shadow: 0 18px 42px rgba(19,58,49,.10);
+}
+.home :global(.mat-home-hero .mat2-primary), .home :global(.mat-home-hero .mat2-secondary) {
+  min-height: 52px; border-radius: 9px; padding-inline: 22px;
+}
+.home :global(.mat-home-hero .mat2-primary) { box-shadow: 0 5px 12px rgba(12,91,80,.16); }
+.home :global(.mat-a03-principles) { background: #103e39; border-bottom: 0; }
+.home :global(.mat-a03-principles-grid) { padding-block: 23px; gap: 24px; }
+.home :global(.mat-a03-principles-grid > div) { border-color: #547b6e; }
+.home :global(.mat-a03-principles-grid strong) { color: #fff; font-size: .96rem; }
+.home :global(.mat-a03-principles-grid span) { color: #d4e6dd; font-size: .86rem; }
+.home :global(.mat2-section) { padding-block: clamp(46px, 6.2vw, 90px); }
+.home :global(.mat2-section) h2 { color: var(--home-ink); text-wrap: balance; }
+.home :global(.mat2-section .mat2-kicker) { letter-spacing: .15em; margin-bottom: 12px; }
+.home :global(.mat-home-subjects) { background: #faf9f5; }
+.home .subjectGrid { gap: 18px; margin-block: 30px 24px; }
+.home .subjectCard {
+  --subject-accent: #1c6254;
+  --subject-tint: #e7f0e9;
+  border: 1px solid var(--home-line); border-radius: 17px;
+  padding: clamp(18px, 2vw, 26px); gap: 13px;
+  background: #fff; box-shadow: 0 3px 14px rgba(16,47,54,.035);
+}
+.home .subjectCard:nth-child(2) { --subject-accent: #6a542a; --subject-tint: #f2eddf; }
+.home .subjectCard:nth-child(3) { --subject-accent: #315879; --subject-tint: #e9eff5; }
+.home .subjectCard:nth-child(4) { --subject-accent: #864957; --subject-tint: #f5eaf0; }
+.home .subjectCard:nth-child(5) { --subject-accent: #4c527e; --subject-tint: #edecf6; }
+.home .subjectCard:nth-child(6) { --subject-accent: #436b42; --subject-tint: #edf2e4; }
+.home .subjectTop { border-radius: 10px; padding: 12px 14px; min-height: 84px; background: var(--subject-tint); }
+.home .subjectNumber { color: var(--subject-accent); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.home .subjectMark { width: 112px; height: 62px; max-width: 65%; padding: 0; background: transparent; color: var(--subject-accent); }
+.home .subjectCard h3 { font-size: clamp(1.22rem, 1.75vw, 1.48rem); }
+.home .subjectCard h3 a { overflow-wrap: anywhere; }
+.home .subjectCard p { color: #4c6461; }
+.home .subjectDetails { border-color: var(--home-line); }
+.home .subjectDetails summary { font-weight: 700; }
+.home .subjectDetails[open] .disclosureMark { color: var(--subject-accent); }
+.home .topics li { background: var(--subject-tint); color: var(--subject-accent); }
+.home :global(.mat2-option-grid) { gap: 18px; }
+.home :global(.mat2-option-grid article) {
+  border-radius: 16px; border-top: 3px solid #38786a;
+  background: #fff; box-shadow: 0 5px 20px rgba(16,47,54,.035);
+}
+.home :global(.mat2-option-grid article:nth-child(2)) { border-top-color: var(--home-gold); }
+.home :global(.mat2-option-grid h3) { margin-top: 3px; }
+.home .courseGrid { gap: 18px; }
+.home .courseCard { background: #fff; border-radius: 15px; border-top: 3px solid #38786a; box-shadow: 0 4px 16px rgba(16,47,54,.045); }
+.home .courseCard:nth-child(2) { border-top-color: #9a783c; }
+.home .courseCard:nth-child(3) { border-top-color: #54738a; }
+.home .courseEyebrow { letter-spacing: .035em; }
+.home [data-home-leads] :global(.mat2-founder) { border-radius: 16px; background: #fff; box-shadow: 0 4px 18px rgba(16,47,54,.045); }
+.home [data-home-leads] :global(.mat2-founder-mark) { background: #103e39; color: #fff; border-color: #103e39; }
+.home [data-home-leads] :global(.mat2-founder-education) { border-left-color: #a58a53; }
+.home :global(.mat2-reviews .testimonial-card) { border-radius: 16px; }
+.home :global(.mat-a03-steps) { gap: 18px; }
+.home :global(.mat-a03-steps li) { background: #fff; padding: 22px; border: 1px solid var(--home-line); border-top: 3px solid #38786a; border-radius: 14px; }
+.home :global(.mat2-closing) { background: #103e39; }
+.home :global(.mat2-closing) h2 { color: #fff; }
+.home :global(.mat2-closing) p { color: #d8e9df; }
+.home :global(.mat2-closing .mat2-primary) { border-radius: 9px; background: #f8f5e8; color: #103e39; }
+.home :global(.mat2-closing .mat2-primary:focus-visible) { outline-color: #f8f5e8; }
+@media (max-width: 900px) {
+  .home:global(.mat2-public) :global(.mat-home-hero) h1 { font-size: clamp(2.45rem, 5vw, 3.8rem); }
+}
+@media (max-width: 700px) {
+  .home :global(.mat-home-hero) { padding-block: 32px 28px; }
+  .home:global(.mat2-public) :global(.mat-home-hero) h1 { font-size: clamp(2.25rem, 8.4vw, 3.5rem); line-height: 1.09; text-wrap: initial; }
+  .home :global(.mat-home-art) { border-radius: 14px 14px 36px 14px; }
+  .home :global(.mat-a03-principles-grid) { gap: 12px; }
+  .home :global(.mat-a03-steps) { gap: 12px; }
+}
+@media (max-width: 540px) {
+  .home .subjectGrid, .home .courseGrid { gap: 12px; }
+  .home .subjectTop { min-height: 74px; padding: 8px 12px; }
+  .home .subjectMark { width: 100px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home :global(.mat2-primary), .home :global(.mat2-secondary), .home :global(.mat2-option-grid article) { transition: none; transform: none; }
+  .home :global(.mat2-primary:hover), .home :global(.mat2-secondary:hover), .home :global(.mat2-option-grid article:hover) { transform: none; }
+}
+@media (forced-colors: active) {
+  .home .subjectTop, .home .subjectCard, .home .courseCard, .home :global(.mat-home-art), .home :global(.mat-a03-steps li), .home :global(.mat2-option-grid article), .home [data-home-leads] :global(.mat2-founder) { border: 1px solid CanvasText; box-shadow: none; }
+  .home .subjectMark, .home .subjectNumber, .home .topics li { color: CanvasText; }
+  .home :global(.mat-a03-principles-grid strong), .home :global(.mat-a03-principles-grid span), .home :global(.mat2-closing) h2, .home :global(.mat2-closing) p { color: CanvasText; }
+  .home :global(.mat2-closing .mat2-primary:focus-visible) { outline-color: Highlight; }
+}

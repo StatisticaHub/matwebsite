@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { requireVerifiedAdult } from "@/lib/safeguarding-access";
 import { getAdminSession } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -20,8 +21,10 @@ async function adminContext() {
 }
 
 function value(formData: FormData, key: string) {
-  const raw = formData.get(key);
-  return typeof raw === "string" ? raw.trim() : "";
+  const values = formData.getAll(key);
+  const raw = values[0];
+  if (values.length !== 1 || typeof raw !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) throw new Error("Invalid course assignment request.");
+  return raw;
 }
 
 async function getOrCreateLearnerProfile(
@@ -35,7 +38,7 @@ async function getOrCreateLearnerProfile(
     .maybeSingle();
 
   if (existingError) {
-    throw new Error(existingError.message);
+    throw new Error("Could not verify learner profile.");
   }
 
   if (existing) {
@@ -49,7 +52,7 @@ async function getOrCreateLearnerProfile(
     .maybeSingle();
 
   if (studentError) {
-    throw new Error(studentError.message);
+    throw new Error("Could not verify student.");
   }
 
   if (!student) {
@@ -70,185 +73,77 @@ async function getOrCreateLearnerProfile(
 
   if (createError || !created) {
     throw new Error(
-      createError?.message || "Could not create learner profile.",
+      "Could not create learner profile. Refresh and try again.",
     );
   }
 
   return created;
 }
 
-export async function assignLearnerAcademicCourse(
-  formData: FormData,
-) {
-  const { session, supabase } = await adminContext();
+const assignedStatuses = ["assigned", "active", "paused", "completed"];
 
-  const studentId = value(formData, "studentId");
-  const courseId = value(formData, "courseId");
-
-  if (!studentId || !courseId) {
-    return;
-  }
-
-  const { data: course, error: courseError } = await supabase
-    .from("academic_courses")
-    .select("id")
-    .eq("id", courseId)
-    .eq("lifecycle_status", "published")
-    .maybeSingle();
-
-  if (courseError) {
-    throw new Error(courseError.message);
-  }
-
-  if (!course) {
-    throw new Error("Only published academic courses may be assigned.");
-  }
-
-  const learner = await getOrCreateLearnerProfile(
-    supabase,
-    studentId,
-  );
-
-  const { data: existing, error: existingError } = await supabase
-    .from("learner_course_enrollments")
-    .select("id,status")
-    .eq("learner_id", learner.id)
-    .eq("course_id", course.id)
-    .maybeSingle();
-
-  if (existingError) {
-    throw new Error(existingError.message);
-  }
-
-  if (!existing) {
-    const { error: insertError } = await supabase
-      .from("learner_course_enrollments")
-      .insert({
-        learner_id: learner.id,
-        course_id: course.id,
-        status: "assigned",
-        source_kind: "admin",
-        assigned_by_user_id: session.user.id,
-      });
-
-    if (insertError) {
-      throw new Error(insertError.message);
-    }
-  }
-
+function refreshCourseViews(studentId: string) {
   revalidatePath(`/admin/students/${studentId}`);
+  revalidatePath("/portal/[token]", "layout");
+  revalidatePath("/tutor", "layout");
 }
 
-export async function setLearnerAcademicLesson(
-  formData: FormData,
-) {
-  const { supabase } = await adminContext();
+export async function assignLearnerAcademicCourse(formData: FormData) {
+  const { session, supabase } = await adminContext();
+  const studentId = value(formData, "studentId");
+  const courseId = value(formData, "courseId");
+  const { data: course, error: courseError } = await supabase
+    .from("academic_courses").select("id").eq("id", courseId)
+    .eq("lifecycle_status", "published").maybeSingle();
+  if (courseError || course?.id !== courseId) throw new Error("Only published academic courses may be assigned.");
+  await requireVerifiedAdult(supabase, studentId);
+  const learner = await getOrCreateLearnerProfile(supabase, studentId);
+  const { data: existing, error: existingError } = await supabase
+    .from("learner_course_enrollments")
+    .select("id,learner_id,course_id,status,started_at,completed_at,updated_at")
+    .eq("learner_id", learner.id).eq("course_id", courseId).maybeSingle();
+  if (existingError) throw new Error("Could not verify course enrollment. Refresh and try again.");
+  if (existing) {
+    if (existing.learner_id !== learner.id || existing.course_id !== courseId) throw new Error("Course enrollment ownership could not be verified.");
+    if (existing.status === "withdrawn") {
+      // Reuse the original enrollment and all its dependent learning records.
+      const status = existing.completed_at ? "completed" : existing.started_at ? "active" : "assigned";
+      const { data, error } = await supabase.from("learner_course_enrollments")
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq("id", existing.id).eq("learner_id", learner.id).eq("course_id", courseId)
+        .eq("status", "withdrawn").eq("updated_at", existing.updated_at).select("id").maybeSingle();
+      if (error || data?.id !== existing.id) throw new Error("Enrollment changed or could not be restored. Refresh and try again.");
+    } else if (!assignedStatuses.includes(existing.status)) {
+      throw new Error("This enrollment requires review before assignment.");
+    }
+  } else {
+    const { error } = await supabase.from("learner_course_enrollments").insert({
+      learner_id: learner.id, course_id: courseId, status: "assigned",
+      source_kind: "admin", assigned_by_user_id: session.user.id,
+    });
+    if (error) throw new Error("Course assignment could not be confirmed. Refresh before trying again.");
+  }
+  refreshCourseViews(studentId);
+}
 
+export async function unassignLearnerAcademicCourse(formData: FormData) {
+  const { supabase } = await adminContext();
   const studentId = value(formData, "studentId");
   const enrollmentId = value(formData, "enrollmentId");
-  const lessonId = value(formData, "lessonId");
-
-  if (!studentId || !enrollmentId || !lessonId) {
-    return;
+  const { data: learner, error: learnerError } = await supabase.from("learner_profiles")
+    .select("id,student_id").eq("student_id", studentId).maybeSingle();
+  if (learnerError || learner?.student_id !== studentId) throw new Error("Learner profile could not be verified.");
+  const { data: enrollment, error: enrollmentError } = await supabase.from("learner_course_enrollments")
+    .select("id,learner_id,course_id,status,updated_at").eq("id", enrollmentId)
+    .eq("learner_id", learner.id).maybeSingle();
+  if (enrollmentError || enrollment?.id !== enrollmentId || enrollment.learner_id !== learner.id) throw new Error("Course enrollment could not be verified.");
+  if (enrollment.status !== "withdrawn") {
+    if (!assignedStatuses.includes(enrollment.status)) throw new Error("This enrollment requires review before withdrawal.");
+    const { data, error } = await supabase.from("learner_course_enrollments")
+      .update({ status: "withdrawn", updated_at: new Date().toISOString() })
+      .eq("id", enrollment.id).eq("learner_id", learner.id).eq("course_id", enrollment.course_id)
+      .eq("status", enrollment.status).eq("updated_at", enrollment.updated_at).select("id").maybeSingle();
+    if (error || data?.id !== enrollment.id) throw new Error("Enrollment changed or could not be withdrawn. Refresh and try again.");
   }
-
-  const { data: learner, error: learnerError } = await supabase
-    .from("learner_profiles")
-    .select("id")
-    .eq("student_id", studentId)
-    .maybeSingle();
-
-  if (learnerError) {
-    throw new Error(learnerError.message);
-  }
-
-  if (!learner) {
-    throw new Error("Learner profile not found.");
-  }
-
-  const { data: enrollment, error: enrollmentError } =
-    await supabase
-      .from("learner_course_enrollments")
-      .select(
-        "id,learner_id,course_id,status,started_at",
-      )
-      .eq("id", enrollmentId)
-      .eq("learner_id", learner.id)
-      .maybeSingle();
-
-  if (enrollmentError) {
-    throw new Error(enrollmentError.message);
-  }
-
-  if (!enrollment) {
-    throw new Error("Course enrollment not found.");
-  }
-
-  const { data: lesson, error: lessonError } = await supabase
-    .from("academic_lessons")
-    .select("id,module_id")
-    .eq("id", lessonId)
-    .eq("lifecycle_status", "published")
-    .maybeSingle();
-
-  if (lessonError) {
-    throw new Error(lessonError.message);
-  }
-
-  if (!lesson) {
-    throw new Error("Academic lesson not found.");
-  }
-
-  const { data: module, error: moduleError } = await supabase
-    .from("academic_course_modules")
-    .select("id,course_id")
-    .eq("id", lesson.module_id)
-    .eq("lifecycle_status", "published")
-    .maybeSingle();
-
-  if (moduleError) {
-    throw new Error(moduleError.message);
-  }
-
-  if (!module || module.course_id !== enrollment.course_id) {
-    throw new Error(
-      "The selected lesson does not belong to this MAT course.",
-    );
-  }
-
-  const { data: publishedCourse, error: publicationError } = await supabase
-    .from("academic_courses")
-    .select("id")
-    .eq("id", enrollment.course_id)
-    .eq("lifecycle_status", "published")
-    .maybeSingle();
-  if (publicationError || !publishedCourse) {
-    throw new Error("Only published courses can receive lesson assignments.");
-  }
-  if (!["assigned", "active", "paused"].includes(enrollment.status)) {
-    throw new Error("This enrollment cannot receive a new lesson position.");
-  }
-
-  const now = new Date().toISOString();
-
-  const { error: updateError } = await supabase
-    .from("learner_course_enrollments")
-    .update({
-      current_lesson_id: lesson.id,
-      status:
-        enrollment.status === "assigned"
-          ? "active"
-          : enrollment.status,
-      started_at: enrollment.started_at || now,
-      updated_at: now,
-    })
-    .eq("id", enrollment.id)
-    .eq("learner_id", learner.id)
-    .eq("status", enrollment.status);
-
-  if (updateError) {
-    throw new Error(updateError.message);
-  }
-
-  revalidatePath(`/admin/students/${studentId}`);
+  refreshCourseViews(studentId);
 }

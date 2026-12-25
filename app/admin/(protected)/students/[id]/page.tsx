@@ -36,7 +36,7 @@ import {
 import type { StudentCommunication } from "@/lib/student-communications";
 import {
   assignLearnerAcademicCourse,
-  setLearnerAcademicLesson,
+  unassignLearnerAcademicCourse,
 } from "@/app/admin/academic-pathway-actions";
 import { acknowledgeStudentCommunicationFailure } from "@/app/admin/student-management-actions";
 import AdminStudentActivityTimeline from "@/components/AdminStudentActivityTimeline";
@@ -158,85 +158,18 @@ export default async function StudentDetailPage({
     id: string;
     learner_id: string;
     course_id: string;
-    current_lesson_id: string | null;
     status: string;
-    assigned_at: string;
-    started_at: string | null;
-    completed_at: string | null;
   }> = [];
-
-  let enrollmentModules: Array<{
-    id: string;
-    course_id: string;
-    module_key: string;
-    title: string;
-    sort_order: number;
-  }> = [];
-
-  let enrollmentLessons: Array<{
-    id: string;
-    module_id: string;
-    lesson_number: number;
-    title: string;
-    lifecycle_status: string;
-    sort_order: number;
-  }> = [];
-
   if (learnerProfile) {
-    const enrollmentResult = await supabase
-      .from("learner_course_enrollments")
-      .select(
-        "id,learner_id,course_id,current_lesson_id,status,assigned_at,started_at,completed_at", { count: "exact" },
-      )
-      .eq("learner_id", learnerProfile.id)
-      .order("assigned_at");
-
-    if (enrollmentResult.error) {
-      throw new Error(enrollmentResult.error.message);
-    }
-
+    if (learnerProfile.student_id !== student.id) throw new Error("Unexpected learner ownership.");
+    const enrollmentResult = await supabase.from("learner_course_enrollments")
+      .select("id,learner_id,course_id,status", { count: "exact" })
+      .eq("learner_id", learnerProfile.id).order("assigned_at").order("id");
     learnerCourseEnrollments = completeRows(enrollmentResult);
-
-    const courseIds = learnerCourseEnrollments.map(
-      (item) => item.course_id,
-    );
-
-    if (courseIds.length) {
-      const moduleResult = await supabase
-        .from("academic_course_modules")
-        .select("id,course_id,module_key,title,sort_order", { count: "exact" })
-        .in("course_id", courseIds)
-        .eq("lifecycle_status", "published")
-        .order("sort_order");
-
-      if (moduleResult.error) {
-        throw new Error(moduleResult.error.message);
-      }
-
-      enrollmentModules = completeRows(moduleResult);
-
-      const moduleIds = enrollmentModules.map(
-        (item) => item.id,
-      );
-
-      if (moduleIds.length) {
-        const lessonResult = await supabase
-          .from("academic_lessons")
-          .select(
-            "id,module_id,lesson_number,title,lifecycle_status,sort_order", { count: "exact" },
-          )
-          .in("module_id", moduleIds)
-          .eq("lifecycle_status", "published")
-          .order("lesson_number");
-
-        if (lessonResult.error) {
-          throw new Error(lessonResult.error.message);
-        }
-
-        enrollmentLessons = completeRows(lessonResult);
-      }
-    }
+    if (learnerCourseEnrollments.some(row => row.learner_id !== learnerProfile.id)) throw new Error("Unexpected enrollment ownership.");
   }
+  const assignedEnrollments = learnerCourseEnrollments.filter(row => row.status !== "withdrawn");
+  const assignableCourses = academicCourses.filter(course => course.lifecycle_status === "published" && !assignedEnrollments.some(row => row.course_id === course.id));
 
   let plan: LearningPlanItem[] = [];
   let sessions: TutoringSession[] = [];
@@ -776,192 +709,31 @@ export default async function StudentDetailPage({
             </details>
           </>}
           <section className="admin-panel admin-detail-card">
-        <div className="admin-card-head">
-          <div>
-
-            <h2>MAT academic courses</h2>
-          </div>
-          <span>
-            {learnerCourseEnrollments.length
-              ? `${learnerCourseEnrollments.length} assigned`
-              : "No MAT courses assigned"}
-          </span>
-        </div>
-
-        <p className="admin-help">
-          MAT courses are assigned directly to the student and are separate
-          from tutoring workspaces, tutors, sessions and billing.
-        </p>
-
-        <div className="admin-plan-list">
-          {learnerCourseEnrollments.map((enrollment) => {
-            const course =
-              academicCourses.find(
-                (item) => item.id === enrollment.course_id,
-              ) || null;
-
-            const currentLesson =
-              enrollment.current_lesson_id
-                ? enrollmentLessons.find(
-                    (item) =>
-                      item.id === enrollment.current_lesson_id,
-                  ) || null
-                : null;
-
-            const currentModule =
-              currentLesson
-                ? enrollmentModules.find(
-                    (item) =>
-                      item.id === currentLesson.module_id,
-                  ) || null
-                : null;
-
-            const courseModules =
-              enrollmentModules.filter(
-                (item) =>
-                  item.course_id === enrollment.course_id,
-              );
-
-            const courseModuleIds =
-              new Set(
-                courseModules.map((item) => item.id),
-              );
-
-            const courseLessons =
-              enrollmentLessons.filter(
-                (item) =>
-                  courseModuleIds.has(item.module_id),
-              );
-
-            return (
-              <article key={enrollment.id}>
-                <div className="admin-plan-copy">
-                  <div>
-                    <strong>
-                      {course
-                        ? `${course.code} · ${course.title}`
-                        : "MAT academic course"}
-                    </strong>
-                    <span>
-                      {enrollment.status.replaceAll("_", " ")}
-                    </span>
-                  </div>
-
-                  <p>
-                    {currentLesson && currentModule
-                      ? `Current: ${currentModule.module_key} · ${currentLesson.lesson_number}. ${currentLesson.title}`
-                      : `${courseModules.length} modules · ${courseLessons.length} lessons · Not started`}
-                  </p>
-                </div>
-
-                {course?.lifecycle_status === "published" && ["assigned", "active", "paused"].includes(enrollment.status) && <form
-                  action={setLearnerAcademicLesson}
-                  className="admin-inline-form"
-                >
-                  <input
-                    type="hidden"
-                    name="studentId"
-                    value={student.id}
-                  />
-                  <input
-                    type="hidden"
-                    name="enrollmentId"
-                    value={enrollment.id}
-                  />
-
-                  <select
-                    name="lessonId"
-                    defaultValue={
-                      enrollment.current_lesson_id || ""
-                    }
-                    required
-                  >
-                    <option value="">
-                      Choose current lesson
-                    </option>
-
-                    {courseModules.flatMap((module) =>
-                      courseLessons
-                        .filter(
-                          (lesson) =>
-                            lesson.module_id === module.id,
-                        )
-                        .map((lesson) => (
-                          <option
-                            key={lesson.id}
-                            value={lesson.id}
-                          >
-                            {module.module_key} ·{" "}
-                            {lesson.lesson_number}.{" "}
-                            {lesson.title}
-                          </option>
-                        )),
-                    )}
-                  </select>
-
-                  <button type="submit">
-                    Save lesson
-                  </button>
-                </form>}
-              </article>
-            );
-          })}
-
-          {!learnerCourseEnrollments.length && (
-            <div className="admin-empty compact">
-              No MAT courses have been assigned to this student yet.
+            <div className="admin-card-head"><h2>MAT academic courses</h2><span>{assignedEnrollments.length} assigned</span></div>
+            <p className="admin-help">Assign an entire published course. Students choose their own lessons. Unassigning removes course access while retaining saved progress, assessments and enrollment history. Reassign the same course to resume.</p>
+            {assignableCourses.length ? <form action={assignLearnerAcademicCourse} className="admin-compact-form">
+              <input type="hidden" name="studentId" value={student.id} />
+              <label><span>Academic course</span><select name="courseId" required defaultValue="">
+                <option value="" disabled>Choose MAT course</option>
+                {assignableCourses.map(course => <option key={course.id} value={course.id}>{course.code} · {course.title}{learnerCourseEnrollments.some(row => row.course_id === course.id && row.status === "withdrawn") ? " (restore access)" : ""}</option>)}
+              </select></label>
+              <button className="admin-primary-button" type="submit">Assign course</button>
+            </form> : <p className="admin-help">No additional published courses available to assign.</p>}
+            <div className="admin-plan-list">
+              {assignedEnrollments.map(enrollment => {
+                const course = academicCourses.find(item => item.id === enrollment.course_id);
+                return <article key={enrollment.id}>
+                  <div className="admin-plan-copy"><div><strong>{course ? `${course.code} · ${course.title}` : "MAT academic course"}</strong><span>{enrollment.status.replaceAll("_", " ")}</span></div></div>
+                  {["assigned", "active", "paused", "completed"].includes(enrollment.status) && <form action={unassignLearnerAcademicCourse} className="admin-inline-form">
+                    <input type="hidden" name="studentId" value={student.id} />
+                    <input type="hidden" name="enrollmentId" value={enrollment.id} />
+                    <button type="submit" aria-label={`Unassign ${course?.title || "MAT academic course"}`}>Unassign course</button>
+                  </form>}
+                </article>;
+              })}
+              {!assignedEnrollments.length && <div className="admin-empty compact">No MAT courses assigned.</div>}
             </div>
-          )}
-        </div>
-
-        <details className="admin-disclosure">
-          <summary>+ Assign MAT course</summary>
-
-          <form
-            action={assignLearnerAcademicCourse}
-            className="admin-compact-form"
-          >
-            <input
-              type="hidden"
-              name="studentId"
-              value={student.id}
-            />
-
-            <label>
-              <span>Academic course</span>
-              <select name="courseId" required>
-                <option value="">
-                  Choose MAT course
-                </option>
-
-                {academicCourses
-                  .filter(
-                    (course) =>
-                      course.lifecycle_status === "published" && !learnerCourseEnrollments.some(
-                        (enrollment) =>
-                          enrollment.course_id === course.id,
-                      ),
-                  )
-                  .map((course) => (
-                    <option
-                      key={course.id}
-                      value={course.id}
-                    >
-                      {course.code} · {course.title}
-                    </option>
-                  ))}
-              </select>
-            </label>
-
-            <button
-              className="admin-primary-button"
-              type="submit"
-            >
-              Assign MAT course
-            </button>
-          </form>
-        </details>
-      </section>
+          </section>
         </div>
       )}
 
