@@ -518,3 +518,43 @@
   .mat-tutor-lms .mat-session-summary,.mat-tutor-lms .mat-homework-summary { gap:8px; }
 }
 @media(max-width:340px) { .mat-tutor-lms .mat-session-summary,.mat-tutor-lms .mat-homework-summary { grid-template-columns:minmax(0,1fr); } }
+
+/* Final tutor account footer: override the legacy avatar-column grid. */
+@media (min-width:901px) {
+  .tutor-app.mat-tutor-lms > .tutor-sidebar > .tutor-sidebar-footer.mat-tutor-account {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:start;
+    gap:8px!important;
+    padding:16px 12px 8px!important;
+    min-width:0;
+  }
+  .tutor-app.mat-tutor-lms > .tutor-sidebar > .mat-tutor-account > * {
+    grid-column:1/-1;
+    min-width:0;
+    max-width:100%;
+  }
+  .tutor-app.mat-tutor-lms > .tutor-sidebar > .mat-tutor-account > div {
+    display:grid;
+    gap:4px;
+  }
+  .tutor-app.mat-tutor-lms > .tutor-sidebar > .mat-tutor-account > div > span,
+  .tutor-app.mat-tutor-lms > .tutor-sidebar > .mat-tutor-account > div > small {
+    white-space:normal;
+    word-break:normal;
+    overflow-wrap:anywhere;
+    line-height:1.45;
+  }
+  .tutor-app.mat-tutor-lms > .tutor-sidebar > .mat-tutor-account > .mat-tutor-site-link {
+    display:flex;
+    align-items:center;
+    width:fit-content;
+    min-height:44px;
+  }
+  .tutor-app.mat-tutor-lms > .tutor-sidebar > .mat-tutor-account .tutor-signout {
+    min-height:44px;
+    box-sizing:border-box;
+    padding:8px 12px;
+    margin:0;
+  }
+}
