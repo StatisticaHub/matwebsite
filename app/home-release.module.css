@@ -183,3 +183,14 @@
 .home .courseArt .subjectMark { width:100%; max-width:210px; color:inherit; }
 @media(max-width:540px){.home .atlasCaption { padding:10px 12px; }.home .subjectTop{min-height:100px}.home .subjectMark{max-width:220px}.home .notation{font-size:1rem}.home .subjectFooter{gap:0 18px}}
 @media(forced-colors:active){.home .atlas,.home .courseArt{border:1px solid CanvasText}.home .notation,.home .atlasCaption,.home .atlasCaption span{color:CanvasText}}
+
+/* R05: larger, annotated academic diagrams and readable explanations. */
+.home .subjectTop { min-height: 160px; padding: 18px 8px 4px; align-items: center; }
+.home .subjectMark { max-width: 320px; aspect-ratio: 320/174; }
+.home .subjectNumber { top: 5px; left: 8px; }
+.home .subjectCard .conceptExplanation { font-size:.85rem; line-height:1.48; color:#365950; padding:9px 11px; border-left:2px solid var(--subject-accent); background:var(--subject-tint); border-radius:0 6px 6px 0; }
+.home .notation { font-size:1.03rem; letter-spacing:0; overflow-wrap:anywhere; }
+.home .courseArt .subjectMark { max-width:280px; }
+@media(min-width:881px) and (max-width:1100px){.home .subjectGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.home .subjectTop{min-height:135px}.home .subjectMark{max-width:320px}}
+@media(forced-colors:active){.home .subjectCard .conceptExplanation{color:CanvasText;border-color:CanvasText}}
